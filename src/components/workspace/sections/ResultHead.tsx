@@ -108,6 +108,13 @@ const HeadNumbers = memo(function HeadNumbers() {
               <Skeleton width={36} height={16} />
             )}
           </dd>
+          {kpis && (
+            <dd className="ws-head-fact-sub" data-testid="lasts-p10" title={t('head.lastsToP10Hint')}>
+              {t('head.lastsToP10', {
+                age: kpis.lastsToP10 === null ? `${horizon}+` : String(kpis.lastsToP10),
+              })}
+            </dd>
+          )}
         </div>
         <div data-fact="end">
           <dt>{t('head.atEnd')}</dt>
@@ -117,6 +124,17 @@ const HeadNumbers = memo(function HeadNumbers() {
           <dd className="ws-head-fact-delta">
             <EndDelta surface="head" end={end} />
           </dd>
+          {kpis?.medianEndWealthAfterTax != null &&
+            kpis.medianEndWealth > 0 &&
+            Math.abs(kpis.medianEndWealth - kpis.medianEndWealthAfterTax) >= 500 && (
+              <dd
+                className="ws-head-fact-sub"
+                data-testid="end-after-tax"
+                title={t('head.afterTaxHint')}
+              >
+                {t('head.afterTax', { value: money.compact(kpis.medianEndWealthAfterTax) })}
+              </dd>
+            )}
         </div>
         <div data-fact="draw">
           <dt>{t(displayReal ? 'head.firstDrawReal' : 'head.firstDraw')}</dt>

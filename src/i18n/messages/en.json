@@ -615,7 +615,8 @@
         "fixedReal": "Fixed real",
         "vanguardDynamic": "Vanguard {rate}",
         "guytonKlinger": "Guyton-Klinger {rate}",
-        "percentOfPortfolio": "% of portfolio {rate}"
+        "percentOfPortfolio": "% of portfolio {rate}",
+        "lifecycleDynamic": "Lifecycle dynamic (B1)"
       },
       "rateChange": {
         "points": "{value} pts",
@@ -867,7 +868,8 @@
       },
       "averageROI": {
         "label": "Average ROI",
-        "tooltip": "Expected annual return on investments. Historical stock market: ~7-10%. Bond portfolio: ~3-5%. Diversified portfolio: ~6-8%."
+        "tooltip": "Expected annual return on investments. Historical stock market: ~7-10%. Bond portfolio: ~3-5%. Diversified portfolio: ~6-8%.",
+        "cagrHint": "Arithmetic mean — equals ≈{cagr} compound annual growth (CAGR) at {volatility} volatility."
       },
       "roiVolatility": {
         "label": "ROI Volatility",
@@ -889,7 +891,7 @@
       },
       "withdrawalStrategy": {
         "label": "Withdrawal Strategy",
-        "tooltip": "Four rules for turning a portfolio into an income. They trade spending stability against the chance of running out — the planner below shows both.",
+        "tooltip": "Five rules for turning a portfolio into an income. They trade spending stability against the chance of running out — the planner below shows both.",
         "options": {
           "fixedReal": {
             "label": "Fixed real spending",
@@ -906,6 +908,10 @@
           "percentOfPortfolio": {
             "label": "Percent of portfolio",
             "description": "Take a fixed share of the portfolio each year, on top of pensions and other income. The rule alone never empties the portfolio — scheduled expenses or a spending floor can — and income swings with the market."
+          },
+          "lifecycleDynamic": {
+            "label": "Lifecycle dynamic (B1)",
+            "description": "Draws an age-adjusted share of the portfolio each year (Schreiber & Weber B1): higher before pensions start, lower after, smoothing expected income through your planning age."
           }
         }
       },
@@ -1145,7 +1151,8 @@
         "fixedReal": "Fixed real spending keeps the planned budget on an inflation path. Portfolio returns decide whether the portfolio lasts, but they never change the budget the plan asks for.",
         "vanguardDynamic": "The Vanguard guardrails start from the planned first retirement-year budget. After that, what counts as affordable is pensions and recurring income plus {withdrawalRate} of the prior year-end portfolio — capped at {ceiling} above and {floor} below last year’s inflation-adjusted spending. Spending is not cut below what pensions and income cover anyway.",
         "guytonKlinger": "Guyton-Klinger keeps the planned budget on an inflation path and watches the portfolio’s withdrawal rate: the part of spending that pensions and income do not cover, divided by the portfolio value. It cuts 10% whenever that rate runs more than 20% above {withdrawalRate}, and adds 10% whenever it runs more than 20% below. Spending is not cut below what pensions and income cover anyway.",
-        "percentOfPortfolio": "Percent of portfolio takes {withdrawalRate} of the prior year-end portfolio every year, on top of pensions and recurring income. Spending follows the market in both directions; only an explicit floor puts a bottom under it."
+        "percentOfPortfolio": "Percent of portfolio takes {withdrawalRate} of the prior year-end portfolio every year, on top of pensions and recurring income. Spending follows the market in both directions; only an explicit floor puts a bottom under it.",
+        "lifecycleDynamic": "Lifecycle dynamic (Schreiber & Weber B1) calculates a fresh withdrawal share every year from your remaining horizon, expected real return and future pensions — drawing more during bridge years before pension start and less afterwards, while spending down the portfolio towards your planning age."
       }
     },
     "legend": {
@@ -1456,14 +1463,15 @@
       "success": "Success rate",
       "successHint": "Share of futures that met the plan’s goal",
       "none": "None",
-      "unit": "/mo"
+      "unit": "/mo",
+      "typicalRange": "Retirement income averaged over the years (today’s €): {low}/mo at the weak tenth, {median}/mo at the median, {high}/mo at the strong tenth."
     },
     "tradeoff": "A lower spread means a more predictable income; a higher success rate means less chance of running out. Move the rate and watch both move.",
     "steps": {
       "choose": "Choose a rule",
       "tune": "Tune the rule",
       "effect": "How your rule behaves",
-      "compare": "Compare all four rules"
+      "compare": "Compare all five rules"
     },
     "corridor": {
       "title": "Spending corridor",
@@ -1492,7 +1500,7 @@
       "keyboardAria": "Values by age – use the arrow keys to step through the years"
     },
     "compare": {
-      "subtitle": "Same plan, same market paths, four withdrawal rules. This is the trade-off, in numbers.",
+      "subtitle": "Same plan, same market paths, five withdrawal rules. This is the trade-off, in numbers.",
       "run": "Compare strategies",
       "rerun": "Run again",
       "running": "Running…",
@@ -1809,9 +1817,37 @@
       "title": "Your retirement plan — Retirement Simulator",
       "description": "Result, assumptions, money flow, withdrawal and levers of your retirement plan on one page – recalculated live."
     },
+    "methodology": {
+      "trigger": "Methodology & sources",
+      "title": "How the simulator calculates",
+      "intro": "Plain overview of the model, taxes, withdrawal rules and their limits.",
+      "model": {
+        "title": "Simulation & return assumptions",
+        "body": "In Monte Carlo mode each year draws independent lognormal investment returns and inflation from your arithmetic mean and volatility (the editor also shows the implied long-term geometric CAGR). Historical mode instead starts one path in each of the {count} years from {first} to {last} with the actual returns and inflation; late start years wrap around to {first} at the end of the data. Switching between nominal and today’s € deflates each path by its own realised inflation before percentiles are taken."
+      },
+      "taxes": {
+        "title": "German taxes & cash flows",
+        "body": "Sales are taxed on their realised gain share only (proportional cost-basis tracking), after applying Teilfreistellung (e.g. 30% for equity funds) and your annual Sparerpauschbetrag (doubled for jointly assessed couples). Statutory pensions apply the cohort Besteuerungsanteil and your pension income-tax rate. Additional expenses, pensions and one-off items run on their configured age windows."
+      },
+      "rules": {
+        "title": "Withdrawal strategies",
+        "body": "Fixed real spending holds purchasing power constant until the portfolio runs dry. Vanguard dynamic and Guyton-Klinger adapt spending inside guardrails. Percent of portfolio draws a fixed share every year. Lifecycle dynamic (Schreiber & Weber B1) computes a horizon- and pension-aware variable share each year so expected total income stays level through your planning age."
+      },
+      "limits": {
+        "title": "Limits of the model",
+        "body": "Monte Carlo draws assume independent annual returns without crash clustering; switch to Historical mode to stress-test real crisis sequences. Simplified German taxation omits Vorabpauschale, individual FIFO tax lots, loss carryforwards and church tax. Results are a planning model, not financial or tax advice."
+      },
+      "sources": {
+        "title": "References & statutory basis"
+      }
+    },
     "head": {
       "lastsTo": "Lasts to",
+      "lastsToP10": "(9/10: {age})",
+      "lastsToP10Hint": "The age at which one in ten simulated runs has run out of money – in the other nine it lasts until then.",
       "atEnd": "At the end",
+      "afterTax": "(after tax ≈ {value})",
+      "afterTaxHint": "Estimated median value after full liquidation capital gains tax.",
       "firstDraw": "Mean gross withdrawal in retirement year one · nominal",
       "firstDrawHint": "Average portfolio withdrawal in the first year of retirement, gross. Goes to the Withdrawal section.",
       "badCase": "in a bad run",
@@ -1861,7 +1897,8 @@
           "fixedReal": "Fixed purchasing power",
           "vanguardDynamic": "Dynamic",
           "guytonKlinger": "Guyton-Klinger",
-          "percentOfPortfolio": "Percent of portfolio"
+          "percentOfPortfolio": "Percent of portfolio",
+          "lifecycleDynamic": "Lifecycle (B1)"
         },
         "market": "{rate} return · {inflation} inflation",
         "marketHistorical": "Historical {from}–{to}"

@@ -194,6 +194,36 @@ export function lognormalParamsFromArithmetic(
 }
 
 /**
+ * Compound annual growth rate (geometric mean / median annual return) implied
+ * by an arithmetic mean `mean` and volatility `stdev` under lognormal returns:
+ *   r_geo = exp(mu) - 1 = (1 + mean) / sqrt(1 + stdev^2 / (1 + mean)^2) - 1
+ */
+export function geometricMeanFromArithmetic(mean: number, stdev: number): number {
+  if (!(1 + mean > 0) || !(stdev > 0)) return mean
+  const { mu } = lognormalParamsFromArithmetic(mean, stdev)
+  return Math.exp(mu) - 1
+}
+
+/**
+ * Hypothetical after-tax proceeds if the entire remaining portfolio were
+ * liquidated at once under German capital gains tax rules.
+ */
+export function computeAfterTaxLiquidationValue(
+  assets: number,
+  costBasis: number,
+  taxRate: number,
+  shelter: { exemption: number; allowance: number }
+): number {
+  if (!(assets > 0)) return 0
+  const basis = Math.max(0, Math.min(assets, costBasis))
+  const unrealizedGain = Math.max(0, assets - basis)
+  if (unrealizedGain <= 0) return assets
+  const taxableGain = unrealizedGain * (1 - clamp(shelter.exemption, 0, 1))
+  const tax = Math.max(0, taxableGain - Math.max(0, shelter.allowance)) * Math.max(0, taxRate)
+  return Math.max(0, assets - tax)
+}
+
+/**
  * Sample a multiplicative lognormal factor given arithmetic mean and stdev of r where X = 1 + r.
  * Returns X such that r = X - 1.
  */
@@ -651,6 +681,122 @@ export function calculatePercentOfPortfolioAnnualSpending({
   return Math.max(target, floor)
 }
 
+export interface LifecycleContext {
+  /** Expected real portfolio growth factor per year (e.g. 1.044). */
+  expectedRealGrowthFactor: number
+  /**
+   * Expected real net scheduled flow per plan year offset (index 0 =
+   * currentAge): recurring income after tax minus scheduled expenses. Negative
+   * in a year whose scheduled expenses (care costs, a car) exceed its income.
+   */
+  expectedRealIncomeByYear: readonly number[]
+  /** Current year offset (`age - currentAge`). */
+  yearIndex: number
+  /** What should be left at `endAge`, in today's euros. */
+  legacyTargetReal: number
+  /** This year's scheduled expenses, nominal — paid on top of the rule's baseline. */
+  scheduledExpense: number
+}
+
+/**
+ * Lifecycle dynamic withdrawal (Schreiber & Weber 2023, Strategy B1 / VPW with
+ * pension-bridge smoothing):
+ *
+ * Plans a level real baseline spending over the remaining retirement years
+ * `N` from the current real portfolio plus the discounted future net scheduled
+ * flows (pensions and recurring income after tax, minus scheduled expenses,
+ * which the engine pays on top of the baseline), minus the discounted legacy
+ * target. It respects the borrowing constraint: the portfolio cannot borrow
+ * against future pensions, so every prefix `1..m` must be self-funding.
+ *
+ * When that constraint binds on the current year alone (the final year, or a
+ * last bridge year before a pension that covers everything), the plan would
+ * spend the whole portfolio at once; capital gains tax on the gross-up and the
+ * year's own market return would then show as a spurious shortfall. Only in
+ * that case is the net draw capped at the 2-year annuity share `W / (1 + 1/G)`.
+ */
+export function calculateLifecycleDynamicAnnualSpending({
+  priorYearPortfolioValue,
+  inflationIndex,
+  expectedRealGrowthFactor,
+  futureRealIncome,
+  floorAnnualReal = 0,
+  nonPortfolioIncome = 0,
+  legacyTargetReal = 0,
+  scheduledExpense = 0,
+}: {
+  priorYearPortfolioValue: number
+  inflationIndex: number
+  expectedRealGrowthFactor: number
+  /**
+   * Expected real net scheduled flow for each remaining year `[0..N-1]`:
+   * income after tax minus scheduled expenses (may be negative).
+   */
+  futureRealIncome: readonly number[]
+  /** Optional spending floor in today's euros per year. 0 = no floor. */
+  floorAnnualReal?: number
+  /** This year's actual nominal net non-portfolio income. */
+  nonPortfolioIncome?: number
+  /** What should be left after the last remaining year, in today's euros. */
+  legacyTargetReal?: number
+  /** This year's scheduled expenses, nominal; they come out of the same portfolio. */
+  scheduledExpense?: number
+}): number {
+  const income = Math.max(0, nonPortfolioIncome)
+  const priceLevel = inflationIndex > 0 ? inflationIndex : 1
+  const floor = Math.max(0, floorAnnualReal) * priceLevel
+  const remainingYears = futureRealIncome.length
+
+  if (remainingYears <= 0) return Math.max(income, floor)
+
+  const G = clamp(expectedRealGrowthFactor, 0.95, 1.15)
+  const invG = 1 / G
+  // The legacy target is reserved first: its present value is not spendable.
+  const legacyReserveReal = Math.max(0, legacyTargetReal) * Math.pow(invG, remainingYears)
+  const realPortfolio = Math.max(0, priorYearPortfolioValue) / priceLevel - legacyReserveReal
+
+  if (realPortfolio <= 0) return Math.max(income, floor)
+
+  // Prefix scan enforces the borrowing constraint across all sub-horizons
+  // `1..m` (notably the bridge years before a pension starts).
+  let discount = 1
+  let pvAnnuity = 0
+  let pvIncome = 0
+  let levelConsumptionReal = Number.POSITIVE_INFINITY
+  let bindingPrefix = 0
+
+  for (let k = 0; k < remainingYears; k++) {
+    pvAnnuity += discount
+    pvIncome += (futureRealIncome[k] ?? 0) * discount
+    const sustainable = (realPortfolio + pvIncome) / pvAnnuity
+    if (sustainable < levelConsumptionReal) {
+      levelConsumptionReal = sustainable
+      bindingPrefix = k + 1
+    }
+    discount *= invG
+  }
+
+  const incomeRealThisYear = income / priceLevel
+  const rawPortfolioDrawReal = Math.max(0, levelConsumptionReal - incomeRealThisYear)
+  // Terminal buffer (`1 + 1/G` ≈ 1.96 → at most ~51% net draw) only where the
+  // plan would otherwise empty the portfolio this very year, so the tax
+  // gross-up and this year's return cannot cause a spurious shortfall. The
+  // year's scheduled expenses leave the same portfolio, so they count against
+  // the buffer; they are still paid in full, the baseline gives way.
+  const expenseRealThisYear = Math.max(0, scheduledExpense) / priceLevel
+  const portfolioDrawReal =
+    bindingPrefix === 1
+      ? Math.max(
+          0,
+          Math.min(rawPortfolioDrawReal + expenseRealThisYear, realPortfolio / (1 + invG)) -
+            expenseRealThisYear
+        )
+      : rawPortfolioDrawReal
+
+  const targetNominal = income + portfolioDrawReal * priceLevel
+  return Math.max(targetNominal, floor)
+}
+
 /**
  * The withdrawal-strategy switch: one year's *baseline* spending decision.
  *
@@ -678,6 +824,7 @@ export function applyWithdrawalStrategy({
   inflationFactor,
   inflationIndex,
   nonPortfolioIncome = 0,
+  lifecycleContext,
   params,
 }: {
   strategy: SimulationParams['withdrawalStrategy']
@@ -696,6 +843,8 @@ export function applyWithdrawalStrategy({
    * part of it — the engine pays it into the portfolio. Default 0.
    */
   nonPortfolioIncome?: number
+  /** Remaining horizon & expected real growth for `lifecycleDynamic`. */
+  lifecycleContext?: LifecycleContext
   params: SimulationParams
 }): number {
   const income = Math.max(0, nonPortfolioIncome)
@@ -740,10 +889,58 @@ export function applyWithdrawalStrategy({
         inflationIndex,
         nonPortfolioIncome: income,
       })
+    case 'lifecycleDynamic': {
+      // The horizon is the whole point of the rule; guessing it (one year left)
+      // would spend half the portfolio at once.
+      if (!lifecycleContext) {
+        throw new Error('lifecycleDynamic needs a lifecycleContext (remaining horizon)')
+      }
+      return calculateLifecycleDynamicAnnualSpending({
+        priorYearPortfolioValue,
+        inflationIndex,
+        expectedRealGrowthFactor: lifecycleContext.expectedRealGrowthFactor,
+        futureRealIncome: lifecycleContext.expectedRealIncomeByYear.slice(
+          lifecycleContext.yearIndex
+        ),
+        floorAnnualReal: params.spendingFloorReal,
+        nonPortfolioIncome: income,
+        legacyTargetReal: lifecycleContext.legacyTargetReal,
+        scheduledExpense: lifecycleContext.scheduledExpense,
+      })
+    }
     case 'fixedReal':
     default:
       return baselineAnnualSpending
   }
+}
+
+/**
+ * Expected real portfolio growth factor used by `lifecycleDynamic` to amortize
+ * remaining years. It is the *geometric* (median) growth: discounting with the
+ * arithmetic mean would plan with the average of good and bad years, which no
+ * single path compounds at, and run the median path dry before `endAge`.
+ */
+export function expectedLifecycleRealGrowthFactor(params: SimulationParams): number {
+  if (params.marketModel === 'historical') {
+    // Long-run geometric real equity return (~5%) blended with real bonds
+    // (~1.5%) when the glide path is on.
+    const realReturn = params.glidePathEnabled
+      ? params.equityAllocationEnd * 0.05 + (1 - params.equityAllocationEnd) * 0.015
+      : 0.05
+    return clamp(1 + realReturn, 0.95, 1.15)
+  }
+  const { mean, stdev } = params.glidePathEnabled
+    ? blendPortfolioMoments(
+        params.equityAllocationEnd,
+        params.averageROI,
+        params.roiVolatility,
+        params.bondReturn,
+        params.bondVolatility
+      )
+    : { mean: params.averageROI, stdev: params.roiVolatility }
+  const nominalGeometric = geometricMeanFromArithmetic(mean, stdev)
+  const inflation = Math.max(-0.5, params.averageInflation)
+  return clamp((1 + nominalGeometric) / (1 + inflation), 0.95, 1.15)
 }
 
 /** Youngest plan age the engine accepts — the same bound the editor and the wizard use. */
@@ -925,6 +1122,10 @@ type SimulationSchedule = {
   annualAllowance: number
   /** Teilfreistellung on realised gains. */
   exemption: number
+  /** Expected real portfolio growth factor for `lifecycleDynamic`. */
+  expectedRealGrowthFactor: number
+  /** Expected real net scheduled flow (income − expenses) per year offset for `lifecycleDynamic`. */
+  expectedRealIncomeByYear: number[]
 }
 
 export function buildSimulationSchedule(params: SimulationParams): SimulationSchedule {
@@ -940,6 +1141,17 @@ export function buildSimulationSchedule(params: SimulationParams): SimulationSch
     taxContext(params)
   )
 
+  const inflation = 1 + Math.max(-0.5, params.averageInflation)
+  // Net scheduled flow per year in today's euros: income minus the scheduled
+  // expenses the engine pays on top of the rule's baseline.
+  const expectedRealIncomeByYear = flows.incomeLinked.map(
+    (linked, offset) =>
+      linked -
+      (flows.expenseLinked[offset] ?? 0) +
+      ((flows.incomeFixed[offset] ?? 0) - (flows.expenseFixed[offset] ?? 0)) /
+        Math.pow(inflation, offset)
+  )
+
   return {
     baseMonthlyExpense: flows.baselineMonthly,
     baseAnnualExpense: flows.baselineAnnual,
@@ -948,6 +1160,8 @@ export function buildSimulationSchedule(params: SimulationParams): SimulationSch
     usesRuleBasedSpending: params.withdrawalStrategy !== 'fixedReal',
     annualAllowance: annualTaxAllowance(params),
     exemption: clamp(params.equityFundExemption ?? 0, 0, 1),
+    expectedRealGrowthFactor: expectedLifecycleRealGrowthFactor(params),
+    expectedRealIncomeByYear,
   }
 }
 
@@ -960,6 +1174,8 @@ export function runSingleSimulation(
   recordHistory = true
 ): {
   terminalAssetsReal: number
+  terminalAssetsAfterTax: number
+  terminalAssetsAfterTaxReal: number
   cashFlowHistory: AnnualCashFlow[]
   /** Balance at the *end* of each age's year. */
   assetHistory: number[]
@@ -1177,6 +1393,16 @@ export function runSingleSimulation(
         inflationFactor: dynamicSpendingInflationFactor,
         inflationIndex,
         nonPortfolioIncome: annualIncome,
+        lifecycleContext:
+          params.withdrawalStrategy === 'lifecycleDynamic'
+            ? {
+                expectedRealGrowthFactor: schedule.expectedRealGrowthFactor,
+                expectedRealIncomeByYear: schedule.expectedRealIncomeByYear,
+                yearIndex,
+                legacyTargetReal: params.legacyTargetReal ?? 0,
+                scheduledExpense: extraExpense,
+              }
+            : undefined,
         params,
       })
       ruleWithdrawal = Math.max(0, guardrailedAnnualSpending - annualIncome)
@@ -1293,8 +1519,18 @@ export function runSingleSimulation(
     assetHistory.push(currentAssets)
   }
 
+  const terminalAssetsAfterTax = computeAfterTaxLiquidationValue(
+    currentAssets,
+    costBasis,
+    taxRate,
+    { exemption, allowance: allowanceRemaining }
+  )
+
   return {
     terminalAssetsReal: inflationIndex > 0 ? currentAssets / inflationIndex : currentAssets,
+    terminalAssetsAfterTax,
+    terminalAssetsAfterTaxReal:
+      inflationIndex > 0 ? terminalAssetsAfterTax / inflationIndex : terminalAssetsAfterTax,
     cashFlowHistory,
     assetHistory,
     spendingHistory,
@@ -1367,6 +1603,8 @@ export function runMonteCarloSimulation(
   let successfulRuns = 0
   let survivingRuns = 0
   const taxDragRatios: number[] = []
+  const terminalAfterTaxRuns: number[] = []
+  const terminalAfterTaxRunsReal: number[] = []
   const legacyTarget = Math.max(0, normalizedParams.legacyTargetReal ?? 0)
 
   const fundingGaps = new ShortfallDistribution()
@@ -1454,6 +1692,8 @@ export function runMonteCarloSimulation(
     if (result.grossWithdrawn > 0) {
       taxDragRatios.push(result.taxPaid / result.grossWithdrawn)
     }
+    terminalAfterTaxRuns.push(result.terminalAssetsAfterTax)
+    terminalAfterTaxRunsReal.push(result.terminalAssetsAfterTaxReal)
 
     if (result.depletionIndex !== null && result.depletionIndex < depletionCounts.length) {
       depletionCounts[result.depletionIndex]++
@@ -1476,6 +1716,12 @@ export function runMonteCarloSimulation(
   const depletionSuccessRate = observedSuccessPercent(survivingRuns, effectiveRuns)
   const withdrawalTaxDrag =
     taxDragRatios.length > 0 ? calculatePercentile(taxDragRatios, 50) : undefined
+  const endWealthAfterTaxMedian =
+    terminalAfterTaxRuns.length > 0 ? calculatePercentile(terminalAfterTaxRuns, 50) : undefined
+  const endWealthAfterTaxMedianReal =
+    terminalAfterTaxRunsReal.length > 0
+      ? calculatePercentile(terminalAfterTaxRunsReal, 50)
+      : undefined
 
   let depletedSoFar = 0
   const depletionByAge = depletionCounts.map((count) => {
@@ -1493,6 +1739,8 @@ export function runMonteCarloSimulation(
     successRate,
     depletionSuccessRate,
     withdrawalTaxDrag,
+    endWealthAfterTaxMedian,
+    endWealthAfterTaxMedianReal,
     depletionByAge,
     shortfallDetails: {
       paths: effectiveRuns,

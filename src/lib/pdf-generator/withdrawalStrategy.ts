@@ -21,6 +21,10 @@ const LABELS: Record<WithdrawalStrategy, { de: string; en: string }> = {
   },
   guytonKlinger: { de: 'Guyton-Klinger-Leitplanken', en: 'Guyton-Klinger guardrails' },
   percentOfPortfolio: { de: 'Prozent vom Depot', en: 'Percent of portfolio' },
+  lifecycleDynamic: {
+    de: 'Lebenszyklus-Dynamik (B1)',
+    en: 'Lifecycle dynamic (B1)',
+  },
 }
 
 /**
@@ -45,6 +49,10 @@ const SUMMARIES: Record<WithdrawalStrategy, { de: string; en: string }> = {
   percentOfPortfolio: {
     de: 'Das Depot zahlt jedes Jahr einen festen Prozentsatz seines Wertes, zusätzlich zu Renten und laufenden Einnahmen. Die Regel allein zehrt das Depot nicht auf — geplante Sonderausgaben oder eine Ausgabenuntergrenze können es; die Ausgaben schwanken mit dem Markt.',
     en: 'The portfolio pays a fixed share of its value every year, on top of pensions and recurring income. The rule alone cannot use the portfolio up — scheduled expenses or a spending floor can — and spending swings with the market.',
+  },
+  lifecycleDynamic: {
+    de: 'Variable Entnahme nach Restlaufzeit (Schreiber & Weber, Strategie B1): Jedes Jahr wird ein Anteil des Depots so bestimmt, dass Depotentnahme plus Renten und laufende Einnahmen im Erwartungswert ein gleichmäßiges Einkommen bis zum Planungsalter ergeben — vor Rentenbeginn höher, danach niedriger. Die Ausgaben schwanken mit dem Markt.',
+    en: 'Variable horizon-based withdrawal (Schreiber & Weber, Strategy B1): each year draws a share of the portfolio designed so that withdrawals plus pensions and recurring income provide level expected spending through the planning horizon — higher before pensions start, lower thereafter. Spending moves with the market.',
   },
 }
 
@@ -104,6 +112,26 @@ export function withdrawalStrategyRows(
         {
           label: isGerman ? 'Entnahmerate vom Depot' : 'Portfolio withdrawal rate',
           value: fmtPercent(assumptions.dsWithdrawalRate, 2, locale),
+        },
+        {
+          label: isGerman
+            ? 'Ausgabenuntergrenze (heutige Kaufkraft)'
+            : "Spending floor (today's €)",
+          value:
+            assumptions.spendingFloorReal > 0
+              ? `${fmtCurrency(assumptions.spendingFloorReal, locale)} ${isGerman ? 'p.a.' : 'p.a.'}`
+              : isGerman
+                ? 'keine'
+                : 'none',
+        },
+      ]
+    case 'lifecycleDynamic':
+      return [
+        {
+          label: isGerman ? 'Entnahmequote' : 'Withdrawal rate',
+          value: isGerman
+            ? 'variabel nach Restlaufzeit & Rente'
+            : 'variable by remaining horizon & pension',
         },
         {
           label: isGerman

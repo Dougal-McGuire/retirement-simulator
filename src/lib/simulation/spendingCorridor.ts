@@ -135,6 +135,7 @@ function corridorFactors(params: SimulationParams): {
         ceiling: 1 + GK_PROSPERITY_RAISE,
       }
     case 'percentOfPortfolio':
+    case 'lifecycleDynamic':
       // Unbounded above (a bull market has no ceiling) and bounded below only
       // by the explicit real floor, handled by the caller.
       return { floor: null, ceiling: null }
@@ -164,7 +165,8 @@ export function buildPlannedSpendingPaths(
   // amount. The other rules carry last year forward from the first budget.
   const followsBudget = params.withdrawalStrategy === 'fixedReal'
   const explicitFloor =
-    params.withdrawalStrategy === 'percentOfPortfolio'
+    params.withdrawalStrategy === 'percentOfPortfolio' ||
+    params.withdrawalStrategy === 'lifecycleDynamic'
       ? Math.max(0, params.spendingFloorReal) / 12
       : 0
 
@@ -303,6 +305,14 @@ export interface StrategyOutcomeMetrics {
   volatilityRatio: number | null
   /** The age both `guaranteedFloor` and `volatilityRatio` are measured at. */
   referenceAge: number
+  /**
+   * Average monthly real spending across retirement years at P10, P50 and P90
+   * (the central 80% / 8-of-10 range). Makes dynamic-strategy income spread
+   * immediately tangible alongside the ratio at `referenceAge`.
+   */
+  typicalRangeP10: number
+  typicalMedianMonthly: number
+  typicalRangeP90: number
 }
 
 /**
@@ -357,6 +367,12 @@ export function summarizeStrategyOutcome(
   const p90 = referenceIndex === -1 ? 0 : (spending.p90[referenceIndex] ?? 0)
   const volatilityRatio = p10 > 0 ? p90 / p10 : null
 
+  const avgSlice = (series: readonly number[]) => {
+    if (firstRetirementIndex === -1) return 0
+    const slice = series.slice(firstRetirementIndex)
+    return slice.length > 0 ? slice.reduce((sum, value) => sum + value, 0) / slice.length : 0
+  }
+
   return {
     successRate: results.successRate,
     firstYearMonthlySpending,
@@ -364,6 +380,9 @@ export function summarizeStrategyOutcome(
     guaranteedFloor,
     volatilityRatio,
     referenceAge,
+    typicalRangeP10: avgSlice(spending.p10),
+    typicalMedianMonthly: avgSlice(spending.p50),
+    typicalRangeP90: avgSlice(spending.p90),
   }
 }
 
@@ -460,10 +479,11 @@ export function buildSpendingCorridor(
   return { points, paths }
 }
 
-/** The four strategies, in picker order. */
+/** All five strategies, in picker order. */
 export const PLANNER_STRATEGIES: readonly WithdrawalStrategy[] = [
   'fixedReal',
   'vanguardDynamic',
   'guytonKlinger',
   'percentOfPortfolio',
+  'lifecycleDynamic',
 ]

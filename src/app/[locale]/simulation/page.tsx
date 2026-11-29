@@ -15,6 +15,7 @@ import { lazyComponent } from '@/components/lazy/lazyComponent'
 import { isUsableResults } from '@/lib/results/usableResults'
 import { hardenPersistence } from '@/lib/storage/hardenPersistence'
 import { ResultAnnouncer } from '@/components/workspace/ResultAnnouncer'
+import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
 import { EditPanel } from '@/components/workspace/edit/EditPanel'
 import { ResultBar } from '@/components/workspace/ResultBar'
 import { ResultDock } from '@/components/workspace/ResultDock'
@@ -217,7 +218,13 @@ function WorkspacePage() {
               </SectionBoundary>
             ))}
           </DeferredResultsScope>
-          <footer className="ws-footer">{t('footer')}</footer>
+          <footer className="ws-footer">
+            <span>{t('footer')}</span>{' '}
+            <MethodologyDialog
+              triggerClassName="ws-link-button"
+              testId="footer-methodology-trigger"
+            />
+          </footer>
         </div>
         {mode === 'compare' && (
           <SectionBoundary name="compare">

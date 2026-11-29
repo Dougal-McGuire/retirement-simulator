@@ -139,9 +139,10 @@ export function WithdrawalRuleGroup() {
   const { format, formatPercent } = useWithdrawalFormat()
 
   const strategy = params.withdrawalStrategy
-  const showRateSlider = strategy !== 'fixedReal'
+  const showRateSlider = strategy !== 'fixedReal' && strategy !== 'lifecycleDynamic'
   const showGuardrails = strategy === 'vanguardDynamic'
-  const showRealFloor = strategy === 'percentOfPortfolio'
+  const showRealFloor = strategy === 'percentOfPortfolio' || strategy === 'lifecycleDynamic'
+  const showSettings = showRateSlider || showRealFloor
 
   // "How your rule behaves" follows the settings live, not the last run.
   const ruleEffect = tSpending(`explanation.strategies.${strategy}`, {
@@ -205,20 +206,22 @@ export function WithdrawalRuleGroup() {
           />
         </div>
 
-        {showRateSlider ? (
+        {showSettings ? (
           <div className="ws-withdrawal-settings">
-            <RuleSlider
-              id="planner-dsWithdrawalRate"
-              label={tControls('fields.dsWithdrawalRate.label')}
-              value={params.dsWithdrawalRate * 100}
-              onValueChange={(value) => updateParams({ dsWithdrawalRate: value / 100 })}
-              min={2}
-              max={8}
-              step={0.25}
-              valueLabel={formatPercent(params.dsWithdrawalRate, 2)}
-              minLabel={formatPercent(0.02, 0)}
-              maxLabel={formatPercent(0.08, 0)}
-            />
+            {showRateSlider && (
+              <RuleSlider
+                id="planner-dsWithdrawalRate"
+                label={tControls('fields.dsWithdrawalRate.label')}
+                value={params.dsWithdrawalRate * 100}
+                onValueChange={(value) => updateParams({ dsWithdrawalRate: value / 100 })}
+                min={2}
+                max={8}
+                step={0.25}
+                valueLabel={formatPercent(params.dsWithdrawalRate, 2)}
+                minLabel={formatPercent(0.02, 0)}
+                maxLabel={formatPercent(0.08, 0)}
+              />
+            )}
             {showGuardrails && (
               <>
                 <RuleSlider
@@ -435,6 +438,15 @@ export function WithdrawalOutcome() {
             </div>
           ))}
         </dl>
+        {metrics && metrics.typicalRangeP90 > 0 && (
+          <p className="ws-withdrawal-muted" data-testid="withdrawal-income-range">
+            {t('stats.typicalRange', {
+              low: formatCurrency(Math.round(metrics.typicalRangeP10)),
+              high: formatCurrency(Math.round(metrics.typicalRangeP90)),
+              median: formatCurrency(Math.round(metrics.typicalMedianMonthly)),
+            })}
+          </p>
+        )}
         {sale && sale.realizedGain !== undefined && results && (
           <p className="ws-withdrawal-muted" data-testid="first-sale-tax">
             {t('firstSale', {

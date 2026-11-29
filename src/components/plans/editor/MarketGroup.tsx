@@ -8,7 +8,12 @@ import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { EquityGlideSparkline } from '@/components/charts/EquityGlideSparkline'
 import { pensionMonthlyAtAge } from '@/lib/simulation/cashFlows'
-import { annualTaxAllowance, netAnnualPension, netPensionFactor } from '@/lib/simulation/engine'
+import {
+  annualTaxAllowance,
+  geometricMeanFromArithmetic,
+  netAnnualPension,
+  netPensionFactor,
+} from '@/lib/simulation/engine'
 import {
   HISTORICAL_FIRST_YEAR,
   HISTORICAL_LAST_YEAR,
@@ -46,6 +51,7 @@ export function MarketGroup() {
     useEditorFormat()
 
   const realReturn = (1 + params.averageROI) / (1 + params.averageInflation) - 1
+  const geometricReturn = geometricMeanFromArithmetic(params.averageROI, params.roiVolatility)
   // Historical mode takes returns, volatility and inflation from the record, so
   // those inputs are shown but inert rather than hidden — a plan's assumptions
   // should not silently vanish when you flip a switch.
@@ -195,6 +201,11 @@ export function MarketGroup() {
           valueLabel={formatPercent(params.averageROI, 2)}
           minLabel={formatPercent(0.03, 0)}
           maxLabel={formatPercent(0.12, 0)}
+          helpText={tControls('fields.averageROI.cagrHint', {
+            cagr: formatPercent(geometricReturn, 2),
+            volatility: formatPercent(params.roiVolatility, 1),
+          })}
+          helpPlacement="inline"
         />
         <WizardSliderField
           id="editor-roiVolatility"

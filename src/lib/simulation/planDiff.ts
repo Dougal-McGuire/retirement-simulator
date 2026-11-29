@@ -657,7 +657,7 @@ const strategyRowReaders: Record<string, ReadonlySet<SimulationParams['withdrawa
   dsWithdrawalRate: new Set(['vanguardDynamic', 'guytonKlinger', 'percentOfPortfolio']),
   dsCeilingRate: new Set(['vanguardDynamic']),
   dsFloorRate: new Set(['vanguardDynamic']),
-  spendingFloorReal: new Set(['percentOfPortfolio']),
+  spendingFloorReal: new Set(['percentOfPortfolio', 'lifecycleDynamic']),
 }
 
 /** Rows that mean nothing unless at least one compared plan draws a pension. */

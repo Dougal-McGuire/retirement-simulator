@@ -451,6 +451,9 @@ describe('best value per comparison column', () => {
     guaranteedFloor: null,
     volatilityRatio: 1.5,
     referenceAge: 80,
+    typicalRangeP10: 3200,
+    typicalMedianMonthly: 4100,
+    typicalRangeP90: 5100,
     ...overrides,
   })
 

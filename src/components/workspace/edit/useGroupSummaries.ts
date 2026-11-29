@@ -32,7 +32,9 @@ export function useGroupSummaries(): Record<ColumnGroup, string> {
     const switchedOff = flows.filter((flow) => !isCashFlowEnabled(flow)).length
     const combined = calculateCombinedExpenses(params.customExpenses ?? [])
     const monthly = t('flows', { amount: money.full(combined.combinedMonthly) })
-    const usesRate = params.withdrawalStrategy !== 'fixedReal'
+    const usesRate =
+      params.withdrawalStrategy !== 'fixedReal' &&
+      params.withdrawalStrategy !== 'lifecycleDynamic'
     return {
       person: t('person', {
         current: params.currentAge,

@@ -484,6 +484,39 @@
   font-size: inherit;
   color: var(--ui-text);
 }
+.ws-methodology-body {
+  display: grid;
+  gap: var(--ui-space-4);
+  font-size: var(--ui-font-body);
+  color: var(--ui-text);
+}
+.ws-methodology-body section {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+.ws-methodology-body h3 {
+  margin: 0;
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+}
+.ws-methodology-body p {
+  margin: 0;
+  color: var(--ui-muted);
+  line-height: 1.55;
+}
+.ws-methodology-sources {
+  display: grid;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+}
+.ws-methodology-sources a {
+  color: var(--ui-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .workspace-plan-menu-separator {
   height: 1px;
   margin: var(--ui-space-1) var(--ui-space-2);

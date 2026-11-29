@@ -20,6 +20,12 @@ import { besteuerungsanteil } from '@/lib/simulation/germanTax'
  *   year, on top of the other income. The rule alone cannot deplete it — a
  *   `spendingFloorReal` or the plan's scheduled expenses can — and spending
  *   swings with the market.
+ * - `lifecycleDynamic`: variable percentage withdrawal with pension-bridge
+ *   smoothing (Schreiber & Weber 2023, Strategy B1). Each year it computes the
+ *   level real spending sustainable over the remaining years through `endAge`
+ *   given current assets, expected real return and future pensions (without
+ *   borrowing against future pensions), spending down the portfolio towards
+ *   `endAge` while adapting to market outcomes.
  *
  * "Other income" is the year's net pensions and recurring income. The rules
  * govern the portfolio-funded part of spending only; see
@@ -30,6 +36,7 @@ export const WITHDRAWAL_STRATEGIES = [
   'vanguardDynamic',
   'guytonKlinger',
   'percentOfPortfolio',
+  'lifecycleDynamic',
 ] as const
 
 export type WithdrawalStrategy = (typeof WITHDRAWAL_STRATEGIES)[number]
@@ -344,6 +351,13 @@ export interface SimulationResults {
    * sell anything.
    */
   withdrawalTaxDrag?: number
+  /**
+   * Median terminal portfolio value after hypothetical full liquidation tax
+   * (German Abgeltungsteuer + Teilfreistellung + remaining Sparerpauschbetrag)
+   * at `endAge`, nominal and in today's purchasing power.
+   */
+  endWealthAfterTaxMedian?: number
+  endWealthAfterTaxMedianReal?: number
   /**
    * Fraction of runs (0..1) that had their first unfunded year (same 1 %
    * tolerance as `successRate`) at or before each age — "the money lasts

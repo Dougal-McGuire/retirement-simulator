@@ -17,6 +17,8 @@ export interface CompactKpis {
   firstYearWithdrawal: number
   firstYearWithdrawalMonthly: number
   medianEndWealth: number
+  /** Median terminal portfolio value after hypothetical liquidation tax; null if unavailable. */
+  medianEndWealthAfterTax: number | null
   p10EndWealth: number
   /** Bridge geometry for the bottom strip. */
   bridgeYears: number
@@ -50,6 +52,10 @@ export function buildCompactKpis(
   const withdrawal =
     flows?.[Math.max(0, retirementIndex)]?.portfolioWithdrawal ?? insight.firstYearPortfolioNeed
 
+  const afterTaxMedian = options.displayReal
+    ? (results.endWealthAfterTaxMedianReal ?? null)
+    : (results.endWealthAfterTaxMedian ?? null)
+
   return {
     successRate: results.successRate,
     lastsToMedian: depletionAgeAt(results, 0.5),
@@ -57,6 +63,7 @@ export function buildCompactKpis(
     firstYearWithdrawal: withdrawal,
     firstYearWithdrawalMonthly: withdrawal / 12,
     medianEndWealth: percentiles.p50[horizon] ?? 0,
+    medianEndWealthAfterTax: afterTaxMedian,
     p10EndWealth: percentiles.p10[horizon] ?? 0,
     bridgeYears: insight.bridgeYears,
     firstPensionAge: insight.firstPensionAge,

@@ -2,8 +2,12 @@ import { DEFAULT_PARAMS, WITHDRAWAL_STRATEGIES, type SimulationParams } from '@/
 import {
   applyWithdrawalStrategy,
   calculateGuytonKlingerAnnualSpending,
+  calculateLifecycleDynamicAnnualSpending,
   calculatePercentOfPortfolioAnnualSpending,
   calculateVanguardDynamicAnnualSpending,
+  computeAfterTaxLiquidationValue,
+  expectedLifecycleRealGrowthFactor,
+  geometricMeanFromArithmetic,
   runMonteCarloSimulation,
   GK_CAPITAL_PRESERVATION_CUT,
   GK_PROSPERITY_RAISE,
@@ -293,5 +297,215 @@ describe('the strategies in the engine', () => {
         firstNominal * Math.pow(1 - GK_CAPITAL_PRESERVATION_CUT, offset) * 0.999
       )
     })
+  })
+})
+
+describe('lifecycle dynamic withdrawal (Schreiber & Weber B1)', () => {
+  it('amortizes evenly over remaining years when there is no pension', () => {
+    const spending = calculateLifecycleDynamicAnnualSpending({
+      priorYearPortfolioValue: 1_000_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: 1.04,
+      futureRealIncome: new Array(25).fill(0),
+      nonPortfolioIncome: 0,
+    })
+    // Annuity-due PV factor for 25 years at 4% is ~16.247 -> ~61,550/yr.
+    expect(spending).toBeGreaterThan(60_000)
+    expect(spending).toBeLessThan(63_000)
+  })
+
+  it('draws more during pre-pension bridge years and steps down once pension starts', () => {
+    // 10 years without pension followed by 20 years of €24,000/yr real pension.
+    const bridgeSchedule = [...new Array(10).fill(0), ...new Array(20).fill(24_000)]
+    const bridgeSpending = calculateLifecycleDynamicAnnualSpending({
+      priorYearPortfolioValue: 1_000_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: 1.04,
+      futureRealIncome: bridgeSchedule,
+      nonPortfolioIncome: 0,
+    })
+    const noPensionSpending = calculateLifecycleDynamicAnnualSpending({
+      priorYearPortfolioValue: 1_000_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: 1.04,
+      futureRealIncome: new Array(30).fill(0),
+      nonPortfolioIncome: 0,
+    })
+    // Anticipating the future pension lets the bridge years spend more than without a pension.
+    expect(bridgeSpending).toBeGreaterThan(noPensionSpending)
+  })
+
+  it('respects the borrowing constraint when the portfolio cannot bridge to a large future pension', () => {
+    // Tiny €50k portfolio for 5 bridge years before a huge €100k/yr pension.
+    const spending = calculateLifecycleDynamicAnnualSpending({
+      priorYearPortfolioValue: 50_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: 1.04,
+      futureRealIncome: [0, 0, 0, 0, 0, 100_000, 100_000, 100_000],
+      nonPortfolioIncome: 0,
+    })
+    // Must not borrow against the future pension: capped by dividing €50k across the 5 bridge years (~€10.8k/yr).
+    expect(spending).toBeLessThan(12_000)
+    expect(spending).toBeGreaterThan(9_000)
+  })
+
+  it('reserves the discounted legacy target before amortizing', () => {
+    const G = 1.04
+    const annuity = Array.from({ length: 25 }, (_, k) => Math.pow(1 / G, k)).reduce((a, b) => a + b)
+    const spending = calculateLifecycleDynamicAnnualSpending({
+      priorYearPortfolioValue: 1_000_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: G,
+      futureRealIncome: new Array(25).fill(0),
+      legacyTargetReal: 200_000,
+    })
+    expect(spending).toBeCloseTo((1_000_000 - 200_000 / Math.pow(G, 25)) / annuity, 6)
+  })
+
+  it('sets money aside today for scheduled expenses late in the horizon', () => {
+    const common = {
+      priorYearPortfolioValue: 500_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: 1.04,
+    }
+    const without = calculateLifecycleDynamicAnnualSpending({
+      ...common,
+      futureRealIncome: new Array(20).fill(0),
+    })
+    // Care costs of €24k a year in the last five years (net flow −24k).
+    const withCare = calculateLifecycleDynamicAnnualSpending({
+      ...common,
+      futureRealIncome: [...new Array(15).fill(0), ...new Array(5).fill(-24_000)],
+    })
+    const pvCare = Array.from({ length: 5 }, (_, i) => 24_000 / Math.pow(1.04, 15 + i)).reduce(
+      (a, b) => a + b
+    )
+    const annuity = Array.from({ length: 20 }, (_, k) => Math.pow(1 / 1.04, k)).reduce(
+      (a, b) => a + b
+    )
+    expect(without - withCare).toBeCloseTo(pvCare / annuity, 6)
+  })
+
+  it('caps the draw only when this year alone would empty the portfolio', () => {
+    const G = 1.04
+    // Two years left, income arrives next year: the two-year horizon binds and
+    // the level spending is (W + i1/G) / (1 + 1/G) — well above half of W.
+    const bridge = calculateLifecycleDynamicAnnualSpending({
+      priorYearPortfolioValue: 100_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: G,
+      futureRealIncome: [0, 50_000],
+    })
+    expect(bridge).toBeCloseTo((100_000 + 50_000 / G) / (1 + 1 / G), 6)
+    // The final year keeps the terminal buffer, and a scheduled expense counts against it.
+    const finalYear = calculateLifecycleDynamicAnnualSpending({
+      priorYearPortfolioValue: 100_000,
+      inflationIndex: 1,
+      expectedRealGrowthFactor: G,
+      futureRealIncome: [-20_000],
+      scheduledExpense: 20_000,
+    })
+    expect(finalYear).toBeCloseTo(100_000 / (1 + 1 / G) - 20_000, 6)
+  })
+
+  it('refuses to guess the horizon without a lifecycle context', () => {
+    expect(() =>
+      applyWithdrawalStrategy({
+        strategy: 'lifecycleDynamic',
+        baselineAnnualSpending: 40_000,
+        priorYearPortfolioValue: 1_000_000,
+        previousAnnualSpending: 40_000,
+        inflationFactor: 1.02,
+        inflationIndex: 1,
+        params: withParams({ withdrawalStrategy: 'lifecycleDynamic' }),
+      })
+    ).toThrow(/lifecycleContext/)
+  })
+
+  it('discounts with the geometric, not the arithmetic, expected return', () => {
+    const params = withParams({
+      marketModel: 'monteCarlo',
+      glidePathEnabled: false,
+      averageROI: 0.07,
+      roiVolatility: 0.15,
+      averageInflation: 0.02,
+    })
+    expect(expectedLifecycleRealGrowthFactor(params)).toBeCloseTo(
+      (1 + geometricMeanFromArithmetic(0.07, 0.15)) / 1.02,
+      10
+    )
+  })
+
+  it('keeps the legacy target in the Monte Carlo engine', () => {
+    const plain = runMonteCarloSimulation(
+      fastParams({ withdrawalStrategy: 'lifecycleDynamic', spendingFloorReal: 0 })
+    )
+    const legacy = runMonteCarloSimulation(
+      fastParams({
+        withdrawalStrategy: 'lifecycleDynamic',
+        spendingFloorReal: 0,
+        legacyTargetReal: 100_000,
+      })
+    )
+    const last = legacy.ages.length - 1
+    expect(legacy.depletionSuccessRate).toBe(100)
+    expect(legacy.assetPercentilesReal!.p50[last]).toBeGreaterThan(100_000)
+    expect(legacy.successRate).toBeGreaterThan(60)
+    expect(legacy.assetPercentilesReal!.p50[last]).toBeGreaterThan(
+      plain.assetPercentilesReal!.p50[last]
+    )
+  })
+
+  it('runs cleanly through the Monte Carlo engine without depleting when floor is 0', () => {
+    const lifecycle = runMonteCarloSimulation(
+      fastParams({ withdrawalStrategy: 'lifecycleDynamic', spendingFloorReal: 0 })
+    )
+    const percent = runMonteCarloSimulation(
+      fastParams({ withdrawalStrategy: 'percentOfPortfolio', spendingFloorReal: 0 })
+    )
+    expect(lifecycle.depletionSuccessRate).toBe(100)
+    // Lifecycle intentionally draws down more of the portfolio by endAge than a flat 4% rule.
+    const last = lifecycle.ages.length - 1
+    expect(lifecycle.assetPercentiles.p50[last]).toBeLessThan(percent.assetPercentiles.p50[last])
+  })
+})
+
+describe('geometric return and after-tax liquidation helpers', () => {
+  it('converts arithmetic mean and volatility to exact lognormal geometric CAGR', () => {
+    // 8.0266% arithmetic @ 15% volatility -> 7.00% geometric (Finanzfluss benchmark).
+    expect(geometricMeanFromArithmetic(0.08026589, 0.15)).toBeCloseTo(0.07, 4)
+    // 7% arithmetic @ 15% volatility -> ~5.96% geometric.
+    expect(geometricMeanFromArithmetic(0.07, 0.15)).toBeCloseTo(0.0596, 3)
+    expect(geometricMeanFromArithmetic(0.05, 0)).toBe(0.05)
+  })
+
+  it('computes after-tax liquidation value using German Teilfreistellung and allowance', () => {
+    // €200k assets, €100k basis -> €100k gain, 30% exempt -> €70k taxable, €1k allowance -> €69k * 26.375%.
+    const afterTax = computeAfterTaxLiquidationValue(200_000, 100_000, 0.26375, {
+      exemption: 0.3,
+      allowance: 1_000,
+    })
+    expect(afterTax).toBeCloseTo(200_000 - 69_000 * 0.26375, 4)
+    // No tax when portfolio is at a loss or empty.
+    expect(
+      computeAfterTaxLiquidationValue(80_000, 100_000, 0.26375, {
+        exemption: 0.3,
+        allowance: 1_000,
+      })
+    ).toBe(80_000)
+    expect(
+      computeAfterTaxLiquidationValue(0, 0, 0.26375, { exemption: 0.3, allowance: 1_000 })
+    ).toBe(0)
+  })
+
+  it('reports median after-tax end wealth on simulation results', () => {
+    const results = runMonteCarloSimulation(fastParams())
+    const last = results.ages.length - 1
+    expect(results.endWealthAfterTaxMedian).toBeDefined()
+    expect(results.endWealthAfterTaxMedianReal).toBeDefined()
+    expect(results.endWealthAfterTaxMedian!).toBeLessThanOrEqual(results.assetPercentiles.p50[last])
+    expect(results.endWealthAfterTaxMedianReal!).toBeLessThanOrEqual(
+      results.assetPercentilesReal!.p50[last]
+    )
   })
 })

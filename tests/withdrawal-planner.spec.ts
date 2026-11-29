@@ -115,7 +115,7 @@ test.describe('withdrawal planner', () => {
     await expect(sale).toContainText('After €0 in capital gains tax, €1,000 is available')
   })
 
-  test('offers four strategies and reacts to the withdrawal rate', async ({ page }) => {
+  test('offers five strategies and reacts to the withdrawal rate', async ({ page }) => {
     await gotoWorkspace(page, '/en/simulation#withdrawal')
 
     const planner = page.getByTestId('withdrawal-planner')
@@ -125,17 +125,19 @@ test.describe('withdrawal planner', () => {
     const rule = page.locator('#plan-editor-withdrawal')
     await expect(rule).toBeVisible()
 
-    // All four rules, with the shipped plan on the Vanguard guardrails — in
+    // All five rules, with the shipped plan on the Vanguard guardrails — in
     // the column only, never a second picker on the canvas.
     for (const strategy of [
       'fixedReal',
       'vanguardDynamic',
       'guytonKlinger',
       'percentOfPortfolio',
+      'lifecycleDynamic',
     ]) {
       await expect(rule.getByTestId(`withdrawal-strategy-${strategy}`)).toBeVisible()
       await expect(page.getByTestId(`withdrawal-strategy-${strategy}`)).toHaveCount(1)
     }
+    await expect(planner.getByTestId('withdrawal-income-range')).toBeVisible()
     await expect(rule.getByTestId('withdrawal-strategy-vanguardDynamic')).toHaveAttribute(
       'aria-pressed',
       'true'
@@ -213,7 +215,7 @@ test.describe('withdrawal planner', () => {
       .toContain('3,000')
   })
 
-  test('compares all four strategies over the same market paths', async ({ page }) => {
+  test('compares all five strategies over the same market paths', async ({ page }) => {
     await gotoWorkspace(page, '/en/simulation#withdrawal')
 
     const planner = page.getByTestId('withdrawal-planner')
@@ -223,7 +225,7 @@ test.describe('withdrawal planner', () => {
     const strategies = planner
       .getByTestId(/^strategy-compare-(row|card)$/)
       .filter({ visible: true })
-    await expect(strategies).toHaveCount(4, { timeout: 60000 })
+    await expect(strategies).toHaveCount(5, { timeout: 60000 })
     const comparison = planner
       .getByTestId(/^strategy-compare-(table|card)$/)
       .filter({ visible: true })

@@ -35,8 +35,9 @@
  *       the blob without ever having read it. It is therefore refused (`409
  *       outdated-client`) on every request and can neither read nor write.
  *   4 — plan-specific one-off income timing, opening unrealized gains and the real lifestyle floor.
+ *   5 — `lifecycleDynamic` withdrawal strategy (Schreiber & Weber B1); older v4 tabs would normalize it back to `vanguardDynamic`.
  */
-export const PLAN_SCHEMA_VERSION = 4
+export const PLAN_SCHEMA_VERSION = 5
 
 /** Request and response header carrying a plan schema version. */
 export const PLAN_SCHEMA_HEADER = 'x-plan-schema'

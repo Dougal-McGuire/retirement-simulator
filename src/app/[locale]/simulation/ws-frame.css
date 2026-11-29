@@ -628,6 +628,17 @@
   font-weight: 600;
   color: var(--ui-text);
 }
+.ws-head-fact-sub {
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* A fact with a secondary reading lets it drop under the value on a phone
+   instead of pushing the page sideways. */
+.ws-head-facts > div:has(.ws-head-fact-sub) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
 /* Each value keeps room for its longest plausible reading ("12,34 Mio €",
    "12.345 €/Mon."), so the line breaks by the canvas's width — not by this
    run's digits, which would move everything under it from edit to edit. */

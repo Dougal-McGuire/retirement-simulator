@@ -771,8 +771,16 @@ test('UX streamlining: pristine banner, bad-case link, cashflow filter, bar comp
   await page.keyboard.press('Escape')
 
   // Clicking "bad case" opens the shortfall details disclosure.
+  await expect(page.getByTestId('lasts-p10')).toBeVisible()
+  await expect(page.getByTestId('end-after-tax')).toBeVisible()
   await page.getByTestId('bad-case-link').click()
   await expect(page.getByTestId('shortfall-details')).toHaveAttribute('open', '')
+
+  // Footer opens the Methodology & sources dialog cleanly.
+  await page.getByTestId('footer-methodology-trigger').click()
+  await expect(page.getByTestId('methodology-dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('methodology-dialog')).toHaveCount(0)
 
   // Cash flow kind filter narrows the table without losing rows.
   await openPanel(page, 'flows')

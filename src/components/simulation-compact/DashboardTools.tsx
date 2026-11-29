@@ -5,6 +5,7 @@ import { AuthMenu } from '@/components/auth/AuthMenu'
 import { LocaleSwitcher } from '@/components/navigation/LocaleSwitcher'
 import { AppearanceSwitch } from '@/components/navigation/AppearanceSwitch'
 import { GenerateReportButton } from '@/components/GenerateReportButton'
+import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
 import { selectResultsStale } from '@/components/workspace/useRunStatus'
 import { useUsableStoreResults } from '@/components/workspace/useUsableResults'
 import { formatDeployTimestamp, getAppVersionInfo } from '@/lib/version'
@@ -92,6 +93,11 @@ export function DashboardTools() {
         </div>
         {/* Colour scheme (System / Light / Dark); self-contained, see AppearanceSwitch. */}
         <AppearanceSwitch showLabel className="self-start" />
+        <MethodologyDialog
+          triggerClassName="ds-btn ds-btn--outline ds-btn--sm self-start inline-flex items-center gap-2"
+          testId="menu-methodology-trigger"
+          showIcon
+        />
         <details className="workspace-shortcuts" data-testid="keyboard-shortcuts">
           <summary>{t('shortcuts.title')}</summary>
           <dl className="workspace-shortcuts-list">
