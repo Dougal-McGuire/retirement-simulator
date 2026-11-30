@@ -47,12 +47,21 @@ type ScaleMode = 'focus' | 'full'
 /** Below this the plot is unreadable; the frame then waits for a real width. */
 const MIN_PLOT_WIDTH = 160
 const MIN_PLOT_HEIGHT = 200
+/** The rate line's own ink: apart from the spending hue, the floor and the ceiling. */
+const RATE_COLOR = 'var(--viz-5)'
+const RATE_AXIS = 'rate'
+
+/** The rate to plot at one age: the rule's own, else the realised gross draw. */
+const plottedRate = (point: SpendingCorridorPoint) =>
+  point.ruleWithdrawalRate ?? point.withdrawalRateMean
 
 /**
  * The Entnahme section's one spending chart: the P10–P90 band of simulated
  * (paid) spending, its median, and the floor and ceiling the rule itself
- * promises. Hovering an age also reads out the rule's own withdrawal rate
- * (mean portfolio-funded baseline ÷ mean portfolio the rule measured).
+ * promises. The rule's own withdrawal rate (mean portfolio-funded baseline ÷
+ * mean portfolio the rule measured) runs as a second line against a percent
+ * axis on the right; results booked before the engine recorded it plot the
+ * realised gross draw instead, under its own label.
  *
  * The plot follows its frame's width exactly, down to the 288px a 320px phone
  * leaves, so it never pushes the page sideways.
@@ -113,6 +122,22 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
     [points, safeRange.startIndex, safeRange.endIndex]
   )
   const isZoomed = safeRange.startIndex > 0 || safeRange.endIndex < points.length - 1
+  // One series for the whole chart: the rule's rate where every age has it,
+  // otherwise (an older result) the realised draw throughout — never a mix.
+  const usesRuleRate = points.every((point) => point.ruleWithdrawalRate !== null)
+  const chartData = useMemo(
+    () =>
+      points.map((point) => ({
+        ...point,
+        withdrawal_rate: usesRuleRate ? point.ruleWithdrawalRate : point.withdrawalRateMean,
+      })),
+    [points, usesRuleRate]
+  )
+  const rateDomainMax = useMemo(() => {
+    const max = visiblePoints.reduce((acc, point) => Math.max(acc, plottedRate(point) ?? 0), 0)
+    return max > 0 ? Math.min(1, niceCeil(max * 1.1)) : null
+  }, [visiblePoints])
+  const showRate = rateDomainMax !== null
 
   const domainMax = useMemo(() => {
     const max = visiblePoints.reduce(
@@ -144,8 +169,22 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
     if (hasCeiling) {
       items.push({ key: 'ceiling', label: t('legend.ceiling'), kind: 'dash', color: ceilingColor })
     }
+    if (showRate) {
+      items.push({
+        key: 'rate',
+        label: t(usesRuleRate ? 'legend.rate' : 'legend.meanRate'),
+        kind: 'line',
+        color: RATE_COLOR,
+      })
+    }
     return items
-  }, [t, hue.solid, hue.rgb, hasFloor, hasCeiling])
+  }, [t, hue.solid, hue.rgb, hasFloor, hasCeiling, showRate, usesRuleRate])
+
+  const formatRateTick = (value: number) =>
+    format.number(value, {
+      style: 'percent',
+      maximumFractionDigits: rateDomainMax !== null && rateDomainMax < 0.04 ? 1 : 0,
+    })
 
   const formatRate = (value: number | null) =>
     value == null
@@ -217,17 +256,21 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
     // The rate the rule itself used; results booked before the engine recorded
     // it fall back to the realised gross draw, under its own label.
     rows.push(
-      point.ruleWithdrawalRate !== null
+      usesRuleRate
         ? {
             key: 'rate',
             label: tSpending('legend.ruleWithdrawalRate'),
             value: formatRate(point.ruleWithdrawalRate),
+            kind: 'line',
+            color: RATE_COLOR,
             dividerAbove: true,
           }
         : {
             key: 'rate',
             label: tSpending('legend.meanWithdrawalRate'),
             value: formatRate(point.withdrawalRateMean),
+            kind: 'line',
+            color: RATE_COLOR,
             dividerAbove: true,
           }
     )
@@ -236,10 +279,11 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
   }
 
   const chartMargin = isMobile
-    ? { top: 20, right: 8, left: 0, bottom: 4 }
-    : { top: 24, right: 16, left: 4, bottom: 4 }
+    ? { top: 20, right: showRate ? 0 : 8, left: 0, bottom: 4 }
+    : { top: 24, right: showRate ? 4 : 16, left: 4, bottom: 4 }
+  const rateAxisWidth = showRate ? (isMobile ? 34 : 42) : 0
   const markerFontSize = isMobile ? 10 : 11
-  const plotRight = size.width - chartMargin.right
+  const plotRight = size.width - chartMargin.right - rateAxisWidth
   // Recharts keeps the tooltip inside the plot area, so on a phone it must not
   // be wider than the plot or it spills off the right edge.
   const plotWidth = Math.max(0, plotRight - chartMargin.left - axisWidth)
@@ -289,7 +333,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
           <ComposedChart
             width={size.width}
             height={size.height}
-            data={points}
+            data={chartData}
             margin={chartMargin}
             aria-label={t('keyboardAria')}
           >
@@ -318,6 +362,20 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
               domain={[0, domainMax ?? 'auto']}
               allowDataOverflow={domainMax != null}
             />
+            {showRate && (
+              <YAxis
+                yAxisId={RATE_AXIS}
+                orientation="right"
+                width={rateAxisWidth}
+                tick={{ ...axisTick(isMobile), fill: RATE_COLOR }}
+                tickLine={false}
+                tickMargin={6}
+                axisLine={false}
+                tickFormatter={formatRateTick}
+                domain={[0, rateDomainMax]}
+                allowDataOverflow
+              />
+            )}
             <Area
               type="monotone"
               dataKey="spending_band_lower"
@@ -380,6 +438,19 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
               activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--ui-surface)', fill: hue.solid }}
               isAnimationActive={false}
             />
+            {showRate && (
+              <Line
+                yAxisId={RATE_AXIS}
+                type="monotone"
+                dataKey="withdrawal_rate"
+                stroke={RATE_COLOR}
+                strokeWidth={1.5}
+                dot={false}
+                activeDot={{ r: 3, strokeWidth: 2, stroke: 'var(--ui-surface)', fill: RATE_COLOR }}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            )}
             {hasCeiling && (
               <Line
                 type="monotone"
@@ -459,6 +530,11 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
                     {t('legend.ceiling')}
                   </th>
                 )}
+                {showRate && (
+                  <th scope="col" className="ds-num">
+                    {t(usesRuleRate ? 'legend.rate' : 'legend.meanRate')}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -478,6 +554,13 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
                   {hasCeiling && (
                     <td className="ds-num">
                       {point.ceiling == null ? '—' : formatCurrency(point.ceiling)}
+                    </td>
+                  )}
+                  {showRate && (
+                    <td className="ds-num">
+                      {formatRate(
+                        usesRuleRate ? point.ruleWithdrawalRate : point.withdrawalRateMean
+                      )}
                     </td>
                   )}
                 </tr>

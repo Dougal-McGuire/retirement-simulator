@@ -1156,7 +1156,7 @@
       }
     },
     "legend": {
-      "note": "Spending shows what was actually paid. The tooltip withdrawal rate is the rate the rule works with: the portfolio’s share of regular spending divided by the portfolio value, as a ratio of means. Tax on sales and scheduled items come on top.",
+      "note": "Spending shows what was actually paid. The withdrawal rate (right axis) is the rate the rule works with: the portfolio’s share of regular spending divided by the portfolio value, as a ratio of means. Tax on sales and scheduled items come on top.",
       "meanWithdrawalRate": "Mean gross draw / mean opening portfolio",
       "ruleWithdrawalRate": "Rule withdrawal rate"
     }
@@ -1479,7 +1479,9 @@
         "band": "P10–P90 of futures",
         "median": "Median",
         "floor": "Planned floor",
-        "ceiling": "Planned ceiling"
+        "ceiling": "Planned ceiling",
+        "rate": "Withdrawal rate (right, %)",
+        "meanRate": "Gross withdrawal ÷ portfolio (right, %)"
       },
       "tooltip": {
         "label": "Age {age}",
@@ -1843,16 +1845,16 @@
     },
     "head": {
       "lastsTo": "Lasts to",
-      "lastsToP10": "(9/10: {age})",
+      "lastsToP10": "In 9 of 10 runs the money lasts to {age}",
       "lastsToP10Hint": "The age at which one in ten simulated runs has run out of money – in the other nine it lasts until then.",
       "atEnd": "At the end",
-      "afterTax": "(after tax ≈ {value})",
+      "afterTax": "At the end after tax ≈ {value}",
       "afterTaxHint": "Estimated median value after full liquidation capital gains tax.",
-      "firstDraw": "Mean gross withdrawal in retirement year one · nominal",
+      "firstDraw": "Withdrawal, first retirement year · nominal",
       "firstDrawHint": "Average portfolio withdrawal in the first year of retirement, gross. Goes to the Withdrawal section.",
       "badCase": "in a bad run",
       "badCaseHint": "Open shortfall details",
-      "firstDrawReal": "Mean gross withdrawal in retirement year one · today’s €"
+      "firstDrawReal": "Withdrawal, first retirement year · today’s €"
     },
     "dock": {
       "label": "Result in view",

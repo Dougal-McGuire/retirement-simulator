@@ -1156,7 +1156,7 @@
       }
     },
     "legend": {
-      "note": "Die Ausgaben zeigen, was tatsächlich bezahlt wurde. Die Entnahmerate im Tooltip ist die Quote, mit der die Regel rechnet: der Depotanteil der laufenden Ausgaben geteilt durch den Depotwert, als Verhältnis von Mittelwerten. Steuern auf Verkäufe und geplante Sonderposten kommen hinzu.",
+      "note": "Die Ausgaben zeigen, was tatsächlich bezahlt wurde. Die Entnahmerate (rechte Achse) ist die Quote, mit der die Regel rechnet: der Depotanteil der laufenden Ausgaben geteilt durch den Depotwert, als Verhältnis von Mittelwerten. Steuern auf Verkäufe und geplante Sonderposten kommen hinzu.",
       "meanWithdrawalRate": "Ø Bruttoentnahme / Ø Anfangsdepot",
       "ruleWithdrawalRate": "Entnahmerate der Regel"
     }
@@ -1479,7 +1479,9 @@
         "band": "P10–P90 der Zukünfte",
         "median": "Median",
         "floor": "Geplante Untergrenze",
-        "ceiling": "Geplante Obergrenze"
+        "ceiling": "Geplante Obergrenze",
+        "rate": "Entnahmerate (rechts, %)",
+        "meanRate": "Bruttoentnahme ÷ Depot (rechts, %)"
       },
       "tooltip": {
         "label": "Alter {age}",
@@ -1843,16 +1845,16 @@
     },
     "head": {
       "lastsTo": "Reicht bis",
-      "lastsToP10": "(9/10: {age})",
+      "lastsToP10": "In 9 von 10 Verläufen reicht das Geld bis {age}",
       "lastsToP10Hint": "Das Alter, in dem das Geld in einem von zehn simulierten Verläufen aufgebraucht ist – in den anderen neun reicht es bis dahin.",
       "atEnd": "Am Ende",
-      "afterTax": "(nach Steuer ≈ {value})",
+      "afterTax": "Am Ende nach Steuer ≈ {value}",
       "afterTaxHint": "Geschätzter Medianwert nach vollständiger Abgeltungsteuer bei Verkauf.",
-      "firstDraw": "Ø Bruttoentnahme im ersten Ruhestandsjahr · nominal",
+      "firstDraw": "Entnahme 1. Ruhestandsjahr · nominal",
       "firstDrawHint": "Durchschnittliche Depotentnahme im ersten Ruhestandsjahr, brutto. Führt zum Abschnitt Entnahme.",
       "badCase": "schlechter Verlauf",
       "badCaseHint": "Ausgabenlücken im Detail öffnen",
-      "firstDrawReal": "Ø Bruttoentnahme im ersten Ruhestandsjahr · heutige €"
+      "firstDrawReal": "Entnahme 1. Ruhestandsjahr · heutige €"
     },
     "dock": {
       "label": "Ergebnis im Blick",
