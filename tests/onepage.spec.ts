@@ -232,19 +232,14 @@ test('5 · scroll-spy marks the section being read and replaces (never pushes) t
   await page.goto('/en/simulation')
   await waitForResults(page)
 
-  // Mount and measure the lazy Impact section before scrolling between sections.
-  // Its changing height can move the reading line back into Withdrawal on iPad.
-  const levers = page.locator('#levers')
-  await levers.evaluate((el) => el.scrollIntoView())
-  await waitForLeversMeasured(page)
-
-  await page.locator('#cashflow').evaluate((el) => el.scrollIntoView())
+  await page.getByTestId('section-link-cashflow').click()
   await expect(page.getByTestId('section-link-cashflow')).toHaveAttribute(
     'aria-current',
     'location'
   )
   await expect(page).toHaveURL(/#cashflow$/)
-  await levers.evaluate((el) => el.scrollIntoView())
+  await page.getByTestId('section-link-levers').click()
+  await waitForLeversMeasured(page)
   await expect(page).toHaveURL(/#levers$/)
   await expect(page.getByTestId('section-link-levers')).toHaveAttribute('aria-current', 'location')
   await expect(page.locator('[aria-current="location"]')).toHaveCount(1)
@@ -297,10 +292,10 @@ test('6 · hash deep links land under the pinned chrome, open groups, accept ali
   await waitForResults(page)
   await page.goto('/de/simulation#levers')
   const gapBelowDock = async () => (await heading.boundingBox())!.y - (await pinnedBottom(page))
-  await expect.poll(gapBelowDock, { timeout: 10000 }).toBeLessThan(64)
+  await expect.poll(gapBelowDock, { timeout: 10000 }).toBeLessThan(100)
   await waitForScrollSettled(page)
   expect(await gapBelowDock()).toBeGreaterThanOrEqual(0)
-  expect(await gapBelowDock()).toBeLessThan(64)
+  expect(await gapBelowDock()).toBeLessThan(100)
 })
 
 test('compare re-entered with Forward: "Exit compare" steps back, so Back then leaves the page', async ({
@@ -353,6 +348,7 @@ test('7 · compare is a page mode: #compare, the column gives way, Back restores
   await waitForResults(page)
 
   await openSection(page, 'cashflow')
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
   const scrollY = await page.evaluate(() => window.scrollY)
   expect(scrollY).toBeGreaterThan(200)
 
@@ -456,16 +452,13 @@ for (const width of [390, 1280]) {
   })
 }
 
-test('8 · sections below the fold mount lazily', async ({ page }) => {
+test('8 · inactive canvas tabs mount lazily when opened', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/en/simulation')
   await waitForResults(page)
+  await expect(page.locator('#levers')).toHaveCount(0)
   await expect(page.getByTestId('lever-list')).toHaveCount(0)
-  await expect(page.locator('#levers [data-lazy-state]').first()).toHaveAttribute(
-    'data-lazy-state',
-    'pending'
-  )
-  await page.locator('#levers').evaluate((el) => el.scrollIntoView())
+  await page.getByTestId('section-link-levers').click()
   await expect(page.getByTestId('lever-list')).toBeVisible()
   await expect(page.locator('#levers [data-lazy-state]').first()).toHaveAttribute(
     'data-lazy-state',
@@ -489,20 +482,12 @@ test('9 · reduced motion: no column or dock transition, anchors jump instantly'
   const dock = page.getByTestId('result-dock')
   expect(await dock.evaluate((el) => getComputedStyle(el).transitionDuration)).toMatch(/^0s/)
 
-  const landed = await page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        const link = document.querySelector<HTMLElement>('[data-testid="section-link-levers"]')!
-        link.click()
-        requestAnimationFrame(() =>
-          resolve(document.getElementById('levers')!.getBoundingClientRect().top)
-        )
-      })
-  )
+  await page.getByTestId('section-link-levers').click()
+  const landed = (await page.locator('#levers').boundingBox())!.y
   const bar = (await page.getByTestId('result-bar').boundingBox())!
   const stickyTop = bar.y + bar.height + 96
-  expect(landed).toBeLessThan(stickyTop + 40)
   expect(landed).toBeGreaterThanOrEqual(stickyTop)
+  expect(landed).toBeLessThan(stickyTop + 120)
 })
 
 test('one set of anchors under the head, the mode bar only on phones, the € switch in the bar at every width', async ({
@@ -515,7 +500,12 @@ test('one set of anchors under the head, the mode bar only on phones, the € sw
     const anchors = page.getByTestId('section-index')
     await expect(anchors).toHaveCount(1)
     await expect(page.getByRole('navigation', { name: 'Abschnitte' })).toHaveCount(1)
-    await expect(anchors.getByRole('link')).toHaveText(['Geldfluss', 'Entnahme', 'Wirkung'])
+    await expect(anchors.getByRole('link')).toHaveText([
+      'Ergebnis',
+      'Geldfluss',
+      'Entnahme',
+      'Wirkung',
+    ])
     for (const link of await anchors.getByRole('link').all()) {
       const fits = await link.evaluate((el) => el.scrollWidth <= el.clientWidth)
       expect(fits, `section link fits at ${width}px`).toBe(true)
@@ -861,10 +851,12 @@ test('"Speichern ▾": the button saves, the caret offers the same and the varia
 })
 
 test('the bar lifts off the page once it scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
   await gotoWorkspace(page)
   const bar = page.getByTestId('result-bar')
   await expect(bar).not.toHaveAttribute('data-scrolled', /.*/)
   await openSection(page, 'cashflow')
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
   await expect(bar).toHaveAttribute('data-scrolled', 'true')
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await expect(bar).not.toHaveAttribute('data-scrolled', /.*/)

@@ -7,15 +7,10 @@ import { useActiveSection, useColumnOpen } from './useWorkspaceUiStore'
 import { useWorkspace } from './WorkspaceProvider'
 import { WORKSPACE_SECTIONS, type WorkspaceSectionId } from './workspaceNav'
 
-/** The sections below the head; the head itself needs no link to itself. */
-const ANCHORS = WORKSPACE_SECTIONS.filter((id) => id !== 'result')
-
 /**
- * The three anchors under the head: Geldfluss · Entnahme · Wirkung. They
- * replace the rail — the page is short enough to need no pinned index, and
- * the dock's mini chart leads back to the head. Plain links: a click scrolls
- * the section under the pinned chrome and focuses its heading, while
- * middle-click and "open in new tab" still follow the `href`.
+ * Top canvas tab bar: Übersicht · Geldfluss · Entnahme · Wirkung. Always
+ * visible at the top of the canvas so switching views never requires endless
+ * scrolling, while middle-click and "open in new tab" still follow `href`.
  */
 export const SectionAnchors = memo(function SectionAnchors() {
   const t = useTranslations('workspace')
@@ -38,7 +33,7 @@ export const SectionAnchors = memo(function SectionAnchors() {
       data-testid="section-index"
     >
       <ol>
-        {ANCHORS.map((id) => (
+        {WORKSPACE_SECTIONS.map((id) => (
           <li key={id}>
             <a
               href={`#${id}`}

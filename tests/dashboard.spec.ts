@@ -64,10 +64,14 @@ test.describe('one-page workspace', () => {
     }
   })
 
-  test('the anchors scroll and mark the current section', async ({ page }) => {
+  test('the anchors switch views and mark the current section', async ({ page }) => {
     await gotoWorkspace(page)
-    // At the top no anchor is current: the head is the page.
-    await expect(page.locator('[aria-current="location"]')).toHaveCount(0)
+    // At the top the overview tab is current.
+    await expect(page.getByTestId('section-link-result')).toHaveAttribute(
+      'aria-current',
+      'location'
+    )
+    await expect(page.locator('[aria-current="location"]')).toHaveCount(1)
 
     for (const id of SECTIONS.slice(1)) {
       const link = page.getByTestId(`section-link-${id}`)
@@ -77,18 +81,19 @@ test.describe('one-page workspace', () => {
       await expect(link).toHaveAttribute('aria-current', 'location')
       await expect(page).toHaveURL(new RegExp(`#${id}(:\\w+)?$`))
       await waitForScrollSettled(page)
-      // Still current once the smooth scroll has landed and scroll-spy resumed.
       await expect(heading).toBeInViewport()
-      await expect(link).toHaveAttribute('aria-current', 'location')
-      await expect(page).toHaveURL(new RegExp(`#${id}(:\\w+)?$`))
       await expect(page.locator('[aria-current="location"]')).toHaveCount(1)
     }
 
-    // Back up: the dock's mini chart leads to the head.
+    // Back to overview: the dock's mini chart leads to the head.
     await page.getByTestId('dock-chart').click()
     await waitForScrollSettled(page)
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
-    await expect(page.locator('[aria-current="location"]')).toHaveCount(0)
+    await expect(page.getByTestId('section-link-result')).toHaveAttribute(
+      'aria-current',
+      'location'
+    )
+    await expect(page.locator('[aria-current="location"]')).toHaveCount(1)
   })
 
   test('scrubbing the age slider recomputes live into the working copy', async ({ page }) => {
@@ -349,7 +354,7 @@ test.describe('one-page workspace', () => {
     await expect(counts.filter({ hasText: 'of 5,000 Monte Carlo paths' })).toHaveCount(2, {
       timeout: 60000,
     })
-    await expect(counts.first()).toContainText('95% sampling interval')
+    await expect(counts.first()).toContainText('95% CI')
     // A comparison never writes its run budget back to either plan.
     await page.getByTestId('compare-exit').click()
     await expect(page.getByTestId('compare-view')).toHaveCount(0)

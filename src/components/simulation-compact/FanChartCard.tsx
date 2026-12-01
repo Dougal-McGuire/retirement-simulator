@@ -387,7 +387,12 @@ export function FanChartCard({
           )}
         </svg>
         {geometry.gridLines.map((grid) => (
-          <span key={grid.value} className="ws-chart-ylabel" style={{ top: grid.topPct }}>
+          <span
+            key={grid.value}
+            className="ws-chart-ylabel"
+            data-top={grid.y < 26 ? 'true' : undefined}
+            style={{ top: grid.topPct }}
+          >
             {money.axis(grid.value)}
           </span>
         ))}

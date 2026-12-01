@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, type ReactNode } from 'react'
+import { memo, useEffect, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { planDisplayName } from '@/lib/plans/planName'
 import {
@@ -19,9 +19,10 @@ import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
 import { EditPanel } from '@/components/workspace/edit/EditPanel'
 import { ResultBar } from '@/components/workspace/ResultBar'
 import { ResultDock } from '@/components/workspace/ResultDock'
-import { ModeBar } from '@/components/workspace/SectionIndex'
+import { ModeBar, SectionAnchors } from '@/components/workspace/SectionIndex'
 import { useRunStatus } from '@/components/workspace/useRunStatus'
-import { useColumnOpen } from '@/components/workspace/useWorkspaceUiStore'
+import { useActiveSection, useColumnOpen } from '@/components/workspace/useWorkspaceUiStore'
+import type { WorkspaceSectionId } from '@/components/workspace/workspaceNav'
 import {
   WorkspaceProvider,
   useWorkspace,
@@ -52,6 +53,48 @@ const SECTIONS = [
   { id: 'withdrawal', Section: WithdrawalSection },
   { id: 'levers', Section: LeversSection },
 ] as const
+
+/**
+ * The four canvas views, switched from the top tab bar. Only the active view
+ * is shown; inactive tabs mount on first visit and stay mounted (hidden) so
+ * charts, comparisons and age tables keep their state when switching back.
+ */
+const WorkspaceSections = memo(function WorkspaceSections({ hidden }: { hidden: boolean }) {
+  const t = useTranslations('workspace')
+  const activeSection = useActiveSection()
+  const [visited, setVisited] = useState<readonly WorkspaceSectionId[]>(['result'])
+  if (!visited.includes(activeSection)) {
+    setVisited([...visited, activeSection])
+  }
+  return (
+    <div className="ws-sections" data-section={activeSection} hidden={hidden}>
+      <SectionAnchors />
+      {/* The sections read a deferred copy of the results: when a run lands,
+          the head's figures and the dock (which read the store) commit first
+          and the charts follow in an interruptible render. Each section fails
+          on its own: the rest keeps working. */}
+      <DeferredResultsScope>
+        {SECTIONS.map(({ id, Section }) => {
+          if (!visited.includes(id)) return null
+          return (
+            <div key={id} className="ws-section-pane" hidden={activeSection !== id}>
+              <SectionBoundary
+                name={`section-${id}`}
+                section={{ id, title: t(`sections.${id}.title`) }}
+              >
+                <Section />
+              </SectionBoundary>
+            </div>
+          )
+        })}
+      </DeferredResultsScope>
+      <footer className="ws-footer">
+        <span>{t('footer')}</span>{' '}
+        <MethodologyDialog triggerClassName="ws-link-button" testId="footer-methodology-trigger" />
+      </footer>
+    </div>
+  )
+})
 
 function WorkspaceError() {
   const tc = useTranslations('simulationCompact')
@@ -202,30 +245,7 @@ function WorkspacePage() {
         <h1 className="sr-only">{t('pageTitle', { plan })}</h1>
         <StorageNotice className="ws-storage-notice" />
         {error && <WorkspaceError />}
-        <div className="ws-sections" hidden={mode === 'compare'}>
-          {/* The sections read a deferred copy of the results: when a run
-              lands, the head's figures and the dock (which read the store)
-              commit first and the charts follow in an interruptible render.
-              Each section fails on its own: the rest keeps working. */}
-          <DeferredResultsScope>
-            {SECTIONS.map(({ id, Section }) => (
-              <SectionBoundary
-                key={id}
-                name={`section-${id}`}
-                section={{ id, title: t(`sections.${id}.title`) }}
-              >
-                <Section />
-              </SectionBoundary>
-            ))}
-          </DeferredResultsScope>
-          <footer className="ws-footer">
-            <span>{t('footer')}</span>{' '}
-            <MethodologyDialog
-              triggerClassName="ws-link-button"
-              testId="footer-methodology-trigger"
-            />
-          </footer>
-        </div>
+        <WorkspaceSections hidden={mode === 'compare'} />
         {mode === 'compare' && (
           <SectionBoundary name="compare">
             <CompareView

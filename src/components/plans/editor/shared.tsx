@@ -99,14 +99,14 @@ export function PanelGroupBody({
   className?: string
 }) {
   return (
-    <section id={id} data-testid={id} className={cn('flex flex-col gap-6', className)}>
+    <section id={id} data-testid={id} className={cn('flex flex-col gap-4', className)}>
       {stats && stats.length > 0 && <StatStrip items={stats} stale={statsStale} />}
       {statsStale && statsStaleNote && (
         <p data-testid={`${id}-stats-stale`} className="ws-callout" data-tone="warn">
           {statsStaleNote}
         </p>
       )}
-      <div id={`${id}-body`} className="flex flex-col gap-6">
+      <div id={`${id}-body`} className="flex flex-col gap-4">
         {children}
       </div>
     </section>

@@ -13,17 +13,10 @@ import {
 } from 'react'
 import type { AssumptionPanel, ColumnGroup } from '@/components/plans/planSections'
 import { DRAWER_OPEN_MIN_WIDTH, usePanelMode, type PanelMode } from './usePanelMode'
-import { useScrollSpy } from './useScrollSpy'
 import { useStickyOffset } from './useStickyOffset'
 import { useWorkspaceHash, type WorkspaceHashApi } from './useWorkspaceHash'
 import { beginProgrammaticScroll, useWorkspaceUiStore } from './useWorkspaceUiStore'
-import {
-  WORKSPACE_SECTIONS,
-  formatWorkspaceHash,
-  parseWorkspaceHash,
-  scrollToElement,
-  type WorkspaceSectionId,
-} from './workspaceNav'
+import { formatWorkspaceHash, parseWorkspaceHash, type WorkspaceSectionId } from './workspaceNav'
 
 export type { AssumptionPanel, ColumnGroup } from '@/components/plans/planSections'
 export type { PanelMode } from './usePanelMode'
@@ -154,12 +147,6 @@ export function replaceHash(hash: string) {
   window.history.replaceState(null, '', url)
 }
 
-/** `smooth` unless the reader asked for reduced motion (then always instant). */
-function scrollBehavior(requested: ScrollBehavior | undefined): ScrollBehavior {
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  return reduce ? 'auto' : (requested ?? 'smooth')
-}
-
 /**
  * Whether stepping Back from the current entry stays on this page and leaves
  * `#compare`, from the Navigation API (`null` where it is missing). False on a
@@ -279,19 +266,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       if (panelModeRef.current === 'sheet' && !opts.keepColumn) {
         useWorkspaceUiStore.getState().setColumnOpen(false)
       }
-      const section = document.getElementById(id)
-      if (!section) return
       beginProgrammaticScroll()
       useWorkspaceUiStore.getState().setActiveSection(id)
       writeHash(sectionHash(id))
-      // The head is the top of the page: go all the way up.
-      if (id === WORKSPACE_SECTIONS[0]) {
-        window.scrollTo({ top: 0, behavior: scrollBehavior(opts.behavior) })
-      } else {
-        scrollToElement(section, { behavior: opts.behavior })
-      }
+      window.scrollTo({ top: 0, behavior: 'instant' })
       if (opts.focus) {
-        document.getElementById(`${id}-title`)?.focus({ preventScroll: true })
+        whenPresent(
+          () => document.getElementById(`${id}-title`),
+          (heading) => heading.focus({ preventScroll: true }),
+          1500
+        )
       }
     },
     [writeHash, sectionHash]
@@ -463,11 +447,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // ---- Page-level wiring --------------------------------------------------
 
   useStickyOffset(pageRef)
-
-  useScrollSpy(
-    mode === 'plan',
-    useCallback((id: WorkspaceSectionId) => writeHash(sectionHash(id)), [writeHash, sectionHash])
-  )
 
   const hashApi = useMemo<WorkspaceHashApi>(
     () => ({

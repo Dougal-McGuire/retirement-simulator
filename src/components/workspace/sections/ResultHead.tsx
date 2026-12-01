@@ -18,7 +18,6 @@ import {
   useResultFigures,
   useRunStatus,
 } from '../ResultFigures'
-import { SectionAnchors } from '../SectionIndex'
 import { Skeleton } from '../Skeleton'
 import { useSavedPlanResults } from '../useSavedPlanResults'
 import { useUsableResults } from '../useUsableResults'
@@ -259,7 +258,6 @@ export const ResultHead = memo(function ResultHead() {
       </div>
       <ShortfallDetails />
       <ChangeRow />
-      <SectionAnchors />
     </section>
   )
 })

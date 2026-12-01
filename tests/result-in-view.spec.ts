@@ -405,10 +405,12 @@ test.describe('every hash resolves', () => {
       }
       const columnShown = async () => {
         await expect(page.getByTestId('edit-panel')).toBeVisible()
-        if (phone) await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'true')
+        if (phone)
+          await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'true')
       }
       const canvasShown = async () => {
-        if (phone) await expect(page.getByTestId('mode-view')).toHaveAttribute('aria-pressed', 'true')
+        if (phone)
+          await expect(page.getByTestId('mode-view')).toHaveAttribute('aria-pressed', 'true')
       }
 
       // #result (and its alias): the head, at the top.
@@ -524,11 +526,12 @@ test('no sideways scroll at eight widths, clean and dirty, on the canvas and in 
   // Everything mounted: walk the canvas once and open every group.
   for (const id of ['cashflow', 'withdrawal', 'levers'] as const) await openSection(page, id)
   for (const group of ['savings', 'rule', 'market'] as const) await openPanel(page, group)
-  await scrollToTop(page)
+  await openSection(page, 'result')
 
   const sweep = async (state: string) => {
     for (const width of [320, 390, 800, 1024, 1180, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 })
+      await openSection(page, 'result')
       await scrollToTop(page)
       await expectNoHorizontalOverflow(page)
       // The bar never scrolls sideways either.
@@ -536,8 +539,8 @@ test('no sideways scroll at eight widths, clean and dirty, on the canvas and in 
         .getByTestId('result-bar')
         .evaluate((element) => element.scrollWidth - element.clientWidth)
       expect(bar, `bar fits at ${width}px (${state})`).toBeLessThanOrEqual(0)
-      // Down the canvas (the dock pinned), then in the column.
-      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+      // On Geldfluss (the dock pinned), then in the column.
+      await openSection(page, 'cashflow')
       await expectNoHorizontalOverflow(page)
       const dock = await page
         .getByTestId('result-dock')
@@ -589,7 +592,10 @@ test.describe('accessibility of the head, the dock and the column', () => {
       const result = (await axe.run(context, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
       })) as {
-        violations: Array<{ id: string; nodes: Array<{ target: unknown; failureSummary?: string }> }>
+        violations: Array<{
+          id: string
+          nodes: Array<{ target: unknown; failureSummary?: string }>
+        }>
       }
       return result.violations.map((violation) => ({
         id: violation.id,
@@ -623,7 +629,7 @@ test.describe('accessibility of the head, the dock and the column', () => {
         expect(await axeViolations(page, '[data-testid="edit-panel"]'), 'column').toEqual([])
 
         // The head, at the top of the canvas.
-        await showCanvas(page)
+        await openSection(page, 'result')
         await scrollToTop(page)
         await expect(page.getByTestId('fan-ghost')).toHaveCount(1)
         await page.waitForTimeout(400)

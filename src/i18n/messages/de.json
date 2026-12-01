@@ -543,8 +543,8 @@
       "realShort": "Heute"
     },
     "precision": {
-      "monteCarlo": "{successes} von {runs} Monte-Carlo-Verläufen erreichten das Ziel",
-      "interval": "95-%-Stichprobenintervall {lower}–{upper}",
+      "monteCarlo": "{successes} von {runs} Monte-Carlo-Pfaden",
+      "interval": "95-%-Intervall {lower}–{upper}",
       "intervalLabel": "Monte-Carlo-Stichprobenunsicherheit",
       "intervalDetail": "Das Wilson-Intervall zeigt, wie genau diese Stichprobe die Erfolgsquote unter deinen Annahmen schätzt. Künftige Marktrenditen und Fehler in den Annahmen bringen zusätzliche Unsicherheit mit sich.",
       "historical": "Ziel in {successes} von {runs} historischen Startjahren erreicht",
@@ -1859,16 +1859,16 @@
     },
     "head": {
       "lastsTo": "Reicht bis",
-      "lastsToP10": "In 9 von 10 Verläufen reicht das Geld bis {age}",
+      "lastsToP10": "9/10-Fall: {age}",
       "lastsToP10Hint": "Das Alter, in dem das Geld in einem von zehn simulierten Verläufen aufgebraucht ist – in den anderen neun reicht es bis dahin.",
       "atEnd": "Am Ende",
-      "afterTax": "Am Ende nach Steuer ≈ {value}",
+      "afterTax": "nach Steuer ≈ {value}",
       "afterTaxHint": "Geschätzter Medianwert nach vollständiger Abgeltungsteuer bei Verkauf.",
-      "firstDraw": "Entnahme 1. Ruhestandsjahr · nominal",
+      "firstDraw": "1. Entnahme (nominal)",
       "firstDrawHint": "Durchschnittliche Depotentnahme im ersten Ruhestandsjahr, brutto. Führt zum Abschnitt Entnahme.",
-      "badCase": "schlechter Verlauf",
+      "badCase": "Schlechter Verlauf",
       "badCaseHint": "Ausgabenlücken im Detail öffnen",
-      "firstDrawReal": "Entnahme 1. Ruhestandsjahr · heutige €"
+      "firstDrawReal": "1. Entnahme (heute €)"
     },
     "dock": {
       "label": "Ergebnis im Blick",

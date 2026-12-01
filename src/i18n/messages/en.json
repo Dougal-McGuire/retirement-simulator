@@ -543,8 +543,8 @@
       "realShort": "Today"
     },
     "precision": {
-      "monteCarlo": "{successes} of {runs} Monte Carlo paths met the goal",
-      "interval": "95% sampling interval {lower}–{upper}",
+      "monteCarlo": "{successes} of {runs} Monte Carlo paths",
+      "interval": "95% CI {lower}–{upper}",
       "intervalLabel": "Monte Carlo sampling uncertainty",
       "intervalDetail": "The Wilson interval estimates how precisely this sample measures the success rate under your assumptions. Future market returns and errors in those assumptions add separate uncertainty.",
       "historical": "Goal met in {successes} of {runs} historical starting years",
@@ -1859,16 +1859,16 @@
     },
     "head": {
       "lastsTo": "Lasts to",
-      "lastsToP10": "In 9 of 10 runs the money lasts to {age}",
+      "lastsToP10": "9/10 case: {age}",
       "lastsToP10Hint": "The age at which one in ten simulated runs has run out of money – in the other nine it lasts until then.",
       "atEnd": "At the end",
-      "afterTax": "At the end after tax ≈ {value}",
+      "afterTax": "after tax ≈ {value}",
       "afterTaxHint": "Estimated median value after full liquidation capital gains tax.",
-      "firstDraw": "Withdrawal, first retirement year · nominal",
+      "firstDraw": "1st draw (nominal)",
       "firstDrawHint": "Average portfolio withdrawal in the first year of retirement, gross. Goes to the Withdrawal section.",
-      "badCase": "in a bad run",
+      "badCase": "Bad run (P10)",
       "badCaseHint": "Open shortfall details",
-      "firstDrawReal": "Withdrawal, first retirement year · today’s €"
+      "firstDrawReal": "1st draw (today’s €)"
     },
     "dock": {
       "label": "Result in view",

@@ -427,10 +427,11 @@
   padding: 20px var(--ws-canvas-pad) var(--ui-space-12);
   scroll-margin-top: var(--ws-sticky-top);
 }
-/* Compare: the dock is pinned over the top of the canvas; make room for it. */
+/* Compare and non-overview tabs: the dock is pinned over the top of the canvas; make room for it. */
 @media (min-width: 1180px) {
-  .ws-page[data-mode='compare'] .ws-main {
-    padding-top: calc(var(--ws-dock-h) + var(--ui-space-6));
+  .ws-page[data-mode='compare'] .ws-main,
+  .ws-page:has(.ws-sections[data-section]:not([data-section='result'])) .ws-main {
+    padding-top: calc(var(--ws-dock-h) + var(--ui-space-4));
   }
 }
 
@@ -1000,16 +1001,18 @@
   max-width: none;
 }
 
-/* ---- Anchors under the head ------------------------------------------ */
+/* ---- Top canvas tab bar ---------------------------------------------- */
 
+.ws-anchors {
+  margin-bottom: 0;
+}
 .ws-anchors ol {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--ui-space-6);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--ui-border);
   border-bottom: 1px solid var(--ui-border);
 }
 .ws-anchors a {
@@ -1017,8 +1020,10 @@
   align-items: center;
   min-height: 44px;
   font-size: var(--ui-font-body);
+  font-weight: 500;
   color: var(--ui-muted);
   text-decoration: none;
+  white-space: nowrap;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   transition:
@@ -1033,11 +1038,16 @@
   color: var(--ui-text);
   border-bottom-color: var(--ui-accent);
 }
+.ws-section-pane[hidden] {
+  display: none;
+}
 
-/* ---- Sections under the head ------------------------------------------ */
+/* ---- Sections under the top tab bar ---------------------------------- */
 
-/* The head ends in the anchors' hairlines; the first section needs none. */
-.ws-head + .ws-section {
+.ws-head {
+  margin-bottom: 0;
+}
+.ws-section-pane .ws-section {
   padding-top: 0;
   border-top: 0;
 }
@@ -1109,48 +1119,9 @@
   gap: var(--ui-space-4);
   width: 100%;
   max-width: 1240px;
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0 auto;
-  padding: 0 var(--ws-canvas-pad);
-}
-.ws-dock-nav {
-  flex: none;
-  width: 100%;
-  border-top: 1px solid var(--ui-border);
-  background: var(--ui-surface);
-}
-.ws-dock-nav ol {
-  display: flex;
-  align-items: stretch;
-  gap: var(--ui-space-6);
-  max-width: 1240px;
-  height: 34px;
-  margin: 0 auto;
-  padding: 0 var(--ws-canvas-pad);
-  list-style: none;
-}
-.ws-dock-nav a {
-  display: inline-flex;
-  align-items: center;
   height: 100%;
-  font-size: var(--ui-font-small);
-  font-weight: 500;
-  color: var(--ui-muted);
-  text-decoration: none;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-  transition:
-    color var(--motion-fast) var(--motion-ease),
-    border-color var(--motion-fast) var(--motion-ease);
-}
-.ws-dock-nav a:hover {
-  color: var(--ui-text);
-}
-.ws-dock-nav a[data-current='true'] {
-  font-weight: 600;
-  color: var(--ui-text);
-  border-bottom-color: var(--ui-accent);
+  margin: 0 auto;
+  padding: 0 var(--ws-canvas-pad);
 }
 .ws-dock-inner > * {
   flex: none;
@@ -1189,8 +1160,8 @@
 .ws-dock .ws-dock-chart {
   flex: 1 1 96px;
   min-width: 72px;
-  max-width: 220px;
-  height: 46px;
+  max-width: 240px;
+  height: 60px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -1867,8 +1838,10 @@
   .ws-head-sentence {
     font-size: var(--ui-font-body);
   }
-  .ws-dock-nav {
-    display: none;
+  .ws-anchors ol {
+    gap: var(--ui-space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .ws-fan {
     padding-inline: var(--ui-space-2);

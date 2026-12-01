@@ -137,17 +137,14 @@ test('iPad landscape: the canvas beside the column, and compare as a mode of the
   await expect(page.getByTestId('success-pill')).toBeInViewport()
   await expect(page.getByTestId('fan-chart')).toBeInViewport()
 
-  // One canvas, four sections in reading order.
+  // One canvas with four switched views in reading order.
   const titles = ['Ergebnis', 'Geldfluss', 'Entnahme', 'Wirkung']
   const ids: SectionId[] = ['result', 'cashflow', 'withdrawal', 'levers']
-  let previous = -Infinity
   for (const [i, id] of ids.entries()) {
-    const heading = sectionHeading(page, id)
-    await expect(heading).toHaveText(titles[i])
-    const y = (await heading.boundingBox())!.y
-    expect(y, `${id} below the previous section`).toBeGreaterThan(previous)
-    previous = y
+    await openSection(page, id)
+    await expect(sectionHeading(page, id)).toHaveText(titles[i])
   }
+  await openSection(page, 'result')
 
   // The assumptions are a permanent column to the right of it, on the first
   // screen, with its own scroll.
@@ -635,9 +632,10 @@ test('the bar is one 48 px row from 761 px, and nothing moves when the plan turn
   await scrollToTop(page)
   await expect(runStatus).toHaveAttribute('data-state', 'updated')
   const phoneCentres = await clusterCentres(bar)
-  expect(Math.max(...phoneCentres) - Math.min(...phoneCentres), 'one bar row at 390px').toBeLessThan(
-    8
-  )
+  expect(
+    Math.max(...phoneCentres) - Math.min(...phoneCentres),
+    'one bar row at 390px'
+  ).toBeLessThan(8)
   const nameClipped = await page
     .getByTestId('plan-menu-trigger')
     .evaluate((trigger) =>

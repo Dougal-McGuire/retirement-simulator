@@ -301,15 +301,16 @@ export function sectionHeading(page: Page, id: SectionId): Locator {
  */
 export async function openSection(page: Page, id: SectionId) {
   await showCanvas(page)
-  if (id === 'result') {
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-    await waitForScrollSettled(page)
-    return
-  }
   const link = page.getByTestId(`section-link-${id}`)
-  await link.click()
-  await expect(sectionHeading(page, id)).toBeFocused()
+  if ((await link.getAttribute('aria-current')) !== 'location') {
+    await link.click()
+  } else {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  }
   await expect(link).toHaveAttribute('aria-current', 'location')
+  if (id !== 'result') {
+    await expect(sectionHeading(page, id)).toBeFocused()
+  }
   await waitForScrollSettled(page)
 }
 
