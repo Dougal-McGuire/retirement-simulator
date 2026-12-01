@@ -251,6 +251,7 @@
         "initialUnrealizedGain": {
           "label": "Heutiger Buchgewinn oder -verlust (%)",
           "help": "Übernimm den Buchgewinn oder -verlust in Prozent des Kaufpreises aus deiner Depotübersicht, bei Verlust mit Minuszeichen. Der Anschaffungswert beträgt {basis}.",
+          "basisReadout": "Anschaffungswert: {basis}",
           "range": "Bei positivem Depotwert muss die Rendite über −100 % liegen.",
           "zeroBasis": "Der gespeicherte Anschaffungswert beträgt 0 €. Eine prozentuale Rendite ist dafür nicht definiert. Eine neue Prozentangabe ersetzt diesen Wert."
         },

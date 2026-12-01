@@ -140,7 +140,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
     return max > 0 ? Math.min(1, niceCeil(max * 1.1)) : null
   }, [visiblePoints])
   const showRate = rateDomainMax !== null
-  const showFunding = points.some((point) => (point.fundedByIncome ?? 0) > 0)
+  const showFunding = visiblePoints.some((point) => (point.fundedByIncome ?? 0) > 0)
 
   const domainMax = useMemo(() => {
     const max = visiblePoints.reduce(
@@ -148,6 +148,8 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
         Math.max(
           acc,
           point.spending_p90,
+          // A mean, so it can sit above P90 when a few paths spend a lot.
+          point.fundedByIncome ?? 0,
           point.floor ?? 0,
           scaleMode === 'full' ? (point.ceiling ?? 0) : 0
         ),
@@ -244,7 +246,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
       },
     ]
 
-    if (point.fundedByIncome !== null && point.fundedByPortfolio !== null) {
+    if (showFunding && point.fundedByIncome !== null && point.fundedByPortfolio !== null) {
       rows.push(
         {
           key: 'income',

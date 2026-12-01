@@ -35,6 +35,17 @@ export function OpeningGainField({
           ? t('assets.fields.initialUnrealizedGain.zeroBasis')
           : t('assets.fields.initialUnrealizedGain.help', { basis: money.full(assets - gain) })
       }
+      meta={
+        assets > 0 ? (
+          <p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
+            {rate === null
+              ? t('assets.fields.initialUnrealizedGain.zeroBasis')
+              : t('assets.fields.initialUnrealizedGain.basisReadout', {
+                  basis: money.full(assets - gain),
+                })}
+          </p>
+        ) : undefined
+      }
       unit="%"
       decimalPercent
       min={-99.99}

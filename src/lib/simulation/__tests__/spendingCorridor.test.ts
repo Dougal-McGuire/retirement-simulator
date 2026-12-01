@@ -601,7 +601,10 @@ describe('spendingFunding', () => {
     })
   })
 
-  it('has nothing to split without a row', () => {
+  it('has nothing to split without a row, or without its one-off detail', () => {
     expect(spendingFunding(undefined)).toBeNull()
+    expect(
+      spendingFunding({ ...row, oneOffIncomeGross: undefined, oneOffIncomeTax: undefined })
+    ).toBeNull()
   })
 })

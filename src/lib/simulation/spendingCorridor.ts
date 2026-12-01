@@ -284,7 +284,9 @@ export function spendingFunding(
       >
     | undefined
 ): { fundedByIncome: number; fundedByPortfolio: number } | null {
-  if (!cashFlow) return null
+  // Without the one-off detail the income total cannot be split: an
+  // inheritance would read as income that paid the year's spending.
+  if (!cashFlow || cashFlow.oneOffIncomeGross === undefined) return null
   const paid = Math.max(0, cashFlow.expenses - cashFlow.shortfall)
   const oneOffNet = (cashFlow.oneOffIncomeGross ?? 0) - (cashFlow.oneOffIncomeTax ?? 0)
   const recurringNet = Math.max(0, cashFlow.incomeGross - cashFlow.incomeTax - oneOffNet)
@@ -495,7 +497,8 @@ export function buildSpendingCorridor(
   const retirementAge = Math.max(params.currentAge, params.retirementAge)
   const points: SpendingCorridorPoint[] = []
 
-  const meanFlows = (real && results.cashFlowMeansReal) || results.cashFlowMeans
+  // The split must be in the same unit as the band: no real rows, no split.
+  const meanFlows = real ? results.cashFlowMeansReal : results.cashFlowMeans
 
   results.ages.forEach((age, index) => {
     if (age < retirementAge) return

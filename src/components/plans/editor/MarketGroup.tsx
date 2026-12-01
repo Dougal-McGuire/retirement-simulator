@@ -201,10 +201,15 @@ export function MarketGroup() {
           valueLabel={formatPercent(params.averageROI, 2)}
           minLabel={formatPercent(0.03, 0)}
           maxLabel={formatPercent(0.12, 0)}
-          helpText={tControls('fields.averageROI.cagrHint', {
-            cagr: formatPercent(geometricReturn, 2),
-            volatility: formatPercent(params.roiVolatility, 1),
-          })}
+          helpText={tControls('fields.averageROI.tooltip')}
+          meta={
+            <p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
+              {tControls('fields.averageROI.cagrHint', {
+                cagr: formatPercent(geometricReturn, 2),
+                volatility: formatPercent(params.roiVolatility, 1),
+              })}
+            </p>
+          }
         />
         <WizardSliderField
           id="editor-roiVolatility"
@@ -224,11 +229,16 @@ export function MarketGroup() {
           valueLabel={formatPercent(params.roiVolatility, 1)}
           minLabel={formatPercent(0.02, 0)}
           maxLabel={formatPercent(0.25, 0)}
-          helpText={tControls('fields.roiVolatility.range', {
-            range: '68%',
-            lower: formatPercent(params.averageROI - params.roiVolatility),
-            upper: formatPercent(params.averageROI + params.roiVolatility),
-          })}
+          helpText={tControls('fields.roiVolatility.tooltip')}
+          meta={
+            <p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
+              {tControls('fields.roiVolatility.range', {
+                range: '68%',
+                lower: formatPercent(params.averageROI - params.roiVolatility),
+                upper: formatPercent(params.averageROI + params.roiVolatility),
+              })}
+            </p>
+          }
         />
       </div>
 
@@ -371,12 +381,15 @@ export function MarketGroup() {
           label={tControls('fields.simulationRuns.label')}
           value={params.simulationRuns}
           onChange={(value) => updateParams({ simulationRuns: value })}
-          helpText={
-            usesHistory
-              ? tControls('fields.marketModel.runsIgnored', {
+          helpText={tControls('fields.simulationRuns.tooltip')}
+          meta={
+            usesHistory ? (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {tControls('fields.marketModel.runsIgnored', {
                   count: formatInteger(HISTORICAL_PATH_COUNT),
-                })
-              : tControls('fields.simulationRuns.tooltip')
+                })}
+              </p>
+            ) : undefined
           }
           className="w-full"
           groupThousands

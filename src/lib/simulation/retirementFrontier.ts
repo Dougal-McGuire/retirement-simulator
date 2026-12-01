@@ -138,6 +138,15 @@ export function compareRetirementAges(
     // The tax arrays are ledger detail; cleared too so nothing books a tax on
     // income that no longer arrives.
     const { flows } = schedule
+    // The lifecycle rule plans with income net of scheduled expenses; take the
+    // income part out of that too, so no rule expects money that never comes.
+    const inflation = 1 + Math.max(-0.5, params.averageInflation)
+    schedule.expectedRealIncomeByYear = schedule.expectedRealIncomeByYear.map(
+      (net, offset) =>
+        net -
+        (flows.incomeLinked[offset] ?? 0) -
+        (flows.incomeFixed[offset] ?? 0) / Math.pow(inflation, offset)
+    )
     for (const series of [
       flows.incomeLinked,
       flows.incomeFixed,

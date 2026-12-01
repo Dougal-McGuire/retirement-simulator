@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { InfoTip } from '@/components/ui/info-tip'
@@ -34,6 +34,8 @@ interface LabeledNumberInputProps {
    * words for assistive technology.
    */
   helpText?: string
+  /** Optional live computed readout or contextual state note rendered below the input. */
+  meta?: ReactNode
   tooltip?: string
   /** Accessible label for the tooltip trigger (defaults to the field label). */
   tooltipAriaLabel?: string
@@ -113,6 +115,7 @@ export function LabeledNumberInput({
   max,
   className,
   helpText,
+  meta,
   tooltip,
   tooltipAriaLabel,
   unit,
@@ -381,6 +384,8 @@ export function LabeledNumberInput({
           </span>
         </div>
       )}
+
+      {meta}
 
       {/* The help text, read out with the field; shown in the ⓘ above. */}
       {helpText && (

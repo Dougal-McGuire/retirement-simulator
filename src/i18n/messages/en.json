@@ -251,6 +251,7 @@
         "initialUnrealizedGain": {
           "label": "Unrealised gain or loss today (%)",
           "help": "Enter the unrealised return on purchase cost from your portfolio overview. Use a minus sign for a loss. The opening cost basis is {basis}.",
+          "basisReadout": "Opening cost basis: {basis}",
           "range": "With a positive portfolio value, the return must be greater than −100%.",
           "zeroBasis": "The saved cost basis is zero, so the percentage return is undefined. Enter a percentage to replace this cost basis."
         },

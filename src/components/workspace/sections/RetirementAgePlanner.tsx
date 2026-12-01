@@ -31,8 +31,22 @@ const monthlyAmount = (flow: CashFlow) =>
   flow.frequency === 'annual' ? flow.amount / 12 : flow.frequency === 'once' ? 0 : flow.amount
 
 /** The plan's income the comparison counts, summarised for the line above the form. */
-function planIncome(params: SimulationParams) {
-  const flows = enabledCashFlows(params.cashFlows).filter((flow) => flow.kind !== 'expense')
+function planIncome(params: SimulationParams, horizonEnd: number) {
+  // Match the engine's exact horizon [currentAge, horizonEnd]: recurring income
+  // during working years adds to portfolio contributions and is also active for
+  // earlier candidate retirement ages; flows outside the horizon never book.
+  const flows = enabledCashFlows(params.cashFlows).filter((flow) => {
+    if (flow.kind === 'expense' || flow.amount <= 0) return false
+    if (flow.frequency === 'once') {
+      const age = flow.startAge ?? params.currentAge
+      return age >= params.currentAge && age <= horizonEnd
+    }
+    const start = isPensionFlow(flow)
+      ? pensionStartAge(flow, params.legalRetirementAge)
+      : (flow.startAge ?? params.currentAge)
+    const end = flow.endAge ?? horizonEnd
+    return start <= horizonEnd && end >= params.currentAge
+  })
   const pensions = flows.filter(isPensionFlow)
   const oneOffs = flows.filter(isOnceIncomeFlow)
   const recurring = flows.filter((flow) => !isPensionFlow(flow) && !isOnceIncomeFlow(flow))
@@ -68,8 +82,6 @@ function AgeComparisonForm() {
   const [maxOverride, setMaxAge] = useState<string | null>(null)
   const [final, setFinal] = useState(false)
   const [includeIncome, setIncludeIncome] = useState(true)
-  const income = planIncome(params)
-  const hasIncome = income.pensionMonthly > 0 || income.otherMonthly > 0 || income.oneOffCount > 0
   const [run, setRun] = useState<Run | null>(null)
   const worker = useRef<Worker | null>(null)
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -78,6 +90,10 @@ function AgeComparisonForm() {
     budgetOverride ??
     String(Math.round(calculateCombinedExpenses(params.customExpenses).combinedMonthly))
   const end = endOverride ?? String(params.endAge)
+  const horizonEnd =
+    Number.isFinite(Number(end)) && Number(end) >= params.currentAge ? Number(end) : params.endAge
+  const income = planIncome(params, horizonEnd)
+  const hasIncome = income.pensionMonthly > 0 || income.otherMonthly > 0 || income.oneOffCount > 0
   const maximumAge = Math.min(100, Number(end))
   const maxAge = maxOverride ?? String(maximumAge)
   const historical = params.marketModel === 'historical'
@@ -136,7 +152,7 @@ function AgeComparisonForm() {
       endAge: Number(end),
       maxRetirementAge: Number(maxAge),
       final,
-      includeIncome,
+      includeIncome: hasIncome ? includeIncome : true,
     }
     setRun({ ...state, status: 'running' })
 
