@@ -242,110 +242,6 @@ export function MarketGroup() {
         />
       </div>
 
-      <div className="ws-subsection" data-testid="glide-path-block">
-        <div className="ws-subsection-head">
-          <div className="ws-subsection-title">
-            <h3>{tControls('fields.glidePath.label')}</h3>
-            <InfoTip
-              content={tControls('fields.glidePath.description')}
-              label={tControls('fields.glidePath.label')}
-              side="bottom"
-            />
-          </div>
-          <button
-            type="button"
-            id="editor-glidePathEnabled"
-            role="switch"
-            aria-checked={glideOn}
-            data-testid="glide-path-toggle"
-            onClick={() => updateParams({ glidePathEnabled: !glideOn })}
-            className="ws-switch"
-          >
-            <span aria-hidden="true" className="ws-switch-track" />
-            {glideOn ? tControls('toggle.on') : tControls('toggle.off')}
-          </button>
-        </div>
-
-        {glideOn && (
-          <>
-            <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
-              <WizardSliderField
-                id="editor-equityAllocationStart"
-                label={tControls('fields.glidePath.start')}
-                value={Math.round(params.equityAllocationStart * 100)}
-                onValueChange={(value) => updateParams({ equityAllocationStart: value / 100 })}
-                min={0}
-                max={100}
-                step={5}
-                valueLabel={formatPercent(params.equityAllocationStart, 0)}
-                minLabel={formatPercent(0, 0)}
-                maxLabel={formatPercent(1, 0)}
-              />
-              <WizardSliderField
-                id="editor-equityAllocationEnd"
-                label={tControls('fields.glidePath.end')}
-                value={Math.round(params.equityAllocationEnd * 100)}
-                onValueChange={(value) => updateParams({ equityAllocationEnd: value / 100 })}
-                min={0}
-                max={100}
-                step={5}
-                valueLabel={formatPercent(params.equityAllocationEnd, 0)}
-                minLabel={formatPercent(0, 0)}
-                maxLabel={formatPercent(1, 0)}
-              />
-            </div>
-
-            <EquityGlideSparkline
-              params={params}
-              label={tControls('fields.glidePath.sparklineLabel')}
-              caption={tControls('fields.glidePath.sparklineCaption', {
-                start: formatPercent(params.equityAllocationStart, 0),
-                startAge: params.currentAge,
-                end: formatPercent(params.equityAllocationEnd, 0),
-                retirementAge: Math.max(params.currentAge, params.retirementAge),
-              })}
-            />
-
-            <details className="ws-disclosure">
-              <summary>{tControls('fields.glidePath.advanced')}</summary>
-              <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
-                <LabeledNumberInput
-                  id="editor-bondReturn"
-                  disabled={usesHistory}
-                  label={tControls('fields.glidePath.bondReturn')}
-                  value={Number((params.bondReturn * 100).toFixed(2))}
-                  onChange={(value) => updateParams({ bondReturn: value / 100 })}
-                  className="w-full"
-                  unit={tSetup('units.percentPerYear')}
-                  min={-5}
-                  max={15}
-                  rangeMessage={numberRange(-5, 15)}
-                  invalidMessage={notANumber}
-                />
-                <LabeledNumberInput
-                  id="editor-bondVolatility"
-                  disabled={usesHistory}
-                  label={tControls('fields.glidePath.bondVolatility')}
-                  value={Number((params.bondVolatility * 100).toFixed(2))}
-                  onChange={(value) => updateParams({ bondVolatility: value / 100 })}
-                  className="w-full"
-                  unit="%"
-                  min={0}
-                  max={30}
-                  rangeMessage={numberRange(0, 30)}
-                  invalidMessage={notANumber}
-                />
-              </div>
-              <p className="ws-subsection-note" style={{ paddingBottom: 16 }}>
-                {usesHistory
-                  ? tControls('fields.glidePath.historicalNote')
-                  : tControls('fields.glidePath.correlationNote')}
-              </p>
-            </details>
-          </>
-        )}
-      </div>
-
       <PresetRow
         label={tControls('presets.inflation.title')}
         activeKey={inflationPresetKey}
@@ -400,162 +296,288 @@ export function MarketGroup() {
         />
       </div>
 
-      <details className="ws-disclosure" data-testid="market-inflation-advanced">
-        <summary>
-          {tControls('fields.inflationVolatility.summary', {
-            value: formatPercent(params.inflationVolatility, 2),
-          })}
-        </summary>
-        <div className="ws-disclosure-body">
-          <WizardSliderField
-            id="editor-inflationVolatility"
-            disabled={usesHistory}
-            label={tControls('fields.inflationVolatility.label')}
-            value={params.inflationVolatility * 100}
-            onValueChange={(value) => updateParams({ inflationVolatility: value / 100 })}
-            min={0.1}
-            max={3}
-            step={0.1}
-            valueLabel={formatPercent(params.inflationVolatility, 2)}
-            minLabel={formatPercent(0.001, 1)}
-            maxLabel={formatPercent(0.03, 0)}
-          />
-        </div>
-      </details>
-
-      <div className="ws-subsection" data-testid="tax-block">
-        <div className="ws-subsection-title">
-          <h3>{tTax('title')}</h3>
-          <InfoTip content={tTax('description')} label={tTax('title')} side="bottom" />
-        </div>
-
-        <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
-          <LabeledNumberInput
-            id="editor-capitalGainsTax"
-            label={tControls('fields.capitalGainsTax.label')}
-            value={params.capitalGainsTax}
-            onChange={(value) => updateParams({ capitalGainsTax: value })}
-            helpText={tControls('fields.capitalGainsTax.tooltip')}
-            className="w-full"
-            unit="%"
-            min={0}
-            max={50}
-            rangeMessage={numberRange(0, 50)}
-            invalidMessage={notANumber}
-          />
-          <LabeledNumberInput
-            id="editor-taxAllowanceAnnual"
-            label={tTax('allowance.label')}
-            value={params.taxAllowanceAnnual}
-            onChange={(value) => updateParams({ taxAllowanceAnnual: value })}
-            helpText={tTax('allowance.help')}
-            className="w-full"
-            unit={tSetup('units.currency')}
-            groupThousands
-            min={0}
-            max={10000}
-            rangeMessage={numberRange(0, 10000)}
-            invalidMessage={notANumber}
-          />
-        </div>
-
+      <div className="ws-module-stack">
         <div
-          className="ws-field-group"
-          id="editor-householdType"
-          data-testid="household-type-switch"
+          className="ws-module-card"
+          data-testid="glide-path-block"
+          data-active={glideOn ? 'true' : undefined}
         >
-          <span className="ws-group-label">{tTax('household.label')}</span>
-          <div className="ws-choices" data-columns="2" role="group">
-            {HOUSEHOLD_TYPES.map((type) => {
-              const isSelected = params.householdType === type
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  aria-pressed={isSelected}
-                  data-testid={`household-type-${type}`}
-                  onClick={() => updateParams({ householdType: type })}
-                  className="ws-choice"
-                >
-                  <span className="ws-choice-title">{tTax(`household.options.${type}.label`)}</span>
-                  <span className="ws-choice-detail">
-                    {tTax(`household.options.${type}.description`)}
-                  </span>
-                </button>
-              )
-            })}
+          <div className="ws-module-card-head">
+            <div className="ws-module-card-title">
+              <span>{tControls('fields.glidePath.label')}</span>
+              <InfoTip
+                content={tControls('fields.glidePath.description')}
+                label={tControls('fields.glidePath.label')}
+                side="bottom"
+              />
+            </div>
+            <button
+              type="button"
+              id="editor-glidePathEnabled"
+              role="switch"
+              aria-checked={glideOn}
+              data-testid="glide-path-toggle"
+              onClick={() => updateParams({ glidePathEnabled: !glideOn })}
+              className="ws-switch"
+            >
+              <span aria-hidden="true" className="ws-switch-track" />
+              {glideOn
+                ? `${formatPercent(params.equityAllocationStart, 0)} → ${formatPercent(params.equityAllocationEnd, 0)}`
+                : tControls('toggle.off')}
+            </button>
           </div>
-          <p className="ws-subsection-note">
-            {tTax('allowance.effective', { amount: formatCurrency(effectiveAllowance) })}
-          </p>
+
+          {glideOn && (
+            <div className="ws-module-card-body">
+              <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
+                <WizardSliderField
+                  id="editor-equityAllocationStart"
+                  label={tControls('fields.glidePath.start')}
+                  value={Math.round(params.equityAllocationStart * 100)}
+                  onValueChange={(value) => updateParams({ equityAllocationStart: value / 100 })}
+                  min={0}
+                  max={100}
+                  step={5}
+                  valueLabel={formatPercent(params.equityAllocationStart, 0)}
+                  minLabel={formatPercent(0, 0)}
+                  maxLabel={formatPercent(1, 0)}
+                />
+                <WizardSliderField
+                  id="editor-equityAllocationEnd"
+                  label={tControls('fields.glidePath.end')}
+                  value={Math.round(params.equityAllocationEnd * 100)}
+                  onValueChange={(value) => updateParams({ equityAllocationEnd: value / 100 })}
+                  min={0}
+                  max={100}
+                  step={5}
+                  valueLabel={formatPercent(params.equityAllocationEnd, 0)}
+                  minLabel={formatPercent(0, 0)}
+                  maxLabel={formatPercent(1, 0)}
+                />
+              </div>
+
+              <EquityGlideSparkline
+                params={params}
+                label={tControls('fields.glidePath.sparklineLabel')}
+                caption={tControls('fields.glidePath.sparklineCaption', {
+                  start: formatPercent(params.equityAllocationStart, 0),
+                  startAge: params.currentAge,
+                  end: formatPercent(params.equityAllocationEnd, 0),
+                  retirementAge: Math.max(params.currentAge, params.retirementAge),
+                })}
+              />
+
+              <details className="ws-disclosure">
+                <summary>{tControls('fields.glidePath.advanced')}</summary>
+                <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
+                  <LabeledNumberInput
+                    id="editor-bondReturn"
+                    disabled={usesHistory}
+                    label={tControls('fields.glidePath.bondReturn')}
+                    value={Number((params.bondReturn * 100).toFixed(2))}
+                    onChange={(value) => updateParams({ bondReturn: value / 100 })}
+                    className="w-full"
+                    unit={tSetup('units.percentPerYear')}
+                    min={-5}
+                    max={15}
+                    rangeMessage={numberRange(-5, 15)}
+                    invalidMessage={notANumber}
+                  />
+                  <LabeledNumberInput
+                    id="editor-bondVolatility"
+                    disabled={usesHistory}
+                    label={tControls('fields.glidePath.bondVolatility')}
+                    value={Number((params.bondVolatility * 100).toFixed(2))}
+                    onChange={(value) => updateParams({ bondVolatility: value / 100 })}
+                    className="w-full"
+                    unit="%"
+                    min={0}
+                    max={30}
+                    rangeMessage={numberRange(0, 30)}
+                    invalidMessage={notANumber}
+                  />
+                </div>
+                <p className="ws-subsection-note" style={{ paddingBottom: 16 }}>
+                  {usesHistory
+                    ? tControls('fields.glidePath.historicalNote')
+                    : tControls('fields.glidePath.correlationNote')}
+                </p>
+              </details>
+            </div>
+          )}
         </div>
 
-        <WizardSliderField
-          id="editor-equityFundExemption"
-          label={tTax('exemption.label')}
-          value={Math.round(params.equityFundExemption * 100)}
-          onValueChange={(value) => updateParams({ equityFundExemption: value / 100 })}
-          min={0}
-          max={50}
-          step={5}
-          valueLabel={formatPercent(params.equityFundExemption, 0)}
-          minLabel={formatPercent(0, 0)}
-          maxLabel={formatPercent(0.5, 0)}
-          helpText={tTax('exemption.help')}
-        />
+        <details className="ws-module-card" data-testid="tax-block" data-active="true">
+          <summary>
+            <span className="ws-module-card-title">{tTax('title')}</span>
+            <span className="ws-module-card-summary">
+              {formatPercent(params.capitalGainsTax / 100, 1)} ·{' '}
+              {formatCurrency(effectiveAllowance)} · {formatPercent(params.equityFundExemption, 0)}
+            </span>
+          </summary>
 
-        <details className="ws-disclosure">
-          <summary>{tTax('pension.summary')}</summary>
-          <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
-            <LabeledNumberInput
-              id="editor-pensionTaxablePortion"
-              label={tTax('pension.taxablePortion.label')}
-              value={Number((params.pensionTaxablePortion * 100).toFixed(1))}
-              onChange={(value) => updateParams({ pensionTaxablePortion: value / 100 })}
-              helpText={tTax('pension.taxablePortion.help')}
-              className="w-full"
-              unit="%"
-              min={0}
-              max={100}
-              rangeMessage={numberRange(0, 100)}
-              invalidMessage={notANumber}
-            />
-            <LabeledNumberInput
-              id="editor-pensionTaxRate"
-              label={tTax('pension.rate.label')}
-              value={Number((params.pensionTaxRate * 100).toFixed(1))}
-              onChange={(value) => updateParams({ pensionTaxRate: value / 100 })}
-              helpText={tTax('pension.rate.help')}
-              className="w-full"
-              unit="%"
+          <div className="ws-module-card-body">
+            <p className="ws-subsection-note">{tTax('description')}</p>
+
+            <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
+              <LabeledNumberInput
+                id="editor-capitalGainsTax"
+                label={tControls('fields.capitalGainsTax.label')}
+                value={params.capitalGainsTax}
+                onChange={(value) => updateParams({ capitalGainsTax: value })}
+                helpText={tControls('fields.capitalGainsTax.tooltip')}
+                className="w-full"
+                unit="%"
+                min={0}
+                max={50}
+                rangeMessage={numberRange(0, 50)}
+                invalidMessage={notANumber}
+              />
+              <LabeledNumberInput
+                id="editor-taxAllowanceAnnual"
+                label={tTax('allowance.label')}
+                value={params.taxAllowanceAnnual}
+                onChange={(value) => updateParams({ taxAllowanceAnnual: value })}
+                helpText={tTax('allowance.help')}
+                className="w-full"
+                unit={tSetup('units.currency')}
+                groupThousands
+                min={0}
+                max={10000}
+                rangeMessage={numberRange(0, 10000)}
+                invalidMessage={notANumber}
+              />
+            </div>
+
+            <div
+              className="ws-field-group"
+              id="editor-householdType"
+              data-testid="household-type-switch"
+            >
+              <span className="ws-group-label">{tTax('household.label')}</span>
+              <div className="ws-choices" data-columns="2" role="group">
+                {HOUSEHOLD_TYPES.map((type) => {
+                  const isSelected = params.householdType === type
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      aria-pressed={isSelected}
+                      data-testid={`household-type-${type}`}
+                      onClick={() => updateParams({ householdType: type })}
+                      className="ws-choice"
+                    >
+                      <span className="ws-choice-title">
+                        {tTax(`household.options.${type}.label`)}
+                      </span>
+                      <span className="ws-choice-detail">
+                        {tTax(`household.options.${type}.description`)}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="ws-subsection-note">
+                {tTax('allowance.effective', { amount: formatCurrency(effectiveAllowance) })}
+              </p>
+            </div>
+
+            <WizardSliderField
+              id="editor-equityFundExemption"
+              label={tTax('exemption.label')}
+              value={Math.round(params.equityFundExemption * 100)}
+              onValueChange={(value) => updateParams({ equityFundExemption: value / 100 })}
               min={0}
               max={50}
-              rangeMessage={numberRange(0, 50)}
-              invalidMessage={notANumber}
+              step={5}
+              valueLabel={formatPercent(params.equityFundExemption, 0)}
+              minLabel={formatPercent(0, 0)}
+              maxLabel={formatPercent(0.5, 0)}
+              helpText={tTax('exemption.help')}
             />
+
+            <details className="ws-disclosure">
+              <summary>{tTax('pension.summary')}</summary>
+              <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
+                <LabeledNumberInput
+                  id="editor-pensionTaxablePortion"
+                  label={tTax('pension.taxablePortion.label')}
+                  value={Number((params.pensionTaxablePortion * 100).toFixed(1))}
+                  onChange={(value) => updateParams({ pensionTaxablePortion: value / 100 })}
+                  helpText={tTax('pension.taxablePortion.help')}
+                  className="w-full"
+                  unit="%"
+                  min={0}
+                  max={100}
+                  rangeMessage={numberRange(0, 100)}
+                  invalidMessage={notANumber}
+                />
+                <LabeledNumberInput
+                  id="editor-pensionTaxRate"
+                  label={tTax('pension.rate.label')}
+                  value={Number((params.pensionTaxRate * 100).toFixed(1))}
+                  onChange={(value) => updateParams({ pensionTaxRate: value / 100 })}
+                  helpText={tTax('pension.rate.help')}
+                  className="w-full"
+                  unit="%"
+                  min={0}
+                  max={50}
+                  rangeMessage={numberRange(0, 50)}
+                  invalidMessage={notANumber}
+                />
+              </div>
+              <p
+                className="ws-subsection-note"
+                style={{ paddingBottom: 16 }}
+                data-testid="pension-net-readout"
+              >
+                {tTax('pension.net', {
+                  gross: formatCurrency(pensionGrossMonthly),
+                  net: formatCurrency(pensionNetMonthly),
+                  rate: formatPercent(
+                    pensionGrossMonthly > 0
+                      ? pensionNetMonthly / pensionGrossMonthly
+                      : pensionFactor,
+                    1
+                  ),
+                })}
+              </p>
+            </details>
+
+            <p className="ws-callout" data-testid="tax-drag-readout">
+              <strong>{tTax('drag.label')}: </strong>
+              {taxDrag === undefined
+                ? tTax('drag.empty')
+                : `${tTax('drag.value', { rate: formatPercent(taxDrag, 1) })} — ${tTax('drag.hint')}`}
+            </p>
           </div>
-          <p
-            className="ws-subsection-note"
-            style={{ paddingBottom: 16 }}
-            data-testid="pension-net-readout"
-          >
-            {tTax('pension.net', {
-              gross: formatCurrency(pensionGrossMonthly),
-              net: formatCurrency(pensionNetMonthly),
-              rate: formatPercent(
-                pensionGrossMonthly > 0 ? pensionNetMonthly / pensionGrossMonthly : pensionFactor,
-                1
-              ),
-            })}
-          </p>
         </details>
 
-        <p className="ws-callout" data-testid="tax-drag-readout">
-          <strong>{tTax('drag.label')}: </strong>
-          {taxDrag === undefined
-            ? tTax('drag.empty')
-            : `${tTax('drag.value', { rate: formatPercent(taxDrag, 1) })} — ${tTax('drag.hint')}`}
-        </p>
+        <details className="ws-module-card" data-testid="market-inflation-advanced">
+          <summary>
+            <span className="ws-module-card-title">
+              {tControls('fields.inflationVolatility.label')}
+            </span>
+            <span className="ws-module-card-summary">
+              ± {formatPercent(params.inflationVolatility, 2)}
+            </span>
+          </summary>
+          <div className="ws-module-card-body">
+            <WizardSliderField
+              id="editor-inflationVolatility"
+              disabled={usesHistory}
+              label={tControls('fields.inflationVolatility.label')}
+              value={params.inflationVolatility * 100}
+              onValueChange={(value) => updateParams({ inflationVolatility: value / 100 })}
+              min={0.1}
+              max={3}
+              step={0.1}
+              valueLabel={formatPercent(params.inflationVolatility, 2)}
+              minLabel={formatPercent(0.001, 1)}
+              maxLabel={formatPercent(0.03, 0)}
+            />
+          </div>
+        </details>
       </div>
 
       {/* The withdrawal rule has its own section on the page (Entnahme): the

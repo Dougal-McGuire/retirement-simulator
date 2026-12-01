@@ -1450,6 +1450,12 @@
     }
   },
   "withdrawalPlanner": {
+    "tabs": {
+      "label": "Withdrawal views",
+      "corridor": "Corridor & stats",
+      "compare": "Compare 5 rules",
+      "age": "When to retire?"
+    },
     "firstSale": "The first portfolio sale occurs at age {age}. Across all paths the mean proceeds are {gross}, including a gain or loss of {gain}. After {tax} in capital gains tax, {net} is available {unit, select, real {in today’s euros} other {in nominal euros}}.",
     "saleMethodLabel": "How the model taxes a sale",
     "saleMethod": "The model allocates the same share of the portfolio’s purchase cost to each euro sold. It applies the selected partial exemption and remaining annual allowance to gains. Individual purchase lots (FIFO) and loss carryforwards are outside the model.",
@@ -1866,6 +1872,7 @@
     },
     "dock": {
       "label": "Result in view",
+      "navLabel": "Workspace sections",
       "rate": "Success rate",
       "end": "End",
       "lastsTo": "to {age}",

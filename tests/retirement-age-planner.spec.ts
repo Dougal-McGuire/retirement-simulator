@@ -4,6 +4,7 @@ test('compares retirement ages and clears outdated results when a target changes
   page,
 }) => {
   await gotoWorkspace(page, '/en/simulation#withdrawal')
+  await page.getByTestId('withdrawal-tab-age').click()
   const planner = page.getByTestId('retirement-age-planner')
   const budget = planner.getByRole('spinbutton', { name: 'Living costs (€/month)' })
   await budget.fill('0')

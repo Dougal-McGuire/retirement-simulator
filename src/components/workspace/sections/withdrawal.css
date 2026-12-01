@@ -16,7 +16,7 @@
   container: ws-withdrawal / inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-8);
+  gap: var(--ui-space-5);
   min-width: 0;
 }
 @media (max-width: 760px) {
@@ -26,11 +26,61 @@
   }
 }
 
+.ws-withdrawal-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  max-width: 100%;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  overflow: hidden;
+  background: var(--ui-subtle);
+}
+.ws-withdrawal-tabs button {
+  min-height: 40px;
+  padding: 0 var(--ui-space-4);
+  font: inherit;
+  font-size: var(--ui-font-body);
+  font-weight: 500;
+  color: var(--ui-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--ws-motion-fast) var(--ws-motion-ease),
+    background-color var(--ws-motion-fast) var(--ws-motion-ease),
+    border-color var(--ws-motion-fast) var(--ws-motion-ease);
+}
+.ws-withdrawal-tabs button + button {
+  border-left: 1px solid var(--ui-border);
+}
+.ws-withdrawal-tabs button:hover {
+  color: var(--ui-text);
+}
+.ws-withdrawal-tabs button[aria-selected='true'] {
+  color: var(--ui-text);
+  font-weight: 600;
+  background: var(--ui-surface);
+  border-bottom-color: var(--ui-accent);
+}
+@media (pointer: coarse) {
+  .ws-withdrawal-tabs button {
+    min-height: 44px;
+  }
+}
+
+.ws-withdrawal-outcome[hidden],
+.ws-withdrawal [role='tabpanel'][hidden] {
+  display: none;
+}
+
 .ws-withdrawal-cause,
 .ws-withdrawal-outcome {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-8);
+  gap: var(--ui-space-5);
   min-width: 0;
 }
 .ws-withdrawal-outcome {
@@ -459,8 +509,6 @@
   flex-direction: column;
   gap: var(--ui-space-4);
   min-width: 0;
-  padding-top: var(--ui-space-8);
-  border-top: 1px solid var(--ui-border);
 }
 .ws-withdrawal-compare-head {
   display: flex;

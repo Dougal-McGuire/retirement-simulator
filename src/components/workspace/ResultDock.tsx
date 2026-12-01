@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useEffect } from 'react'
+import { memo, useEffect, type MouseEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { MiniFanChart } from '@/components/simulation-compact/MiniFanChart'
 import { useDisplayReal } from '@/lib/stores/displayStore'
@@ -16,8 +16,9 @@ import {
   useRunStatus,
 } from './ResultFigures'
 import { useSavedPlanResults } from './useSavedPlanResults'
-import { useDockPinned, useWorkspaceUiStore } from './useWorkspaceUiStore'
+import { useActiveSection, useDockPinned, useWorkspaceUiStore } from './useWorkspaceUiStore'
 import { useWorkspace } from './WorkspaceProvider'
+import { WORKSPACE_SECTIONS, type WorkspaceSectionId } from './workspaceNav'
 
 /** The bar's height: the head's chart counts as "in view" below it. */
 const BAR_HEIGHT = 48
@@ -106,11 +107,46 @@ const DockFigures = memo(function DockFigures() {
   )
 })
 
+/** Pinned underline section tabs inside the dock so orientation never scrolls away. */
+const DockNav = memo(function DockNav() {
+  const t = useTranslations('workspace')
+  const active = useActiveSection()
+  const { scrollToSection } = useWorkspace()
+
+  const onClick = (event: MouseEvent<HTMLAnchorElement>, id: WorkspaceSectionId) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+    event.preventDefault()
+    scrollToSection(id, { focus: true })
+  }
+
+  return (
+    <nav className="ws-dock-nav" aria-label={t('dock.navLabel')}>
+      <ol>
+        {WORKSPACE_SECTIONS.map((id) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              data-testid={`dock-nav-${id}`}
+              data-current={active === id ? 'true' : undefined}
+              onClick={(event) => onClick(event, id)}
+            >
+              {t(`sections.${id}.title`)}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+})
+
 /**
  * The dock: the collapsed form of the result head, a 96 px strip pinned
  * under the bar (88 px in two rows on phones) — success rate and its delta,
  * end assets and their delta, how long the money lasts, a mini chart with
- * the saved plan as a ghost, the list of changes and the run status.
+ * the saved plan as a ghost, the list of changes, the run status and (above
+ * 760 px) the section tabs.
  *
  * From 1180 px it appears once less than half of the head's chart is in
  * view; below that it is always pinned, and the drawer and the phone's
@@ -121,7 +157,7 @@ export const ResultDock = memo(function ResultDock() {
   const t = useTranslations('workspace.dock')
   useDockPinning()
   const pinned = useDockPinned()
-  const { panelMode } = useWorkspace()
+  const { panelMode, mode } = useWorkspace()
   // From 1180 px the dock is out of the way (and out of the tab order)
   // while the head is in view. Below, CSS shows it whatever this says.
   const idle = panelMode === 'docked' && !pinned
@@ -143,6 +179,7 @@ export const ResultDock = memo(function ResultDock() {
           <ChangeMenu />
         </div>
       </div>
+      {mode !== 'compare' && <DockNav />}
     </section>
   )
 })

@@ -1450,6 +1450,12 @@
     }
   },
   "withdrawalPlanner": {
+    "tabs": {
+      "label": "Entnahme-Ansichten",
+      "corridor": "Verlauf & Korridor",
+      "compare": "5 Strategien",
+      "age": "Wann in Rente?"
+    },
     "firstSale": "Der erste Depotverkauf fällt ins Jahr mit Alter {age}. Im Durchschnitt aller Pfade beträgt der Erlös {gross}, davon {gain} Gewinn oder Verlust. Nach {tax} Kapitalertragsteuer bleiben {net} {unit, select, real {in heutiger Kaufkraft} other {in nominalen Euro}}.",
     "saleMethodLabel": "Wie das Modell einen Verkauf besteuert",
     "saleMethod": "Jeder verkaufte Euro enthält denselben Anteil der gesamten Anschaffungskosten. Auf Gewinne wendet das Modell die eingestellte Teilfreistellung und den verbleibenden Jahresfreibetrag an. Einzelne Kaufzeitpunkte (FIFO) und Verlustverrechnungstöpfe bleiben unberücksichtigt.",
@@ -1866,6 +1872,7 @@
     },
     "dock": {
       "label": "Ergebnis im Blick",
+      "navLabel": "Bereiche",
       "rate": "Erfolgsquote",
       "end": "Ende",
       "lastsTo": "bis {age}",

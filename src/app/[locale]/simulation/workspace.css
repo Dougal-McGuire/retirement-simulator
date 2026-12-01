@@ -426,7 +426,7 @@
   color: var(--ui-muted);
   background: var(--ui-subtle);
   border: 1px solid var(--ui-border);
-  border-radius: 3px;
+  border-radius: var(--ui-radius);
 }
 .workspace-plan-action .workspace-kbd {
   margin-left: auto;

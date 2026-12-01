@@ -220,6 +220,7 @@ test.describe('withdrawal planner', () => {
 
     const planner = page.getByTestId('withdrawal-planner')
     const rule = page.locator('#plan-editor-withdrawal')
+    await planner.getByTestId('withdrawal-tab-compare').click()
     await planner.getByTestId('strategy-compare-run').click()
 
     const strategies = planner

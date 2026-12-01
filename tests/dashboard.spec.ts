@@ -606,6 +606,7 @@ test.describe('German taxes', () => {
 
     const tax = page.getByTestId('tax-block')
     await expect(tax).toBeVisible()
+    await tax.locator('> summary').click()
     // The real terms, not a generic "tax rate" euphemism.
     await expect(tax).toContainText('Sparerpauschbetrag')
     await expect(tax).toContainText('Teilfreistellung')

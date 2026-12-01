@@ -1,6 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
 import { Button } from '@/components/ui/button'
@@ -300,7 +308,10 @@ export function WithdrawalRuleGroup() {
  * Entnahme on the canvas (`#withdrawal`): what the rule does — four readouts,
  * the spending corridor, and the same plan under all four rules.
  */
-export function WithdrawalOutcome() {
+type WithdrawalTab = 'corridor' | 'compare' | 'age'
+
+export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {}) {
+  const [activeTab, setActiveTab] = useState<WithdrawalTab>('corridor')
   const t = useTranslations('withdrawalPlanner')
   const tControls = useTranslations('parameterControls')
   const tSpending = useTranslations('spendingChart')
@@ -415,9 +426,54 @@ export function WithdrawalOutcome() {
     results?.params.retirementAge ?? 0
   )
 
+  const tabs: readonly WithdrawalTab[] = agePlanner
+    ? ['corridor', 'compare', 'age']
+    : ['corridor', 'compare']
+
   return (
     <div ref={rootRef} className="ws-withdrawal" data-testid="withdrawal-planner">
-      <div className="ws-withdrawal-outcome">
+      <div
+        className="ws-withdrawal-tabs"
+        role="tablist"
+        aria-label={t('tabs.label')}
+        data-testid="withdrawal-tabs"
+      >
+        {tabs.map((tab, index) => {
+          const selected = activeTab === tab
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              id={`withdrawal-tab-${tab}`}
+              aria-selected={selected}
+              aria-controls={`withdrawal-panel-${tab}`}
+              tabIndex={selected ? 0 : -1}
+              data-testid={`withdrawal-tab-${tab}`}
+              onClick={() => setActiveTab(tab)}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+                event.preventDefault()
+                const nextIndex =
+                  (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+                const nextTab = tabs[nextIndex]
+                setActiveTab(nextTab)
+                document.getElementById(`withdrawal-tab-${nextTab}`)?.focus()
+              }}
+            >
+              {t(`tabs.${tab}`)}
+            </button>
+          )
+        })}
+      </div>
+
+      <div
+        id="withdrawal-panel-corridor"
+        role="tabpanel"
+        aria-labelledby="withdrawal-tab-corridor"
+        className="ws-withdrawal-outcome"
+        hidden={activeTab !== 'corridor'}
+      >
         <dl className="ws-withdrawal-stats" data-testid="withdrawal-planner-stats">
           {stats.map((item) => (
             <div key={item.key} data-testid={`withdrawal-stat-${item.key}`}>
@@ -498,17 +554,35 @@ export function WithdrawalOutcome() {
         </section>
       </div>
 
-      <StrategyCompare
-        areaRef={rootRef}
-        params={params}
-        referenceAge={referenceAge}
-        strategyLabel={strategyLabel}
-        onApply={(next) => updateParams({ withdrawalStrategy: next })}
-        formatPercent={formatPercent}
-        formatRatio={formatRatio}
-        formatCurrency={formatCurrency}
-        formatCurrencyShort={formatCurrencyShort}
-      />
+      <div
+        id="withdrawal-panel-compare"
+        role="tabpanel"
+        aria-labelledby="withdrawal-tab-compare"
+        hidden={activeTab !== 'compare'}
+      >
+        <StrategyCompare
+          areaRef={rootRef}
+          params={params}
+          referenceAge={referenceAge}
+          strategyLabel={strategyLabel}
+          onApply={(next) => updateParams({ withdrawalStrategy: next })}
+          formatPercent={formatPercent}
+          formatRatio={formatRatio}
+          formatCurrency={formatCurrency}
+          formatCurrencyShort={formatCurrencyShort}
+        />
+      </div>
+
+      {agePlanner && (
+        <div
+          id="withdrawal-panel-age"
+          role="tabpanel"
+          aria-labelledby="withdrawal-tab-age"
+          hidden={activeTab !== 'age'}
+        >
+          {agePlanner}
+        </div>
+      )}
     </div>
   )
 }

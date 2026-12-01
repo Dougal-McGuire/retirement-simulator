@@ -53,8 +53,7 @@ export const WithdrawalSection = memo(function WithdrawalSection() {
       description={t('sections.withdrawal.description')}
       actions={<RulePointer />}
     >
-      <RetirementAgePlanner />
-      <WithdrawalOutcome />
+      <WithdrawalOutcome agePlanner={<RetirementAgePlanner />} />
     </WorkspaceSection>
   )
 })
