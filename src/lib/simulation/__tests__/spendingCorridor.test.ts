@@ -12,6 +12,7 @@ import {
   ruleWithdrawalRate,
   summarizeStrategyOutcome,
   type StrategyOutcomeMetrics,
+  spendingFunding,
 } from '@/lib/simulation/spendingCorridor'
 
 /**
@@ -572,5 +573,35 @@ describe('the rule’s own withdrawal rate on the corridor', () => {
     buildSpendingCorridor(params, legacy, true).points.forEach((point) =>
       expect(point.ruleWithdrawalRate).toBeNull()
     )
+  })
+})
+
+describe('spendingFunding', () => {
+  const row = {
+    incomeGross: 30_000,
+    incomeTax: 6_000,
+    expenses: 48_000,
+    shortfall: 0,
+    oneOffIncomeGross: 10_000,
+    oneOffIncomeTax: 2_000,
+  }
+
+  it('splits paid spending into recurring net income and the portfolio part, monthly', () => {
+    // Recurring net income: 30k − 6k − (10k − 2k) one-off = 16k a year.
+    expect(spendingFunding(row)).toEqual({
+      fundedByIncome: 16_000 / 12,
+      fundedByPortfolio: 32_000 / 12,
+    })
+  })
+
+  it('never credits income beyond what was paid, and leaves a shortfall out', () => {
+    expect(spendingFunding({ ...row, expenses: 20_000, shortfall: 8_000 })).toEqual({
+      fundedByIncome: 12_000 / 12,
+      fundedByPortfolio: 0,
+    })
+  })
+
+  it('has nothing to split without a row', () => {
+    expect(spendingFunding(undefined)).toBeNull()
   })
 })

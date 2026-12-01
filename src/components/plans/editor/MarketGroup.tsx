@@ -205,7 +205,6 @@ export function MarketGroup() {
             cagr: formatPercent(geometricReturn, 2),
             volatility: formatPercent(params.roiVolatility, 1),
           })}
-          helpPlacement="inline"
         />
         <WizardSliderField
           id="editor-roiVolatility"
@@ -230,7 +229,6 @@ export function MarketGroup() {
             lower: formatPercent(params.averageROI - params.roiVolatility),
             upper: formatPercent(params.averageROI + params.roiVolatility),
           })}
-          helpPlacement="inline"
         />
       </div>
 
@@ -380,7 +378,6 @@ export function MarketGroup() {
                 })
               : tControls('fields.simulationRuns.tooltip')
           }
-          helpPlacement={usesHistory ? 'inline' : 'tooltip'}
           className="w-full"
           groupThousands
           min={100}
@@ -449,7 +446,11 @@ export function MarketGroup() {
           />
         </div>
 
-        <div className="ws-field-group" id="editor-householdType" data-testid="household-type-switch">
+        <div
+          className="ws-field-group"
+          id="editor-householdType"
+          data-testid="household-type-switch"
+        >
           <span className="ws-group-label">{tTax('household.label')}</span>
           <div className="ws-choices" data-columns="2" role="group">
             {HOUSEHOLD_TYPES.map((type) => {

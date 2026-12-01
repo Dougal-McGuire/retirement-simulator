@@ -189,3 +189,21 @@ it('reports an exact 58 of 100 as meeting the 58% target', () => {
   expect(result.earliestAge).toBe(65)
   expect(result.rows[0].successRate).toBe(58)
 })
+
+it('counts pensions and one-off income, and can leave them out', () => {
+  const withIncome: SimulationParams = {
+    ...flat,
+    monthlyPension: 500,
+    oneTimeIncomes: [{ age: 66, amount: 12_000, name: 'Gift' }],
+  }
+  const targets = { monthlyBudget: 1500, probability: 90, endAge: 67 }
+  const counted = compareRetirementAges(withIncome, targets)
+  const alone = compareRetirementAges(withIncome, { ...targets, includeIncome: false })
+  const plain = compareRetirementAges(flat, targets)
+  // Leaving the income out is the same as a plan without it.
+  expect(alone.rows).toEqual(plain.rows)
+  // With it, every age carries more.
+  counted.rows.forEach((row, i) => {
+    expect(row.monthlyLimit!).toBeGreaterThan(alone.rows[i].monthlyLimit!)
+  })
+})

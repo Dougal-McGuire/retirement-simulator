@@ -1017,12 +1017,12 @@
       },
       "lifestyleFloorMonthlyReal": {
         "label": "Monatsminimum für den Alltag (heutige Euro)",
-        "tooltip": "Vergleiche die gedeckten Alltagsausgaben nach gesondert geplanten Ausgaben mit diesem Betrag. Der Vergleich lässt Entnahmen und Erfolgsquote unverändert. Mit 0 schaltest du ihn aus.",
+        "tooltip": "Nur eine Auswertung: Sie zählt, in wie vielen Verläufen dir nach den gesondert geplanten Ausgaben weniger als dieser Betrag im Monat für den Alltag bleibt. Entnahmen und Erfolgsquote ändert sie nicht. 0 schaltet sie aus.",
         "range": "Gib null oder einen positiven Betrag ein."
       },
       "spendingFloorReal": {
-        "label": "Garantierte Untergrenze (heutige €, p.a.)",
-        "tooltip": "Die reine Prozentregel kann das Einkommen nach einem Crash unbegrenzt schrumpfen lassen. Dieser Jahresbetrag wird trotzdem ausgegeben — solange das Depot reicht. 0 schaltet die Untergrenze ab."
+        "label": "Ausgaben-Untergrenze (heutige €, pro Jahr)",
+        "tooltip": "So viel gibst du pro Jahr mindestens aus, auch wenn die Regel nach einem Börsencrash weniger vorsieht. Renten und andere Einnahmen zählen dabei mit, den Rest zahlt das Depot – solange es reicht. 0 schaltet die Untergrenze aus."
       }
     },
     "saved": {
@@ -1456,7 +1456,7 @@
     "stats": {
       "firstYear": "Erstes Ruhestandsjahr",
       "firstYearHint": "Mediane Monatsausgaben mit {age}, heutige €",
-      "floor": "Garantierte Untergrenze",
+      "floor": "Geplante Untergrenze",
       "floorHint": "Mindestens so viel sieht der Plan mit {age} vor (Regel plus Sonderposten), heutige €",
       "volatility": "Ausgabenspanne",
       "volatilityHint": "P90 ÷ P10 der realen Ausgaben mit {age}",
@@ -1481,7 +1481,9 @@
         "floor": "Geplante Untergrenze",
         "ceiling": "Geplante Obergrenze",
         "rate": "Entnahmerate (rechts, %)",
-        "meanRate": "Bruttoentnahme ÷ Depot (rechts, %)"
+        "meanRate": "Bruttoentnahme ÷ Depot (rechts, %)",
+        "fromIncome": "Ø aus Rente & Einnahmen",
+        "fromPortfolio": "Ø aus dem Depot"
       },
       "tooltip": {
         "label": "Alter {age}",
@@ -1496,7 +1498,7 @@
         "pension": "Gesetzliche Rente"
       },
       "caveat": "Die Untergrenze gilt, solange das Depot reicht — sie ist eine Regel, keine Garantie eines Dritten.",
-      "noFloorHint": "Diese Regel sagt keine Untergrenze zu. Leg unter „Regel einstellen“ eine garantierte Untergrenze fest, um deinem Einkommen einen harten Boden zu geben.",
+      "noFloorHint": "Diese Regel sagt keine Untergrenze zu. Leg unter „Regel einstellen“ eine Ausgaben-Untergrenze fest, unter die deine Ausgaben nicht fallen sollen.",
       "empty": "Starte die Simulation, um den Korridor zu sehen.",
       "aria": "Entnahmekorridor ab Alter {retirementAge}: mediane Ausgaben mit P10–P90-Band sowie geplanter Unter- und Obergrenze der Strategie.",
       "keyboardAria": "Werte je Alter – mit den Pfeiltasten durch die Jahre gehen"
@@ -1512,7 +1514,7 @@
         "strategy": "Strategie",
         "success": "Erfolgsquote",
         "lifetimeSpending": "Mediane Lebensausgaben",
-        "floor": "Garantierte Untergrenze",
+        "floor": "Geplante Untergrenze",
         "volatility": "Ausgabenspanne"
       },
       "best": "Beste",
@@ -1648,7 +1650,7 @@
     "agePlanner": {
       "count": "{hits, number} von {paths, number} Verläufen erfolgreich",
       "title": "Wann kann ich in den Ruhestand gehen?",
-      "intro": "Vergleiche, ab welchem Alter du dir ein festes Monatsbudget in heutiger Kaufkraft leisten kannst. Mit jedem weiteren Arbeitsjahr sparst du länger und verkürzt die Entnahmephase.",
+      "intro": "Vergleiche, ab welchem Alter du dir ein festes Monatsbudget in heutiger Kaufkraft leisten kannst. Mit jedem weiteren Arbeitsjahr sparst du länger und verkürzt die Entnahmephase. Geprüft wird ein festes Budget – auch wenn dein Plan eine dynamische Entnahmeregel nutzt. Das Ergebnis kann deshalb strenger ausfallen als die Erfolgsquote deines Plans.",
       "budget": "Lebenshaltung (€/Monat)",
       "probability": "Erfolgsziel (%)",
       "end": "Planung bis Alter",
@@ -1666,7 +1668,7 @@
       "unfunded": "Ziel verfehlt",
       "sample": "Tragbar ist die höchste 10-€-Stufe, die bis einschließlich Alter {end} dein Erfolgsziel von {probability} erreicht.",
       "method": "Was fließt in den Vergleich ein?",
-      "budgetMethod": "Ab Ruhestandsbeginn ersetzt dein Wunschbudget alle unbefristeten laufenden Lebenshaltungskosten und behält seine Kaufkraft – diese Tabelle prüft immer feste, inflationsangepasste Entnahmen, auch wenn dein Plan eine dynamische Entnahmeregel nutzt. Ausgaben mit festem Termin oder Zeitraum kommen zum geplanten Zeitpunkt hinzu. Renten, weitere Einnahmen, Steuern, Sparraten und ein mögliches Erbziel stammen aus deinem Plan.",
+      "budgetMethod": "Ab Ruhestandsbeginn ersetzt dein Wunschbudget alle unbefristeten laufenden Lebenshaltungskosten und behält seine Kaufkraft – diese Tabelle prüft immer feste, inflationsangepasste Entnahmen, auch wenn dein Plan eine dynamische Entnahmeregel nutzt. Ausgaben mit festem Termin oder Zeitraum kommen zum geplanten Zeitpunkt hinzu. Renten, weitere Einnahmen und Einmalzahlungen (abschaltbar über den Schalter oben), Steuern, Sparraten und ein mögliches Erbziel stammen aus deinem Plan.",
       "successMethod": "Das Erfolgsziel ist erreicht, wenn genügend Verläufe in jedem Jahr mindestens 99 % der geplanten Ausgaben decken und ein mögliches Erbziel erfüllen. Geprüft wird jedes Alter von heute bis zum gewählten Vergleichsalter. Die genaue Berechnung erweitert die Stichprobe des Schnellvergleichs. Das Intervall zeigt die Stichprobenunsicherheit unter den gewählten Annahmen.",
       "maxAge": "Höchstes Vergleichsalter",
       "precision": "Berechnung",
@@ -1682,7 +1684,12 @@
       "apply": "Übernehmen",
       "applyAria": "Ruhestart auf {age} setzen",
       "current": "Aktuell",
-      "appliedToast": "Ruhestart auf {age} gesetzt."
+      "appliedToast": "Ruhestart auf {age} gesetzt.",
+      "includeIncome": "Renten & Einnahmen einbeziehen",
+      "incomePension": "Renten {amount}/Mon. brutto ab {age}",
+      "incomeOther": "weitere Einnahmen {amount}/Mon.",
+      "incomeOneOff": "{count, plural, one {# Einmalzahlung} other {# Einmalzahlungen}} ({amount})",
+      "incomeOff": "Ohne Renten und Einnahmen: Was tragen Depot und Sparraten allein?"
     },
     "shortfalls": {
       "title": "Ausgabenlücken im Detail",

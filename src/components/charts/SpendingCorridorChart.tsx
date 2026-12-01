@@ -50,6 +50,8 @@ const MIN_PLOT_HEIGHT = 200
 /** The rate line's own ink: apart from the spending hue, the floor and the ceiling. */
 const RATE_COLOR = 'var(--viz-5)'
 const RATE_AXIS = 'rate'
+/** What pensions and other income cover: a quiet fill from the floor of the plot. */
+const INCOME_RGB = '--viz-teal-rgb'
 
 /** The rate to plot at one age: the rule's own, else the realised gross draw. */
 const plottedRate = (point: SpendingCorridorPoint) =>
@@ -138,6 +140,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
     return max > 0 ? Math.min(1, niceCeil(max * 1.1)) : null
   }, [visiblePoints])
   const showRate = rateDomainMax !== null
+  const showFunding = points.some((point) => (point.fundedByIncome ?? 0) > 0)
 
   const domainMax = useMemo(() => {
     const max = visiblePoints.reduce(
@@ -169,6 +172,14 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
     if (hasCeiling) {
       items.push({ key: 'ceiling', label: t('legend.ceiling'), kind: 'dash', color: ceilingColor })
     }
+    if (showFunding) {
+      items.push({
+        key: 'income',
+        label: t('legend.fromIncome'),
+        kind: 'band',
+        color: withAlpha(INCOME_RGB, 0.28),
+      })
+    }
     if (showRate) {
       items.push({
         key: 'rate',
@@ -178,7 +189,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
       })
     }
     return items
-  }, [t, hue.solid, hue.rgb, hasFloor, hasCeiling, showRate, usesRuleRate])
+  }, [t, hue.solid, hue.rgb, hasFloor, hasCeiling, showFunding, showRate, usesRuleRate])
 
   const formatRateTick = (value: number) =>
     format.number(value, {
@@ -233,6 +244,23 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
       },
     ]
 
+    if (point.fundedByIncome !== null && point.fundedByPortfolio !== null) {
+      rows.push(
+        {
+          key: 'income',
+          label: t('legend.fromIncome'),
+          value: formatCurrency(point.fundedByIncome),
+          kind: 'band',
+          color: withAlpha(INCOME_RGB, 0.28),
+          dividerAbove: true,
+        },
+        {
+          key: 'portfolio',
+          label: t('legend.fromPortfolio'),
+          value: formatCurrency(point.fundedByPortfolio),
+        }
+      )
+    }
     if (point.ceiling !== null) {
       rows.push({
         key: 'ceiling',
@@ -396,6 +424,19 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
               isAnimationActive={false}
               legendType="none"
             />
+            {showFunding && (
+              <Area
+                type="monotone"
+                dataKey="fundedByIncome"
+                stroke={withAlpha(INCOME_RGB, 0.55)}
+                strokeWidth={1}
+                fill={withAlpha(INCOME_RGB, 0.18)}
+                activeDot={false}
+                connectNulls={false}
+                isAnimationActive={false}
+                legendType="none"
+              />
+            )}
             <Tooltip
               content={renderTooltip}
               cursor={{ stroke: chartInk.cursor, strokeWidth: 1, strokeDasharray: '3 3' }}
@@ -530,9 +571,21 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
                     {t('legend.ceiling')}
                   </th>
                 )}
+                {showFunding && (
+                  <>
+                    <th scope="col" className="ds-num">
+                      {t('legend.fromIncome')}
+                    </th>
+                    <th scope="col" className="ds-num">
+                      {t('legend.fromPortfolio')}
+                    </th>
+                  </>
+                )}
                 {showRate && (
                   <th scope="col" className="ds-num">
-                    {t(usesRuleRate ? 'legend.rate' : 'legend.meanRate')}
+                    {tSpending(
+                      usesRuleRate ? 'legend.ruleWithdrawalRate' : 'legend.meanWithdrawalRate'
+                    )}
                   </th>
                 )}
               </tr>
@@ -555,6 +608,18 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
                     <td className="ds-num">
                       {point.ceiling == null ? '—' : formatCurrency(point.ceiling)}
                     </td>
+                  )}
+                  {showFunding && (
+                    <>
+                      <td className="ds-num">
+                        {point.fundedByIncome == null ? '—' : formatCurrency(point.fundedByIncome)}
+                      </td>
+                      <td className="ds-num">
+                        {point.fundedByPortfolio == null
+                          ? '—'
+                          : formatCurrency(point.fundedByPortfolio)}
+                      </td>
+                    </>
                   )}
                   {showRate && (
                     <td className="ds-num">

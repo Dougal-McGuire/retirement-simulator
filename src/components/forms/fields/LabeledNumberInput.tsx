@@ -27,14 +27,13 @@ interface LabeledNumberInputProps {
   min?: number
   max?: number
   className?: string
-  helpText?: string
   /**
-   * Where `helpText` is shown. `inline` (default) prints it under the field;
-   * `tooltip` folds it into the ⓘ next to the label and keeps it visually
-   * hidden for `aria-describedby`, so the form stays quiet without losing the
+   * Explanation of the field. Always folded into the ⓘ next to the label and
+   * kept visually hidden for `aria-describedby`: every field in the app
+   * explains itself the same way, so the form stays quiet without losing the
    * words for assistive technology.
    */
-  helpPlacement?: 'inline' | 'tooltip'
+  helpText?: string
   tooltip?: string
   /** Accessible label for the tooltip trigger (defaults to the field label). */
   tooltipAriaLabel?: string
@@ -114,7 +113,6 @@ export function LabeledNumberInput({
   max,
   className,
   helpText,
-  helpPlacement = 'tooltip',
   tooltip,
   tooltipAriaLabel,
   unit,
@@ -272,7 +270,7 @@ export function LabeledNumberInput({
     descriptionIds.push(`${id}-validation-message`)
   }
   const describedBy = descriptionIds.length > 0 ? descriptionIds.join(' ') : undefined
-  const foldedHelp = Boolean(helpText) && helpPlacement === 'tooltip'
+  const foldedHelp = Boolean(helpText)
 
   return (
     <div
@@ -384,14 +382,9 @@ export function LabeledNumberInput({
         </div>
       )}
 
-      {/* Help text */}
+      {/* The help text, read out with the field; shown in the ⓘ above. */}
       {helpText && (
-        <p
-          id={`${id}-help`}
-          className={cn(
-            foldedHelp ? 'sr-only' : 'text-xs font-medium leading-relaxed text-muted-foreground'
-          )}
-        >
+        <p id={`${id}-help`} className="sr-only">
           {helpText}
         </p>
       )}

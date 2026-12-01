@@ -35,7 +35,6 @@ export function OpeningGainField({
           ? t('assets.fields.initialUnrealizedGain.zeroBasis')
           : t('assets.fields.initialUnrealizedGain.help', { basis: money.full(assets - gain) })
       }
-      helpPlacement="inline"
       unit="%"
       decimalPercent
       min={-99.99}

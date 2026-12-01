@@ -254,6 +254,43 @@ export interface SpendingCorridorPoint {
    * results booked before the engine recorded it, or with an empty portfolio.
    */
   ruleWithdrawalRate: number | null
+  /**
+   * Where the year's paid spending came from, monthly, in the chart's unit:
+   * the part covered by pensions and other recurring income after their tax,
+   * and the rest, which the portfolio paid. Both from the *mean* cash flow of
+   * all paths — medians cannot be split into parts — so they add up to the
+   * mean paid spending, not to the median line. `null` without cash-flow means.
+   */
+  fundedByIncome: number | null
+  fundedByPortfolio: number | null
+}
+
+/**
+ * Split one year's mean paid spending into what recurring income covered and
+ * what the portfolio paid, as monthly amounts. One-off income is not part of
+ * the income side: the engine pays it into the portfolio, so what it funds
+ * later is portfolio money.
+ */
+export function spendingFunding(
+  cashFlow:
+    | Pick<
+        AnnualCashFlow,
+        | 'incomeGross'
+        | 'incomeTax'
+        | 'expenses'
+        | 'shortfall'
+        | 'oneOffIncomeGross'
+        | 'oneOffIncomeTax'
+      >
+    | undefined
+): { fundedByIncome: number; fundedByPortfolio: number } | null {
+  if (!cashFlow) return null
+  const paid = Math.max(0, cashFlow.expenses - cashFlow.shortfall)
+  const oneOffNet = (cashFlow.oneOffIncomeGross ?? 0) - (cashFlow.oneOffIncomeTax ?? 0)
+  const recurringNet = Math.max(0, cashFlow.incomeGross - cashFlow.incomeTax - oneOffNet)
+  const fromIncome = Math.min(paid, recurringNet)
+  if (![paid, fromIncome].every(Number.isFinite)) return null
+  return { fundedByIncome: fromIncome / 12, fundedByPortfolio: (paid - fromIncome) / 12 }
 }
 
 /** Gross withdrawal ÷ opening assets of one year's mean cash flow, or null if undefined. */
@@ -458,8 +495,11 @@ export function buildSpendingCorridor(
   const retirementAge = Math.max(params.currentAge, params.retirementAge)
   const points: SpendingCorridorPoint[] = []
 
+  const meanFlows = (real && results.cashFlowMeansReal) || results.cashFlowMeans
+
   results.ages.forEach((age, index) => {
     if (age < retirementAge) return
+    const funding = spendingFunding(meanFlows?.[index])
     const p10 = spending.p10[index] ?? 0
     const p90 = spending.p90[index] ?? 0
     points.push({
@@ -473,6 +513,8 @@ export function buildSpendingCorridor(
       ceiling: paths.ceiling[index] ?? null,
       withdrawalRateMean: meanWithdrawalRate(results.cashFlowMeans?.[index]),
       ruleWithdrawalRate: ruleWithdrawalRate(results.cashFlowMeans?.[index]),
+      fundedByIncome: funding?.fundedByIncome ?? null,
+      fundedByPortfolio: funding?.fundedByPortfolio ?? null,
     })
   })
 

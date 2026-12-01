@@ -113,3 +113,14 @@
 .ws-age-table tr[data-earliest] {
   background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-surface));
 }
+.ws-age-income {
+  display: grid;
+  gap: var(--ui-space-1);
+}
+.ws-age-income .ws-switch {
+  justify-self: start;
+}
+.ws-age-income p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

@@ -1017,12 +1017,12 @@
       },
       "lifestyleFloorMonthlyReal": {
         "label": "Monthly lifestyle minimum (today’s euros)",
-        "tooltip": "Compare funded everyday spending with this amount after scheduled expenses. This benchmark leaves withdrawals and the success rate unchanged. Enter 0 to turn it off.",
+        "tooltip": "A check only: it counts in how many runs less than this amount a month is left for everyday life after the separately planned expenses. It changes neither withdrawals nor the success rate. 0 turns it off.",
         "range": "Enter zero or a positive amount."
       },
       "spendingFloorReal": {
-        "label": "Guaranteed floor (today’s €, per year)",
-        "tooltip": "The percentage rule alone can shrink your income without limit after a crash. This is the annual amount you keep spending regardless — as long as the portfolio lasts. 0 switches it off."
+        "label": "Spending floor (today’s €, per year)",
+        "tooltip": "The least you spend per year, even when the rule would allow less after a crash. Pensions and other income count towards it; the portfolio pays the rest – as long as it lasts. 0 switches the floor off."
       }
     },
     "saved": {
@@ -1456,7 +1456,7 @@
     "stats": {
       "firstYear": "First retirement year",
       "firstYearHint": "Median monthly spending at age {age}, today’s €",
-      "floor": "Guaranteed floor",
+      "floor": "Planned floor",
       "floorHint": "Least the plan sets aside at age {age} (rule plus scheduled items), today’s €",
       "volatility": "Spending spread",
       "volatilityHint": "P90 ÷ P10 of real spending at age {age}",
@@ -1481,7 +1481,9 @@
         "floor": "Planned floor",
         "ceiling": "Planned ceiling",
         "rate": "Withdrawal rate (right, %)",
-        "meanRate": "Gross withdrawal ÷ portfolio (right, %)"
+        "meanRate": "Gross withdrawal ÷ portfolio (right, %)",
+        "fromIncome": "Avg. from pensions & income",
+        "fromPortfolio": "Avg. from the portfolio"
       },
       "tooltip": {
         "label": "Age {age}",
@@ -1496,7 +1498,7 @@
         "pension": "State pension"
       },
       "caveat": "The floor holds as long as the portfolio does — it is a rule, not a guarantee from a third party.",
-      "noFloorHint": "This rule promises no floor. Set a guaranteed floor under “Tune the rule” to put a hard bottom under your income.",
+      "noFloorHint": "This rule promises no floor. Set a spending floor under “Tune the rule” that your spending should not fall below.",
       "empty": "Run the simulation to see the corridor.",
       "aria": "Spending corridor from age {retirementAge}: median spending with the P10–P90 band and the strategy’s planned floor and ceiling.",
       "keyboardAria": "Values by age – use the arrow keys to step through the years"
@@ -1512,7 +1514,7 @@
         "strategy": "Strategy",
         "success": "Success rate",
         "lifetimeSpending": "Median lifetime spending",
-        "floor": "Guaranteed floor",
+        "floor": "Planned floor",
         "volatility": "Spending spread"
       },
       "best": "Best",
@@ -1648,7 +1650,7 @@
     "agePlanner": {
       "count": "{hits, number} of {paths, number} paths succeeded",
       "title": "When can I retire?",
-      "intro": "Compare retirement ages for a steady monthly budget in today’s euros. Each additional working year adds savings and shortens retirement.",
+      "intro": "Compare retirement ages for a steady monthly budget in today’s euros. Each additional working year adds savings and shortens retirement. It tests a fixed budget – even if your plan uses a dynamic withdrawal rule – so the result can be stricter than your plan’s success rate.",
       "budget": "Living costs (€/month)",
       "probability": "Target success (%)",
       "end": "Plan through age",
@@ -1666,7 +1668,7 @@
       "unfunded": "Goal missed",
       "sample": "The affordable budget is the highest €10 step reaching {probability} success through age {end}, inclusive.",
       "method": "What the comparison includes",
-      "budgetMethod": "From retirement, your target replaces ordinary lifetime expenses and stays constant in purchasing power — this table always tests fixed inflation-adjusted withdrawals, even if your plan uses a dynamic withdrawal rule. Scheduled expenses are added on their original dates. Pensions, other income, taxes, savings and any bequest goal follow your plan.",
+      "budgetMethod": "From retirement, your target replaces ordinary lifetime expenses and stays constant in purchasing power — this table always tests fixed inflation-adjusted withdrawals, even if your plan uses a dynamic withdrawal rule. Scheduled expenses are added on their original dates. Pensions, other income and one-off payments (switchable above), taxes, savings and any bequest goal follow your plan.",
       "successMethod": "An age qualifies when enough paths fund at least 99% of the requested spending every year and meet any bequest goal. The comparison tests every age from your current age to the latest age selected. The detailed calculation includes the quick sample and adds paths. The interval measures sampling uncertainty under the selected assumptions.",
       "maxAge": "Latest age to compare",
       "precision": "Calculation",
@@ -1682,7 +1684,12 @@
       "apply": "Apply",
       "applyAria": "Set retirement age to {age}",
       "current": "Current",
-      "appliedToast": "Retirement age set to {age}."
+      "appliedToast": "Retirement age set to {age}.",
+      "includeIncome": "Include pensions & income",
+      "incomePension": "Pensions {amount}/mo gross from {age}",
+      "incomeOther": "other income {amount}/mo",
+      "incomeOneOff": "{count, plural, one {# one-off payment} other {# one-off payments}} ({amount})",
+      "incomeOff": "Without pensions and income: what can the portfolio and savings carry alone?"
     },
     "shortfalls": {
       "title": "Explore spending shortfalls",

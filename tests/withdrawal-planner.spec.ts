@@ -291,7 +291,10 @@ test.describe('withdrawal planner', () => {
     await expect(async () => {
       await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5)
       await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.5, { steps: 4 })
-      await expect(page.getByText('Rule withdrawal rate')).toBeVisible({ timeout: 1000 })
+      // Scoped to the tooltip: the table's rate column carries the same name.
+      await expect(
+        corridor.locator('.recharts-tooltip-wrapper').getByText('Rule withdrawal rate')
+      ).toBeVisible({ timeout: 1000 })
     }).toPass({ timeout: 10000 })
   })
 })

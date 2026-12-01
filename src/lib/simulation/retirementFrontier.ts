@@ -24,6 +24,11 @@ export interface AgePlannerTargets {
   endAge: number
   maxRetirementAge?: number
   final?: boolean
+  /**
+   * Count the plan's pensions, recurring income and one-off income (default).
+   * `false` asks what the portfolio and the savings alone can carry.
+   */
+  includeIncome?: boolean
 }
 
 export interface RetirementAgeRow {
@@ -128,6 +133,32 @@ export function compareRetirementAges(
   schedule.baseAnnualExpense = 0
   schedule.flows.baselineExtraLinked.fill(0)
   schedule.flows.baselineExtraFixed.fill(0)
+  if (targets.includeIncome === false) {
+    // Every income the engine reads: recurring (pensions included) and one-off.
+    // The tax arrays are ledger detail; cleared too so nothing books a tax on
+    // income that no longer arrives.
+    const { flows } = schedule
+    for (const series of [
+      flows.incomeLinked,
+      flows.incomeFixed,
+      flows.incomeTaxLinked,
+      flows.incomeTaxFixed,
+      flows.pensionNetLinked,
+      flows.pensionNetFixed,
+      flows.pensionTaxLinked,
+      flows.pensionTaxFixed,
+      flows.oneTimeIncomeTaxLinked,
+      flows.oneTimeIncomeTaxFixed,
+    ]) {
+      series.fill(0)
+    }
+    schedule.flows = {
+      ...flows,
+      oneTimeIncomeLinkedByAge: new Map(),
+      oneTimeIncomeFixedByAge: new Map(),
+      oneTimeIncomeAtEnd: { netLinked: 0, netFixed: 0, taxLinked: 0, taxFixed: 0 },
+    }
+  }
   const rows: RetirementAgeRow[] = []
   let earliestAge: number | null = null
   for (let age = params.currentAge; age <= lastAge; age++) {

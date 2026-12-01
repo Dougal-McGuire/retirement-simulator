@@ -257,7 +257,6 @@ export function WithdrawalRuleGroup() {
                 value={params.spendingFloorReal}
                 onChange={(value) => updateParams({ spendingFloorReal: value })}
                 helpText={tControls('fields.spendingFloorReal.tooltip')}
-                helpPlacement="tooltip"
                 className="w-full"
                 unit={tSetup('units.currency')}
                 groupThousands
@@ -281,7 +280,6 @@ export function WithdrawalRuleGroup() {
           value={params.lifestyleFloorMonthlyReal ?? 0}
           onChange={(value) => updateParams({ lifestyleFloorMonthlyReal: value })}
           helpText={tControls('fields.lifestyleFloorMonthlyReal.tooltip')}
-          helpPlacement="inline"
           unit={tSetup('units.currency')}
           groupThousands
           min={0}
@@ -719,7 +717,10 @@ function StrategyCompare({
   }
 
   const running = status === 'running'
-  const fingerprint = useMemo(() => simulationFingerprint(strategyComparisonParams(params)), [params])
+  const fingerprint = useMemo(
+    () => simulationFingerprint(strategyComparisonParams(params)),
+    [params]
+  )
   const isStale = comparedFingerprint !== null && comparedFingerprint !== fingerprint
   const best = useMemo(() => bestStrategyValues(snapshots), [snapshots])
   const total = WITHDRAWAL_STRATEGIES.length

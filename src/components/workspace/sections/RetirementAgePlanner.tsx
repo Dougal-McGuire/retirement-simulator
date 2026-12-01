@@ -9,6 +9,12 @@ import { showActionToast } from '@/components/ui/action-toast'
 import { comparisonRunCount, formatSamplingInterval95 } from '@/lib/simulation/context'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
 import {
+  enabledCashFlows,
+  isOnceIncomeFlow,
+  isPensionFlow,
+  pensionStartAge,
+} from '@/lib/simulation/cashFlows'
+import {
   useSimulationParams,
   useSimulationStore,
   useUpdateParams,
@@ -18,8 +24,28 @@ import {
   compareRetirementAges,
   type RetirementAgeComparison,
 } from '@/lib/simulation/retirementFrontier'
-import type { SimulationParams } from '@/types'
+import type { CashFlow, SimulationParams } from '@/types'
 import './retirement-age.css'
+
+const monthlyAmount = (flow: CashFlow) =>
+  flow.frequency === 'annual' ? flow.amount / 12 : flow.frequency === 'once' ? 0 : flow.amount
+
+/** The plan's income the comparison counts, summarised for the line above the form. */
+function planIncome(params: SimulationParams) {
+  const flows = enabledCashFlows(params.cashFlows).filter((flow) => flow.kind !== 'expense')
+  const pensions = flows.filter(isPensionFlow)
+  const oneOffs = flows.filter(isOnceIncomeFlow)
+  const recurring = flows.filter((flow) => !isPensionFlow(flow) && !isOnceIncomeFlow(flow))
+  return {
+    pensionMonthly: pensions.reduce((sum, flow) => sum + monthlyAmount(flow), 0),
+    pensionFrom: pensions.length
+      ? Math.min(...pensions.map((flow) => pensionStartAge(flow, params.legalRetirementAge)))
+      : null,
+    otherMonthly: recurring.reduce((sum, flow) => sum + monthlyAmount(flow), 0),
+    oneOffCount: oneOffs.length,
+    oneOffTotal: oneOffs.reduce((sum, flow) => sum + flow.amount, 0),
+  }
+}
 
 interface Run {
   params: SimulationParams
@@ -41,6 +67,9 @@ function AgeComparisonForm() {
   const [endOverride, setEnd] = useState<string | null>(null)
   const [maxOverride, setMaxAge] = useState<string | null>(null)
   const [final, setFinal] = useState(false)
+  const [includeIncome, setIncludeIncome] = useState(true)
+  const income = planIncome(params)
+  const hasIncome = income.pensionMonthly > 0 || income.otherMonthly > 0 || income.oneOffCount > 0
   const [run, setRun] = useState<Run | null>(null)
   const worker = useRef<Worker | null>(null)
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -52,7 +81,7 @@ function AgeComparisonForm() {
   const maximumAge = Math.min(100, Number(end))
   const maxAge = maxOverride ?? String(maximumAge)
   const historical = params.marketModel === 'historical'
-  const inputs = [budget, probability, end, maxAge, final].join('|')
+  const inputs = [budget, probability, end, maxAge, final, includeIncome].join('|')
   const visible = run?.params === params && run.inputs === inputs ? run : null
   const data = visible?.result
   const running = visible?.status === 'running'
@@ -107,6 +136,7 @@ function AgeComparisonForm() {
       endAge: Number(end),
       maxRetirementAge: Number(maxAge),
       final,
+      includeIncome,
     }
     setRun({ ...state, status: 'running' })
 
@@ -199,6 +229,41 @@ function AgeComparisonForm() {
         </h3>
         <p className="ws-withdrawal-muted">{t('intro')}</p>
       </header>
+      {hasIncome && (
+        <div className="ws-age-income" data-testid="age-planner-income">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={includeIncome}
+            className="ws-switch"
+            data-testid="age-planner-include-income"
+            onClick={() => setIncludeIncome((on) => !on)}
+          >
+            <span aria-hidden="true" className="ws-switch-track" />
+            {t('includeIncome')}
+          </button>
+          <p className="ws-withdrawal-muted" data-off={!includeIncome || undefined}>
+            {includeIncome
+              ? [
+                  income.pensionMonthly > 0 &&
+                    t('incomePension', {
+                      amount: money(income.pensionMonthly),
+                      age: income.pensionFrom ?? '',
+                    }),
+                  income.otherMonthly > 0 &&
+                    t('incomeOther', { amount: money(income.otherMonthly) }),
+                  income.oneOffCount > 0 &&
+                    t('incomeOneOff', {
+                      count: income.oneOffCount,
+                      amount: money(income.oneOffTotal),
+                    }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : t('incomeOff')}
+          </p>
+        </div>
+      )}
       <form className="ws-age-form" onSubmit={compare}>
         <label>
           {t('budget')}

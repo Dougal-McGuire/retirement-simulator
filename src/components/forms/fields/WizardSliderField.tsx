@@ -19,9 +19,8 @@ interface WizardSliderFieldProps {
   /** Formatted display of the slider bounds. */
   minLabel: string
   maxLabel: string
+  /** Explanation of the field, always in the ⓘ next to the label (and read out with the slider). */
   helpText?: string
-  /** `tooltip` folds `helpText` into an ⓘ next to the label (kept for AT via `aria-describedby`). */
-  helpPlacement?: 'inline' | 'tooltip'
   /** Optional derived context rendered below the help text (e.g. a timeline summary). */
   meta?: ReactNode
   /** Greys the control out and stops interaction (e.g. an input the active market model ignores). */
@@ -31,7 +30,7 @@ interface WizardSliderFieldProps {
 
 /**
  * Slider field used by the setup wizard: label with a value chip,
- * a framed slider with min/max bounds, and optional helper/meta rows.
+ * a framed slider with min/max bounds, an ⓘ for its help and an optional meta row.
  */
 export function WizardSliderField({
   id,
@@ -45,12 +44,10 @@ export function WizardSliderField({
   minLabel,
   maxLabel,
   helpText,
-  helpPlacement = 'tooltip',
   meta,
   disabled = false,
   className,
 }: WizardSliderFieldProps) {
-  const foldedHelp = Boolean(helpText) && helpPlacement === 'tooltip'
   const helpId = helpText ? `${id}-help` : undefined
   return (
     <div
@@ -66,9 +63,7 @@ export function WizardSliderField({
           >
             {label}
           </Label>
-          {foldedHelp && helpText && (
-            <InfoTip content={helpText} label={label} descriptionId={helpId} />
-          )}
+          {helpText && <InfoTip content={helpText} label={label} descriptionId={helpId} />}
         </span>
         <output
           htmlFor={id}
@@ -100,11 +95,6 @@ export function WizardSliderField({
           <span>{maxLabel}</span>
         </div>
       </div>
-      {helpText && !foldedHelp && (
-        <p id={helpId} className="text-xs font-medium leading-relaxed text-muted-foreground">
-          {helpText}
-        </p>
-      )}
       {meta}
     </div>
   )
