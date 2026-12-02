@@ -7,7 +7,6 @@ import type { ScrollToSectionOptions } from './WorkspaceProvider'
 import {
   groupForTarget,
   parseWorkspaceHash,
-  scrollDistanceToElement,
   type WorkspaceHash,
   type WorkspaceSectionId,
 } from './workspaceNav'
@@ -35,55 +34,15 @@ export interface WorkspaceHashApi {
   finishExitCompare: (onExited?: () => void) => void
 }
 
-/** How long a landing section is held in view while the page above it settles. */
-const HOLD_MS = 5000
-
-const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
-
-/**
- * Re-applies `scroll` whenever the page's height changes, until the reader
- * scrolls or clicks themselves, the URL navigates elsewhere, or `HOLD_MS`
- * passes.
- *
- * A hash landing scrolls once, but sections above the target keep growing
- * after that — results arrive, charts mount — which pushes the target down;
- * on a phone `#levers` ended up in the withdrawal section. Browser scroll
- * anchoring doesn't compensate because the jump happens before there is
- * anything to anchor to.
- */
-function holdSectionInView(scroll: () => void, height: number | undefined): () => void {
-  let released = false
-  const observer = new ResizeObserver(() => {
-    const nextHeight = document.body.offsetHeight
-    // The initial observation also fires during a smooth jump. Leave the
-    // animation alone until a layout change actually moves its destination.
-    if (released || nextHeight === height) return
-    height = nextHeight
-    scroll()
-  })
-  const release = () => {
-    if (released) return
-    released = true
-    observer.disconnect()
-    window.clearTimeout(timer)
-    for (const type of USER_SCROLL_EVENTS) window.removeEventListener(type, release, true)
-  }
-  const timer = window.setTimeout(release, HOLD_MS)
-  observer.observe(document.body)
-  for (const type of USER_SCROLL_EVENTS)
-    window.addEventListener(type, release, { capture: true, passive: true })
-  return release
-}
-
 type SectionHash = Extract<WorkspaceHash, { compare: false }>
 
 /**
  * The URL side of the workspace.
  *
  * - On load (after hydration and once the store has read localStorage) a
- *   section hash scrolls the canvas there instantly; `#assumptions` focuses
- *   the control column; a `:group` suffix opens that group in the column and
- *   shows it; `#compare` enters compare mode. Anything else is left alone.
+ *   section hash activates that tab; `#assumptions` focuses the control
+ *   column; a `:group` suffix opens that group in the column and shows it;
+ *   `#compare` enters compare mode. Anything else is left alone.
  * - Back/Forward and hand-edited hashes (`popstate`, `hashchange`) move
  *   between compare and the sections. The two events usually arrive in a
  *   pair; the second is recognised by its unchanged hash and ignored.
@@ -94,22 +53,11 @@ export function useWorkspaceHash(api: WorkspaceHashApi) {
     apiRef.current = api
   }, [api])
 
-  const releaseHold = useRef<(() => void) | undefined>(undefined)
+  // Each section is its own top-level tab starting at the top of the canvas,
+  // so no lazy content above it can displace it and no post-jump ResizeObserver
+  // hold is needed (one would snap mobile scrolling back to the top).
   const landOn = useCallback((section: WorkspaceSectionId, opts?: ScrollToSectionOptions) => {
-    releaseHold.current?.()
     apiRef.current.scrollToSection(section, opts)
-    const anchorTarget = opts?.focus ? document.getElementById(section) : null
-    releaseHold.current = holdSectionInView(
-      () => {
-        // Correct an anchor displaced down the page by lazy content. Once the
-        // reader has scrolled farther into the section, leave them there.
-        if (anchorTarget && scrollDistanceToElement(anchorTarget) <= 1) return
-        apiRef.current.scrollToSection(section, { behavior: 'instant', keepColumn: true })
-      },
-      // On a hash landing, re-aim once after its column group has been applied.
-      // A focused anchor jump can keep animating until the page changes size.
-      anchorTarget ? document.body.offsetHeight : undefined
-    )
   }, [])
 
   useEffect(() => {
@@ -153,8 +101,6 @@ export function useWorkspaceHash(api: WorkspaceHashApi) {
       // The second event of a popstate/hashchange pair: already handled, and
       // it must not cancel the hold the first one started.
       if (hash === current.lastHashRef.current) return
-      // A later navigation owns the scroll position now.
-      releaseHold.current?.()
       current.lastHashRef.current = hash
       const parsed = parseWorkspaceHash(hash)
       if (current.isComparing()) {
@@ -174,7 +120,6 @@ export function useWorkspaceHash(api: WorkspaceHashApi) {
     window.addEventListener('hashchange', onNavigate)
     return () => {
       cancelled = true
-      releaseHold.current?.()
       unsubscribe?.()
       window.removeEventListener('popstate', onNavigate)
       window.removeEventListener('hashchange', onNavigate)

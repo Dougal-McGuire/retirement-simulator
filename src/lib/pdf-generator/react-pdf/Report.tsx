@@ -112,7 +112,9 @@ function AppendixSection({
 
   const parameterRecap: Array<{ label: string; value: string }> = [
     {
-      label: isGerman ? 'Alter heute / Ruhestand / Rente / Ende' : 'Age today / retirement / pension / end',
+      label: isGerman
+        ? 'Alter heute / Ruhestand / Rente / Ende'
+        : 'Age today / retirement / pension / end',
       value: `${profile.person.currentAge} · ${profile.person.retireAge} · ${profile.person.pensionAge} · ${profile.person.horizonAge}`,
     },
     {
@@ -226,7 +228,12 @@ function AppendixSection({
           </View>
           <View style={[styles.cardMuted, { marginBottom: 0, paddingVertical: 7 }]}>
             <Text
-              style={{ fontSize: 8, fontWeight: 600, color: tokens.colors.ink[900], marginBottom: 2 }}
+              style={{
+                fontSize: 8,
+                fontWeight: 600,
+                color: tokens.colors.ink[900],
+                marginBottom: 2,
+              }}
             >
               {isGerman ? 'Wichtiger Hinweis' : 'Important Note'}
             </Text>
@@ -340,26 +347,51 @@ export function RetirementReport({ content }: RetirementReportProps) {
   const generatedLong = fmtDateLong(metadata.generatedAt, intlLocale)
 
   // The plan the figures come from. Named on the cover, in the running header
-  // and in the footer, so an exported PDF is identifiable on its own.
+  // and in the footer, so an exported PDF is identifiable on its own. Unsaved
+  // draft edits are tagged explicitly so a report exported mid-edit is never
+  // mistaken for the saved plan whose name it carries.
   const planName = metadata.planName?.trim()
+  const isDraft = metadata.isDraft === true
   const planLabel = isGerman ? 'Plan' : 'Plan'
-  const documentTitle = planName ? `${reportTitle} — ${planName}` : reportTitle
+  const draftLong = isGerman ? 'Entwurf · ungespeicherte Änderungen' : 'Draft · unsaved changes'
+  const draftShort = isGerman ? 'Entwurf' : 'Draft'
+  const coverPlanLine = planName
+    ? isDraft
+      ? `${planLabel}: ${planName} (${draftLong})`
+      : `${planLabel}: ${planName}`
+    : isDraft
+      ? draftLong
+      : undefined
+  const coverMetaPlan = planName ? (isDraft ? `${planName} (${draftShort})` : planName) : undefined
+  const documentTitle = planName
+    ? `${reportTitle} — ${planName}${isDraft ? ` (${draftShort})` : ''}`
+    : isDraft
+      ? `${reportTitle} (${draftShort})`
+      : reportTitle
   // The running header and footer are single lines: a long name is cut there
   // (with an ellipsis) rather than wrapped into the page. The cover prints it
   // in full.
-  const shortPlan = (limit: number) =>
-    planName && planName.length > limit ? `${planName.slice(0, limit - 1).trimEnd()}…` : planName
+  const shortPlan = (limit: number) => {
+    if (!planName) return undefined
+    const budget = isDraft ? Math.max(10, limit - draftShort.length - 3) : limit
+    const base = planName.length > budget ? `${planName.slice(0, budget - 1).trimEnd()}…` : planName
+    return isDraft ? `${base} (${draftShort})` : base
+  }
 
   const headerConfig = {
     brand: brandName,
     right: planName
       ? `${planLabel}: ${shortPlan(RUNNING_HEADER_PLAN_CHARS)}  ·  ${generatedLong}`
-      : `${reportTitle}  ·  ${generatedLong}`,
+      : isDraft
+        ? `${reportTitle} (${draftShort})  ·  ${generatedLong}`
+        : `${reportTitle}  ·  ${generatedLong}`,
   }
   const footerConfig = {
     left: planName
       ? `${planLabel}: ${shortPlan(RUNNING_FOOTER_PLAN_CHARS)}  ·  ${metadata.id}`
-      : metadata.id,
+      : isDraft
+        ? `${draftShort}  ·  ${metadata.id}`
+        : metadata.id,
     center: isGerman
       ? 'Vertraulich · Keine Anlageberatung'
       : 'Confidential · Not investment advice',
@@ -555,7 +587,7 @@ export function RetirementReport({ content }: RetirementReportProps) {
               : 'Monte Carlo Analysis · Retirement Planning'
         }
         title={reportTitle}
-        planLabel={planName ? `${planLabel}: ${planName}` : undefined}
+        planLabel={coverPlanLine}
         subtitle={
           isGerman
             ? 'Professionelle Auswertung Ihrer aktuellen Simulationsdaten mit Fokus auf Tragfähigkeit, Risiken und konkreten Handlungsbedarf.'
@@ -602,7 +634,7 @@ export function RetirementReport({ content }: RetirementReportProps) {
               pensionAge={profile.person.pensionAge}
               // A plan name that wraps to a second line takes its height
               // from the chart, so the cover stays one page.
-              height={planName && planName.length > COVER_PLAN_LINE_CHARS ? 222 : 246}
+              height={coverPlanLine && coverPlanLine.length > COVER_PLAN_LINE_CHARS ? 222 : 246}
             />
           ) : undefined
         }
@@ -615,8 +647,8 @@ export function RetirementReport({ content }: RetirementReportProps) {
           // The plan is named under the title. Repeating it in this strip put
           // an 80-character name into a fifth of the page width, where it ran
           // to six lines and pushed the cover onto a second, blank page.
-          ...(planName && planName.length <= COVER_METADATA_PLAN_CHARS
-            ? [{ label: planLabel, value: planName }]
+          ...(coverMetaPlan && coverMetaPlan.length <= COVER_METADATA_PLAN_CHARS
+            ? [{ label: planLabel, value: coverMetaPlan }]
             : []),
           { label: isGerman ? 'Berichts-ID' : 'Report ID', value: metadata.id },
           { label: isGerman ? 'Erstellt am' : 'Generated', value: generatedLong },
@@ -687,7 +719,10 @@ export function RetirementReport({ content }: RetirementReportProps) {
               {isGerman ? 'Kurzüberblick' : 'At a Glance'}
             </Text>
             <View style={{ flexDirection: 'row' }}>
-              <View style={[styles.cardMuted, { flex: 1, marginRight: 10, marginBottom: 0 }]} wrap={false}>
+              <View
+                style={[styles.cardMuted, { flex: 1, marginRight: 10, marginBottom: 0 }]}
+                wrap={false}
+              >
                 <Text style={styles.kpiLabel}>{isGerman ? 'Erfolgsquote' : 'Success Rate'}</Text>
                 <Text style={styles.kpiValue}>{fmtPercent(successRate, 1, intlLocale)}</Text>
                 <Text style={styles.kpiDescription}>
@@ -705,7 +740,10 @@ export function RetirementReport({ content }: RetirementReportProps) {
                     : ''}
                 </Text>
               </View>
-              <View style={[styles.cardMuted, { flex: 1, marginRight: 10, marginBottom: 0 }]} wrap={false}>
+              <View
+                style={[styles.cardMuted, { flex: 1, marginRight: 10, marginBottom: 0 }]}
+                wrap={false}
+              >
                 <Text style={styles.kpiLabel}>{isGerman ? 'Planungs-Score' : 'Plan Score'}</Text>
                 <Text style={styles.kpiValue}>
                   {profile.success.score !== null
@@ -728,7 +766,10 @@ export function RetirementReport({ content }: RetirementReportProps) {
                         : 'equals the success rate'}
                 </Text>
               </View>
-              <View style={[styles.cardMuted, { flex: 1, marginRight: 10, marginBottom: 0 }]} wrap={false}>
+              <View
+                style={[styles.cardMuted, { flex: 1, marginRight: 10, marginBottom: 0 }]}
+                wrap={false}
+              >
                 <Text style={styles.kpiLabel}>{isGerman ? 'Jahresbudget' : 'Annual Budget'}</Text>
                 <Text style={styles.kpiValue}>{fmtCurrency(annualSpend, intlLocale)}</Text>
                 <Text style={styles.kpiDescription}>
@@ -838,7 +879,12 @@ export function RetirementReport({ content }: RetirementReportProps) {
                     }}
                   />
                   <Text
-                    style={{ flex: 1, fontSize: 7.5, color: tokens.colors.ink[600], lineHeight: 1.4 }}
+                    style={{
+                      flex: 1,
+                      fontSize: 7.5,
+                      color: tokens.colors.ink[600],
+                      lineHeight: 1.4,
+                    }}
                   >
                     <Text style={{ fontWeight: 600, color: tokens.colors.ink[900] }}>
                       {item.label}

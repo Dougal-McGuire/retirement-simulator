@@ -425,6 +425,8 @@ export const ReportDataSchema = z.object({
        * payloads (and the legacy print route) keep validating unchanged.
        */
       planName: z.string().trim().min(1).max(80).optional(),
+      /** True when the report was generated from an unsaved working copy. */
+      isDraft: z.boolean().optional(),
     })
     .optional(),
   locale: ReportLocaleSchema.optional(),

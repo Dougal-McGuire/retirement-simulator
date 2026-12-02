@@ -4,6 +4,7 @@ import {
   gotoWorkspace,
   groupHeader,
   openPanel,
+  openSection,
   test,
   waitForResults,
 } from './helpers/workspace'
@@ -153,6 +154,7 @@ test.describe('control column', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
     // A pointer on the canvas opens the group it names …
+    await openSection(page, 'withdrawal')
     const pointer = page.getByTestId('withdrawal-rule-link')
     await pointer.scrollIntoViewIfNeeded()
     await pointer.click()

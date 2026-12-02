@@ -18,10 +18,7 @@ import {
   retirementSpending,
 } from '@/lib/insights/ledger'
 import type { LeverEffects } from '@/lib/insights/leverEffects'
-import {
-  generateRecommendations,
-  type RecommendationLocale,
-} from '@/lib/insights/recommendations'
+import { generateRecommendations, type RecommendationLocale } from '@/lib/insights/recommendations'
 import {
   assetPercentilesIn,
   resolveEuroUnit,
@@ -41,6 +38,8 @@ export type ReportDataOptions = {
    * `null`, the report carries no lever table.
    */
   leverEffects?: LeverEffects | null
+  /** True when the exported figures come from unsaved edits on the active plan. */
+  isDraft?: boolean
 }
 
 /** A tenth of the runs: the share the report's stress case ("P10") stands for. */
@@ -384,6 +383,7 @@ export function transformToReportData(
       generatedAt: new Date().toISOString(),
       version: '1.0.0',
       ...(planName?.trim() ? { planName: planName.trim().slice(0, 80) } : {}),
+      ...(options.isDraft ? { isDraft: true } : {}),
     },
   }
 }

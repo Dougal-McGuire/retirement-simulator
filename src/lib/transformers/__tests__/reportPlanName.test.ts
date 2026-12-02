@@ -65,4 +65,17 @@ describe('report plan name', () => {
 
     expect(parsed.success).toBe(false)
   })
+
+  it('marks unsaved working-copy exports as draft without affecting saved plans', () => {
+    const saved = transformToReportData(DEFAULT_PARAMS, results, 'Konservativ ab 60')
+    expect(saved.metadata?.isDraft).toBeUndefined()
+
+    const draft = transformToReportData(DEFAULT_PARAMS, results, 'Konservativ ab 60', 'de', {
+      isDraft: true,
+    })
+    expect(draft.metadata?.isDraft).toBe(true)
+
+    const parsed = ReportDataSchema.parse({ ...draft, locale: 'de' })
+    expect(mapReportDataToContent(parsed).metadata.isDraft).toBe(true)
+  })
 })

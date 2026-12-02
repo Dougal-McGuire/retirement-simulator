@@ -135,6 +135,8 @@ export interface ReportMetadata {
   version?: string
   /** Name of the plan this report was generated from, when known. */
   planName?: string
+  /** True when the report describes an unsaved draft of that plan. */
+  isDraft?: boolean
 }
 
 /**
@@ -542,6 +544,7 @@ export function mapReportDataToContent(data: ReportData): ReportContent {
       generatedAt: data.metadata?.generatedAt ?? new Date().toISOString(),
       version: data.metadata?.version,
       planName: data.metadata?.planName,
+      ...(data.metadata?.isDraft ? { isDraft: true } : {}),
     },
     profile: {
       person: {

@@ -34,6 +34,8 @@ export interface GenerateReportInput {
   locale: ReportLocale
   /** Printed on the cover; defaults to no plan line. */
   planName?: string
+  /** True when the exported figures come from an unsaved working copy. */
+  isDraft?: boolean
   /** The dashboard's Nominal / Heutige € switch at the time of export. */
   displayReal: boolean
 }
@@ -66,7 +68,7 @@ async function measuredLevers(results: SimulationResults): Promise<LeverEffects 
 }
 
 export async function generateReportPdf(input: GenerateReportInput): Promise<Blob> {
-  const { params, results, locale, planName, displayReal } = input
+  const { params, results, locale, planName, isDraft, displayReal } = input
 
   const leverEffects = await measuredLevers(results)
 
@@ -75,6 +77,7 @@ export async function generateReportPdf(input: GenerateReportInput): Promise<Blo
     const data = transformToReportData(params, results, planName, locale, {
       displayReal,
       leverEffects,
+      isDraft,
     })
     content = mapReportDataToContent({ ...data, locale })
   } catch (error) {

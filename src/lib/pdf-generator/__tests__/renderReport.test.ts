@@ -34,6 +34,7 @@ type Variant = {
   locale: ReportLocale
   displayReal: boolean
   planName: string
+  isDraft?: boolean
 }
 
 const basePlan = applyCashFlows({ ...DEFAULT_PARAMS, simulationRuns: 150 })
@@ -44,7 +45,8 @@ const thirtyFlows: CashFlow[] = Array.from({ length: 30 }, (_, i) => ({
   kind: i % 4 === 0 ? ('income' as const) : ('expense' as const),
   name: `Posten ${i + 1}: ${i % 4 === 0 ? 'Nebeneinkommen aus Vermietung' : 'Sonderausgabe für Haus und Garten'}`,
   amount: 150 + i * 35,
-  frequency: i % 5 === 0 ? ('once' as const) : i % 2 === 0 ? ('annual' as const) : ('monthly' as const),
+  frequency:
+    i % 5 === 0 ? ('once' as const) : i % 2 === 0 ? ('annual' as const) : ('monthly' as const),
   startAge: 58 + (i % 25),
   ...(i % 5 === 0 ? {} : { endAge: 62 + (i % 25) }),
   ...(i % 7 === 0 ? { inflationLinked: false } : {}),
@@ -77,8 +79,7 @@ const strainedPlan = applyCashFlows({
 /** The rule with the longest description in the methodology paragraph. */
 const percentRulePlan = applyCashFlows({ ...basePlan, withdrawalStrategy: 'percentOfPortfolio' })
 
-const LONG_NAME =
-  'Früher Ruhestand mit Teilzeit, Abfindung & Pflegevorsorge – Variante konservativ'
+const LONG_NAME = 'Früher Ruhestand mit Teilzeit, Abfindung & Pflegevorsorge – Variante konservativ'
 
 const VARIANTS = {
   'de-nominal': { params: basePlan, locale: 'de', displayReal: false, planName: 'Basisplan' },
@@ -86,8 +87,18 @@ const VARIANTS = {
   'en-nominal': { params: basePlan, locale: 'en', displayReal: false, planName: 'Base plan' },
   'en-real': { params: basePlan, locale: 'en', displayReal: true, planName: 'Base plan' },
   'long-name': { params: basePlan, locale: 'de', displayReal: false, planName: LONG_NAME },
-  'thirty-flows': { params: manyFlowsPlan, locale: 'de', displayReal: false, planName: 'Viele Posten' },
-  'pension-off': { params: pensionOffPlan, locale: 'de', displayReal: false, planName: 'Ohne Rente' },
+  'thirty-flows': {
+    params: manyFlowsPlan,
+    locale: 'de',
+    displayReal: false,
+    planName: 'Viele Posten',
+  },
+  'pension-off': {
+    params: pensionOffPlan,
+    locale: 'de',
+    displayReal: false,
+    planName: 'Ohne Rente',
+  },
   historical: { params: historicalPlan, locale: 'en', displayReal: true, planName: 'Backtest' },
   // The longest methodology text there is: the appendix must still be one page.
   'historical-de': {
@@ -106,11 +117,21 @@ const VARIANTS = {
     displayReal: true,
     planName: 'Prozent vom Depot',
   },
+  draft: {
+    params: basePlan,
+    locale: 'de',
+    displayReal: true,
+    planName: 'Konservativ ab 60',
+    isDraft: true,
+  },
 } satisfies Record<string, Variant>
 
 type VariantName = keyof typeof VARIANTS
 
-const rendered = new Map<VariantName, { bytes: Buffer; pdf: PdfInspection; content: ReportContent }>()
+const rendered = new Map<
+  VariantName,
+  { bytes: Buffer; pdf: PdfInspection; content: ReportContent }
+>()
 let workDir = ''
 
 beforeAll(async () => {
@@ -130,6 +151,7 @@ beforeAll(async () => {
     const data = transformToReportData(variant.params, results, variant.planName, variant.locale, {
       displayReal: variant.displayReal,
       leverEffects,
+      isDraft: variant.isDraft,
     })
     contents.set(
       name,
@@ -221,6 +243,7 @@ describe('German reports', () => {
     'historical-de',
     'strained',
     'percent-rule',
+    'draft',
   ]
 
   it.each(german)('%s addresses the reader formally, never as "du"', (name) => {
@@ -362,7 +385,9 @@ describe('success is "every year paid", not "capital left"', () => {
       `reichen Depot und Einnahmen spätestens im Alter ${age} erstmals nicht mehr für die Ausgaben`
     )
     expect(text).toContain(`Im Stressszenario sind die Ausgaben ab Alter ${age} nicht mehr gedeckt`)
-    expect(text).not.toMatch(/P10 erschöpft|läuft ab Alter \d+ leer|Stressszenario bleibt finanziert/)
+    expect(text).not.toMatch(
+      /P10 erschöpft|läuft ab Alter \d+ leer|Stressszenario bleibt finanziert/
+    )
 
     const english = flat(get('strained-en').pdf.text)
     expect(english).toContain(`Stress case: shortfall from ${age}`)
@@ -442,5 +467,16 @@ describe('edge cases', () => {
     expect(pdf.text).toContain('This analysis is a historical backtest')
     expect(pdf.text).not.toMatch(/Monte Carlo simulation with|lognormally/)
     expect(pdf.text).toContain('the same 125 historical start years')
+  })
+
+  it('tags unsaved draft exports on the cover and running headers without adding a page', () => {
+    const { pdf } = get('draft')
+    expect(pdf.pageCount).toBe(8)
+    expect(pdf.pages[0].replace(/\s+/g, ' ')).toContain(
+      'Plan: Konservativ ab 60 (Entwurf · ungespeicherte Änderungen)'
+    )
+    for (const page of pdf.pages.slice(1)) {
+      expect(page.replace(/\s+/g, ' ')).toContain('(Entwurf)')
+    }
   })
 })

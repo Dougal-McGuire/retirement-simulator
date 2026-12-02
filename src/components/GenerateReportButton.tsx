@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { FileText, Download, Loader2 } from 'lucide-react'
 import { planDisplayName } from '@/lib/plans/planName'
-import { useActivePlanId, usePlans } from '@/lib/stores/simulationStore'
+import { useActivePlanId, usePlanIsDirty, usePlans } from '@/lib/stores/simulationStore'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { euroUnitFilenameSuffix, resolveEuroUnit } from '@/lib/pdf-generator/euroUnit'
 import { ReportGenerationError } from '@/lib/pdf-generator/client/reportErrors'
@@ -69,6 +69,7 @@ export const GenerateReportButton: React.FC<GenerateReportButtonProps> = ({
   const busyRef = useRef(false)
   const plans = usePlans()
   const activePlanId = useActivePlanId()
+  const isDirty = usePlanIsDirty()
   // The report prints its euro figures in the unit the dashboard shows.
   const displayReal = useDisplayReal()
 
@@ -99,6 +100,7 @@ export const GenerateReportButton: React.FC<GenerateReportButtonProps> = ({
       results: source,
       locale: locale === 'en' ? 'en' : 'de',
       planName: activePlanName,
+      isDraft: isDirty,
       displayReal,
     })
 

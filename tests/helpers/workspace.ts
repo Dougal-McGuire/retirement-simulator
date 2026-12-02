@@ -302,13 +302,14 @@ export function sectionHeading(page: Page, id: SectionId): Locator {
 export async function openSection(page: Page, id: SectionId) {
   await showCanvas(page)
   const link = page.getByTestId(`section-link-${id}`)
-  if ((await link.getAttribute('aria-current')) !== 'location') {
+  const wasCurrent = (await link.getAttribute('aria-current')) === 'location'
+  if (!wasCurrent) {
     await link.click()
   } else {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   }
   await expect(link).toHaveAttribute('aria-current', 'location')
-  if (id !== 'result') {
+  if (!wasCurrent && id !== 'result') {
     await expect(sectionHeading(page, id)).toBeFocused()
   }
   await waitForScrollSettled(page)
