@@ -1,13 +1,11 @@
+'use client'
+
+import { useState } from 'react'
+import { useHydrated } from '@/lib/hooks/useHydrated'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { buildFanGeometry, FAN_H, FAN_W } from '@/components/simulation-compact/fanGeometry'
 import { formatAxisEuro, formatBarEuro } from '@/components/simulation-compact/format'
-import {
-  PREVIEW_AGES,
-  PREVIEW_PLAN,
-  PREVIEW_RUNS,
-  PREVIEW_SERIES,
-  PREVIEW_TERMINAL,
-} from './preview-data'
+import { PREVIEW_AGES, PREVIEW_PLAN, PREVIEW_RUNS, PREVIEW_SERIES } from './preview-data'
 
 /**
  * Landing-page product preview: the workspace's asset chart ("Vermögen"),
@@ -16,8 +14,7 @@ import {
  * app will show them — not a lookalike in other colours.
  *
  * Every curve and number is real output of the app's own Monte Carlo engine
- * (`preview-data.ts`): the default plan, run {PREVIEW_RUNS} times. A server
- * component: static SVG, no interaction, no client JS.
+ * (`preview-data.ts`): the default plan, run {PREVIEW_RUNS} times.
  */
 
 const AGES = [...PREVIEW_AGES]
@@ -38,12 +35,18 @@ export function FanChartPreview() {
   const locale = useLocale()
   const format = useFormatter()
   const runsLabel = format.number(PREVIEW_RUNS)
-  const { retirementAge, legalRetirementAge, endAge } = PREVIEW_PLAN
+  const { retirementAge, legalRetirementAge } = PREVIEW_PLAN
+  const hydrated = useHydrated()
+  const [age, setAge] = useState<number>(END_AGE)
+  const index = age - START_AGE
+  const low = SERIES.p10[index]
+  const median = SERIES.p50[index]
+  const high = SERIES.p90[index]
 
   const outcomes = [
-    { key: 'low', value: PREVIEW_TERMINAL.p10 },
-    { key: 'median', value: PREVIEW_TERMINAL.p50 },
-    { key: 'high', value: PREVIEW_TERMINAL.p90 },
+    { key: 'low', value: low },
+    { key: 'median', value: median },
+    { key: 'high', value: high },
   ] as const
 
   return (
@@ -114,6 +117,9 @@ export function FanChartPreview() {
               vectorEffect="non-scaling-stroke"
             />
           </svg>
+          <span className="lp-guide" style={{ left: GEOMETRY.agePct(age) }}>
+            <span style={{ top: (GEOMETRY.y(median) / FAN_H) * 100 + '%' }} />
+          </span>
           {GEOMETRY.gridLines.map((grid) => (
             <span key={grid.value} className="lp-fan-ylabel" style={{ top: grid.topPct }}>
               {formatAxisEuro(grid.value, locale)}
@@ -142,22 +148,33 @@ export function FanChartPreview() {
             </span>
           ))}
         </div>
+        <input
+          type="range"
+          disabled={!hydrated}
+          className="lp-age"
+          min={START_AGE}
+          max={END_AGE}
+          value={age}
+          aria-label={t('ageLabel')}
+          aria-valuetext={t('reading', { age, median: formatBarEuro(median, locale) })}
+          aria-describedby="lp-balances"
+          onChange={(event) => setAge(event.currentTarget.valueAsNumber)}
+        />
       </div>
 
-      {/* The chart's right edge, as numbers: what is left at the end age. */}
       <section className="lp-outcomes" aria-labelledby="lp-outcomes-title">
         <h2 id="lp-outcomes-title" className="lp-outcomes-title">
-          {t('endTitle', { age: endAge })}
+          {t('endTitle', { age })}
         </h2>
-        <ul>
+        <ul id="lp-balances">
           {outcomes.map(({ key, value }) => (
             <li key={key}>
               <span className="lp-outcome-label">{t(`outcomes.${key}.label`)}</span>
               <strong className="lp-outcome-value">{formatBarEuro(value, locale)}</strong>
               <span className="lp-outcome-body">
-                {key === 'high' && PREVIEW_TERMINAL.p10 > 0
+                {key === 'high' && age === END_AGE && low > 0
                   ? t('outcomes.high.ratio', {
-                      ratio: format.number(PREVIEW_TERMINAL.p90 / PREVIEW_TERMINAL.p10, {
+                      ratio: format.number(high / low, {
                         maximumFractionDigits: 0,
                       }),
                     })

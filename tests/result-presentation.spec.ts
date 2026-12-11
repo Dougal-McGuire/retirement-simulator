@@ -27,3 +27,22 @@ test('landing page explains the displayed percentile amounts in both languages',
     await expect(spread.getByText(/186/)).toBeVisible()
   }
 })
+
+test('the preview follows the selected age and returns to the terminal balances', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/en')
+  const age = page.getByRole('slider', { name: 'Explore balances by age' })
+  const values = page.locator('#lp-balances strong')
+  await expect(age).toBeEnabled()
+  await expect(values).toHaveText(['€28k', '€1.12M', '€5.16M'])
+  await age.press('Home')
+  await expect(page.getByRole('heading', { name: 'Assets at age 55' })).toBeVisible()
+  await expect(values).toHaveText(['€603k', '€715k', '€842k'])
+  await age.press('ArrowRight')
+  await expect(age).toHaveAttribute('aria-valuetext', 'Age 56, median €811k')
+  await age.press('End')
+  await expect(values).toHaveText(['€28k', '€1.12M', '€5.16M'])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+})

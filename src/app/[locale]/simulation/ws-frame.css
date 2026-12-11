@@ -254,6 +254,16 @@
   border-width: 5px 1px;
   background-clip: padding-box;
 }
+.ws-bar .workspace-euro button:first-child {
+  border-radius: var(--ui-radius) 0 0 var(--ui-radius);
+}
+.ws-bar .workspace-euro button:last-child {
+  border-radius: 0 var(--ui-radius) var(--ui-radius) 0;
+}
+.ws-bar .workspace-euro button[aria-checked='true'] {
+  color: var(--ui-accent);
+  background-color: var(--ui-tint-accent);
+}
 .ws-bar .workspace-euro button + button::before {
   content: '';
   position: absolute;
@@ -469,6 +479,7 @@
 }
 /* The one large numeral on the page. */
 .ws-head .ws-figure-rate {
+  color: var(--ui-accent);
   min-inline-size: 5.4ch;
   font-size: var(--ui-font-display);
   line-height: 40px;
@@ -717,6 +728,7 @@
 }
 .ws-fan {
   min-width: 0;
+  box-shadow: 0 4px 16px -10px rgb(12 60 57 / 0.22);
   padding: 6px var(--ui-space-3) 6px;
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
@@ -1418,6 +1430,7 @@
   transition: transform var(--motion-base) var(--motion-ease);
 }
 .ws-group[data-open] .ws-group-chevron {
+  color: var(--ui-accent);
   transform: none;
 }
 .ws-group-title {
@@ -1870,7 +1883,7 @@
     display: none;
   }
   .ws-anchors ol {
-    gap: var(--ui-space-4);
+    gap: clamp(10px, 10vw - 22px, var(--ui-space-4));
   }
   .ws-section-header {
     grid-template-columns: minmax(0, 1fr);

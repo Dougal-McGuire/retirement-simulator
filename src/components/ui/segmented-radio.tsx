@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useHydrated } from '@/lib/hooks/useHydrated'
 
 export interface SegmentedRadioOption<T> {
   value: T
@@ -35,6 +36,7 @@ export function SegmentedRadio<T>({
   testId,
   optionClassName,
 }: SegmentedRadioProps<T>) {
+  const hydrated = useHydrated()
   const refs = useRef<Array<HTMLButtonElement | null>>([])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -74,6 +76,7 @@ export function SegmentedRadio<T>({
             }}
             type="button"
             role="radio"
+            disabled={!hydrated}
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
             data-value={option.key ?? String(option.value)}

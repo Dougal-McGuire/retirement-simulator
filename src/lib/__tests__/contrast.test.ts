@@ -117,9 +117,7 @@ function parseColor(raw: string): Rgba {
     })
     const p1 = first.weight ?? (second.weight === undefined ? 0.5 : 1 - second.weight)
     const p2 = second.weight ?? 1 - p1
-    return [0, 1, 2, 3].map(
-      (i) => (first.color[i] * p1 + second.color[i] * p2) / (p1 + p2)
-    ) as Rgba
+    return [0, 1, 2, 3].map((i) => (first.color[i] * p1 + second.color[i] * p2) / (p1 + p2)) as Rgba
   }
   throw new Error(`unsupported colour: ${value}`)
 }
@@ -198,7 +196,7 @@ describe('colour parsing', () => {
   })
 
   it('resolves channel tokens such as rgb(var(--action-rgb))', () => {
-    expect(resolve('rgb(var(--action-rgb))', LIGHT)).toBe('rgb(49 95 136)')
+    expect(resolve('rgb(var(--action-rgb))', LIGHT)).toBe('rgb(0 106 98)')
   })
 })
 

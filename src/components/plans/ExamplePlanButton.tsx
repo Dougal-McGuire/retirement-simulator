@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useHydrated } from '@/lib/hooks/useHydrated'
 import dynamic from 'next/dynamic'
 import { Loader2, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -49,6 +50,7 @@ export function ExamplePlanButton({
   variant = 'outline',
   size = 'default',
 }: ExamplePlanButtonProps) {
+  const hydrated = useHydrated()
   const t = useTranslations('landing.demo')
   const tPlans = useTranslations('plans')
   const router = useRouter()
@@ -115,7 +117,7 @@ export function ExamplePlanButton({
         variant={variant}
         size={size}
         onClick={handleClick}
-        disabled={isPending}
+        disabled={!hydrated || isPending}
         aria-busy={isPending}
         data-testid="explore-example-plan"
         className="h-auto w-full whitespace-normal text-center leading-tight"

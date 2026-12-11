@@ -55,31 +55,33 @@
       "forwarding": "Signed in — opening your dashboard…"
     },
     "hero": {
-      "badge": "Monte Carlo engine · runs in your browser",
+      "badge": "Monte Carlo simulation",
       "titleLine1": "Your retirement,",
       "titleLine2": "simulated {runs} times.",
-      "subtitle": "The engine replays your whole financial life through thousands of simulated markets — volatility, inflation, pension, and spending — so you see the full range of outcomes before you bet your retirement on a single guess.",
+      "subtitle": "Try different retirement ages, savings rates and spending levels. See how your money holds up as markets and inflation change.",
       "ctaPrimary": "Start planning — it's free",
       "note": "No sign-up needed. Without signing in, your plan data never leaves this browser — only page views are counted. If you sign in, your plans are stored in your account.",
-      "lede": "One average return tells you nothing.",
-      "runsNote": "The chart above is one baked run of the engine: {previewRuns} paths, {previewRate} of them still funded at the end. The same plan on your own dashboard runs {defaultRuns} paths by default and reports {defaultRate} — fewer samples, same plan. Raise the run count in the plan editor whenever you want a tighter answer."
+      "lede": "How long could your savings last?",
+      "runsNote": "This plan covers spending in {previewRate} of {previewRuns} simulations. With the dashboard default of {defaultRuns} runs, the same plan reaches {defaultRate}."
     },
     "preview": {
       "title": "Assets · example plan",
+      "ageLabel": "Explore balances by age",
+      "reading": "Age {age}, median {median}",
       "chartAlt": "Fan chart of simulated retirement assets from age {startAge} to {endAge}, built from {runs} Monte Carlo runs. The percentile band widens sharply after retirement.",
-      "endTitle": "What is left at {age}",
+      "endTitle": "Assets at age {age}",
       "outcomes": {
         "low": {
           "label": "10th percentile",
-          "body": "About 1 in 10 paths ends at or below this amount."
+          "body": "1 in 10 balances is this low or lower."
         },
         "median": {
           "label": "Median",
-          "body": "Half of the simulated balances are at or below this amount."
+          "body": "Half of balances are at or below this amount."
         },
         "high": {
           "label": "90th percentile",
-          "body": "About 1 in 10 paths ends at or above this amount.",
+          "body": "1 in 10 balances is this high or higher.",
           "ratio": "About {ratio} times the balance at the 10th percentile."
         }
       }
@@ -94,7 +96,7 @@
       "cta": "Explore an example plan",
       "resume": "Back to the example plan",
       "opening": "Loading the example…",
-      "hint": "A furnished plan with real windows and a bequest goal. Added alongside your own — rename or delete it any time.",
+      "hint": "Adds a separate plan you can edit or delete anytime.",
       "limit": "You already have the maximum of {max} plans. Delete one to add the example."
     }
   },
@@ -160,7 +162,7 @@
   "setup": {
     "header": {
       "title": "Setup",
-      "subtitle": "Craft your baseline assumptions before running the retirement engine.",
+      "subtitle": "Start with the example figures and adjust them to fit your plans.",
       "simulationLink": "Go to Simulation",
       "badges": {
         "guide": "Guided setup",

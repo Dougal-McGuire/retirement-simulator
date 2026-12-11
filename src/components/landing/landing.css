@@ -1,6 +1,6 @@
 /*
  * Landing page. Built from the workspace's tokens (interface.css) so it reads
- * as the same product: the 48 px bar, the type scale, the page and surface
+ * as the same product: the type scale, the page and surface
  * colours, and the asset chart's look (mirrors .ws-fan in ws-frame.css and
  * .ws-chart-* in ws-page.css, which this page does not load).
  */
@@ -9,7 +9,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: var(--ui-bg);
+  background:
+    radial-gradient(ellipse at 82% 30%, var(--ui-tint-accent), transparent 62%), var(--ui-bg);
   color: var(--ui-text);
   font-size: var(--ui-font-body);
   line-height: 1.5;
@@ -29,11 +30,24 @@
   justify-content: space-between;
   gap: var(--ui-space-3);
   max-width: 1200px;
-  min-height: var(--bar-h);
+  min-height: 68px;
   margin: 0 auto;
   padding: 4px var(--ui-space-6);
 }
 .lp-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+.lp-name svg {
+  color: var(--ui-accent);
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.lp-name span {
   min-width: 0;
   font-weight: 600;
   color: var(--ui-text);
@@ -41,6 +55,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.lp-actions [data-slot='select-trigger'] {
+  min-width: 7rem;
 }
 .lp-actions {
   display: flex;
@@ -51,6 +68,8 @@
 
 /* ---- Hero -------------------------------------------------------------- */
 .lp-main {
+  display: grid;
+  align-items: center;
   flex: 1 0 auto;
   width: 100%;
   max-width: 1200px;
@@ -61,26 +80,38 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--ui-space-12);
-  align-items: start;
+  align-items: center;
 }
 .lp-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: var(--ui-font-small);
-  color: var(--ui-muted);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ui-accent);
+}
+.lp-title span {
+  color: var(--ui-accent);
 }
 .lp-title {
-  margin: var(--ui-space-2) 0 0;
-  font-size: var(--ui-font-display);
+  margin: 20px 0 0;
+  font-size: clamp(44px, 4.6vw, 56px);
+  letter-spacing: -0.055em;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.06;
   text-wrap: balance;
 }
 .lp-lede {
-  margin: var(--ui-space-4) 0 0;
+  margin: var(--ui-space-6) 0 0;
   font-size: var(--ui-font-lead);
   font-weight: 600;
 }
 .lp-text {
+  font-size: 16px;
+  line-height: 1.6;
   max-width: 46ch;
   margin: var(--ui-space-2) 0 0;
   color: var(--ui-muted);
@@ -90,14 +121,25 @@
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-3);
-  max-width: 22rem;
+  max-width: 24rem;
   margin-top: var(--ui-space-6);
+}
+.lp-ctas :is(a, button) {
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
 }
 .lp-cta {
   width: 100%;
 }
+.lp-note svg {
+  flex: none;
+  color: var(--ui-accent);
+}
 .lp-note {
-  max-width: 46ch;
+  display: flex;
+  gap: 10px;
+  max-width: 24rem;
   margin: var(--ui-space-6) 0 0;
   padding-top: var(--ui-space-4);
   font-size: var(--ui-font-small);
@@ -108,13 +150,11 @@
 /* ---- Asset chart (as .ws-fan) ------------------------------------------ */
 .lp-figure {
   margin: 0;
-}
-.lp-fan {
-  min-width: 0;
-  padding: 6px var(--ui-space-3);
+  padding: 16px 24px 24px;
+  box-shadow: 0 12px 40px -20px rgb(12 60 57 / 0.25);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius);
+  border-radius: 20px;
 }
 .lp-fan-head {
   display: flex;
@@ -167,8 +207,9 @@
 }
 .lp-fan-plot {
   position: relative;
-  height: 300px;
-  overflow: hidden;
+  height: clamp(210px, 32vh, 300px);
+  margin-top: 12px;
+  isolation: isolate;
 }
 .lp-fan-plot > svg {
   position: absolute;
@@ -189,6 +230,7 @@
   font-variant-numeric: tabular-nums;
 }
 .lp-fan-marker {
+  z-index: 1;
   position: absolute;
   top: 4px;
   padding: 0 3px;
@@ -227,9 +269,38 @@
   transform: translateX(-100%);
 }
 
+.lp-guide {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed var(--ui-accent);
+  pointer-events: none;
+}
+.lp-guide span {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  transform: translate(-55%, -50%);
+  border-radius: 50%;
+  background: var(--ui-accent);
+  border: 2px solid var(--ui-surface);
+  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.16);
+}
+.lp-age {
+  display: block;
+  cursor: ew-resize;
+  accent-color: var(--ui-accent);
+  width: calc(100% + 16px);
+  height: 44px;
+  margin: 0 -8px;
+}
+.lp-age:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
 /* ---- End values -------------------------------------------------------- */
 .lp-outcomes {
-  margin-top: var(--ui-space-6);
+  border-top: 1px solid var(--ui-border);
+  padding-top: 16px;
 }
 .lp-outcomes-title {
   margin: 0;
@@ -252,6 +323,13 @@
   padding-left: var(--ui-space-3);
   border-left: 1px solid var(--ui-border);
 }
+.lp-outcomes li:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.lp-outcomes li:nth-child(2) strong {
+  color: var(--ui-accent);
+}
 .lp-outcome-label {
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
@@ -267,7 +345,7 @@
   color: var(--ui-muted);
 }
 .lp-caption {
-  margin: var(--ui-space-6) 0 0;
+  margin: 16px 12px 0;
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
 }
@@ -309,12 +387,14 @@
 
 /* ---- Narrow ------------------------------------------------------------ */
 @media (max-width: 1000px) {
+  .lp-main {
+    max-width: 740px;
+  }
   .lp-hero {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ui-space-8);
   }
-  .lp-text,
-  .lp-note {
+  .lp-text {
     max-width: 60ch;
   }
 }
@@ -327,7 +407,18 @@
     padding: var(--ui-space-8) var(--ui-space-4) var(--ui-space-12);
   }
   .lp-title {
-    font-size: 26px;
+    font-size: clamp(32px, 9vw, 46px);
+  }
+  .lp-name {
+    font-size: 14px;
+    gap: 6px;
+    min-width: 0;
+  }
+  .lp-name svg {
+    width: 24px;
+  }
+  .lp-figure {
+    padding: 12px 16px 16px;
   }
   .lp-ctas {
     max-width: none;
@@ -344,11 +435,57 @@
   .lp-outcome-value {
     font-size: var(--ui-font-lead);
   }
+  .lp-outcomes li {
+    padding-left: 6px;
+  }
   .lp-outcome-body {
+    overflow-wrap: anywhere;
+  }
+  .lp-outcome-label {
+    min-height: 3em;
+  }
+  .lp-fan-head {
+    gap: 6px;
+  }
+  .lp-fan-ylabel {
+    left: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  .lp-caption {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .lp-outcomes ul {
+    grid-template-columns: 1fr;
+  }
+  .lp-outcomes li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    border: 0;
+    padding: 0;
+  }
+  .lp-outcome-label {
+    min-height: 0;
+  }
+  .lp-outcome-body {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-width: 370px) {
+  .lp-actions a svg,
+  .lp-name svg {
     display: none;
   }
-  /* The ratio line names the spread; keep it where the others fold away. */
-  .lp-outcomes li:last-child .lp-outcome-body {
-    display: block;
+  .lp-bar-inner {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .lp-name {
+    font-size: 13px;
   }
 }

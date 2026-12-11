@@ -55,31 +55,33 @@
       "forwarding": "Angemeldet — Dashboard wird geöffnet…"
     },
     "hero": {
-      "badge": "Monte-Carlo-Engine · läuft in deinem Browser",
+      "badge": "Monte-Carlo-Simulation",
       "titleLine1": "Dein Ruhestand,",
       "titleLine2": "{runs}-mal simuliert.",
-      "subtitle": "Die Engine spielt dein gesamtes Finanzleben durch Tausende simulierte Märkte — Schwankungen, Inflation, Rente und Ausgaben — damit du die ganze Bandbreite der Ergebnisse siehst, bevor du deinen Ruhestand auf eine einzige Annahme setzt.",
+      "subtitle": "Probiere verschiedene Renteneintrittsalter, Sparraten und Ausgaben aus. Sieh, wie sich Rendite und Inflation auf dein Vermögen auswirken.",
       "ctaPrimary": "Jetzt planen — kostenlos",
       "note": "Keine Registrierung nötig. Ohne Anmeldung verlassen deine Plandaten diesen Browser nicht – gezählt werden nur Seitenaufrufe. Meldest du dich an, werden deine Pläne in deinem Konto gespeichert.",
-      "lede": "Eine Durchschnittsrendite sagt dir nichts.",
-      "runsNote": "Der Chart oben ist ein gespeicherter Lauf der Engine: {previewRuns} Pfade, davon {previewRate} am Ende noch finanziert. Derselbe Plan rechnet auf deinem eigenen Dashboard standardmäßig {defaultRuns} Pfade und meldet {defaultRate} — weniger Stichproben, gleicher Plan. Im Plan-Editor kannst du die Laufzahl jederzeit erhöhen."
+      "lede": "Wie lange reicht dein Erspartes?",
+      "runsNote": "In {previewRate} von {previewRuns} Simulationen deckt dieser Plan alle Ausgaben. Mit den üblichen {defaultRuns} Läufen im Dashboard erreicht derselbe Plan {defaultRate}."
     },
     "preview": {
       "title": "Vermögen · Beispielplan",
+      "ageLabel": "Vermögen nach Alter erkunden",
+      "reading": "Alter {age}, Median {median}",
       "chartAlt": "Fächerdiagramm des simulierten Vermögens von Alter {startAge} bis {endAge}, aus {runs} Monte-Carlo-Läufen. Das Perzentilband weitet sich nach dem Ruhestand deutlich.",
-      "endTitle": "Was mit {age} übrig bleibt",
+      "endTitle": "Vermögen mit {age} Jahren",
       "outcomes": {
         "low": {
           "label": "10. Perzentil",
-          "body": "Etwa jeder zehnte Verlauf endet bei diesem Betrag oder darunter."
+          "body": "Jeder zehnte Wert liegt hier oder darunter."
         },
         "median": {
           "label": "Median",
-          "body": "Die Hälfte der simulierten Endvermögen liegt bei diesem Betrag oder darunter."
+          "body": "Die Hälfte der Werte liegt hier oder darunter."
         },
         "high": {
           "label": "90. Perzentil",
-          "body": "Etwa jeder zehnte Verlauf endet bei diesem Betrag oder darüber.",
+          "body": "Jeder zehnte Wert liegt hier oder darüber.",
           "ratio": "Etwa das {ratio}-Fache des Vermögens am 10. Perzentil."
         }
       }
@@ -94,7 +96,7 @@
       "cta": "Beispielplan ansehen",
       "resume": "Zurück zum Beispielplan",
       "opening": "Beispiel wird geladen …",
-      "hint": "Ein fertiger Plan mit echten Zeitfenstern und Nachlassziel. Er kommt zu deinen eigenen dazu — jederzeit umbenennbar oder löschbar.",
+      "hint": "Erstellt einen eigenen Beispielplan, den du jederzeit ändern oder löschen kannst.",
       "limit": "Du hast bereits das Maximum von {max} Plänen erreicht. Lösche einen, um das Beispiel hinzuzufügen."
     }
   },
@@ -160,7 +162,7 @@
   "setup": {
     "header": {
       "title": "Einrichtung",
-      "subtitle": "Lege deine Basisannahmen fest, bevor die Simulation startet.",
+      "subtitle": "Passe die Beispielwerte Schritt für Schritt an deine Pläne an.",
       "simulationLink": "Zur Simulation",
       "badges": {
         "guide": "Geführtes Setup",

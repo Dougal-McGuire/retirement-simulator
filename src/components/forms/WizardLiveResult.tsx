@@ -103,41 +103,39 @@ export function WizardLiveResult({ className }: { className?: string }) {
       data-testid="wizard-live-result"
       data-success-rate={preview?.successRate ?? ''}
       aria-live="polite"
-      className={cn(
-        'rounded-sm flex flex-wrap items-center gap-x-5 gap-y-2 border border-border bg-card px-4 py-2.5 shadow-sm',
-        className
-      )}
+      className={cn('flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3', className)}
     >
-      <span className="text-[0.58rem] font-extrabold   text-muted-foreground">{t('label')}</span>
+      <span className="text-sm font-semibold">{t('label')}</span>
 
       <span className="flex items-baseline gap-1.5">
-        <span className="text-[0.58rem] font-bold   text-muted-foreground">{t('successRate')}</span>
-        <span
-          data-testid="wizard-live-success"
-          className="text-sm font-black tabular-nums text-ink"
-        >
+        <span className="text-xs text-muted-foreground">{t('successRate')}</span>
+        <span data-testid="wizard-live-success" className="text-base font-semibold tabular-nums">
           {successLabel}
         </span>
       </span>
 
       <span className="flex items-baseline gap-1.5">
-        <span className="text-[0.58rem] font-bold   text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {t('medianEnd', { age: params.endAge })}
         </span>
-        <span data-testid="wizard-live-median" className="text-sm font-black tabular-nums text-ink">
+        <span data-testid="wizard-live-median" className="text-base font-semibold tabular-nums">
           {preview === null ? '—' : formatCurrency(preview.medianEndAssets)}
         </span>
       </span>
 
-      {isComputing && (
-        <span className="flex items-center gap-1.5 text-[0.58rem] font-semibold   text-muted-foreground">
-          <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-          {t('computing')}
-        </span>
-      )}
+      <span
+        aria-hidden={!isComputing}
+        className={cn(
+          'flex items-center gap-1.5 text-xs text-muted-foreground',
+          !isComputing && 'invisible'
+        )}
+      >
+        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+        {t('computing')}
+      </span>
 
       <InfoTip
-        className="ml-auto"
+        className="setup-live-tip ml-auto"
         side="bottom"
         label={t('label')}
         content={t('note', { runs: format.number(Math.min(params.simulationRuns, PREVIEW_RUNS)) })}

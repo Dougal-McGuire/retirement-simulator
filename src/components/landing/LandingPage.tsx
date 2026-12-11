@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ShieldCheck, Sunrise, ChartNoAxesCombined } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { Link } from '@/navigation'
 import { Button } from '@/components/ui/button'
@@ -35,7 +35,8 @@ export function LandingPage() {
       <header id="navigation" className="lp-bar">
         <div className="lp-bar-inner">
           <Link href="/" className="lp-name">
-            {t('nav.appName')}
+            <Sunrise aria-hidden="true" />
+            <span>{t('nav.appName')}</span>
           </Link>
           <div className="lp-actions">
             {/* `useSearchParams` inside needs a boundary for static rendering;
@@ -50,9 +51,12 @@ export function LandingPage() {
       <main id="main-content" className="lp-main">
         <div className="lp-hero">
           <div className="lp-copy">
-            <p className="lp-eyebrow">{t('hero.badge')}</p>
+            <p className="lp-eyebrow">
+              <ChartNoAxesCombined size={16} aria-hidden="true" />
+              {t('hero.badge')}
+            </p>
             <h1 className="lp-title">
-              {t('hero.titleLine1')} {t('hero.titleLine2', { runs: runsLabel })}
+              {t('hero.titleLine1')} <span>{t('hero.titleLine2', { runs: runsLabel })}</span>
             </h1>
             <p className="lp-lede">{t('hero.lede')}</p>
             <p className="lp-text">{t('hero.subtitle')}</p>
@@ -69,7 +73,10 @@ export function LandingPage() {
               <ExamplePlanButton variant="outline" />
             </div>
 
-            <p className="lp-note">{t('hero.note')}</p>
+            <p className="lp-note">
+              <ShieldCheck size={18} aria-hidden="true" />
+              {t('hero.note')}
+            </p>
           </div>
 
           <div className="lp-preview">
