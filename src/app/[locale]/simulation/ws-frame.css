@@ -2466,8 +2466,10 @@
     display: inline;
   }
   .ws-bar-marker {
-    font-size: var(--ui-font-small);
     gap: var(--ui-space-1);
+    white-space: normal;
+    text-align: start;
+    line-height: 1.2;
   }
   .ws-bar .ws-bar-save {
     padding-inline: var(--ui-space-3);
@@ -2480,6 +2482,13 @@
   }
 }
 @container ws-viewport (width < 375px) {
+  .ws-bar[data-dirty] .ws-bar-draft {
+    gap: var(--ui-space-1);
+    padding-inline: var(--ui-space-2);
+  }
+  .ws-bar .ws-bar-save {
+    padding-inline: var(--ui-space-2);
+  }
   .ws-bar-draft .ws-bar-discard svg {
     display: inline;
   }
