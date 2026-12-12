@@ -162,6 +162,7 @@ test('a switch can be discarded or stopped by validation without saving incorrec
   await switchBack()
   await page.getByTestId('plan-switch-save').click()
   await expect(page.getByTestId('plan-menu-trigger')).toHaveText('Base plan 2')
+  await expect(page.getByTestId('plan-switch-guard')).toHaveCount(0)
   await expect(detail(page)).toBeFocused()
   await expect(detail(page)).toBeInViewport({ ratio: 1 })
   await expect(detail(page)).toHaveAttribute('aria-invalid', 'true')

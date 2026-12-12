@@ -2016,6 +2016,7 @@
     },
     "bar": {
       "label": "Your plan's result",
+      "checkItem": "Check item",
       "pendingItem": "Item open",
       "deltaAria": "Change against the saved plan: {delta}",
       "saveAsNew": "Save as a variant …",

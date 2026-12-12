@@ -12,7 +12,7 @@ import { useWorkspace } from './WorkspaceProvider'
  * validation error can be inside the folded column or the other phone view. */
 export function useBudgetEditor() {
   const guard = useContext(FlowGuardContext)
-  const { field, quick } = useContext(FlowPendingContext) ?? {}
+  const { field, quick, incomplete } = useContext(FlowPendingContext) ?? {}
   const { openEditor } = useWorkspace()
 
   // Ordinary blur keeps the previous amount if a value is invalid. A tap
@@ -42,5 +42,5 @@ export function useBudgetEditor() {
     [field, guard]
   )
 
-  return { field, commit, leave, keepAmountFocus, commitAmount }
+  return { field, incomplete, commit, leave, keepAmountFocus, commitAmount }
 }

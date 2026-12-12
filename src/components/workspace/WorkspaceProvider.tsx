@@ -16,6 +16,7 @@ import {
   FlowGuardContext,
   FlowPendingContext,
   type FlowEditorGuard,
+  type PendingFlow,
 } from '@/components/forms/fields/flowEditorGuard'
 import { DRAWER_OPEN_MIN_WIDTH, usePanelMode, workspaceWidth, type PanelMode } from './usePanelMode'
 import { useStickyOffset } from './useStickyOffset'
@@ -189,11 +190,15 @@ interface CompareSession {
 
 function BudgetEditorProvider({ children }: { children: ReactNode }) {
   const budgetGuard = useRef<FlowEditorGuard['current']>(null)
-  const [form, setField] = useState<string | null>(null)
+  const [form, setField] = useState<PendingFlow | null>(null)
   const [price, setPrice] = useState<string | null>(null)
   const quick = useRef<(() => boolean) | null>(null)
-  const field = price ?? form
-  const pending = useMemo(() => ({ field, setField, setPrice, quick }), [field])
+  const field = price ?? form?.field ?? null
+  const incomplete = !price && Boolean(form?.invalid)
+  const pending = useMemo(
+    () => ({ field, incomplete, setField, setPrice, quick }),
+    [field, incomplete]
+  )
 
   // The working plan is persisted automatically. An unapplied item still
   // lives only in the open form and cannot survive a reload.

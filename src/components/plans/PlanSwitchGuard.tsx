@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext } from 'react'
+import { useContext, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { FlowPendingContext } from '@/components/forms/fields/flowEditorGuard'
 import { Button } from '@/components/ui/button'
@@ -41,6 +41,7 @@ export function PlanSwitchGuard({
   onCloseAutoFocus?: (event: Event) => void
 }) {
   const t = useTranslations('plans')
+  const returnToItem = useRef(false)
   const pendingItem = useContext(FlowPendingContext)?.field
   const plans = usePlans()
   const setActivePlan = useSetActivePlan()
@@ -51,6 +52,7 @@ export function PlanSwitchGuard({
     const target = pendingPlanId
     if (save) {
       if (beforeSave && !beforeSave()) {
+        returnToItem.current = true
         onDone()
         return
       }
@@ -69,7 +71,16 @@ export function PlanSwitchGuard({
         className="plan-switch-guard bg-card max-h-[calc(100dvh-24px)] overflow-y-auto [--ui-control-height:44px] sm:max-w-[32rem]"
         showCloseButton={false}
         data-testid="plan-switch-guard"
-        onCloseAutoFocus={onCloseAutoFocus}
+        onCloseAutoFocus={(event) => {
+          // A failed save already opened the editor at the invalid field.
+          // Returning to the menu here would take focus away from it.
+          if (returnToItem.current) {
+            returnToItem.current = false
+            event.preventDefault()
+            return
+          }
+          onCloseAutoFocus?.(event)
+        }}
       >
         <DialogHeader className="text-left">
           <DialogTitle className="leading-snug">{t('switchGuard.title')}</DialogTitle>

@@ -2016,6 +2016,7 @@
     },
     "bar": {
       "label": "Ergebnis deines Plans",
+      "checkItem": "Posten prüfen",
       "pendingItem": "Posten offen",
       "deltaAria": "Veränderung gegenüber dem gespeicherten Plan: {delta}",
       "saveAsNew": "Als Variante speichern …",

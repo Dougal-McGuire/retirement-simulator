@@ -95,11 +95,6 @@ export function CashFlowForm({
   )
   const key = flow?.id ?? 'new'
   const notify = useContext(FlowPendingContext)?.setField
-  useLayoutEffect(() => {
-    if (!notify || !dirty) return
-    notify(`cashflow-name-${key}`)
-    return () => notify(null)
-  }, [dirty, key, notify])
   const fieldId = (field: string) => `cashflow-${field}-${key}`
   const editing = !!flow
   const pension = draft.kind === 'pension'
@@ -122,6 +117,13 @@ export function CashFlowForm({
     growthRate: draft.growthRate,
     taxablePortion: share ? draft.taxablePortion : undefined,
   })
+  const incomplete = issues.length > 0
+  useLayoutEffect(() => {
+    if (!notify || !dirty) return
+    notify({ field: `cashflow-name-${key}`, invalid: incomplete })
+    return () => notify(null)
+  }, [dirty, key, incomplete, notify])
+
   const invalid = (issue: CashFlowDraftIssue) => attempted && issues.includes(issue)
   const issueField = (issue: CashFlowDraftIssue) => (issue === 'order' ? 'end' : issue)
   const errorId = (issue: CashFlowDraftIssue) => `${fieldId(issueField(issue))}-error`

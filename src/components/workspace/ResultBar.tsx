@@ -117,7 +117,7 @@ const BarDraft = memo(function BarDraft({
   const runWithUndo = usePlanUndo()
   const save = useSavePlanDraft()
   const revert = useRevertPlanDraft()
-  const { field, commit, keepAmountFocus, commitAmount } = useBudgetEditor()
+  const { field, incomplete, commit, keepAmountFocus, commitAmount } = useBudgetEditor()
   const { openEditor } = useWorkspace()
   const hasDraft = usePlanIsDirty()
   // At the plan limit there is no room for a variant: the item stays in its
@@ -173,6 +173,25 @@ const BarDraft = memo(function BarDraft({
     if (!commit()) return
     noteFocus()
     save()
+  }
+
+  // The only edit is an incomplete item. There is no plan change to save
+  // or revert yet. Take the reader to the first field that needs attention.
+  if (!hasDraft && incomplete) {
+    return (
+      <div className="ws-bar-draft" ref={clusterRef} data-bottom-chrome>
+        <button
+          type="button"
+          className="ws-bar-marker"
+          data-state="dirty"
+          data-testid="bar-pending-flow"
+          onClick={() => commit(true)}
+        >
+          <span className="workspace-dirty-dot" aria-hidden="true" />
+          <span>{t('bar.checkItem')}</span>
+        </button>
+      </div>
+    )
   }
 
   return (

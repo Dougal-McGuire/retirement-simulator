@@ -20,11 +20,14 @@ export function useHasPendingItem() {
   return useCallback(() => guard?.current?.hasChanges() ?? false, [guard])
 }
 
-/** Only the field id travels to the plan bar. Partially typed values stay
+export type PendingFlow = { field: string; invalid: boolean }
+
+/** Only field id and validity travel to the plan bar. Partially typed values stay
  * in the form until they pass validation and the reader applies them. */
 export const FlowPendingContext = createContext<{
   field: string | null
-  setField: (id: string | null) => void
+  incomplete: boolean
+  setField: (form: PendingFlow | null) => void
   setPrice: (id: string | null) => void
   quick: RefObject<(() => boolean) | null>
 } | null>(null)
