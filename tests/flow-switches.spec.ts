@@ -568,6 +568,9 @@ test.describe('the setup wizard one-off list', () => {
 
     // Editing a switched-off one-off keeps it switched off (and keeps the flow).
     await row.getByRole('button', { name: /^Einnahme bearbeiten/ }).click()
+    const editor = page.getByRole('dialog', { name: 'Einnahme bearbeiten' })
+    await expect(editor).toContainText('Ausgeschaltet')
+    await expect(editor).not.toContainText('verfügbar')
     const amount = page.getByRole('textbox', { name: /^Betrag \(€\): Erbschaft/ })
     await amount.fill('90000')
     await page.getByRole('button', { name: /^Änderungen speichern: Erbschaft/ }).click()
@@ -598,14 +601,21 @@ test.describe('the setup wizard one-off list', () => {
       flows.filter((flow) => flow.kind === 'income' && flow.frequency === 'once')
     ).toHaveLength(1)
 
-    // The extra switch column still fits a phone: nothing clipped.
+    // At phone widths the amount and actions move to the second line.
+    // Check both the row itself and its parent for clipping, including
+    // after a live resize from the desktop layout.
     await toggle.click()
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(row).toHaveAttribute('data-enabled', 'false')
-    const [tableWidth, frameWidth] = await row
-      .locator('xpath=ancestor::table[1]')
-      .evaluate((element) => [element.scrollWidth, element.parentElement!.clientWidth])
-    expect(tableWidth).toBeLessThanOrEqual(frameWidth)
+    const [contentWidth, rowWidth, frameWidth] = await row.evaluate((element) => [
+      element.scrollWidth,
+      element.clientWidth,
+      element.parentElement!.clientWidth,
+    ])
+    expect(contentWidth).toBeLessThanOrEqual(rowWidth)
+    expect(rowWidth).toBeLessThanOrEqual(frameWidth)
+    await expect(row.getByRole('button', { name: /^Einnahme bearbeiten/ })).toBeVisible()
+    await expect(row.getByRole('button', { name: /^Einnahme entfernen/ })).toBeVisible()
     await expectNoHorizontalOverflow(page)
   })
 })

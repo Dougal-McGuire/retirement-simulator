@@ -17,7 +17,7 @@ export function PersonalGroup() {
   const params = useSimulationParams()
   const updateParams = useUpdateParams()
   const { invalidFields, markInvalid } = useInvalidFields()
-  const { formatInteger, ageRange, notANumber } = useEditorFormat()
+  const { formatInteger, ageRange } = useEditorFormat()
 
   const workingYears = Math.max(0, params.retirementAge - params.currentAge)
   const retirementYears = Math.max(0, params.endAge - params.retirementAge)
@@ -75,7 +75,8 @@ export function PersonalGroup() {
           min={16}
           max={100}
           rangeMessage={ageRange(16, 100)}
-          invalidMessage={notANumber}
+          integer
+          invalidMessage={tSetup('validation.wholeAge')}
           onInvalidChange={(invalid) => markInvalid('editor-currentAge', invalid)}
         />
         <LabeledNumberInput
@@ -89,7 +90,8 @@ export function PersonalGroup() {
           min={60}
           max={75}
           rangeMessage={ageRange(60, 75)}
-          invalidMessage={notANumber}
+          integer
+          invalidMessage={tSetup('validation.wholeAge')}
           onInvalidChange={(invalid) => markInvalid('editor-legalRetirementAge', invalid)}
         />
         <LabeledNumberInput
@@ -102,7 +104,8 @@ export function PersonalGroup() {
           min={65}
           max={110}
           rangeMessage={ageRange(65, 110)}
-          invalidMessage={notANumber}
+          integer
+          invalidMessage={tSetup('validation.wholeAge')}
           onInvalidChange={(invalid) => markInvalid('editor-endAge', invalid)}
         />
       </div>

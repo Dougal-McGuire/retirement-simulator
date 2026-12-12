@@ -1783,35 +1783,6 @@
 .ws-time-fields > div:has([role='alert']) {
   align-self: start;
 }
-.ws-slider-steps {
-  display: inline-grid;
-  grid-template-columns: 44px auto 44px;
-  align-items: center;
-  box-shadow: inset 0 0 0 1px var(--ui-border);
-  border-radius: var(--ui-radius);
-}
-.ws-slider-steps > button {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  color: var(--ui-accent);
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.ws-slider-steps > button:enabled:hover {
-  background: var(--ui-subtle);
-}
-.ws-slider-steps > button:disabled {
-  color: var(--ui-muted);
-  opacity: 0.45;
-  cursor: default;
-}
-.ws-panel-body .ws-slider-steps > output {
-  min-width: 3ch;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
 @container (max-width: 379px) {
   .ws-stats {
     padding-inline: var(--ui-space-2);
@@ -1876,101 +1847,6 @@
 }
 .ws-panel-body .ws-withdrawal-h3 {
   font-size: var(--ui-font-lead);
-}
-
-/* Einnahmen & Ausgaben: "+ Posten" leads the group; its form opens here. */
-.ws-flow-amount {
-  display: inline-flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  min-width: 44px;
-  min-height: 44px;
-  margin-block: -8px -18px;
-  padding: 8px 0 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-decoration: underline dotted var(--ui-muted);
-  text-underline-offset: 3px;
-  cursor: text;
-}
-.ws-flow-amount:hover,
-.ws-flow-amount:focus-visible {
-  color: var(--ui-accent);
-  text-decoration-style: solid;
-}
-.ws-flow-amount-edit {
-  position: relative;
-  display: inline-grid;
-  width: 110px;
-  margin-block: 4px;
-  text-align: left;
-  white-space: normal;
-}
-.ws-flow-amount-edit input {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  padding: 0 24px 0 4px;
-  font-size: var(--ui-font-lead);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  color: var(--ui-text);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-accent);
-  border-radius: var(--ui-radius);
-}
-.ws-flow-amount-edit > [aria-hidden] {
-  position: absolute;
-  inset: 0 8px auto auto;
-  line-height: 44px;
-  color: var(--ui-muted);
-}
-.ws-flow-amount-edit > [role='alert'] {
-  margin-top: 4px;
-  font-weight: 500;
-  color: var(--danger);
-}
-.ws-flows-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-3);
-}
-.ws-flows-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 var(--ui-space-4) 0 var(--ui-space-3);
-  font: inherit;
-  font-weight: 600;
-  color: var(--ui-accent);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-accent);
-  border-radius: var(--ui-radius);
-  cursor: pointer;
-  transition: background-color var(--motion-fast) var(--motion-ease);
-}
-.ws-flows-add:hover,
-.ws-flows-add[aria-expanded='true'] {
-  background: var(--ui-tint-accent);
-}
-.ws-flows-count {
-  font-size: var(--ui-font-small);
-  color: var(--ui-muted);
-  text-align: right;
-}
-.ws-flows-composer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-4);
-  padding: var(--ui-space-4) 0;
-  border-top: 1px solid var(--ui-border);
-  border-bottom: 1px solid var(--ui-border);
-  animation: ws-fade-in var(--motion-base) var(--motion-ease);
 }
 
 /* Entnahme in the column: the rule and its settings, stacked. */

@@ -1,497 +1,359 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { Trash2, Edit2, Check, X, Plus } from 'lucide-react'
+import { useRef, useState, type FormEvent } from 'react'
+import { useTranslations } from 'next-intl'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { InfoTip } from '@/components/ui/info-tip'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { checkRange } from '@/lib/validation/fieldValidation'
 import type { OneTimeIncome } from '@/types'
-import { useGroupedNumber } from './useGroupedNumber'
+import { isValidFlowAmount } from './cashFlowDraftValidation'
 import { FlowOffTag, FlowSwitch } from './FlowSwitch'
 import type { OneOffIncomeEntry } from './oneOffIncomeFlows'
-import { cn } from '@/lib/utils'
-
-interface OneTimeIncomeListStrings {
-  addButton: string
-  empty: string
-  emptyHint?: string
-  nameLabel: string
-  namePlaceholder: string
-  ageLabel: string
-  creditLabel: (age: number) => string
-  agePrefix: string
-  amountLabel: string
-  remove: string
-  edit: string
-  save: string
-  cancel: string
-  summaryLabel: string
-  /** Hint explaining why the add button is disabled. */
-  addHint?: string
-  /** Screen-reader header of the switch column. */
-  switchColumn?: string
-  /** "1 Posten ausgeschaltet – in keiner Summe", when any is. */
-  switchedOffSummary?: string
-  tableHeaders: {
-    name: string
-    age: string
-    amount: string
-    actions: string
-  }
-}
+import { useGroupedNumber } from './useGroupedNumber'
 
 interface OneTimeIncomeListProps {
-  /**
-   * Every one-off income flow, switched on or off (read from `cashFlows`,
-   * not from the legacy projection, which omits switched-off ones).
-   */
   incomes: OneOffIncomeEntry[]
   minAge: number
   maxAge: number
   defaultAge: number
-  strings: OneTimeIncomeListStrings
+  creditLabel: (age: number) => string
   onAdd: (income: OneTimeIncome) => void
-  onUpdate?: (id: string, income: OneTimeIncome) => void
+  onUpdate: (id: string, income: OneTimeIncome) => void
   onRemove: (id: string) => void
-  /** Flips the flow's switch; without it the list shows no switches. */
-  onToggle?: (id: string) => void
-  formatCurrency: (value: number) => string
+  onToggle: (id: string) => void
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
+type Action =
+  | { kind: 'add'; income?: undefined }
+  | { kind: 'edit' | 'remove'; income: OneOffIncomeEntry }
 
+/** A short list on the assets step. Adding or editing explicitly enters a
+ * dialog so moving to the next step cannot quietly drop an unfinished row. */
 export function OneTimeIncomeList({
   incomes,
   minAge,
   maxAge,
   defaultAge,
-  strings,
+  creditLabel,
   onAdd,
   onUpdate,
   onRemove,
   onToggle,
-  formatCurrency,
 }: OneTimeIncomeListProps) {
-  const [draftName, setDraftName] = useState<string>('')
-  const [draftAge, setDraftAge] = useState<string>(String(defaultAge))
-  const [draftAmount, setDraftAmount] = useState<string>('')
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [editName, setEditName] = useState<string>('')
-  const [editAge, setEditAge] = useState<string>(String(defaultAge))
-  const [editAmount, setEditAmount] = useState<string>('')
-  const draftAmountField = useGroupedNumber(0)
-  const editAmountField = useGroupedNumber(0)
-
-  useEffect(() => {
-    setDraftAge(String(defaultAge))
-  }, [defaultAge])
-
-  const orderedIncomes = useMemo(
-    () =>
-      [...incomes].sort((a, b) => {
-        // Sort by age first, then by name if ages are equal
-        if (a.age !== b.age) return a.age - b.age
-        // Handle cases where name might not exist (legacy data)
-        const nameA = a.name || ''
-        const nameB = b.name || ''
-        return nameA.localeCompare(nameB)
-      }),
-    [incomes]
+  const t = useTranslations('setup.assets.oneTimeIncomes')
+  const flows = useTranslations('setup.cashFlows')
+  const ui = useTranslations('ui')
+  const money = useMoney()
+  const [action, setAction] = useState<Action | null>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  const add = useRef<HTMLButtonElement>(null)
+  const ordered = [...incomes].sort(
+    (a, b) => a.age - b.age || (a.name || '').localeCompare(b.name || '')
   )
-
-  // A switched-off income stays listed but counts in no total.
-  const totalAmount = useMemo(
-    () => incomes.reduce((sum, income) => (income.enabled ? sum + income.amount : sum), 0),
-    [incomes]
+  const switchedOff = incomes.filter((income) => !income.enabled).length
+  const total = incomes.reduce(
+    (sum, income) =>
+      income.enabled && income.age >= minAge && income.age <= maxAge ? sum + income.amount : sum,
+    0
   )
-  const hasSwitchedOff = incomes.some((income) => !income.enabled)
-  const isEmpty = orderedIncomes.length === 0
-  const trimmedDraftName = draftName.trim()
-  const parsedDraftAmount = draftAmountField.parse(draftAmount)
-  const sanitizedDraftAmount = Number.isFinite(parsedDraftAmount)
-    ? Math.max(0, Math.round(parsedDraftAmount))
-    : 0
-  const canAddDraft = trimmedDraftName.length > 0 && sanitizedDraftAmount > 0
+  const nameOf = (income: OneOffIncomeEntry) => income.name || ui('ageLabel', { age: income.age })
+  const context = (income: OneOffIncomeEntry) =>
+    [nameOf(income), ui('ageLabel', { age: income.age }), money.full(income.amount)].join(', ')
 
-  const handleAdd = () => {
-    if (!canAddDraft) return
-
-    const parsedAge = Number(draftAge)
-    const nextAge = clamp(Math.round(parsedAge), minAge, maxAge)
-    if (!Number.isFinite(nextAge)) return
-
-    onAdd({
-      name: trimmedDraftName,
-      age: nextAge,
-      amount: sanitizedDraftAmount,
-    })
-    setDraftName('')
-    setDraftAge(String(defaultAge))
-    setDraftAmount('')
+  function open(next: Action, button: HTMLButtonElement) {
+    trigger.current = button
+    setAction(next)
   }
 
-  const handleStartEdit = (income: OneOffIncomeEntry) => {
-    setEditingId(income.id)
-    setEditName(income.name)
-    setEditAge(String(income.age))
-    setEditAmount(editAmountField.format(income.amount))
-  }
-
-  const handleSaveEdit = () => {
-    if (editingId === null || !onUpdate) return
-    const trimmedName = editName.trim()
-    if (!trimmedName) return // Name is required
-
-    const parsedAge = Number(editAge)
-    const parsedAmount = editAmountField.parse(editAmount)
-    const nextAge = clamp(Math.round(parsedAge), minAge, maxAge)
-    const nextAmount = Math.max(0, Math.round(parsedAmount))
-    if (!Number.isFinite(nextAge) || !Number.isFinite(nextAmount)) return
-    if (nextAmount === 0) return
-
-    onUpdate(editingId, {
-      name: trimmedName,
-      age: nextAge,
-      amount: nextAmount,
-    })
-
-    setEditingId(null)
-  }
-
-  const handleCancelEdit = () => {
-    setEditingId(null)
-  }
-
-  const handleDraftSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    handleAdd()
-  }
-
-  const getIncomeName = (income: OneTimeIncome) =>
-    income.name || `${strings.agePrefix} ${income.age}`
-
-  const getIncomeContext = (income: OneTimeIncome) =>
-    `${getIncomeName(income)}, ${strings.agePrefix} ${income.age}, ${formatCurrency(income.amount)}`
-
-  const getIncomeControlLabel = (label: string, income: OneTimeIncome) =>
-    `${label}: ${getIncomeContext(income)}`
-
-  const renderIncomeRow = (income: OneOffIncomeEntry) => {
-    const isEditing = editingId === income.id
-    const on = income.enabled
-
-    if (isEditing) {
-      return (
-        <tr key={`edit-${income.id}`} className="bg-accent/5">
-          {onToggle && <td className="w-px py-2 pl-1 pr-0 sm:pl-2" />}
-          <td className="px-2 py-2 sm:px-3">
-            <div className="flex flex-col gap-2">
-              <Input
-                type="text"
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                placeholder={strings.namePlaceholder}
-                className="rounded-sm h-10 border border-border px-2 text-[0.68rem] font-semibold "
-                aria-label={getIncomeControlLabel(strings.nameLabel, income)}
-              />
-              <Input
-                type="number"
-                value={editAge}
-                onChange={(e) => {
-                  setEditAge(e.target.value)
-                }}
-                onBlur={() => {
-                  if (!editAge.trim()) return
-                  const clamped = clamp(Math.round(Number(editAge)), minAge, maxAge)
-                  if (Number.isFinite(clamped)) {
-                    setEditAge(String(clamped))
-                  }
-                }}
-                className="rounded-sm h-10 border border-border px-2 text-[0.68rem] font-semibold "
-                aria-label={getIncomeControlLabel(strings.ageLabel, income)}
-                aria-describedby={`one-off-credit-${income.id}`}
-              />
-              <span id={`one-off-credit-${income.id}`} className="text-xs text-muted-foreground">
-                {editAge && strings.creditLabel(Number(editAge))}
-              </span>
-            </div>
-          </td>
-          <td className="px-2 py-2 sm:px-3">
-            <Input
-              ref={editAmountField.inputRef}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={editAmount}
-              onChange={(e) => {
-                setEditAmount(editAmountField.handleChange(e).display)
-              }}
-              onBlur={() => {
-                if (!editAmount.trim()) return
-                const clamped = Math.max(0, Math.round(editAmountField.parse(editAmount)))
-                if (Number.isFinite(clamped)) {
-                  setEditAmount(editAmountField.format(clamped))
-                }
-              }}
-              className="rounded-sm h-10 border border-border px-2 text-[0.68rem] font-semibold  text-right"
-              aria-label={getIncomeControlLabel(strings.amountLabel, income)}
-            />
-          </td>
-          <td className="w-20 px-1 py-2 text-center sm:px-2">
-            <div className="flex items-center justify-center gap-0 sm:gap-1">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleSaveEdit}
-                className="h-8 w-8 text-ok hover:bg-ok hover:text-on-hue"
-                aria-label={getIncomeControlLabel(strings.save, income)}
-              >
-                <Check className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleCancelEdit}
-                className="h-8 w-8 text-ink hover:bg-danger hover:text-muted-foreground"
-                aria-label={getIncomeControlLabel(strings.cancel, income)}
-              >
-                <X className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </td>
-        </tr>
-      )
-    }
-
-    return (
-      <tr
-        key={`view-${income.id}`}
-        data-testid={`one-time-income-row-${income.id}`}
-        data-enabled={on ? 'true' : 'false'}
-        className={on ? undefined : 'bg-muted/30'}
-      >
-        {onToggle && (
-          <td className="w-px py-2 pl-1 pr-0 sm:pl-2 align-middle">
-            <FlowSwitch
-              id={`one-time-income-switch-${income.id}`}
-              name={getIncomeName(income)}
-              on={on}
-              onToggle={() => onToggle(income.id)}
-            />
-          </td>
-        )}
-        <td className="px-2 py-2 text-left sm:px-3">
-          <div className="flex flex-col gap-0.5">
-            <span className={cn('text-[0.74rem] font-bold', !on && 'text-muted-foreground')}>
-              {getIncomeName(income)}
-              {!on && <FlowOffTag testId={`one-time-income-off-${income.id}`} />}
-            </span>
-            <span className="text-[0.62rem] font-semibold   text-muted-foreground">
-              {strings.agePrefix} {income.age}
-              {on && ` · ${strings.creditLabel(income.age)}`}
-            </span>
-          </div>
-        </td>
-        <td
-          className={cn(
-            'px-2 py-2 text-right text-[0.74rem] font-bold sm:px-3',
-            !on && 'text-muted-foreground'
-          )}
-        >
-          {formatCurrency(income.amount)}
-        </td>
-        <td className="w-20 px-1 py-2 text-center sm:px-2">
-          <div className="flex items-center justify-center gap-0 sm:gap-1">
-            {onUpdate && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => handleStartEdit(income)}
-                className="h-8 w-8 text-ink hover:bg-accent hover:text-muted-foreground"
-                aria-label={getIncomeControlLabel(strings.edit, income)}
-              >
-                <Edit2 className="h-3.5 w-3.5" />
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => onRemove(income.id)}
-              className="h-8 w-8 text-ink hover:bg-danger hover:text-muted-foreground"
-              aria-label={getIncomeControlLabel(strings.remove, income)}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </td>
-      </tr>
-    )
+  function description(action: Action) {
+    if (action.kind === 'add') return t('help')
+    if (action.kind === 'remove') return t('confirmRemove', { income: context(action.income) })
+    return action.income.enabled ? context(action.income) : flows('switch.offHint')
   }
 
   return (
-    <div className="space-y-4">
-      {!isEmpty && (
-        <div className="rounded-sm overflow-hidden border border-border bg-card shadow-sm">
-          {/* Own cell padding (not the global table padding): with the switch
-              column, four columns only fit a phone with tighter cells. */}
-          <table className="table-own-padding w-full">
-            <thead className="border-b border-border bg-muted">
-              <tr>
-                {onToggle && (
-                  <th className="w-px py-2 pl-1 pr-0 sm:pl-2">
-                    <span className="sr-only">{strings.switchColumn}</span>
-                  </th>
-                )}
-                <th className="whitespace-nowrap px-2 py-2 sm:px-3 text-left text-[0.65rem] font-bold   text-muted-foreground">
-                  {strings.tableHeaders.name}
-                </th>
-                <th className="whitespace-nowrap px-2 py-2 sm:px-3 text-right text-[0.65rem] font-bold   text-muted-foreground">
-                  {strings.tableHeaders.amount}
-                </th>
-                <th className="w-20 whitespace-nowrap px-1 py-2 text-center sm:px-2 text-[0.65rem] font-bold   text-muted-foreground">
-                  {strings.tableHeaders.actions}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">{orderedIncomes.map(renderIncomeRow)}</tbody>
-          </table>
-        </div>
-      )}
-
-      <div
-        className={cn(
-          'rounded-sm border border-border px-4 py-5 shadow-sm',
-          isEmpty ? 'bg-gradient-to-br from-accent/5 to-amber/5' : 'bg-card'
-        )}
-      >
-        {isEmpty && (
-          <div className="mb-5 flex items-start gap-3 border-b border-dashed border-border pb-4">
-            <span className="rounded-sm border border-border bg-amber p-2 shadow-sm">
-              <Plus className="h-4 w-4 text-ink" strokeWidth={3} aria-hidden="true" />
-            </span>
-            <div className="space-y-1">
-              <p className="text-[0.72rem] font-extrabold   text-ink">{strings.empty}</p>
-              <p className="text-[0.62rem] font-semibold   text-muted-foreground">
-                {strings.emptyHint ??
-                  'Add expected windfalls like inheritances, insurance payouts, property sales, or bonus payments'}
-              </p>
-            </div>
+    <section className="setup-incomes" aria-labelledby="setup-incomes-title">
+      <div className="setup-incomes-head">
+        <h3 id="setup-incomes-title">{t('title')}</h3>
+        <InfoTip label={t('title')} content={t('help')} side="bottom" />
+        <Button
+          type="button"
+          ref={add}
+          variant="outline"
+          aria-haspopup="dialog"
+          onClick={(event) => open({ kind: 'add' }, event.currentTarget)}
+        >
+          <Plus size={16} aria-hidden="true" />
+          {t('add')}
+        </Button>
+      </div>
+      {ordered.length === 0 ? (
+        <p>{t('emptyHint')}</p>
+      ) : (
+        <>
+          <ul>
+            {ordered.map((income) => (
+              <li
+                key={income.id}
+                data-testid={`one-time-income-row-${income.id}`}
+                data-enabled={income.enabled}
+              >
+                <FlowSwitch
+                  id={`one-time-income-switch-${income.id}`}
+                  on={income.enabled}
+                  name={nameOf(income)}
+                  onToggle={() => onToggle(income.id)}
+                />
+                <div>
+                  <strong>
+                    {nameOf(income)}
+                    {!income.enabled && <FlowOffTag testId={`one-time-income-off-${income.id}`} />}
+                  </strong>
+                  <p>
+                    {ui('ageLabel', { age: income.age })}
+                    {income.enabled && ` · ${creditLabel(income.age)}`}
+                  </p>
+                </div>
+                <strong>{money.full(income.amount)}</strong>
+                <div className="setup-income-actions">
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-haspopup="dialog"
+                    aria-label={`${t('edit')}: ${context(income)}`}
+                    onClick={(event) => open({ kind: 'edit', income }, event.currentTarget)}
+                  >
+                    <Pencil size={16} aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-haspopup="dialog"
+                    aria-label={`${t('remove')}: ${context(income)}`}
+                    onClick={(event) => open({ kind: 'remove', income }, event.currentTarget)}
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="setup-incomes-total">
+            <span>{t('summary')}</span>
+            <strong>{money.full(total)}</strong>
           </div>
-        )}
-        <form className="grid grid-cols-1 gap-4" onSubmit={handleDraftSubmit}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col sm:col-span-2">
-              <Label
-                htmlFor="one-time-income-name"
-                className="mb-2 block min-h-[2rem] text-[0.68rem] font-semibold   leading-tight"
-              >
-                {strings.nameLabel}
-              </Label>
-              <Input
-                id="one-time-income-name"
-                type="text"
-                value={draftName}
-                placeholder={strings.namePlaceholder}
-                onChange={(event) => setDraftName(event.target.value)}
-                className="rounded-sm h-11 w-full border border-border px-3 py-2 text-[0.68rem] font-semibold  "
-                required
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <Label
-                htmlFor="one-time-income-age"
-                className="mb-2 block min-h-[2rem] text-[0.68rem] font-semibold   leading-tight"
-              >
-                {strings.ageLabel}
-              </Label>
-              <Input
-                id="one-time-income-age"
-                aria-describedby="one-time-income-credit"
-                type="number"
-                value={draftAge}
-                onChange={(event) => {
-                  setDraftAge(event.target.value)
-                }}
-                onBlur={() => {
-                  if (!draftAge.trim()) return
-                  const clamped = clamp(Math.round(Number(draftAge)), minAge, maxAge)
-                  if (Number.isFinite(clamped)) {
-                    setDraftAge(String(clamped))
-                  }
-                }}
-                className="rounded-sm h-11 w-full border border-border px-3 py-2 text-[0.68rem] font-semibold  "
-              />
-              <span className="mt-1 text-xs text-muted-foreground" id="one-time-income-credit">
-                {draftAge && strings.creditLabel(Number(draftAge))}
-              </span>
-            </div>
-
-            <div className="flex flex-col">
-              <Label
-                htmlFor="one-time-income-amount"
-                className="mb-2 block min-h-[2rem] text-[0.68rem] font-semibold   leading-tight"
-              >
-                {strings.amountLabel}
-              </Label>
-              <Input
-                id="one-time-income-amount"
-                ref={draftAmountField.inputRef}
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                value={draftAmount}
-                onChange={(event) => {
-                  setDraftAmount(draftAmountField.handleChange(event).display)
-                }}
-                onBlur={() => {
-                  if (!draftAmount.trim()) return
-                  const clamped = Math.max(0, Math.round(draftAmountField.parse(draftAmount)))
-                  if (Number.isFinite(clamped)) {
-                    setDraftAmount(draftAmountField.format(clamped))
-                  }
-                }}
-                className="rounded-sm h-11 w-full border border-border px-3 py-2 text-[0.68rem] font-semibold  "
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Button
-              type="submit"
-              variant="secondary"
-              size="sm"
-              className="h-11 w-full px-6 disabled:border-ink/40 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none"
-              disabled={!canAddDraft}
-              aria-describedby={
-                !canAddDraft && strings.addHint ? 'one-time-income-add-hint' : undefined
-              }
-            >
-              {strings.addButton}
-            </Button>
-            {!canAddDraft && strings.addHint && (
-              <p
-                id="one-time-income-add-hint"
-                className="text-[0.62rem] font-semibold   text-muted-foreground"
-              >
-                {strings.addHint}
-              </p>
-            )}
-          </div>
-        </form>
-        <div className="mt-4 border-t border-dashed border-border pt-4 text-[0.65rem] font-semibold   text-muted-foreground">
-          {strings.summaryLabel}: {formatCurrency(totalAmount)}
-          {hasSwitchedOff && strings.switchedOffSummary && (
-            <p className="mt-1" data-testid="one-time-income-switched-off-summary">
-              {strings.switchedOffSummary}
+          {switchedOff > 0 && (
+            <p data-testid="one-time-income-switched-off-summary">
+              {flows('summary.switchedOff', { count: switchedOff })}
             </p>
           )}
-        </div>
+        </>
+      )}
+
+      <Dialog
+        open={action !== null}
+        onOpenChange={(open) => {
+          if (!open) setAction(null)
+        }}
+      >
+        <DialogContent
+          className="setup-income-dialog"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            const target = trigger.current?.isConnected ? trigger.current : add.current
+            target?.focus()
+          }}
+          onPointerDownOutside={(event) => {
+            if (action?.kind !== 'remove') event.preventDefault()
+          }}
+        >
+          {action && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{t(action.kind)}</DialogTitle>
+                <DialogDescription>{description(action)}</DialogDescription>
+              </DialogHeader>
+              {action.kind === 'remove' ? (
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setAction(null)}>
+                    {t('cancel')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => {
+                      onRemove(action.income.id)
+                      setAction(null)
+                    }}
+                  >
+                    {t('remove')}
+                  </Button>
+                </DialogFooter>
+              ) : (
+                <IncomeForm
+                  income={action.income}
+                  details={action.income ? context(action.income) : undefined}
+                  minAge={minAge}
+                  maxAge={maxAge}
+                  defaultAge={defaultAge}
+                  creditLabel={creditLabel}
+                  onCancel={() => setAction(null)}
+                  onSave={(income) => {
+                    if (action.income) onUpdate(action.income.id, income)
+                    else onAdd(income)
+                    setAction(null)
+                  }}
+                />
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  )
+}
+
+interface IncomeFormProps extends Pick<
+  OneTimeIncomeListProps,
+  'minAge' | 'maxAge' | 'defaultAge' | 'creditLabel'
+> {
+  income?: OneOffIncomeEntry
+  details?: string
+  onCancel: () => void
+  onSave: (income: OneTimeIncome) => void
+}
+
+/** A form per dialog opening. Refused ages stay in their field. */
+function IncomeForm({
+  income,
+  details,
+  minAge,
+  maxAge,
+  defaultAge,
+  creditLabel,
+  onSave,
+  onCancel,
+}: IncomeFormProps) {
+  const t = useTranslations('setup.assets.oneTimeIncomes')
+  const errors = useTranslations('setup.cashFlows.errors')
+  const validation = useTranslations('setup.validation')
+  const amountField = useGroupedNumber(0)
+  const [name, setName] = useState(income?.name ?? '')
+  const [age, setAge] = useState(String(income?.age ?? defaultAge))
+  const [amount, setAmount] = useState(() => (income ? amountField.format(income.amount) : ''))
+  const [attempted, setAttempted] = useState(false)
+  const [ageTouched, setAgeTouched] = useState(false)
+  const years = Number(age)
+  const value = Math.round(amountField.parse(amount))
+  const ageIssue = checkRange(years, { min: minAge, max: maxAge, integer: true })
+  const ageError = ageIssue && (ageTouched || attempted)
+  const showCredit = !ageIssue && income?.enabled !== false
+  const amountError = !isValidFlowAmount(value)
+  const nameError = !name.trim()
+  const label = (title: string) => (details ? `${title}: ${details}` : undefined)
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setAttempted(true)
+    const issue = nameError ? 'name' : ageIssue ? 'age' : amountError ? 'amount' : null
+    if (issue) {
+      event.currentTarget.querySelector<HTMLInputElement>('#one-time-income-' + issue)?.focus()
+      return
+    }
+    onSave({ name: name.trim(), age: years, amount: value })
+  }
+
+  return (
+    <form onSubmit={save} noValidate>
+      <div>
+        <Label htmlFor="one-time-income-name">{t('nameLabel')}</Label>
+        <Input
+          id="one-time-income-name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          autoComplete="off"
+          placeholder={t('namePlaceholder')}
+          aria-label={label(t('nameLabel'))}
+          required
+          aria-invalid={(attempted && nameError) || undefined}
+          aria-describedby={attempted && nameError ? 'one-time-income-name-error' : undefined}
+        />
+        {attempted && nameError && (
+          <p id="one-time-income-name-error" role="alert">
+            {errors('name')}
+          </p>
+        )}
       </div>
-    </div>
+      <div>
+        <Label htmlFor="one-time-income-age">{t('ageLabel')}</Label>
+        <Input
+          id="one-time-income-age"
+          value={age}
+          type="number"
+          inputMode="numeric"
+          min={minAge}
+          max={maxAge}
+          step={1}
+          required
+          onChange={(event) => setAge(event.target.value)}
+          onBlur={() => setAgeTouched(true)}
+          autoComplete="off"
+          aria-label={label(t('ageLabel'))}
+          aria-invalid={ageError || undefined}
+          aria-describedby={ageError || showCredit ? 'one-time-income-credit' : undefined}
+        />
+        {ageError ? (
+          <p id="one-time-income-credit" role="alert">
+            {ageIssue === 'invalid'
+              ? validation('wholeAge')
+              : validation('ageRange', { min: minAge, max: maxAge })}
+          </p>
+        ) : (
+          showCredit && <p id="one-time-income-credit">{creditLabel(years)}</p>
+        )}
+      </div>
+      <div>
+        <Label htmlFor="one-time-income-amount">{t('amountLabel')}</Label>
+        <Input
+          id="one-time-income-amount"
+          ref={amountField.inputRef}
+          value={amount}
+          inputMode="numeric"
+          autoComplete="off"
+          required
+          onChange={(event) => setAmount(amountField.handleChange(event).display)}
+          aria-label={label(t('amountLabel'))}
+          aria-invalid={(attempted && amountError) || undefined}
+          aria-describedby={attempted && amountError ? 'one-time-income-amount-error' : undefined}
+        />
+        {attempted && amountError && (
+          <p id="one-time-income-amount-error" role="alert">
+            {errors('amount')}
+          </p>
+        )}
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          {t('cancel')}
+        </Button>
+        <Button type="submit" aria-label={label(t('save'))}>
+          {t(income ? 'save' : 'add')}
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }

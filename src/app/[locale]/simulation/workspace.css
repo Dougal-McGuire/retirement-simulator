@@ -1,7 +1,7 @@
 /*
  * Shared workspace chrome. Two pages import this file:
- *   - the setup wizard (/setup): the .retirement-workspace shell — sidebar,
- *     toolbar, main column, page heading, buttons (layout details in
+ *   - the setup wizard (/setup): the .retirement-workspace shell — toolbar,
+ *     step controls, preview, buttons (layout details in
  *     ../setup/setup-shell.css);
  *   - the one-page workspace (/simulation, ./ws-page.css): the plan menu, the
  *     buttons, the € switch, the run-state icon and the compare view.
@@ -14,31 +14,17 @@
 /* ------------------------------------------------------------------ */
 
 .retirement-workspace {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--ui-bg);
   color: var(--ui-text);
   font-size: var(--ui-font-body);
   line-height: 1.5;
 }
-.workspace-sidebar {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  min-width: 0;
-  padding: var(--ui-space-6) var(--ui-space-4);
-  background: var(--ui-surface);
-  border-right: 1px solid var(--ui-border);
-}
 .workspace-brand {
   font-size: var(--ui-font-body);
   font-weight: 600;
   padding: var(--ui-space-2) var(--ui-space-3);
   margin-bottom: var(--ui-space-6);
-}
-.workspace-body {
-  min-width: 0;
 }
 /* Toolbar: plan context · actions. */
 .workspace-toolbar {
@@ -69,35 +55,6 @@
   gap: var(--ui-space-2);
   flex-wrap: wrap;
   margin-left: auto;
-}
-.workspace-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: var(--ui-space-6);
-}
-.workspace-page-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ui-space-6);
-  margin-bottom: var(--ui-space-6);
-}
-/* The heading takes focus programmatically on step changes (for screen
-   readers); it is not a control, so it shows no focus ring. */
-.workspace-page-heading h1[tabindex='-1']:focus {
-  outline: none;
-}
-.workspace-page-heading h1 {
-  font-size: var(--ui-font-title);
-  font-weight: 600;
-  line-height: 1.25;
-  margin: 0 0 var(--ui-space-2);
-  letter-spacing: 0;
-}
-.workspace-page-heading p {
-  font-size: var(--ui-font-body);
-  color: var(--ui-muted);
-  margin: 0;
 }
 /* `workspace-content` applies the workspace type scale to the wizard's step
    cards, which still carry some older utility classes. */
@@ -1266,76 +1223,6 @@ html .compare-choices button:focus-visible {
 /* Breakpoints                                                         */
 /* ------------------------------------------------------------------ */
 
-@media (max-width: 1100px) {
-  .retirement-workspace {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
-  .workspace-page-heading {
-    flex-wrap: wrap;
-  }
-}
-/* Phones and small tablets: the wizard's sidebar and body boxes dissolve
-   (display: contents) so setup-shell.css can lay their parts out in one
-   column; the brand is dropped. */
-@media (max-width: 760px) {
-  .retirement-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: start;
-  }
-  .workspace-sidebar,
-  .workspace-body {
-    display: contents;
-  }
-  .workspace-brand {
-    display: none;
-  }
-  .workspace-toolbar {
-    grid-column: 1;
-    grid-row: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--ui-space-2);
-    min-height: 0;
-    padding: var(--ui-space-2) var(--ui-space-4);
-  }
-  .workspace-plan-picker {
-    max-width: none;
-  }
-  .workspace-actions {
-    grid-column: 2;
-    grid-row: 1;
-    flex-wrap: nowrap;
-    margin: 0;
-  }
-  .workspace-actions > button {
-    font-size: var(--ui-font-body);
-    white-space: nowrap;
-  }
-  .workspace-main {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    padding: var(--ui-space-4) var(--ui-space-4)
-      calc(var(--ui-space-4) + 58px + env(safe-area-inset-bottom));
-  }
-  /* Toasts sit above the wizard's fixed bottom actions (see ToastProvider). */
-  body:has(.retirement-workspace) {
-    --toast-bottom: calc(66px + env(safe-area-inset-bottom));
-  }
-  .workspace-page-heading {
-    gap: var(--ui-space-4);
-    margin-bottom: var(--ui-space-4);
-  }
-  .workspace-page-heading h1 {
-    font-size: var(--ui-font-title);
-  }
-}
-@media (max-width: 600px) {
-  .retirement-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 /* From 761px up the wizard toolbar keeps one row; the plan context is the
    item that gives way. */
 @media (min-width: 761px) {
@@ -1351,5 +1238,229 @@ html .compare-choices button:focus-visible {
   .workspace-actions {
     flex-shrink: 0;
     flex-wrap: nowrap;
+  }
+}
+
+/* Controls and chart axes shared by the wizard and the workspace. */
+.ws-slider-steps {
+  display: inline-grid;
+  grid-template-columns: 44px auto 44px;
+  align-items: center;
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.ws-slider-steps > button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--ui-accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ws-slider-steps > button:enabled:hover {
+  background: var(--ui-subtle);
+}
+.ws-slider-steps > button:disabled {
+  color: var(--ui-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+.ws-slider-steps > output {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Einnahmen & Ausgaben: "+ Posten" leads the group; its form opens here. */
+.ws-flow-amount {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-width: 44px;
+  min-height: 44px;
+  margin-block: -8px -18px;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted var(--ui-muted);
+  text-underline-offset: 3px;
+  cursor: text;
+}
+.ws-flow-amount-cell .ws-flow-amount {
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+.ws-flow-amount:hover,
+.ws-flow-amount:focus-visible {
+  color: var(--ui-accent);
+  text-decoration-style: solid;
+}
+.ws-flow-amount-edit {
+  position: relative;
+  display: inline-grid;
+  width: 110px;
+  margin-block: 4px;
+  text-align: left;
+  white-space: normal;
+}
+.ws-flow-amount-edit input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 24px 0 4px;
+  font-size: var(--ui-font-lead);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-accent);
+  border-radius: var(--ui-radius);
+}
+.ws-flow-amount-edit > [aria-hidden] {
+  position: absolute;
+  inset: 0 8px auto auto;
+  line-height: 44px;
+  color: var(--ui-muted);
+}
+.ws-flow-amount-edit > [role='alert'] {
+  margin-top: 4px;
+  font-weight: 500;
+  color: var(--danger);
+}
+.ws-flows-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+.ws-flows-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--ui-space-4) 0 var(--ui-space-3);
+  font: inherit;
+  font-weight: 600;
+  color: var(--ui-accent);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-accent);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.ws-flows-add:hover,
+.ws-flows-add[aria-expanded='true'] {
+  background: var(--ui-tint-accent);
+}
+.ws-flows-count {
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+  text-align: right;
+}
+.ws-flows-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-4) 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+  animation: ws-fade-in var(--motion-base) var(--motion-ease);
+}
+
+/* ---- Disclosures: a text summary with a chevron, no border ---------- */
+
+.ws-disclosure {
+  border-top: 1px solid var(--ui-border);
+}
+.ws-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 44px;
+  padding: var(--ui-space-2) 0;
+  font-weight: 500;
+  color: var(--ui-text);
+  list-style: none;
+  cursor: pointer;
+}
+.ws-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+:is(.ws-disclosure, .ws-chart-details) > summary::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 0 1px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--ui-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+:is(.ws-disclosure, .ws-chart-details)[open] > summary::before {
+  transform: rotate(45deg);
+}
+.ws-disclosure > summary:hover {
+  color: var(--ui-accent);
+}
+.ws-disclosure-body {
+  padding: var(--ui-space-2) 0 var(--ui-space-4);
+}
+
+.ws-chart-plot {
+  position: relative;
+  touch-action: pan-y;
+}
+.ws-chart-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ws-chart-ylabel {
+  position: absolute;
+  left: 4px;
+  padding: 0 3px;
+  font-size: var(--ui-font-small);
+  line-height: 1.3;
+  color: var(--ui-muted);
+  background: color-mix(in srgb, var(--ui-surface) 80%, transparent);
+  border-radius: 2px;
+  transform: translateY(-110%);
+  font-variant-numeric: tabular-nums;
+}
+.ws-chart-ylabel[data-top='true'] {
+  transform: translateY(2px);
+}
+
+.ws-chart-axis {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+  font-size: var(--ui-font-small);
+  line-height: 16px;
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ws-chart-axis > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+@keyframes ws-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-flows-composer {
+    animation: none;
   }
 }

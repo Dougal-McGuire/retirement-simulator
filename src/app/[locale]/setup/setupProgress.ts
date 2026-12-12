@@ -1,12 +1,18 @@
 type SetupProgress = {
+  planId?: unknown
   currentStep?: unknown
+  completed?: unknown
 }
 
 function isSetupProgress(value: unknown): value is SetupProgress {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-export function parseSetupProgressStep(savedProgress: string | null, stepCount: number) {
+export function parseSetupProgress(
+  savedProgress: string | null,
+  stepCount: number,
+  planId?: string
+) {
   if (!savedProgress) return null
 
   let parsed: unknown
@@ -19,7 +25,8 @@ export function parseSetupProgressStep(savedProgress: string | null, stepCount: 
 
   if (!isSetupProgress(parsed)) return null
 
-  const { currentStep } = parsed
+  const { currentStep, completed } = parsed
+  if (planId && parsed.planId !== undefined && parsed.planId !== planId) return null
 
   if (typeof currentStep !== 'number' || !Number.isInteger(currentStep)) {
     return null
@@ -27,5 +34,17 @@ export function parseSetupProgressStep(savedProgress: string | null, stepCount: 
 
   const maxStepIndex = Math.max(0, stepCount - 1)
 
-  return Math.max(0, Math.min(currentStep, maxStepIndex))
+  const validSteps = Array.isArray(completed)
+    ? completed.filter(
+        (step): step is number => Number.isInteger(step) && step >= 0 && step < stepCount
+      )
+    : []
+  return {
+    currentStep: Math.max(0, Math.min(currentStep, maxStepIndex)),
+    completed: [...new Set(validSteps)],
+  }
+}
+
+export function parseSetupProgressStep(savedProgress: string | null, stepCount: number) {
+  return parseSetupProgress(savedProgress, stepCount)?.currentStep ?? null
 }

@@ -5,6 +5,11 @@ Monte Carlo simulation (500 runs by default, lognormal market returns) from toda
 through retirement and shows how likely the money lasts, what the spending
 corridor looks like, and which levers move the result.
 
+- **Guided setup** (`/de/setup`) walks through your timeline, savings,
+  budget and market assumptions. It remembers your place and the steps
+  you finished. Inspect the preview by age as you edit. It uses up to 300
+  simulated paths or all historical start years. The results page runs
+  the plan with your selected settings.
 - **The workspace** (`/de/simulation`) keeps the result visible while you edit
   your plan. Use the inputs beside the results on tablets and desktops, or
   switch between Ergebnisse and Eingaben on a phone. Edits update a draft that

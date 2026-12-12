@@ -184,6 +184,7 @@
       "upNext": "Up next: {step}"
     },
     "validation": {
+      "wholeAge": "Enter your age in whole years.",
       "ageRange": "Enter an age between {min} and {max}.",
       "nonNegative": "This value cannot be negative.",
       "typicalBetween": "Unusual value — typical entries fall between {min} and {max}.",
@@ -203,19 +204,23 @@
     "steps": {
       "personal": {
         "title": "Personal Information",
-        "description": "Your age and retirement timeline"
+        "description": "When would you like to retire, and how long should your money last?",
+        "short": "Time"
       },
       "assets": {
         "title": "Assets & Income",
-        "description": "Current assets and savings plan"
+        "description": "Enter your savings, annual contributions and any one-off income.",
+        "short": "Assets"
       },
       "expenses": {
         "title": "Income & spending",
-        "description": "Pensions, other income and spending"
+        "description": "Select an amount to change it. Use the pencil for dates and other details.",
+        "short": "Budget"
       },
       "market": {
         "title": "Market Assumptions",
-        "description": "Investment returns and inflation"
+        "description": "Set the return and inflation assumptions for your plan.",
+        "short": "Market"
       }
     },
     "personal": {
@@ -242,7 +247,8 @@
           "help": "How long your retirement plan should run. Use life expectancy plus a safety margin."
         }
       },
-      "timeline": "{workingYears, plural, one {# working year} other {# working years}} until retirement · {retirementYears, plural, one {# year} other {# years}} of retirement to fund"
+      "timeline": "{workingYears, plural, one {# working year} other {# working years}} until retirement · {retirementYears, plural, one {# year} other {# years}} of retirement to fund",
+      "years": "{count, plural, one {# year} other {# years}}"
     },
     "assets": {
       "fields": {
@@ -274,24 +280,17 @@
         "title": "One-time incomes",
         "help": "Add expected lump-sum inflows like insurance payouts or inheritances.",
         "add": "Add income",
-        "empty": "No one-time incomes yet",
-        "emptyHint": "Add expected windfalls like inheritances, insurance payouts, property sales, or bonus payments",
+        "emptyHint": "Add a lump sum here, such as an inheritance or an insurance payout.",
         "nameLabel": "Name",
-        "namePlaceholder": "e.g., Inheritance, Property Sale",
+        "namePlaceholder": "e.g. Inheritance",
         "ageLabel": "Booking age",
         "amountLabel": "Amount (€)",
         "remove": "Remove income",
         "edit": "Edit income",
         "save": "Save changes",
-        "cancel": "Cancel edit",
-        "table": {
-          "name": "Name",
-          "age": "Age",
-          "amount": "Amount (€)",
-          "actions": "Actions"
-        },
-        "summary": "Total scheduled",
-        "addHint": "Enter a name and an amount above to enable this button."
+        "cancel": "Cancel",
+        "summary": "Included in this plan",
+        "confirmRemove": "Remove “{income}” from this plan?"
       }
     },
     "expenses": {
@@ -350,18 +349,21 @@
       "hint": "Your answers stay in a working copy until you save them at the end."
     },
     "finish": {
-      "title": "Where should this go?",
-      "descriptionNamed": "You changed the working copy of “{name}”. Save it back into that plan, keep it as a new plan, or discard the changes.",
-      "descriptionClean": "Nothing changed, so there is nothing to save. Continue to your results.",
+      "title": "Save changes",
+      "descriptionNamed": "Update “{name}” with your changes or save them as a new plan.",
+      "descriptionClean": "Your plan is unchanged. You can go straight to your results.",
       "firstRunTitle": "Name your plan",
-      "firstRunDescription": "Give this plan a name so you can recognise it later. You can rename it any time.",
+      "firstRunDescription": "Choose a name or keep “{name}”. You can change it later.",
       "nameLabel": "New plan name",
-      "update": "Update “{name}”",
+      "update": "Update plan",
       "saveAsNew": "Save as new plan",
       "discard": "Discard changes",
-      "continue": "Continue",
+      "continue": "View results",
       "back": "Keep editing",
-      "opening": "Opening the dashboard…"
+      "opening": "Opening results…",
+      "cleanTitle": "Review your plan",
+      "discardTitle": "Discard changes?",
+      "discardDescription": "You’ll return to the saved version of “{name}” and lose your unsaved changes."
     },
     "cashFlows": {
       "intro": "Everything that flows in or out on top of your salary — pensions included. Each item can run for life or only between two ages: a pension from 67, a rental income that ends, a repair in a single year, care costs late in the plan.",
@@ -522,7 +524,16 @@
       "successRate": "Success rate",
       "medianEnd": "Median at {age}",
       "computing": "Calculating…",
-      "note": "Quick preview from {runs} runs — the dashboard runs the full plan."
+      "note": "This preview uses {runs} simulated paths. The plan uses your selected number of paths.",
+      "paths": "{runs} paths",
+      "historical": "{runs} start years",
+      "historicalNote": "The preview uses all {runs} historical start years.",
+      "invalid": "Check your inputs to update the preview.",
+      "needsAssets": "Enter your assets or annual savings to see a preview.",
+      "error": "The preview could not be calculated.",
+      "retry": "Try again",
+      "show": "Show chart",
+      "hide": "Hide chart"
     },
     "shell": {
       "backToOverview": "Back to overview",
@@ -1732,7 +1743,11 @@
       "earliest": "Earliest age meeting your target is {age}.",
       "none": "No age from {from} to {to} meets your target.",
       "table": "Retirement ages and monthly spending",
-      "short": { "age": "Age", "rate": "Success", "limit": "Limit/month" },
+      "short": {
+        "age": "Age",
+        "rate": "Success",
+        "limit": "Limit/month"
+      },
       "chosen": "Age {age} in plan",
       "comparisonOnly": "Your plan needs a retirement age after {current} and before {end}.",
       "age": "Retire at",

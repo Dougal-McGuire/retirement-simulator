@@ -13,6 +13,7 @@
 export type RangeIssue = 'invalid' | 'below' | 'above'
 
 export interface RangeBounds {
+  integer?: boolean
   min?: number
   max?: number
 }
@@ -47,6 +48,7 @@ export function parseNumericDraft(raw: string, parse?: (value: string) => number
 
 /** `null` when the value is inside the bounds. */
 export function checkRange(value: number, bounds: RangeBounds): RangeIssue | null {
+  if (bounds.integer && !Number.isInteger(value)) return 'invalid'
   if (bounds.min !== undefined && value < bounds.min) return 'below'
   if (bounds.max !== undefined && value > bounds.max) return 'above'
   return null
@@ -72,7 +74,7 @@ export function evaluateNumericDraft(
 /**
  * True once a parameter set says enough to be worth simulating for a preview.
  *
- * Below this bar the wizard's live strip stays hidden: reporting "0% success"
+ * Below this bar the wizard asks for inputs: reporting "0% success"
  * to somebody who has filled in two fields of step one is noise, not feedback.
  */
 export function isPreviewable(params: {

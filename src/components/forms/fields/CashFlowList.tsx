@@ -538,6 +538,23 @@ export function CashFlowList({
     }`
   }
 
+  // The wide table gives the amount its own column. Both layouts support
+  // editing it directly and keep the period and tax settings intact.
+  const rowAmount = (flow: CashFlow) =>
+    column ? (
+      <FlowAmountEditor
+        name={displayName(flow)}
+        amount={flow.amount}
+        formatted={signedAmount(flow)}
+        frequency={frequencyLabel(flow.frequency)}
+        onCommit={(amount) =>
+          onChange(safeFlows.map((entry) => (entry.id === flow.id ? { ...entry, amount } : entry)))
+        }
+      />
+    ) : (
+      signedAmount(flow)
+    )
+
   const creditLabel = (age: number) =>
     oneOffCreditLabel(age, currentAge, endAge, tax.oneOffIncomeTiming, t)
 
@@ -1319,23 +1336,7 @@ export function CashFlowList({
                                 : 'text-ok'
                           )}
                         >
-                          {column ? (
-                            <FlowAmountEditor
-                              name={displayName(flow)}
-                              amount={flow.amount}
-                              formatted={signedAmount(flow)}
-                              frequency={frequencyLabel(flow.frequency)}
-                              onCommit={(amount) =>
-                                onChange(
-                                  safeFlows.map((entry) =>
-                                    entry.id === flow.id ? { ...entry, amount } : entry
-                                  )
-                                )
-                              }
-                            />
-                          ) : (
-                            signedAmount(flow)
-                          )}
+                          {rowAmount(flow)}
                         </span>
                       </span>
                       <span className="mt-0.5 block pl-5 text-xs text-muted-foreground">
@@ -1376,7 +1377,7 @@ export function CashFlowList({
                     </td>
                     <td
                       className={cn(
-                        'hidden whitespace-nowrap px-3 py-2 text-right align-middle text-[13px] font-semibold tabular-nums @xl:table-cell',
+                        'ws-flow-amount-cell hidden whitespace-nowrap px-3 py-1 text-right align-middle text-[13px] font-semibold tabular-nums @xl:table-cell',
                         !on
                           ? 'text-muted-foreground'
                           : flow.kind === 'expense'
@@ -1384,7 +1385,7 @@ export function CashFlowList({
                             : 'text-ok'
                       )}
                     >
-                      {signedAmount(flow)}
+                      {rowAmount(flow)}
                     </td>
                     <td className="w-px whitespace-nowrap px-1 py-1 text-center align-top @xl:align-middle">
                       {/* Below 19rem (a 320px phone's panel) edit and delete

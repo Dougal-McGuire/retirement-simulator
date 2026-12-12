@@ -88,6 +88,13 @@ describe('checkRange', () => {
 describe('evaluateNumericDraft', () => {
   const ageBounds = { min: 16, max: 100 }
 
+  it('only accepts whole ages while allowing fractional percentages', () => {
+    const ages = { ...ageBounds, integer: true }
+    expect(evaluateNumericDraft('60.5', ages)).toEqual({ issue: 'invalid', value: null })
+    expect(evaluateNumericDraft('60.0', ages)).toEqual({ issue: null, value: 60 })
+    expect(evaluateNumericDraft('2.5', { min: 0 })).toEqual({ issue: null, value: 2.5 })
+  })
+
   it('commits a value inside the range', () => {
     expect(evaluateNumericDraft('42', ageBounds)).toEqual({ issue: null, value: 42 })
   })

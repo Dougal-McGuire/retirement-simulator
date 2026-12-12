@@ -184,6 +184,7 @@
       "upNext": "Als Nächstes: {step}"
     },
     "validation": {
+      "wholeAge": "Gib das Alter in ganzen Jahren ein.",
       "ageRange": "Gib ein Alter zwischen {min} und {max} ein.",
       "nonNegative": "Dieser Wert darf nicht negativ sein.",
       "typicalBetween": "Ungewöhnlicher Wert — typische Angaben liegen zwischen {min} und {max}.",
@@ -203,19 +204,23 @@
     "steps": {
       "personal": {
         "title": "Persönliche Angaben",
-        "description": "Dein Alter und der geplante Ruhestandszeitraum"
+        "description": "Wann möchtest du aufhören zu arbeiten und wie lange soll dein Geld reichen?",
+        "short": "Zeit"
       },
       "assets": {
         "title": "Vermögen & Einkommen",
-        "description": "Aktuelle Anlagen und Sparplan"
+        "description": "Gib deine Rücklagen, deine Sparrate und geplante Einmalzahlungen an.",
+        "short": "Vermögen"
       },
       "expenses": {
         "title": "Einnahmen & Ausgaben",
-        "description": "Renten, weitere Einnahmen und Ausgaben"
+        "description": "Passe jeden Betrag direkt in der Liste an. Mit dem Stift änderst du Zeitraum und Details.",
+        "short": "Budget"
       },
       "market": {
         "title": "Marktannahmen",
-        "description": "Renditen und Inflation"
+        "description": "Lege fest, mit welcher Rendite und Inflation dein Plan rechnen soll.",
+        "short": "Markt"
       }
     },
     "personal": {
@@ -242,7 +247,8 @@
           "help": "Zeitraum, den der Plan abdecken soll. Wähle Lebenserwartung plus Sicherheitsreserve."
         }
       },
-      "timeline": "{workingYears, plural, one {# Arbeitsjahr} other {# Arbeitsjahre}} bis zur Rente · {retirementYears, plural, one {# Jahr} other {# Jahre}} Ruhestand zu finanzieren"
+      "timeline": "{workingYears, plural, one {# Arbeitsjahr} other {# Arbeitsjahre}} bis zur Rente · {retirementYears, plural, one {# Jahr} other {# Jahre}} Ruhestand zu finanzieren",
+      "years": "{count, plural, one {# Jahr} other {# Jahre}}"
     },
     "assets": {
       "fields": {
@@ -274,24 +280,17 @@
         "title": "Einmalige Einnahmen",
         "help": "Füge erwartete Einmalzahlungen wie Versicherungen oder Erbschaften hinzu.",
         "add": "Einnahme hinzufügen",
-        "empty": "Noch keine Einmalzahlungen erfasst",
-        "emptyHint": "Füge erwartete Zuflüsse wie Erbschaften, Versicherungen, Immobilienverkäufe oder Bonuszahlungen hinzu",
+        "emptyHint": "Hier kannst du zum Beispiel eine Erbschaft oder die Auszahlung einer Versicherung eintragen.",
         "nameLabel": "Name",
-        "namePlaceholder": "z.B. Erbschaft, Immobilienverkauf",
+        "namePlaceholder": "z. B. Erbschaft",
         "ageLabel": "Buchungsalter",
         "amountLabel": "Betrag (€)",
         "remove": "Einnahme entfernen",
         "edit": "Einnahme bearbeiten",
         "save": "Änderungen speichern",
-        "cancel": "Bearbeitung abbrechen",
-        "table": {
-          "name": "Name",
-          "age": "Alter",
-          "amount": "Betrag (€)",
-          "actions": "Aktionen"
-        },
-        "summary": "Geplante Gesamtsumme",
-        "addHint": "Name und Betrag oben eingeben, um die Schaltfläche zu aktivieren."
+        "cancel": "Abbrechen",
+        "summary": "Im Plan berücksichtigt",
+        "confirmRemove": "Möchtest du „{income}“ aus deinem Plan entfernen?"
       }
     },
     "expenses": {
@@ -350,18 +349,21 @@
       "hint": "Deine Angaben bleiben im Arbeitsstand, bis du sie am Ende speicherst."
     },
     "finish": {
-      "title": "Wohin damit?",
-      "descriptionNamed": "Du hast den Arbeitsstand von „{name}“ geändert. Speichere ihn in diesem Plan, lege einen neuen Plan an oder verwirf die Änderungen.",
-      "descriptionClean": "Es hat sich nichts geändert. Weiter zu deinen Ergebnissen.",
+      "title": "Änderungen speichern",
+      "descriptionNamed": "Übernimm deine Änderungen in „{name}“ oder speichere sie als neuen Plan.",
+      "descriptionClean": "Dein Plan ist unverändert. Du kannst direkt zu den Ergebnissen gehen.",
       "firstRunTitle": "Benenne deinen Plan",
-      "firstRunDescription": "Gib diesem Plan einen Namen, damit du ihn wiedererkennst. Du kannst ihn jederzeit umbenennen.",
+      "firstRunDescription": "Wähle einen Namen oder behalte „{name}“. Du kannst ihn später ändern.",
       "nameLabel": "Name des neuen Plans",
-      "update": "„{name}“ aktualisieren",
+      "update": "Plan aktualisieren",
       "saveAsNew": "Als neuen Plan speichern",
       "discard": "Änderungen verwerfen",
-      "continue": "Weiter",
+      "continue": "Zu den Ergebnissen",
       "back": "Weiter bearbeiten",
-      "opening": "Dashboard wird geöffnet …"
+      "opening": "Ergebnisse werden geöffnet …",
+      "cleanTitle": "Plan prüfen",
+      "discardTitle": "Änderungen verwerfen?",
+      "discardDescription": "Du kehrst zum gespeicherten Stand von „{name}“ zurück. Deine ungespeicherten Änderungen gehen verloren."
     },
     "cashFlows": {
       "intro": "Alles, was zusätzlich zum Gehalt hereinkommt oder abfließt — Renten eingeschlossen. Jeder Posten kann lebenslang gelten oder nur zwischen zwei Altern: eine Rente ab 67, eine Mieteinnahme, die endet, eine Reparatur in einem Jahr, Pflegekosten spät im Plan.",
@@ -522,7 +524,16 @@
       "successRate": "Erfolgsquote",
       "medianEnd": "Median mit {age}",
       "computing": "Berechne…",
-      "note": "Schnellvorschau aus {runs} Läufen — im Dashboard läuft der ganze Plan."
+      "note": "Die Vorschau nutzt {runs} simulierte Verläufe. Das Ergebnis im Plan basiert auf der gewählten Anzahl an Verläufen.",
+      "paths": "{runs} Verläufe",
+      "historical": "{runs} Startjahre",
+      "historicalNote": "Die Vorschau nutzt alle {runs} historischen Startjahre.",
+      "invalid": "Prüfe deine Eingaben, um die Vorschau zu aktualisieren.",
+      "needsAssets": "Trage Vermögen oder eine Sparrate ein, um eine Vorschau zu sehen.",
+      "error": "Die Vorschau konnte nicht berechnet werden.",
+      "retry": "Erneut versuchen",
+      "show": "Verlauf zeigen",
+      "hide": "Verlauf ausblenden"
     },
     "shell": {
       "backToOverview": "Zur Übersicht",
@@ -1732,7 +1743,11 @@
       "earliest": "Erstmals mit {age} erreichst du dein Ziel.",
       "none": "Kein Ruhestandsalter von {from} bis {to} Jahren erreicht dein Ziel.",
       "table": "Ruhestandsalter und Monatsbudget",
-      "short": { "age": "Alter", "rate": "Erfolg", "limit": "Tragbar/Monat" },
+      "short": {
+        "age": "Alter",
+        "rate": "Erfolg",
+        "limit": "Tragbar/Monat"
+      },
       "chosen": "Mit {age} im Plan",
       "comparisonOnly": "Im Plan muss der Ruhestand nach {current} und vor {end} beginnen.",
       "age": "Ruhestand mit",

@@ -149,47 +149,6 @@
   transform: translateX(2px);
 }
 
-/* ---- Disclosures: a text summary with a chevron, no border ---------- */
-
-.ws-disclosure {
-  border-top: 1px solid var(--ui-border);
-}
-.ws-disclosure > summary {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-2);
-  min-height: 44px;
-  padding: var(--ui-space-2) 0;
-  font-weight: 500;
-  color: var(--ui-text);
-  list-style: none;
-  cursor: pointer;
-}
-.ws-disclosure > summary::-webkit-details-marker {
-  display: none;
-}
-:is(.ws-disclosure, .ws-chart-details) > summary::before {
-  content: '';
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin: 0 3px 0 1px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  color: var(--ui-muted);
-  transform: rotate(-45deg);
-  transition: transform var(--motion-fast) var(--motion-ease);
-}
-:is(.ws-disclosure, .ws-chart-details)[open] > summary::before {
-  transform: rotate(45deg);
-}
-.ws-disclosure > summary:hover {
-  color: var(--ui-accent);
-}
-.ws-disclosure-body {
-  padding: var(--ui-space-2) 0 var(--ui-space-4);
-}
-
 /* ---- Skeletons -------------------------------------------------------- */
 
 .ws-skeleton {
@@ -552,31 +511,6 @@
   color: var(--ui-muted);
   font-variant-numeric: tabular-nums;
 }
-.ws-chart-plot {
-  position: relative;
-  touch-action: pan-y;
-}
-.ws-chart-plot > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.ws-chart-ylabel {
-  position: absolute;
-  left: 4px;
-  padding: 0 3px;
-  font-size: var(--ui-font-small);
-  line-height: 1.3;
-  color: var(--ui-muted);
-  background: color-mix(in srgb, var(--ui-surface) 80%, transparent);
-  border-radius: 2px;
-  transform: translateY(-110%);
-  font-variant-numeric: tabular-nums;
-}
-.ws-chart-ylabel[data-top='true'] {
-  transform: translateY(2px);
-}
 .ws-chart-legend {
   position: absolute;
   top: 4px;
@@ -627,19 +561,6 @@
   font-weight: 600;
   color: var(--ui-text);
   font-variant-numeric: tabular-nums;
-}
-.ws-chart-axis {
-  position: relative;
-  height: 16px;
-  margin-top: 4px;
-  font-size: var(--ui-font-small);
-  line-height: 16px;
-  color: var(--ui-muted);
-  font-variant-numeric: tabular-nums;
-}
-.ws-chart-axis > span {
-  position: absolute;
-  transform: translateX(-50%);
 }
 .ws-chart-brush {
   display: grid;
@@ -1036,11 +957,6 @@
   text-underline-offset: 3px;
 }
 
-@keyframes ws-fade-in {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes ws-sheen {
   to {
     transform: translateX(100%);
