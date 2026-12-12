@@ -471,6 +471,7 @@
       "actions": {
         "add": "Add item",
         "save": "Save",
+        "apply": "Apply item",
         "cancel": "Cancel",
         "edit": "Edit",
         "remove": "Remove"
@@ -572,7 +573,7 @@
         },
         "follows": "Leave blank to follow the statutory pension age (currently {age}).",
         "outside": "Outside your plan (ages {from}–{to}). This item has no effect on the projection.",
-        "budget": "Leave both ages blank to include this expense in your retirement budget from age {age}.",
+        "budget": "Included in your budget from age {age}.",
         "scheduled": "Setting an age adds this expense on top of your budget, even before retirement.",
         "pendingTitle": "Apply this item?",
         "pending": "Your changes to “{name}” have yet to be applied.",
@@ -1500,8 +1501,9 @@
       "ariaRevert": "Discard unsaved changes to {name}"
     },
     "switchGuard": {
-      "title": "Unsaved changes in “{name}”",
-      "description": "You edited “{name}” without saving. Choose what happens before switching to “{target}”.",
+      "title": "Save your changes?",
+      "description": "You’re switching from “{name}” to “{target}”.",
+      "item": "This includes the item you’re editing.",
       "save": "Save and switch",
       "discard": "Discard and switch",
       "cancel": "Stay here"
@@ -2014,6 +2016,7 @@
     },
     "bar": {
       "label": "Your plan's result",
+      "pendingItem": "Item open",
       "deltaAria": "Change against the saved plan: {delta}",
       "saveAsNew": "Save as a variant …",
       "saveMenu": "Save",

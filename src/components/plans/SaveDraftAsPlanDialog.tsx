@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, type RefObject } from 'react'
+import { usePlanSwitch } from '@/components/workspace/PlanSwitchProvider'
 import { useTranslations } from 'next-intl'
 import { ScenarioPlanDialog } from '@/components/plans/ScenarioPlanDialog'
 import { showActionToast } from '@/components/ui/action-toast'
@@ -13,7 +14,6 @@ import {
   useActivePlan,
   usePlans,
   useSaveDraftAsNewPlan,
-  useSetActivePlan,
   useSimulationStore,
 } from '@/lib/stores/simulationStore'
 
@@ -49,7 +49,7 @@ export function SaveDraftAsPlanDialog({
   const activePlan = useActivePlan()
   const plans = usePlans()
   const saveDraftAsNewPlan = useSaveDraftAsNewPlan()
-  const setActivePlan = useSetActivePlan()
+  const switchPlan = usePlanSwitch()
   const sourceName = activePlan ? planDisplayName(activePlan, tp) : tp('label')
   const limitMessage = tp('switcher.limit', { max: MAX_PLANS })
   const atLimit = plans.length >= MAX_PLANS
@@ -104,7 +104,7 @@ export function SaveDraftAsPlanDialog({
           testId: 'plan-created-toast-switch',
           onClick: (dismiss) => {
             dismiss()
-            setActivePlan(newPlanId)
+            switchPlan(newPlanId)
           },
         },
         { label: tToast('dismiss'), onClick: (dismiss) => dismiss() },

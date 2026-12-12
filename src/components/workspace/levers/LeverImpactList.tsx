@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { usePlanSwitch } from '../PlanSwitchProvider'
 import { ArrowRight } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { MAX_PLANS, type SimulationParams } from '@/types'
@@ -19,7 +20,6 @@ import {
   useActivePlanId,
   useCreatePlan,
   usePlans,
-  useSetActivePlan,
   useSimulationStore,
   useUpdateParams,
 } from '@/lib/stores/simulationStore'
@@ -92,7 +92,7 @@ const LeverImpactView = memo(function LeverImpactView({
   const money = useMoney()
   const updateParams = useUpdateParams()
   const createPlan = useCreatePlan()
-  const setActivePlan = useSetActivePlan()
+  const switchPlan = usePlanSwitch()
   const setComparisonSelection = useSetComparisonSelection()
   const plans = usePlans()
   const activePlanId = useActivePlanId()
@@ -250,7 +250,7 @@ const LeverImpactView = memo(function LeverImpactView({
           tone: 'primary',
           testId: 'plan-created-toast-switch',
           onClick: (dismiss) => {
-            setActivePlan(newPlanId)
+            switchPlan(newPlanId)
             dismiss()
           },
         },

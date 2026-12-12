@@ -1,6 +1,8 @@
 'use client'
 
+import { useContext } from 'react'
 import { useTranslations } from 'next-intl'
+import { FlowPendingContext } from '@/components/forms/fields/flowEditorGuard'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { toast } from '@/components/ui/toast'
+import { showPlanStatus } from '@/components/plans/planFeedback'
 import { planDisplayName } from '@/lib/plans/planName'
 import { usePlans, useSavePlanDraft, useSetActivePlan } from '@/lib/stores/simulationStore'
 
@@ -22,12 +24,15 @@ import { usePlans, useSavePlanDraft, useSetActivePlan } from '@/lib/stores/simul
  */
 export function PlanSwitchGuard({
   pendingPlanId,
+  beforeSave,
   activeName,
   onDone,
   onSwitched,
   onCloseAutoFocus,
 }: {
   pendingPlanId: string | null
+  /** Include an open item. Validation can cancel the switch. */
+  beforeSave?: () => boolean
   activeName: string
   /** The dialog is closing, whatever the choice was. */
   onDone: () => void
@@ -36,6 +41,7 @@ export function PlanSwitchGuard({
   onCloseAutoFocus?: (event: Event) => void
 }) {
   const t = useTranslations('plans')
+  const pendingItem = useContext(FlowPendingContext)?.field
   const plans = usePlans()
   const setActivePlan = useSetActivePlan()
   const savePlanDraft = useSavePlanDraft()
@@ -44,8 +50,12 @@ export function PlanSwitchGuard({
   const switchTo = (save: boolean) => {
     const target = pendingPlanId
     if (save) {
+      if (beforeSave && !beforeSave()) {
+        onDone()
+        return
+      }
       savePlanDraft()
-      toast.success(t('dirty.savedToast', { name: activeName }))
+      showPlanStatus(t('dirty.savedToast', { name: activeName }))
     }
     onDone()
     if (!target) return
@@ -56,17 +66,19 @@ export function PlanSwitchGuard({
   return (
     <Dialog open={pendingPlanId !== null} onOpenChange={(open) => !open && onDone()}>
       <DialogContent
-        className="bg-card sm:max-w-[30rem]"
+        className="plan-switch-guard bg-card max-h-[calc(100dvh-24px)] overflow-y-auto [--ui-control-height:44px] sm:max-w-[32rem]"
+        showCloseButton={false}
         data-testid="plan-switch-guard"
         onCloseAutoFocus={onCloseAutoFocus}
       >
-        <DialogHeader>
-          <DialogTitle>{t('switchGuard.title', { name: activeName })}</DialogTitle>
-          <DialogDescription>
+        <DialogHeader className="text-left">
+          <DialogTitle className="leading-snug">{t('switchGuard.title')}</DialogTitle>
+          <DialogDescription className="wrap-anywhere">
             {t('switchGuard.description', {
               name: activeName,
               target: pendingPlan ? planDisplayName(pendingPlan, t) : '',
             })}
+            {pendingItem && <span className="mt-2 block">{t('switchGuard.item')}</span>}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="sm:flex-wrap">

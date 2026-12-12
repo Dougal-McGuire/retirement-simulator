@@ -2569,7 +2569,7 @@
   }
   .ws-panel [data-flash] {
     animation: none;
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 4px;
+    border-radius: 0;
+    box-shadow: -2px 0 var(--ui-accent);
   }
 }

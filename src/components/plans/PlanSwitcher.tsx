@@ -17,9 +17,10 @@ import { PlanDeleteDialog } from '@/components/plans/PlanDeleteDialog'
 import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
 import { PlanSwitchGuard } from '@/components/plans/PlanSwitchGuard'
 import { deletePlanWithUndo } from '@/components/plans/planDeleteUndo'
+import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
 import { planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
-import { toast } from '@/components/ui/toast'
+import { showPlanStatus } from '@/components/plans/planFeedback'
 import {
   useActivePlanId,
   useCreatePlan,
@@ -47,6 +48,7 @@ interface PlanSwitcherProps {
  * before throwing unsaved work away.
  */
 export function PlanSwitcher({ className }: PlanSwitcherProps) {
+  const hasPendingItem = useHasPendingItem()
   const t = useTranslations('plans')
   const format = useFormatter()
   const plans = usePlans()
@@ -154,12 +156,12 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
 
   const handleSave = () => {
     savePlanDraft()
-    toast.success(t('dirty.savedToast', { name: activeName }))
+    showPlanStatus(t('dirty.savedToast', { name: activeName }))
   }
 
   const handleRevert = () => {
     revertPlanDraft()
-    toast.success(t('dirty.revertedToast', { name: activeName }))
+    showPlanStatus(t('dirty.revertedToast', { name: activeName }))
   }
 
   const startInlineRename = () => {
@@ -282,9 +284,7 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
                   <SelectItem key={plan.id} value={plan.id}>
                     <span className="flex w-full min-w-[14rem] items-center justify-between gap-3">
                       <span className="flex flex-col text-left">
-                        <span className="text-xs font-semibold  ">
-                          {planDisplayName(plan, t)}
-                        </span>
+                        <span className="text-xs font-semibold  ">{planDisplayName(plan, t)}</span>
                         <span className="text-xs font-semibold   text-muted-foreground">
                           {/* A cached rate describes the *stored* plan, so it is
                               not shown while unsaved edits are on top of it. */}
@@ -577,7 +577,7 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
             duplicateTarget.id === activePlan.id
               ? duplicatePlan(activePlan.id, name)
               : createPlan(name, duplicateTarget.params, { activate: false })
-          if (created) toast.success(t('duplicated.toast', { name }))
+          if (created) showPlanStatus(t('duplicated.toast', { name }))
         }}
       />
 
@@ -588,7 +588,7 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
         onConfirm={() => {
           if (!deleteTarget) return
           if (editingRowId === deleteTarget.id) setEditingRowId(null)
-          deletePlanWithUndo(deleteTarget, t)
+          deletePlanWithUndo(deleteTarget, t, hasPendingItem)
         }}
       />
 

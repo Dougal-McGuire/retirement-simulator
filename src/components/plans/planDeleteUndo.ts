@@ -15,7 +15,11 @@ type PlanTranslator = (key: string, values?: Record<string, string>) => string
  * plan that took over before clicking Undo, the restored plan is created in the
  * background so unsaved work is never dropped.
  */
-export function deletePlanWithUndo(plan: Plan, t: PlanTranslator): boolean {
+export function deletePlanWithUndo(
+  plan: Plan,
+  t: PlanTranslator,
+  hasPendingItem?: () => boolean
+): boolean {
   const before = useSimulationStore.getState()
   if (before.plans.length <= 1 || !before.plans.some((entry) => entry.id === plan.id)) {
     return false
@@ -37,9 +41,10 @@ export function deletePlanWithUndo(plan: Plan, t: PlanTranslator): boolean {
       testId: 'plan-deleted-toast-undo',
       run: () => {
         const current = useSimulationStore.getState()
-        const editing = current.isDirty
-          ? current.plans.find((entry) => entry.id === current.activePlanId)
-          : undefined
+        const editing =
+          current.isDirty || hasPendingItem?.()
+            ? current.plans.find((entry) => entry.id === current.activePlanId)
+            : undefined
 
         const restoredId = current.createPlan(name, params, { activate: !editing })
         if (!restoredId) {

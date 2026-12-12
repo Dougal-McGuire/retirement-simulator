@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { ArrowLeftRight, Check, ChevronDown, CopyPlus, Download, Save, Undo2 } from 'lucide-react'
 import { MAX_PLANS, type Plan } from '@/types'
 import { FlowGuardContext, leaveFlowEditor } from '@/components/forms/fields/flowEditorGuard'
+import { useBudgetEditor } from './useBudgetEditor'
 import {
   useActivePlan,
   usePlanIsDirty,
@@ -20,7 +21,7 @@ import { DashboardTools } from '@/components/simulation-compact/DashboardTools'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { lazyComponent } from '@/components/lazy/lazyComponent'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
-import { toast } from '@/components/ui/toast'
+import { clearPlanStatus, showPlanStatus } from '@/components/plans/planFeedback'
 import { EuroDisplay } from './EuroDisplay'
 import { PlanMenu } from './PlanMenu'
 import { Popover } from './Popover'
@@ -86,7 +87,7 @@ const DraftMarker = memo(function DraftMarker() {
         aria-expanded={open}
         aria-label={t('review.open', { count })}
         title={t('review.open', { count })}
-        onClick={() => (budget ? leaveFlowEditor(budget, show) : show())}
+        onClick={() => leaveFlowEditor(budget, show)}
       >
         <span className="workspace-dirty-dot" aria-hidden="true" />
         <span>{t('changes.count', { count })}</span>
@@ -116,6 +117,9 @@ const BarDraft = memo(function BarDraft({
   const runWithUndo = usePlanUndo()
   const save = useSavePlanDraft()
   const revert = useRevertPlanDraft()
+  const { field, commit, keepAmountFocus, commitAmount } = useBudgetEditor()
+  const { openEditor } = useWorkspace()
+  const hasDraft = usePlanIsDirty()
   // At the plan limit there is no room for a variant: the item stays in its
   // place but says why it does nothing, like the plan menu's item.
   const atPlanLimit = useSimulationStore((state) => state.plans.length >= MAX_PLANS)
@@ -148,6 +152,8 @@ const BarDraft = memo(function BarDraft({
   // ---- Discard with undo ---------------------------------------------------
 
   const discard = () => {
+    // Include a valid open item in the snapshot that Undo can recover.
+    if (!commit()) return
     noteFocus()
     runWithUndo(
       {
@@ -164,6 +170,7 @@ const BarDraft = memo(function BarDraft({
   }
 
   const saveNow = () => {
+    if (!commit()) return
     noteFocus()
     save()
   }
@@ -172,7 +179,22 @@ const BarDraft = memo(function BarDraft({
     <div className="ws-bar-draft" ref={clusterRef} data-bottom-chrome>
       {dirty ? (
         <>
-          <DraftMarker />
+          {field && !hasDraft ? (
+            <button
+              type="button"
+              className="ws-bar-marker"
+              data-state="dirty"
+              data-testid="bar-pending-flow"
+              onClick={(event) =>
+                openEditor({ panel: 'flows', fieldId: field }, event.currentTarget)
+              }
+            >
+              <span className="workspace-dirty-dot" aria-hidden="true" />
+              <span>{t('bar.pendingItem')}</span>
+            </button>
+          ) : (
+            <DraftMarker />
+          )}
           <button
             type="button"
             className="workspace-button workspace-button-quiet ws-bar-discard"
@@ -196,6 +218,7 @@ const BarDraft = memo(function BarDraft({
               data-testid="command-save"
               aria-label={tp('dirty.ariaSave', { name: activeName })}
               title={t('bar.saveTitle')}
+              onMouseDown={keepAmountFocus}
               onClick={saveNow}
             >
               <Save size={16} aria-hidden="true" />
@@ -211,6 +234,10 @@ const BarDraft = memo(function BarDraft({
                   {...props}
                   className="workspace-button workspace-button-primary ws-bar-save-more"
                   data-testid="command-save-more"
+                  onMouseDown={keepAmountFocus}
+                  onClick={(event) => {
+                    if (commitAmount()) props.onClick?.(event)
+                  }}
                   aria-label={t('bar.saveMore')}
                   title={t('bar.saveMore')}
                 >
@@ -322,12 +349,16 @@ export function ResultBar() {
   const tp = useTranslations('plans')
   const activePlan = useActivePlan()
   const planCount = useSimulationStore((state) => state.plans.length)
-  const dirty = usePlanIsDirty()
+  const { field, commit, leave } = useBudgetEditor()
+  const dirty = usePlanIsDirty() || Boolean(field)
   const setComparisonSelection = useSetComparisonSelection()
   const { status, needsRun } = useRunStatus()
   const { mode, enterCompare } = useWorkspace()
 
   const activeName = activePlan ? planDisplayName(activePlan, tp) : ''
+  useEffect(() => {
+    if (dirty) clearPlanStatus()
+  }, [dirty])
 
   // ---- Cmd/Ctrl+S: page level, always active -----------------------------
 
@@ -343,14 +374,15 @@ export function ResultBar() {
       if (event.defaultPrevented) return
       event.preventDefault()
       if (document.querySelector('[aria-modal="true"][data-state="open"]')) return
+      if (!commit(true)) return
       const state = useSimulationStore.getState()
       if (!state.isDirty) return
       state.savePlanDraft()
-      toast.success(tp('dirty.savedToast', { name: activeNameRef.current }))
+      showPlanStatus(tp('dirty.savedToast', { name: activeNameRef.current }))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [tp])
+  }, [tp, commit])
 
   // ---- Elevation once the page scrolls -----------------------------------
 
@@ -374,11 +406,15 @@ export function ResultBar() {
   const [saveAsOpen, setSaveAsOpen] = useState(false)
   const [saveAsMounted, setSaveAsMounted] = useState(false)
   const saveAsInvokerRef = useRef<HTMLElement | null>(null)
-  const saveAsNew = useCallback((trigger: HTMLElement | null) => {
-    saveAsInvokerRef.current = trigger
-    setSaveAsMounted(true)
-    setSaveAsOpen(true)
-  }, [])
+  const saveAsNew = useCallback(
+    (trigger: HTMLElement | null) => {
+      if (!commit() || !useSimulationStore.getState().isDirty) return
+      saveAsInvokerRef.current = trigger
+      setSaveAsMounted(true)
+      setSaveAsOpen(true)
+    },
+    [commit]
+  )
   const compareWithNew = useCallback(
     (sourceId: string, newPlanId: string) => {
       setComparisonSelection([sourceId, newPlanId])
@@ -389,27 +425,34 @@ export function ResultBar() {
   )
 
   // Stable, so the memoized plan menu does not re-render with the bar.
-  const manage = useCallback((trigger: HTMLButtonElement | null) => {
-    planTriggerRef.current = trigger
-    setManagerMounted(true)
-    setManagerOpen(true)
-  }, [])
+  const manage = useCallback(
+    (trigger: HTMLButtonElement | null) => {
+      leave(() => {
+        planTriggerRef.current = trigger
+        setManagerMounted(true)
+        setManagerOpen(true)
+      })
+    },
+    [leave]
+  )
 
   const compare = useCallback(
     (trigger: HTMLButtonElement | null) => {
-      const { plans, activePlanId } = useSimulationStore.getState()
-      // Keep a stored lineup that still names the active plan and a challenger;
-      // otherwise line up the most recently updated other plan (or none).
-      const stored = useComparisonStore
-        .getState()
-        .selectedIds.filter((id) => plans.some((plan) => plan.id === id))
-      if (!(stored.includes(activePlanId) && stored.length >= 2)) {
-        const other = latestOther(plans, activePlanId)
-        setComparisonSelection(other ? [activePlanId, other.id] : [activePlanId])
-      }
-      enterCompare(trigger)
+      leave(() => {
+        const { plans, activePlanId } = useSimulationStore.getState()
+        // Keep a stored lineup that still names the active plan and a challenger;
+        // otherwise line up the most recently updated other plan (or none).
+        const stored = useComparisonStore
+          .getState()
+          .selectedIds.filter((id) => plans.some((plan) => plan.id === id))
+        if (!(stored.includes(activePlanId) && stored.length >= 2)) {
+          const other = latestOther(plans, activePlanId)
+          setComparisonSelection(other ? [activePlanId, other.id] : [activePlanId])
+        }
+        enterCompare(trigger)
+      })
     },
-    [enterCompare, setComparisonSelection]
+    [enterCompare, setComparisonSelection, leave]
   )
 
   return (

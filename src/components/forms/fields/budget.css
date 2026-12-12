@@ -428,6 +428,11 @@ html .budget-table td.budget-edit {
     gap: 4px;
   }
 }
+@media (max-height: 765px) {
+  .ws-panel[data-mode='sheet'] .budget-form {
+    gap: 5px;
+  }
+}
 @container flow-form (width < 332px) {
   .budget-kinds button {
     font-size: 13px;

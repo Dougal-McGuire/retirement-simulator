@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
+import { useBudgetEditor } from '../useBudgetEditor'
 import { planDisplayName } from '@/lib/plans/planName'
 import { useActivePlan, useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 
@@ -24,11 +25,14 @@ export function ResetToDefaults() {
   const tPlans = useTranslations('plans')
   const updateParams = useUpdateParams()
   const runWithUndo = usePlanUndo()
+  const { commit } = useBudgetEditor()
   const activePlan = useActivePlan()
   const [resetOpen, setResetOpen] = useState(false)
   const planName = activePlan ? planDisplayName(activePlan, tPlans) : ''
 
   const handleReset = () => {
+    setResetOpen(false)
+    if (!commit()) return
     // Read at click time: subscribing to the params would re-render this
     // button on every keystroke anywhere on the page.
     const { oneOffIncomeTiming } = useSimulationStore.getState().params
@@ -40,7 +44,6 @@ export function ResetToDefaults() {
       },
       () => updateParams({ ...DEFAULT_PARAMS, oneOffIncomeTiming })
     )
-    setResetOpen(false)
   }
 
   return (

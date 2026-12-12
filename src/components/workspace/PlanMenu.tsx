@@ -25,11 +25,13 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { MAX_PLANS } from '@/types'
 import { PlanDeleteDialog } from '@/components/plans/PlanDeleteDialog'
 import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
-import { PlanSwitchGuard } from '@/components/plans/PlanSwitchGuard'
+import { usePlanSwitch } from './PlanSwitchProvider'
+import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
 import { deletePlanWithUndo } from '@/components/plans/planDeleteUndo'
-import { toast } from '@/components/ui/toast'
+import { showPlanStatus } from '@/components/plans/planFeedback'
 import { planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
+import { useBudgetEditor } from './useBudgetEditor'
 import {
   useActivePlanId,
   useCreatePlan,
@@ -38,7 +40,6 @@ import {
   usePlanSuccessRates,
   usePlans,
   useRenamePlan,
-  useSetActivePlan,
 } from '@/lib/stores/simulationStore'
 
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]'
@@ -75,18 +76,19 @@ export function PlanMenu({
   const format = useFormatter()
   const plans = usePlans()
   const activePlanId = useActivePlanId()
-  const setActivePlan = useSetActivePlan()
+  const switchPlan = usePlanSwitch()
+  const hasPendingItem = useHasPendingItem()
   const createPlan = useCreatePlan()
   const duplicatePlan = useDuplicatePlan()
   const renamePlan = useRenamePlan()
-  const dirty = usePlanIsDirty()
+  const { field, commit, leave } = useBudgetEditor()
+  const dirty = usePlanIsDirty() || Boolean(field)
   const successRates = usePlanSuccessRates()
 
   const [open, setOpen] = useState(false)
   const [dialog, setDialog] = useState<'new' | 'duplicate' | 'delete' | null>(null)
   const [renaming, setRenaming] = useState(false)
   const [renameDraft, setRenameDraft] = useState('')
-  const [pendingPlanId, setPendingPlanId] = useState<string | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const renameInputRef = useRef<HTMLInputElement>(null)
   const refocusTriggerRef = useRef(false)
@@ -222,9 +224,7 @@ export function PlanMenu({
 
   const choosePlan = (id: string) => {
     close()
-    if (id === activePlan.id) return
-    if (dirty) setPendingPlanId(id)
-    else setActivePlan(id)
+    switchPlan(id, { invoker: triggerRef.current })
   }
 
   const runAction = (
@@ -240,6 +240,7 @@ export function PlanMenu({
     if (action === 'manage') onManage(triggerRef.current)
     else if (action === 'compare') onCompare?.(triggerRef.current)
     else if (action === 'saveAsNew') onSaveAsNew?.(triggerRef.current)
+    else if (action === 'delete') leave(() => setDialog(action))
     else setDialog(action)
   }
 
@@ -484,7 +485,8 @@ export function PlanMenu({
         placeholder={tp('dialogs.new.placeholder')}
         confirmLabel={tp('actions.create')}
         onConfirm={(name) => {
-          if (createPlan(name)) toast.success(t('createdToast', { name }))
+          if (!commit()) return
+          if (createPlan(name)) showPlanStatus(t('createdToast', { name }))
         }}
       />
       <PlanNameDialog
@@ -499,7 +501,8 @@ export function PlanMenu({
         placeholder={tp('dialogs.duplicate.placeholder')}
         confirmLabel={tp('actions.confirmDuplicate')}
         onConfirm={(name) => {
-          if (duplicatePlan(activePlan.id, name)) toast.success(tp('duplicated.toast', { name }))
+          if (!commit()) return
+          if (duplicatePlan(activePlan.id, name)) showPlanStatus(tp('duplicated.toast', { name }))
         }}
       />
       <PlanDeleteDialog
@@ -507,16 +510,7 @@ export function PlanMenu({
         onOpenChange={(next) => !next && setDialog(null)}
         planName={activeName}
         returnFocusRef={triggerRef}
-        onConfirm={() => deletePlanWithUndo(activePlan, tp)}
-      />
-      <PlanSwitchGuard
-        pendingPlanId={pendingPlanId}
-        activeName={activeName}
-        onDone={() => setPendingPlanId(null)}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault()
-          triggerRef.current?.focus()
-        }}
+        onConfirm={() => deletePlanWithUndo(activePlan, tp, hasPendingItem)}
       />
     </div>
   )

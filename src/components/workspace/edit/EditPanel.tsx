@@ -10,7 +10,8 @@ import { changedGroups } from '@/lib/simulation/draftChanges'
 import { useExamplePlan } from '../useExamplePlan'
 import { useDismissWelcome, useWelcomeDismissed } from '@/lib/stores/displayStore'
 import { GroupJump } from './GroupJump'
-import { Link } from '@/navigation'
+import { Link, useRouter } from '@/navigation'
+import { useBudgetEditor } from '../useBudgetEditor'
 import { useDraftChanges } from '../useDraftChanges'
 import { useColumnOpen, useOpenGroups } from '../useWorkspaceUiStore'
 import { useWorkspace, useWorkspaceInternals } from '../WorkspaceProvider'
@@ -169,6 +170,8 @@ const PristineSetupBanner = memo(function PristineSetupBanner() {
  * and flashes it. Nothing here saves or discards — the bar does that.
  */
 export function EditPanel() {
+  const budget = useBudgetEditor()
+  const router = useRouter()
   const t = useTranslations('workspace.column')
   const tw = useTranslations('workspace')
   const { panelMode, setColumnOpen, closeEditor } = useWorkspace()
@@ -284,7 +287,16 @@ export function EditPanel() {
         <footer className="ws-column-footer">
           <p className="ws-footnote">{tw('cards.startingValues')}</p>
           <div className="ws-column-footer-actions">
-            <Link href="/setup" className="ws-text-link" data-testid="setup-link">
+            <Link
+              href="/setup"
+              className="ws-text-link"
+              data-testid="setup-link"
+              onNavigate={(event) => {
+                if (!budget.field) return
+                event.preventDefault()
+                budget.leave(() => router.push('/setup'))
+              }}
+            >
               {tw('guidedSetup')}
               <ArrowRight size={14} aria-hidden="true" />
             </Link>

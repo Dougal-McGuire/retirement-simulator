@@ -1,10 +1,13 @@
 import type { Page } from '@playwright/test'
 import {
   expect,
+  duplicateActivePlan,
   gotoWorkspace,
   leverSlider,
   nudgeLever,
   openPlanMenu,
+  openPanel,
+  openSaveAsVariant,
   openSection,
   test,
   waitForResults,
@@ -62,10 +65,7 @@ test.describe('the example plan button with unsaved edits', () => {
     await expect(page.getByTestId('plan-menu-trigger')).toContainText('Base plan')
     await expect(page.getByTestId('result-bar')).toHaveAttribute('data-dirty', 'true')
     await openSection(page, 'levers')
-    await expect(leverSlider(page)).toHaveAttribute(
-      'aria-valuenow',
-      String(edited)
-    )
+    await expect(leverSlider(page)).toHaveAttribute('aria-valuenow', String(edited))
   })
 
   test('"save and switch" stores the edits, then opens the example', async ({ page }) => {
@@ -146,6 +146,23 @@ test.describe('undoing a plan delete with unsaved edits', () => {
     await expect(menu).toContainText('Second plan')
   })
 
+  test('an unfinished expense keeps its place when a deleted plan comes back', async ({ page }) => {
+    await gotoWorkspace(page)
+    await createAndDeletePlan(page, 'Second plan')
+    await openPanel(page, 'flows')
+    await page
+      .getByTestId('cashflow-row-food')
+      .getByRole('button', { name: /^Edit:/ })
+      .click()
+    const field = page.locator('#cashflow-amount-food')
+    await field.fill('822')
+    await page.getByTestId('plan-deleted-toast-undo').click()
+    await expect(page.getByTestId('plan-menu-trigger')).toContainText('Base plan')
+    await expect(field).toHaveValue('822')
+    const menu = await openPlanMenu(page)
+    await expect(menu).toContainText('Second plan')
+  })
+
   test('with nothing unsaved it goes back to the restored plan, as before', async ({ page }) => {
     await gotoWorkspace(page)
     await createAndDeletePlan(page, 'Second plan')
@@ -155,4 +172,49 @@ test.describe('undoing a plan delete with unsaved edits', () => {
     await expect(page.getByText('Restored “Second plan”', { exact: true })).toBeVisible()
     await expect(page.getByTestId('plan-menu-trigger')).toContainText('Second plan')
   })
+})
+
+test('Switch on a variant notice checks for newer edits when it is used', async ({ page }) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await nudgeLever(page)
+  const dialog = await openSaveAsVariant(page)
+  await dialog.getByTestId('save-draft-confirm').click()
+  const go = page.getByTestId('plan-created-toast-switch')
+  await expect(go).toBeVisible()
+  await openPanel(page, 'flows')
+  await page
+    .getByTestId('cashflow-row-food')
+    .getByRole('button', { name: /^Edit:/ })
+    .click()
+  const field = page.locator('#cashflow-amount-food')
+  await field.fill('823')
+  await go.click()
+  const guard = page.getByTestId('plan-switch-guard')
+  await expect(guard).toBeVisible()
+  await guard.getByRole('button', { name: 'Stay here' }).click()
+  await expect(field).toHaveValue('823')
+  await expect(page.getByTestId('plan-menu-trigger')).toHaveText('Base plan')
+})
+
+test('Edit from comparison leaves the comparison after saving changes to the first plan', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 890 })
+  await gotoWorkspace(page)
+  await duplicateActivePlan(page)
+  await nudgeLever(page)
+  await page.getByTestId('bar-compare').click()
+  const edit = page.getByTestId('compare-edit-plan-plan-base')
+  await expect(edit).toBeVisible({ timeout: 45000 })
+  await edit.click()
+  await page.getByTestId('plan-switch-save').click()
+  await expect(page.getByTestId('plan-menu-trigger')).toHaveText('Base plan')
+  await expect(page.getByTestId('compare-view')).toHaveCount(0)
+  await expect(page.getByTestId('edit-panel')).toBeInViewport()
+  const menu = await openPlanMenu(page)
+  await menu.getByRole('menuitemradio', { name: /Base plan 2/ }).click()
+  await expect
+    .poll(() => storedSession(page))
+    .toMatchObject({ activePlan: 'Base plan 2', savedRetirementAge: 61 })
 })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useImperativeHandle, useState } from 'react'
+import { useContext, useImperativeHandle, useLayoutEffect, useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { ArrowDownRight, ArrowUpRight, ChevronDown, Landmark } from 'lucide-react'
 import {
@@ -48,7 +48,7 @@ import {
   type CashFlowDraftIssue,
 } from './cashFlowDraftValidation'
 import { useGroupedNumber } from './useGroupedNumber'
-import type { FlowEditorGuard } from './flowEditorGuard'
+import { FlowPendingContext, type FlowEditorGuard } from './flowEditorGuard'
 import { focusBudgetControl } from './focusBudgetControl'
 
 interface FormProps {
@@ -94,6 +94,12 @@ export function CashFlowForm({
     (key) => draft[key] !== initial[key]
   )
   const key = flow?.id ?? 'new'
+  const notify = useContext(FlowPendingContext)?.setField
+  useLayoutEffect(() => {
+    if (!notify || !dirty) return
+    notify(`cashflow-name-${key}`)
+    return () => notify(null)
+  }, [dirty, key, notify])
   const fieldId = (field: string) => `cashflow-${field}-${key}`
   const editing = !!flow
   const pension = draft.kind === 'pension'
@@ -156,22 +162,28 @@ export function CashFlowForm({
     })
   }
 
-  function save(proceed?: () => void) {
+  function save(proceed?: () => void, restoreFocus = !proceed): string | null {
     setPending(null)
     if (issues.length) {
       setAttempted(true)
       if (issues.includes('growth') || issues.includes('taxable')) setAdvanced(true)
-      focusBudgetControl(fieldId(issueField(issues[0])))
-      return
+      const field = fieldId(issueField(issues[0]))
+      focusBudgetControl(field)
+      return field
     }
-    onSave(saveFlowDraft(draft, amount, flow?.id ?? createFlowId()), !proceed)
+    onSave(saveFlowDraft(draft, amount, flow?.id ?? createFlowId()), restoreFocus)
     proceed?.()
+    return null
   }
   function leave(proceed: () => void) {
     if (dirty) setPending({ proceed })
     else proceed()
   }
-  useImperativeHandle(guard, () => leave)
+  useImperativeHandle(guard, () => ({
+    hasChanges: () => dirty,
+    leave,
+    commit: (restoreFocus) => (dirty ? save(undefined, restoreFocus) : null),
+  }))
 
   function periodHint() {
     if (flow?.enabled === false) return t('switch.offHint')
@@ -501,7 +513,7 @@ export function CashFlowForm({
             {t('actions.cancel')}
           </Button>
           <Button type="submit" data-testid={editing ? `cashflow-save-${key}` : 'cashflow-add'}>
-            {action}
+            {editing ? t('actions.apply') : action}
           </Button>
         </div>
       </form>

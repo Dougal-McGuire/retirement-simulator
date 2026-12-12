@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl'
 import type { SimulationParams } from '@/types'
 import { useSimulationStore, useActivePlanId } from '@/lib/stores/simulationStore'
 import { recoverDraft, type RecoveryConflict } from '@/lib/simulation/draftRecovery'
+import { useBudgetEditor } from './useBudgetEditor'
 import { lazyComponent } from '@/components/lazy/lazyComponent'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { showActionToast, forgetActionToast } from '@/components/ui/action-toast'
@@ -67,6 +68,7 @@ function refocus(testId: string) {
  * has unmounted. Keep the decision with the workspace, scoped to one plan. */
 export function PlanUndoProvider({ children }: { children: ReactNode }) {
   const activePlanId = useActivePlanId()
+  const { commit } = useBudgetEditor()
   const t = useTranslations('plans.actions')
   const notices = useRef(new Map<string, string>())
   const [decision, setDecision] = useState<Decision | null>(null)
@@ -100,6 +102,9 @@ export function PlanUndoProvider({ children }: { children: ReactNode }) {
               if (notices.current.get(testId) !== id) return
               notices.current.delete(testId)
               toast.remove(id)
+              // An item entered after the action is a newer edit too. Keep
+              // Undo available if the reader needs to correct it first.
+              if (!commit()) return present()
               recover()
             },
           },
@@ -141,7 +146,7 @@ export function PlanUndoProvider({ children }: { children: ReactNode }) {
       }
       present()
     },
-    [t]
+    [t, commit]
   )
 
   return (

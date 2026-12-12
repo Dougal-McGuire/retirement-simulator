@@ -43,6 +43,10 @@ corridor looks like, and which levers move the result.
 - **Edit an amount** by selecting it in Einnahmen & Ausgaben. Press Enter or
   leave the field to apply it to the draft. Escape cancels the edit. The
   pencil opens the full item, including dates and tax settings.
+- **Save an open item** with the plan’s Save button or Ctrl/Cmd+S. An
+  invalid entry keeps the draft open and brings you back to the field.
+  Choose “Übernehmen” inside the item to apply it to the draft only. When
+  you switch plans the save or discard choice includes the open item.
 - **Edit a payment period** with the pencil. A blank pension start follows
   the plan’s statutory pension age. Leaving both ages blank on a recurring
   expense keeps it in the retirement budget. Setting either age schedules

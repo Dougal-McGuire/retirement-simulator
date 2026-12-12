@@ -25,15 +25,12 @@ import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { SimulationPrecision } from './SimulationPrecision'
 import { planDisplayName } from '@/lib/plans/planName'
-import { PlanSwitchGuard } from '@/components/plans/PlanSwitchGuard'
+import { usePlanSwitch } from '@/components/workspace/PlanSwitchProvider'
 import {
   useActivePlanId,
   useDuplicatePlan,
-  usePlanIsDirty,
   usePlans,
-  useSetActivePlan,
   useSimulationParams,
-  useSimulationStore,
 } from '@/lib/stores/simulationStore'
 import { useComparisonStore, useSetComparisonSelection } from '@/lib/stores/comparisonStore'
 import { buildCompactKpis, type CompactKpis } from './metrics'
@@ -91,29 +88,11 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const locale = useLocale()
   const plans = usePlans()
   const activePlanId = useActivePlanId()
-  const setActivePlan = useSetActivePlan()
-  const isDirty = usePlanIsDirty()
+  const switchPlan = usePlanSwitch()
   const workingParams = useSimulationParams()
   const duplicatePlan = useDuplicatePlan()
   const displayReal = useDisplayReal()
   const [final, setFinal] = useState(false)
-  const [pendingEditPlanId, setPendingEditPlanId] = useState<string | null>(null)
-
-  const activePlan = plans.find((plan) => plan.id === activePlanId) ?? plans[0]
-  const activeName = activePlan ? planDisplayName(activePlan, tPlans) : ''
-
-  const handleEditPlan = (planId: string) => {
-    if (planId === activePlanId) {
-      onOpenPlanEditor()
-      return
-    }
-    if (isDirty) {
-      setPendingEditPlanId(planId)
-      return
-    }
-    setActivePlan(planId)
-    onOpenPlanEditor()
-  }
 
   const savedOrDraft = useCallback(
     (plan: Plan): SimulationParams => (plan.id === activePlanId ? workingParams : plan.params),
@@ -574,7 +553,12 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
                             className="ws-link-button compare-edit-plan"
                             data-testid={`compare-edit-plan-${run.plan.id}`}
                             aria-label={t('editPlanAria', { name })}
-                            onClick={() => handleEditPlan(run.plan.id)}
+                            onClick={(event) =>
+                              switchPlan(run.plan.id, {
+                                after: onOpenPlanEditor,
+                                invoker: event.currentTarget,
+                              })
+                            }
                           >
                             {t('editPlan')}
                           </button>
@@ -656,17 +640,6 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
           </div>
         </div>
       </div>
-      <PlanSwitchGuard
-        pendingPlanId={pendingEditPlanId}
-        activeName={activeName}
-        onDone={() => {
-          const targetId = pendingEditPlanId
-          setPendingEditPlanId(null)
-          if (targetId && useSimulationStore.getState().activePlanId === targetId) {
-            onOpenPlanEditor()
-          }
-        }}
-      />
     </div>
   )
 }

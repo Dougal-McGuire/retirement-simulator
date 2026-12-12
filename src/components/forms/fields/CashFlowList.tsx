@@ -95,11 +95,15 @@ export function CashFlowList({
   // outside the list (review, collapse, next setup step) closes the form.
   useImperativeHandle(
     outside,
-    () => (proceed) =>
-      leaveFlowEditor(guard, () => {
-        setEditor(null)
-        proceed()
-      }),
+    () => ({
+      hasChanges: () => guard.current?.hasChanges() ?? false,
+      leave: (proceed) =>
+        leaveFlowEditor(guard, () => {
+          setEditor(null)
+          proceed()
+        }),
+      commit: (restoreFocus) => guard.current?.commit(restoreFocus) ?? null,
+    }),
     []
   )
   const opener = 'cashflow-add-open'

@@ -1,10 +1,12 @@
 'use client'
 
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import { toast } from '@/components/ui/toast'
 import { isValidFlowAmount } from './cashFlowDraftValidation'
 import { useGroupedNumber } from './useGroupedNumber'
+import { FlowPendingContext } from './flowEditorGuard'
 
 interface FlowAmountEditorProps {
   id: string
@@ -28,12 +30,20 @@ export function FlowAmountEditor({
   const t = useTranslations('workspace.column.flows')
   const error = useTranslations('setup.cashFlows.errors')
   const field = useGroupedNumber(0)
+  const workspace = useContext(FlowPendingContext)
   const button = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef(false)
   const [draft, setDraft] = useState<string | null>(null)
   const [refused, setRefused] = useState(false)
   const errorId = useId()
   const editing = draft !== null
+  const notify = workspace?.setPrice
+  const changed = editing && draft !== field.format(amount)
+  useLayoutEffect(() => {
+    if (!notify || !changed) return
+    notify(id)
+    return () => notify(null)
+  }, [notify, changed, id])
 
   useLayoutEffect(() => {
     if (editing) {
@@ -79,6 +89,32 @@ export function FlowAmountEditor({
     return () => window.removeEventListener('resize', reveal)
   }, [editing, refused, field.inputRef])
 
+  const finish = (action: 'enter' | 'escape' | 'blur') => {
+    // Removing a focused input can itself dispatch a blur.
+    if (restoreFocus.current || draft === null) return true
+    const next = Math.round(field.parse(draft))
+    if (action !== 'escape' && !isValidFlowAmount(next)) {
+      if (action === 'enter') {
+        setRefused(true)
+        field.inputRef.current?.focus({ preventScroll: true })
+        return false
+      }
+      toast.error(t('keptAmount', { name, amount: formatted }))
+    } else if (action !== 'escape' && next !== amount) {
+      onCommit(next)
+    }
+    restoreFocus.current = action !== 'blur'
+    setDraft(null)
+    return true
+  }
+
+  // The next command may also apply a second item's form. Finish the quick
+  // amount synchronously so that form sees the fresh list.
+  useImperativeHandle(
+    editing ? workspace?.quick : null,
+    () => () => flushSync(() => finish('enter'))
+  )
+
   if (!editing) {
     return (
       <button
@@ -95,23 +131,6 @@ export function FlowAmountEditor({
         {formatted}
       </button>
     )
-  }
-
-  const finish = (action: 'enter' | 'escape' | 'blur') => {
-    // Removing a focused input can itself dispatch a blur.
-    if (restoreFocus.current) return
-    const next = Math.round(field.parse(draft))
-    if (action !== 'escape' && !isValidFlowAmount(next)) {
-      if (action === 'enter') {
-        setRefused(true)
-        return
-      }
-      toast.error(t('keptAmount', { name, amount: formatted }))
-    } else if (action !== 'escape' && next !== amount) {
-      onCommit(next)
-    }
-    restoreFocus.current = action !== 'blur'
-    setDraft(null)
   }
 
   return (
@@ -131,8 +150,8 @@ export function FlowAmountEditor({
           setRefused(false)
         }}
         onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape'))
-            return
+          if (event.nativeEvent.isComposing) return
+          if (event.key !== 'Enter' && event.key !== 'Escape') return
           event.preventDefault()
           finish(event.key === 'Enter' ? 'enter' : 'escape')
         }}

@@ -471,6 +471,7 @@
       "actions": {
         "add": "Posten hinzufügen",
         "save": "Speichern",
+        "apply": "Übernehmen",
         "cancel": "Abbrechen",
         "edit": "Bearbeiten",
         "remove": "Entfernen"
@@ -572,7 +573,7 @@
         },
         "follows": "Leer lassen, damit der Beginn dem gesetzlichen Rentenalter folgt (aktuell {age}).",
         "outside": "Außerhalb des Plans ({from}–{to} Jahre). Dieser Posten fließt nicht in die Rechnung ein.",
-        "budget": "Ohne Altersangaben gehört die Ausgabe ab {age} zum Ruhestandsbudget.",
+        "budget": "Im Ruhestandsbudget ab {age} enthalten.",
         "scheduled": "Mit Altersangaben zählt die Ausgabe zusätzlich zum Budget, auch vor dem Ruhestand.",
         "pendingTitle": "Posten übernehmen?",
         "pending": "„{name}“ ist noch nicht im Plan berücksichtigt.",
@@ -1500,8 +1501,9 @@
       "ariaRevert": "Ungespeicherte Änderungen an {name} verwerfen"
     },
     "switchGuard": {
-      "title": "Ungespeicherte Änderungen in „{name}“",
-      "description": "Du hast „{name}“ geändert, ohne zu speichern. Entscheide, was vor dem Wechsel zu „{target}“ passieren soll.",
+      "title": "Änderungen speichern?",
+      "description": "Du wechselst von „{name}“ zu „{target}“.",
+      "item": "Deine Auswahl gilt auch für den offenen Posten.",
       "save": "Speichern und wechseln",
       "discard": "Verwerfen und wechseln",
       "cancel": "Hier bleiben"
@@ -2014,6 +2016,7 @@
     },
     "bar": {
       "label": "Ergebnis deines Plans",
+      "pendingItem": "Posten offen",
       "deltaAria": "Veränderung gegenüber dem gespeicherten Plan: {delta}",
       "saveAsNew": "Als Variante speichern …",
       "saveMenu": "Speichern",

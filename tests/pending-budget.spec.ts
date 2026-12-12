@@ -1,0 +1,341 @@
+import type { Page } from '@playwright/test'
+import {
+  duplicateActivePlan,
+  expect,
+  expectNoHorizontalOverflow,
+  gotoWorkspace,
+  nudgeLever,
+  openPanel,
+  openPlanMenu,
+  readPersistedState,
+  test,
+} from './helpers/workspace'
+
+const grocery = (page: Page) => page.getByTestId('cashflow-row-food')
+const amountButton = (page: Page) => grocery(page).getByRole('button', { name: /Change amount/ })
+const detail = (page: Page) => page.locator('#cashflow-amount-food')
+
+async function editFood(page: Page, amount: string) {
+  await openPanel(page, 'flows')
+  await grocery(page)
+    .getByRole('button', { name: /^Edit:/ })
+    .click()
+  await detail(page).fill(amount)
+}
+
+async function savedFood(page: Page, amount: number, retirementAge = 60) {
+  await expect
+    .poll(() => readPersistedState(page))
+    .toMatchObject({
+      draft: null,
+      storedPlan: {
+        retirementAge,
+        cashFlows: expect.arrayContaining([expect.objectContaining({ id: 'food', amount })]),
+      },
+    })
+}
+
+test('the save shortcut includes a focused quick amount and the other changes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await nudgeLever(page)
+  await openPanel(page, 'flows')
+  await amountButton(page).click()
+  const input = grocery(page).getByRole('textbox')
+  await input.fill('736')
+  await input.press('Control+s')
+  await savedFood(page, 736, 61)
+  await expect(amountButton(page)).toBeFocused()
+  await expect(amountButton(page)).toContainText('736')
+  await expect(page.getByTestId('bar-saved')).toBeVisible()
+  await amountButton(page).click()
+  await input.fill('0')
+  await input.press('Meta+s')
+  await expect(input).toHaveAttribute('aria-invalid', 'true')
+  await expect(input).toBeFocused()
+  await input.fill('738')
+  await input.press('Meta+s')
+  await savedFood(page, 738, 61)
+})
+
+test('the plan bar notices a pending item and Save includes the whole form', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await gotoWorkspace(page)
+  await editFood(page, '819')
+  await page.locator('#cashflow-name-food').fill('Meals')
+  await page.locator('#cashflow-start-food').fill('62')
+  await expect(page.getByTestId('cashflow-save-food')).toHaveAccessibleName('Apply item')
+  await expect(page.getByTestId('bar-saved')).toHaveCount(0)
+  const save = page.getByTestId('command-save')
+  await expect(save).toBeInViewport({ ratio: 1 })
+  await expectNoHorizontalOverflow(page)
+  await save.click()
+  await savedFood(page, 819)
+  await expect(detail(page)).toHaveCount(0)
+  await expect(grocery(page)).toContainText('Meals')
+  await expect(grocery(page)).toContainText('From age 62')
+  await expect(save).toHaveCount(0)
+  await expectNoHorizontalOverflow(page)
+})
+
+test('invalid item details stop plan save and let the reader fix the field in place', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 890 })
+  await gotoWorkspace(page)
+  await nudgeLever(page)
+  await editFood(page, '0')
+  await detail(page).press('Control+s')
+  await expect(detail(page)).toHaveAttribute('aria-invalid', 'true')
+  await expect(detail(page)).toBeFocused()
+  await expect(page.getByTestId('command-save')).toBeVisible()
+  await expect
+    .poll(() => readPersistedState(page))
+    .toMatchObject({ draft: { retirementAge: 61 }, storedPlan: { retirementAge: 60 } })
+  await detail(page).fill('812')
+  await detail(page).press('Control+s')
+  await savedFood(page, 812, 61)
+  await expect(detail(page)).toHaveCount(0)
+})
+
+test('switching plans offers one decision for edits still in an item, including cancel and save', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await duplicateActivePlan(page)
+  await editFood(page, '854')
+  const trigger = page.getByTestId('plan-menu-trigger')
+  const chooseOriginal = async () => {
+    await openPlanMenu(page)
+    await page.getByTestId('plan-menu-option-plan-base').click()
+  }
+  await chooseOriginal()
+  const guard = page.getByTestId('plan-switch-guard')
+  await expect(guard).toBeVisible()
+  await expect(guard).toHaveAccessibleName('Save your changes?')
+  await expect(guard).toContainText('This includes the item you’re editing.')
+  for (const control of await guard.getByRole('button').all()) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  }
+  await page.keyboard.press('Escape')
+  await expect(detail(page)).toHaveValue('854')
+  await chooseOriginal()
+  await guard.getByTestId('plan-switch-save').click()
+  await expect(trigger).toHaveText('Base plan')
+  await savedFood(page, 1200)
+  await openPlanMenu(page)
+  await page.getByRole('menuitemradio', { name: /Base plan 2/ }).click()
+  await expect(trigger).toHaveText('Base plan 2')
+  await savedFood(page, 854)
+})
+
+test('duplicating an unfinished item includes it in the new plan and preserves the original', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 890 })
+  await gotoWorkspace(page)
+  await editFood(page, '819')
+  await duplicateActivePlan(page)
+  await savedFood(page, 819)
+  await openPlanMenu(page)
+  await page.getByTestId('plan-menu-option-plan-base').click()
+  await expect(page.getByTestId('plan-menu-trigger')).toHaveText('Base plan')
+  await savedFood(page, 1200)
+})
+
+test('a switch can be discarded or stopped by validation without saving incorrect data', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoWorkspace(page)
+  await duplicateActivePlan(page)
+  await editFood(page, '0')
+  await page.getByTestId('mode-view').click()
+  const switchBack = async () => {
+    await openPlanMenu(page)
+    await page.getByTestId('plan-menu-option-plan-base').click()
+    await expect(page.getByTestId('plan-switch-guard')).toBeVisible()
+  }
+  await switchBack()
+  await page.getByTestId('plan-switch-save').click()
+  await expect(page.getByTestId('plan-menu-trigger')).toHaveText('Base plan 2')
+  await expect(detail(page)).toBeFocused()
+  await expect(detail(page)).toBeInViewport({ ratio: 1 })
+  await expect(detail(page)).toHaveAttribute('aria-invalid', 'true')
+  await detail(page).fill('821')
+  await switchBack()
+  await page.getByTestId('plan-switch-discard').click()
+  await expect(page.getByTestId('plan-menu-trigger')).toHaveText('Base plan')
+  await openPlanMenu(page)
+  await page.getByRole('menuitemradio', { name: /Base plan 2/ }).click()
+  await savedFood(page, 1200)
+  await expectNoHorizontalOverflow(page)
+})
+
+test('the setup link and a reload protect local entries only while they are pending', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 890 })
+  await gotoWorkspace(page)
+  const guardsReload = () =>
+    page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
+  expect(await guardsReload()).toBe(false)
+  await editFood(page, '853')
+  expect(await guardsReload()).toBe(true)
+  const setup = page.getByTestId('setup-link')
+  await setup.click()
+  const dialog = page.getByRole('dialog', { name: 'Apply this item?' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(detail(page)).toHaveValue('853')
+  await setup.click()
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page).toHaveURL(/\/en\/setup$/)
+  await expect
+    .poll(() => readPersistedState(page))
+    .toMatchObject({
+      draft: {
+        cashFlows: expect.arrayContaining([expect.objectContaining({ id: 'food', amount: 853 })]),
+      },
+    })
+  expect(await guardsReload()).toBe(false)
+})
+
+test('saving while editing two items includes both amounts in the same plan', async ({ page }) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await editFood(page, '834')
+  const pension = page.getByTestId('cashflow-row-pension-statutory')
+  await pension.getByRole('button', { name: /Change amount/ }).click()
+  const input = pension.getByRole('textbox')
+  await input.fill('4520')
+  await input.press('Control+s')
+  await savedFood(page, 834)
+  await expect
+    .poll(() => readPersistedState(page))
+    .toMatchObject({
+      storedPlan: {
+        cashFlows: expect.arrayContaining([
+          expect.objectContaining({ id: 'pension-statutory', amount: 4520 }),
+        ]),
+      },
+    })
+})
+
+test('discard and Undo cover an unfinished entry and other edited fields together', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await nudgeLever(page)
+  await editFood(page, '833')
+  await page.getByTestId('command-discard').click()
+  await savedFood(page, 1200)
+  await page.getByTestId('plan-discarded-toast-undo').click()
+  await expect
+    .poll(() => readPersistedState(page))
+    .toMatchObject({
+      draft: {
+        retirementAge: 61,
+        cashFlows: expect.arrayContaining([expect.objectContaining({ id: 'food', amount: 833 })]),
+      },
+    })
+  await expect(detail(page)).toHaveCount(0)
+})
+
+test('a single quick edit can be saved by touch without first leaving the field', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoWorkspace(page)
+  await openPanel(page, 'flows')
+  await amountButton(page).click()
+  const input = grocery(page).getByRole('textbox')
+  await input.fill('735')
+  await expect(page.getByTestId('bar-saved')).toHaveCount(0)
+  const save = page.getByTestId('command-save')
+  await expect(save).toBeInViewport({ ratio: 1 })
+  await save.click()
+  await savedFood(page, 735)
+  await expect(amountButton(page)).toContainText('735')
+  await expect(save).toHaveCount(0)
+})
+
+test('reset and Undo keep the latest edit even if the same item is still open', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await editFood(page, '831')
+  await page.getByTestId('plan-editor-reset').click()
+  await page.getByTestId('plan-reset-confirm').click()
+  await expect(detail(page)).toHaveCount(0)
+  await expect(amountButton(page)).toContainText('1,200')
+  await editFood(page, '912')
+  await page.getByTestId('plan-reset-toast-undo').click()
+  const decision = page.getByTestId('recover-draft-dialog')
+  await expect(decision).toBeVisible()
+  await expect(decision).toContainText('831')
+  await expect(decision).toContainText('912')
+  await page.keyboard.press('Escape')
+  await expect(amountButton(page)).toContainText('912')
+})
+
+test('both item actions fit above the save bar on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await gotoWorkspace(page, '/de/simulation')
+  await openPanel(page, 'flows')
+  await grocery(page).locator('[data-row-action=edit]').click()
+  await detail(page).fill('751')
+  const apply = page.getByTestId('cashflow-save-food')
+  await expect(apply).toHaveText('Übernehmen')
+  await expect(page.getByTestId('command-save')).toHaveText('Speichern')
+  const edge = (await page.locator('.ws-bar-draft').boundingBox())!.y
+  const actions = (await page.locator('.budget-actions').boundingBox())!
+  expect(actions.y + actions.height).toBeLessThanOrEqual(edge)
+  await expect(page.locator('.budget-kinds')).toBeInViewport({ ratio: 1 })
+  await apply.click()
+  await expect(page.getByTestId('bar-dirty')).toContainText('1 Änderung')
+  await expect
+    .poll(() => readPersistedState(page))
+    .toMatchObject({
+      storedPlan: {
+        cashFlows: expect.arrayContaining([expect.objectContaining({ id: 'food', amount: 1200 })]),
+      },
+      draft: {
+        cashFlows: expect.arrayContaining([expect.objectContaining({ id: 'food', amount: 751 })]),
+      },
+    })
+})
+
+test('tapping Save with an invalid quick amount keeps the field and the other change unsaved', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await nudgeLever(page)
+  await openPanel(page, 'flows')
+  await amountButton(page).click()
+  const input = grocery(page).getByRole('textbox')
+  await input.fill('0')
+  for (const id of ['command-save', 'command-save-more']) {
+    const action = page.getByTestId(id)
+    if (test.info().project.use.hasTouch) await action.tap()
+    else await action.click()
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue('0')
+    await expect(page.getByTestId('command-save-menu')).toHaveCount(0)
+  }
+  await expect
+    .poll(() => readPersistedState(page))
+    .toMatchObject({ draft: { retirementAge: 61 }, storedPlan: { retirementAge: 60 } })
+  await input.fill('741')
+  const save = page.getByTestId('command-save')
+  if (test.info().project.use.hasTouch) await save.tap()
+  else await save.click()
+  await savedFood(page, 741, 61)
+})

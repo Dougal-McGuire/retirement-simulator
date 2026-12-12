@@ -12,7 +12,11 @@ import {
   type RefObject,
 } from 'react'
 import type { AssumptionPanel, ColumnGroup } from '@/components/plans/planSections'
-import { FlowGuardContext, type FlowEditorGuard } from '@/components/forms/fields/flowEditorGuard'
+import {
+  FlowGuardContext,
+  FlowPendingContext,
+  type FlowEditorGuard,
+} from '@/components/forms/fields/flowEditorGuard'
 import { DRAWER_OPEN_MIN_WIDTH, usePanelMode, workspaceWidth, type PanelMode } from './usePanelMode'
 import { useStickyOffset } from './useStickyOffset'
 import { useWorkspaceHash, type WorkspaceHashApi } from './useWorkspaceHash'
@@ -183,9 +187,35 @@ interface CompareSession {
   ownEntry: boolean
 }
 
+function BudgetEditorProvider({ children }: { children: ReactNode }) {
+  const budgetGuard = useRef<FlowEditorGuard['current']>(null)
+  const [form, setField] = useState<string | null>(null)
+  const [price, setPrice] = useState<string | null>(null)
+  const quick = useRef<(() => boolean) | null>(null)
+  const field = price ?? form
+  const pending = useMemo(() => ({ field, setField, setPrice, quick }), [field])
+
+  // The working plan is persisted automatically. An unapplied item still
+  // lives only in the open form and cannot survive a reload.
+  useEffect(() => {
+    if (!field) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [field])
+
+  return (
+    <FlowGuardContext.Provider value={budgetGuard}>
+      <FlowPendingContext.Provider value={pending}>{children}</FlowPendingContext.Provider>
+    </FlowGuardContext.Provider>
+  )
+}
+
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const panelMode = usePanelMode()
-  const budgetGuard = useRef<FlowEditorGuard['current']>(null)
   const [mode, setMode] = useState<WorkspaceMode>('plan')
   const [focusRequest, setFocusRequest] = useState<ColumnFocusRequest | null>(null)
 
@@ -589,7 +619,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   return (
     <WorkspaceContext.Provider value={api}>
       <WorkspaceInternalsContext.Provider value={internals}>
-        <FlowGuardContext.Provider value={budgetGuard}>{children}</FlowGuardContext.Provider>
+        <BudgetEditorProvider>{children}</BudgetEditorProvider>
       </WorkspaceInternalsContext.Provider>
     </WorkspaceContext.Provider>
   )
