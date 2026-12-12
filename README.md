@@ -44,6 +44,10 @@ corridor looks like, and which levers move the result.
   Ctrl/Cmd+Z outside a text field. Newer edits stay in place. If you have
   changed the same setting again, choose which value to keep. This updates
   the draft and leaves the saved plan alone.
+- **Manage plans** from the top of the plan menu. Each plan shows its
+  retirement age and starting assets. Choose “Vergleichen” on a saved
+  plan to compare it with the current draft. Copying, renaming or restoring
+  another plan keeps the draft open. Undo also works inside the list.
 - **Recover a deleted plan** with Undo in the confirmation. The saved
   values and any draft come back separately. If two plans have drafts,
   you can save the current one first or cancel and use Undo again later

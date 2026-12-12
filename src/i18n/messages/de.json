@@ -1308,7 +1308,12 @@
       "successRate": "{rate} Erfolg",
       "notSimulated": "Noch nicht simuliert",
       "modified": "Geändert",
-      "allPlans": "Alle Pläne"
+      "allPlans": "Alle Pläne",
+      "other": "Weitere Pläne",
+      "age": "Ruhestand mit {age}",
+      "assets": "Vermögen {assets}",
+      "compare": "Vergleichen",
+      "compareWith": "„{name}“ mit dem aktiven Plan vergleichen"
     },
     "defaultNames": {
       "base": "Basisplan",
@@ -1532,6 +1537,9 @@
     "deleted": {
       "toast": "Plan gelöscht",
       "restored": "„{name}“ wiederhergestellt",
+      "recovered": "Plan wiederhergestellt",
+      "withDraft": "Plan und Entwurf wiederhergestellt",
+      "keptDraft": "Wiederhergestellt. Dein Entwurf bleibt offen.",
       "restoredInBackground": "„{name}“ wiederhergestellt. Deine ungespeicherten Änderungen an „{active}“ bleiben geöffnet.",
       "restoredDraft": "„{name}“ mit Entwurf wiederhergestellt",
       "retry": "Kein Platz für „{name}“. Lösche einen anderen Plan und wähle dann erneut „Rückgängig“."
@@ -2127,6 +2135,7 @@
       "toWithdrawal": "Zur Entnahmeregel"
     },
     "planManager": {
+      "notices": "Meldungen zu deinen Plänen",
       "title": "Pläne verwalten",
       "description": "Wechseln, anlegen, umbenennen, duplizieren oder löschen."
     },

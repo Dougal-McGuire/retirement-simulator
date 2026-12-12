@@ -94,6 +94,8 @@ export interface ShowActionToastOptions {
   testId?: string
   /** Reuse one slot for navigation shortcuts superseded by a newer action. */
   replaceId?: string
+  /** Keep this Undo keyboard reachable inside a dialog with a notice area. */
+  inDialog?: boolean
   /** The Undo: first, primary, and on Ctrl/Cmd+Z while the toast is up. */
   undo?: { label: string; testId?: string; run: () => void }
   /** Further actions; each receives `dismiss` to close the toast. */
@@ -111,6 +113,7 @@ export function showActionToast({
   undo,
   actions = [],
   replaceId,
+  inDialog,
 }: ShowActionToastOptions) {
   let id = ''
   const dismiss = () => {
@@ -147,7 +150,7 @@ export function showActionToast({
       }),
       ...(undo &&
         actions.length === 0 && {
-          className: 'ui-undo-notice',
+          className: cn('ui-undo-notice', inDialog && 'ui-dialog-notice'),
           style: { padding: '6px 6px 6px 12px', maxWidth: 'min(30rem, 100%)' },
         }),
     }

@@ -67,7 +67,10 @@ describe('deletePlanWithUndo', () => {
     expect(restored).toBeDefined()
     expect(restored?.params.retirementAge).toBe(63)
     expect(useSimulationStore.getState().activePlanId).toBe(restored?.id)
-    expect(toastSuccessMock).toHaveBeenCalledWith(expect.stringContaining('deleted.restored:'))
+    expect(toastSuccessMock).toHaveBeenCalledWith(
+      expect.stringContaining('deleted.restored:'),
+      expect.objectContaining({ id: 'plan-restored' })
+    )
   })
 
   it('restores in the background on Undo when the surviving plan has unsaved edits', () => {
@@ -91,7 +94,8 @@ describe('deletePlanWithUndo', () => {
     expect(state.params.retirementAge).toBe(59)
     expect(state.plans.some((p) => p.name === 'Second')).toBe(true)
     expect(toastSuccessMock).toHaveBeenCalledWith(
-      expect.stringContaining('deleted.restoredInBackground:')
+      expect.stringContaining('deleted.restoredInBackground:'),
+      expect.objectContaining({ id: 'plan-restored' })
     )
   })
 

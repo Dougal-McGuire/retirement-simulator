@@ -15,8 +15,8 @@ export function CompactPlanName({ name }: { name: string }) {
 
 export function planNotice(action: string, name: string) {
   return (
-    <>
+    <span className="block min-w-0 w-full">
       {action} <CompactPlanName name={name} />
-    </>
+    </span>
   )
 }

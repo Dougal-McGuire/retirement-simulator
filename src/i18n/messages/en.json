@@ -1308,7 +1308,12 @@
       "successRate": "{rate} success",
       "notSimulated": "Not simulated yet",
       "modified": "Modified",
-      "allPlans": "All plans"
+      "allPlans": "All plans",
+      "other": "Other plans",
+      "age": "Retire at {age}",
+      "assets": "Assets {assets}",
+      "compare": "Compare",
+      "compareWith": "Compare “{name}” with the active plan"
     },
     "defaultNames": {
       "base": "Base plan",
@@ -1532,6 +1537,9 @@
     "deleted": {
       "toast": "Plan deleted",
       "restored": "Restored “{name}”",
+      "recovered": "Plan restored",
+      "withDraft": "Plan and draft restored",
+      "keptDraft": "Restored. Your draft stays open.",
       "restoredInBackground": "Restored “{name}”. Your unsaved changes to “{active}” stay open.",
       "restoredDraft": "Restored “{name}” with its draft",
       "retry": "No room for “{name}”. Delete another plan, then choose Undo here again."
@@ -2127,6 +2135,7 @@
       "toWithdrawal": "Go to the withdrawal rule"
     },
     "planManager": {
+      "notices": "Plan notifications",
       "title": "Manage plans",
       "description": "Switch, create, rename, duplicate or delete plans."
     },

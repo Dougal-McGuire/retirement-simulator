@@ -1,6 +1,11 @@
 'use client'
 
 import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useState,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
@@ -48,7 +53,8 @@ const TOAST_OPTIONS: ToastOptions & {
     padding: '12px 16px',
     fontSize: '14px',
     boxShadow: 'var(--shadow-lg)',
-    maxWidth: 'none',
+    maxWidth: 'min(24rem, 100%)',
+    overflowWrap: 'anywhere',
   },
   success: {
     duration: 4000,
@@ -93,7 +99,69 @@ function isTextEntry(target: EventTarget | null): boolean {
   return false
 }
 
-export function ToastProvider() {
+const DialogNoticeContext = createContext<{
+  setInDialog: (value: boolean) => void
+  notices: ReactNode
+} | null>(null)
+
+/** A modal traps focus. Put its actions inside that trap and move them back
+ * to the page on close, sharing their lifetime and Undo handler throughout. */
+export function DialogNotices({
+  returnFocusRef,
+  label,
+}: {
+  label: string
+  returnFocusRef: RefObject<HTMLElement | null>
+}) {
+  const { setInDialog, notices } = useContext(DialogNoticeContext) ?? {}
+  const focused = useRef(false)
+  const root = useRef<HTMLDivElement>(null)
+  // A second notice can overflow on a short screen. Only introduce a
+  // separate Tab stop if keyboard scrolling is actually needed.
+  useLayoutEffect(() => {
+    const box = root.current
+    if (!box) return
+    const update = () => {
+      if (box.scrollHeight > box.clientHeight) box.tabIndex = 0
+      else box.removeAttribute('tabindex')
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(box)
+    for (const child of box.children) observer.observe(child)
+    update()
+    return () => observer.disconnect()
+  }, [notices])
+  useLayoutEffect(() => {
+    setInDialog?.(true)
+    return () => setInDialog?.(false)
+  }, [setInDialog])
+  useLayoutEffect(() => {
+    if (focused.current && !root.current?.contains(document.activeElement)) {
+      focused.current = false
+      returnFocusRef.current?.focus()
+    }
+  }, [notices, returnFocusRef])
+  return (
+    <div
+      ref={root}
+      className="dialog-notices"
+      role="region"
+      aria-label={label}
+      onFocus={() => {
+        focused.current = true
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+          focused.current = false
+      }}
+    >
+      {notices}
+    </div>
+  )
+}
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [inDialog, setInDialog] = useState(false)
   const { toasts, handlers } = useToaster(TOAST_OPTIONS)
   const { startPause, endPause, calculateOffset, updateHeight } = handlers
   const hovered = useRef(false)
@@ -113,11 +181,23 @@ export function ToastProvider() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== 'z' || !(event.ctrlKey || event.metaKey)) return
       if (event.altKey || event.shiftKey || event.defaultPrevented) return
-      if (
-        isTextEntry(event.target) ||
-        document.querySelector('[aria-modal="true"][data-state="open"]')
-      )
+      if (isTextEntry(event.target)) return
+      const modal = '[aria-modal="true"][data-state="open"]'
+      if (document.querySelector(modal)) {
+        // Only a shortcut inside the focused dialog may run. A nested
+        // confirmation or an unrelated modal must leave older undos alone.
+        if (!(event.target instanceof HTMLElement)) return
+        const action = event.target
+          .closest(modal)
+          ?.querySelector<HTMLButtonElement>(
+            '.dialog-notices button[aria-keyshortcuts~="Control+Z"]'
+          )
+        if (action) {
+          event.preventDefault()
+          action.click()
+        }
         return
+      }
       if (runLatestUndo()) event.preventDefault()
     }
     window.addEventListener('keydown', onKey)
@@ -125,62 +205,76 @@ export function ToastProvider() {
   }, [])
 
   const reduced = prefersReducedMotion()
+  const routed = inDialog
+    ? toasts.filter((item) => item.className?.includes('ui-dialog-notice'))
+    : []
+  // ToastBar otherwise starts transparent until the floating stack measures
+  // its height. An inline notice is already in flow and needs no positioning.
+  const notices = routed
+    .filter((item) => item.visible)
+    .map((item) => (
+      <ToastBar key={item.id} toast={item} style={{ opacity: 1, animation: 'none' }} />
+    ))
   return (
-    <div
-      data-rht-toaster=""
-      // `--toast-bottom` / `--toast-right` let a page with chrome at an edge
-      // (the phone tab bar, an open edit panel) keep toasts clear of it.
-      className="!right-[var(--toast-right,1rem)] !bottom-[var(--toast-bottom,max(1rem,env(safe-area-inset-bottom)))] max-sm:!left-2 max-sm:!right-2"
-      style={{
-        position: 'fixed',
-        // Above dialogs, selects and tooltips (which sit at 99999): a toast the
-        // user cannot see is a toast that never happened.
-        zIndex: 100000,
-        inset: '1rem',
-        pointerEvents: 'none',
-      }}
-      onMouseEnter={() => {
-        hovered.current = true
-        sync()
-      }}
-      onMouseLeave={() => {
-        hovered.current = false
-        sync()
-      }}
-      onFocus={() => {
-        focused.current = true
-        sync()
-      }}
-      onBlur={(event: FocusEvent<HTMLDivElement>) => {
-        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
-        focused.current = false
-        sync()
-      }}
-    >
-      {toasts.map((item) => {
-        const offset = calculateOffset(item, { reverseOrder: false, gutter: GUTTER })
-        const style: CSSProperties = {
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          display: 'flex',
-          justifyContent: 'flex-end',
-          transform: `translateY(${-offset}px)`,
-          transition: reduced ? undefined : 'transform 230ms cubic-bezier(.21,1.02,.73,1)',
-          zIndex: item.visible ? 9999 : undefined,
-        }
-        return (
-          <ToastSlot key={item.id} id={item.id} style={style} onHeight={updateHeight}>
-            {item.type === 'custom' ? (
-              resolveValue(item.message, item)
-            ) : (
-              <ToastBar toast={item} position="bottom-right" />
-            )}
-          </ToastSlot>
-        )
-      })}
-    </div>
+    <DialogNoticeContext.Provider value={{ setInDialog, notices }}>
+      {children}
+      <div
+        data-rht-toaster=""
+        // `--toast-bottom` / `--toast-right` let a page with chrome at an edge
+        // (the phone tab bar, an open edit panel) keep toasts clear of it.
+        className="!right-[var(--toast-right,1rem)] !bottom-[var(--toast-bottom,max(1rem,env(safe-area-inset-bottom)))] max-sm:!left-2 max-sm:!right-2"
+        style={{
+          position: 'fixed',
+          // Above dialogs, selects and tooltips (which sit at 99999): a toast the
+          // user cannot see is a toast that never happened.
+          zIndex: 100000,
+          inset: '1rem',
+          pointerEvents: 'none',
+        }}
+        onMouseEnter={() => {
+          hovered.current = true
+          sync()
+        }}
+        onMouseLeave={() => {
+          hovered.current = false
+          sync()
+        }}
+        onFocus={() => {
+          focused.current = true
+          sync()
+        }}
+        onBlur={(event: FocusEvent<HTMLDivElement>) => {
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+          focused.current = false
+          sync()
+        }}
+      >
+        {toasts.map((item) => {
+          if (routed.includes(item)) return null
+          const offset = calculateOffset(item, { reverseOrder: false, gutter: GUTTER })
+          const style: CSSProperties = {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            justifyContent: 'flex-end',
+            transform: `translateY(${-offset}px)`,
+            transition: reduced ? undefined : 'transform 230ms cubic-bezier(.21,1.02,.73,1)',
+            zIndex: item.visible ? 9999 : undefined,
+          }
+          return (
+            <ToastSlot key={item.id} id={item.id} style={style} onHeight={updateHeight}>
+              {item.type === 'custom' ? (
+                resolveValue(item.message, item)
+              ) : (
+                <ToastBar toast={item} position="bottom-right" />
+              )}
+            </ToastSlot>
+          )
+        })}
+      </div>
+    </DialogNoticeContext.Provider>
   )
 }
 

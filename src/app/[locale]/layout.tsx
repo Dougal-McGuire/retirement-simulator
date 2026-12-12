@@ -24,10 +24,7 @@ export function generateStaticParams() {
 // 404 instead of an on-demand render that leaves an ISR cache entry behind.
 export const dynamicParams = false
 
-export default async function LocaleLayout({
-  children,
-  params,
-}: LocaleLayoutProps) {
+export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params
 
   if (!isLocale(locale)) {
@@ -48,9 +45,8 @@ export default async function LocaleLayout({
           variables (scripts/check-deploy-env.mjs), so the two cannot drift. */}
       <AuthProvider enabled={isAuthConfigured()} cloudSync={isCloudStoreConfigured()}>
         <SkipLinks />
-        {children}
+        <ToastProvider>{children}</ToastProvider>
         <Analytics />
-        <ToastProvider />
       </AuthProvider>
     </NextIntlClientProvider>
   )

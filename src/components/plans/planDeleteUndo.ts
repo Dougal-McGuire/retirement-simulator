@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { showPlanRestored } from './planFeedback'
 import { planNotice } from './CompactPlanName'
 import { MAX_PLANS, type Plan } from '@/types'
 import { showActionToast } from '@/components/ui/action-toast'
@@ -42,6 +43,7 @@ export function deletePlanWithUndo(
   const present = (message: ReactNode = planNotice(t('deleted.toast'), name)) => {
     const id = showActionToast({
       testId: 'plan-deleted-toast',
+      inDialog: true,
       message,
       undo: {
         label: t('actions.undo'),
@@ -95,15 +97,22 @@ export function deletePlanWithUndo(
     const restored = state.plans.find((entry) => entry.id === restoredId)
     const actualName = restored ? planDisplayName(restored, t) : name
     if (draft && state.activePlanId === restoredId) state.updateParams(draft)
-    if (editing) {
-      toast.success(
-        t('deleted.restoredInBackground', {
-          name: actualName,
-          active: planDisplayName(editing, t),
-        })
-      )
+    const active = editing && planDisplayName(editing, t)
+    // Two full-length names can fill the entire notice area on a phone.
+    // Keep the recovered plan's identifying suffix and describe the draft once.
+    if (actualName.length + (active?.length ?? 0) > 40) {
+      const label = editing
+        ? 'deleted.keptDraft'
+        : draft
+          ? 'deleted.withDraft'
+          : 'deleted.recovered'
+      showPlanRestored(planNotice(t(label), actualName))
+    } else if (active) {
+      showPlanRestored(t('deleted.restoredInBackground', { name: actualName, active }))
     } else {
-      toast.success(t(draft ? 'deleted.restoredDraft' : 'deleted.restored', { name: actualName }))
+      showPlanRestored(
+        t(draft ? 'deleted.restoredDraft' : 'deleted.restored', { name: actualName })
+      )
     }
   }
 

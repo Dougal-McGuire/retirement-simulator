@@ -1,8 +1,13 @@
 'use client'
 
-import type { RefObject } from 'react'
+import { useRef, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
+import { MAX_PLANS } from '@/types'
+import { usePlans } from '@/lib/stores/simulationStore'
+import { useSetComparisonSelection } from '@/lib/stores/comparisonStore'
+import { clearPlanConfirmations } from '@/components/plans/planFeedback'
 import { PlanSwitcher } from '@/components/plans/PlanSwitcher'
+import { DialogNotices } from '@/components/ui/toast'
 import {
   Dialog,
   DialogContent,
@@ -10,12 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useWorkspace } from './WorkspaceProvider'
+import './plan-manager.css'
 
-/**
- * "Manage plans …": overview dialog for switching, creating, renaming,
- * duplicating and deleting plans. Opened from the plan menu; closing it
- * returns focus to the plan menu trigger.
- */
+/** One scrollable plan list. Keep the title, close and Undo within reach. */
 export function PlanManagerDialog({
   open,
   onOpenChange,
@@ -26,37 +29,53 @@ export function PlanManagerDialog({
   returnFocusRef: RefObject<HTMLElement | null>
 }) {
   const t = useTranslations('workspace.planManager')
+  const count = usePlans().length
+  const tp = useTranslations('plans.switcher')
+  const select = useRef<HTMLButtonElement>(null)
+  const comparing = useRef(false)
+  const setComparisonSelection = useSetComparisonSelection()
+  const { enterCompare } = useWorkspace()
+  const compare = (activeId: string, otherId: string) => {
+    clearPlanConfirmations()
+    comparing.current = true
+    onOpenChange(false)
+    setComparisonSelection([activeId, otherId])
+    enterCompare(returnFocusRef.current)
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[85vh] overflow-y-auto sm:max-w-2xl"
+        className="plan-manager bg-card"
         data-testid="plan-manager"
         onOpenAutoFocus={(event) => {
-          const root = event.currentTarget as HTMLElement
-          const target = root.querySelector<HTMLElement>('[data-testid="plan-switcher-select"]')
-          if (!target) return
+          comparing.current = false
+          if (!select.current) return
           event.preventDefault()
-          target.focus()
+          select.current.focus({ preventScroll: true })
         }}
         onEscapeKeyDown={(event) => {
-          const root = event.currentTarget as HTMLElement
-          if (root.querySelector('[data-testid="plan-switcher-inline-rename"]')) {
-            event.preventDefault()
-          }
+          // A rename consumes the first Escape even if focus is on one of
+          // its buttons. A second Escape can then close the manager.
+          const cancel = (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>(
+            '[data-plan-cancel-rename]'
+          )
+          if (!cancel) return
+          event.preventDefault()
+          cancel.click()
         }}
         onCloseAutoFocus={(event) => {
-          const target = returnFocusRef.current
-          if (!target?.isConnected) return
           event.preventDefault()
-          target.focus()
+          if (!comparing.current) returnFocusRef.current?.focus({ preventScroll: true })
         }}
       >
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
+          <span>{tp('count', { count, max: MAX_PLANS })}</span>
+          <DialogDescription className="sr-only">{t('description')}</DialogDescription>
         </DialogHeader>
-        {/* The dialog is the surface: the switcher drops its own card chrome. */}
-        <PlanSwitcher className="border-0 bg-transparent p-0" />
+        <PlanSwitcher selectRef={select} onCompare={compare} />
+        <DialogNotices label={t('notices')} returnFocusRef={select} />
       </DialogContent>
     </Dialog>
   )

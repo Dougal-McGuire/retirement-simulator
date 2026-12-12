@@ -28,6 +28,7 @@ import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
 import { usePlanSwitch } from './PlanSwitchProvider'
 import { useDeletePlanWithUndo } from '@/components/workspace/PlanUndo'
 import { showPlanStatus } from '@/components/plans/planFeedback'
+import { CompactPlanName } from '@/components/plans/CompactPlanName'
 import { MAX_PLAN_NAME_LENGTH, planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
 import { useBudgetEditor } from './useBudgetEditor'
@@ -328,7 +329,9 @@ export function PlanMenu({
           onClick={() => (open ? close(false) : openMenu('active'))}
           onKeyDown={onTriggerKeyDown}
         >
-          <span className="workspace-plan-trigger-name">{activeName}</span>
+          <span className="workspace-plan-trigger-name">
+            <CompactPlanName name={activeName} />
+          </span>
           {dirty && <span className="workspace-dirty-dot" aria-hidden="true" />}
           <ChevronDown size={16} aria-hidden="true" />
         </button>
@@ -344,10 +347,20 @@ export function PlanMenu({
           data-testid="plan-menu"
           onKeyDown={onMenuKeyDown}
         >
-          <div className="workspace-plan-menu-heading" aria-hidden="true">
-            <span>{t('heading')}</span>
-            <span>{tp('switcher.count', { count: plans.length, max: MAX_PLANS })}</span>
-          </div>
+          <button
+            type="button"
+            className="workspace-plan-menu-heading workspace-plan-action"
+            role="menuitem"
+            data-testid="plan-menu-manage"
+            tabIndex={-1}
+            onClick={() => runAction('manage')}
+          >
+            <FolderCog aria-hidden="true" size={16} />
+            <span>{t('manage')}</span>
+            <span className="workspace-plan-count">
+              {tp('switcher.count', { count: plans.length, max: MAX_PLANS })}
+            </span>
+          </button>
           <div role="group" aria-label={t('heading')}>
             {plans.map((plan) => {
               const isActive = plan.id === activePlan.id
@@ -431,13 +444,6 @@ export function PlanMenu({
                       },
                     ] as const)
                   : []),
-                {
-                  action: 'manage',
-                  icon: FolderCog,
-                  label: t('manage'),
-                  disabled: false,
-                  danger: false,
-                },
               ] as const
             ).map(({ action, icon: Icon, label, disabled, ...rest }) => {
               const danger = 'danger' in rest && rest.danger

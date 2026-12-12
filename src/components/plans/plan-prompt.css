@@ -88,3 +88,23 @@ html .plan-prompt[data-slot='dialog-content'] {
     gap: var(--ui-space-4);
   }
 }
+
+/* On a short landscape screen keep all three decisions on one row when
+   possible. Long translations still wrap without shrinking the targets. */
+@media (max-height: 480px) and (min-width: 480px) {
+  html .plan-switch-guard[data-slot='dialog-content'] {
+    padding: 14px 16px;
+    gap: var(--ui-space-3);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-switch-guard [data-slot='dialog-footer'] {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+  }
+  .plan-switch-guard [data-slot='dialog-footer'] button {
+    min-height: 44px;
+    height: auto;
+    white-space: normal;
+    padding: 6px 10px;
+  }
+}

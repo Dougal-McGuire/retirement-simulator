@@ -1,5 +1,6 @@
 'use client'
 
+import './plan-prompt.css'
 import { useContext, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { FlowPendingContext } from '@/components/forms/fields/flowEditorGuard'
