@@ -75,3 +75,12 @@ export function lazyComponent<P extends object>(
   Lazy.preload = preload
   return Lazy
 }
+
+/** Warm a view for pointer, touch and keyboard intent. Mounting joins
+ * the same request and owns any error. A failed warm-up stays retryable. */
+export function preloadOnIntent(load: () => Promise<unknown>) {
+  const request = () => {
+    void load().catch(() => {})
+  }
+  return { onPointerEnter: request, onPointerDown: request, onFocus: request }
+}

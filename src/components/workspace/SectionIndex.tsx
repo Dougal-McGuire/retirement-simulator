@@ -5,7 +5,16 @@ import { useTranslations } from 'next-intl'
 import { ArrowRightLeft, ChartNoAxesCombined, Gauge, SlidersHorizontal, Wallet } from 'lucide-react'
 import { useActiveSection, useColumnOpen } from './useWorkspaceUiStore'
 import { useWorkspace } from './WorkspaceProvider'
+import { cashflowIntent } from './sections/CashflowSection'
+import { leversIntent } from './sections/LeversSection'
 import { WORKSPACE_SECTIONS, type WorkspaceSectionId } from './workspaceNav'
+
+const sectionIntent = {
+  cashflow: cashflowIntent,
+  levers: leversIntent,
+  result: undefined,
+  withdrawal: undefined,
+}
 
 const sectionIcons = {
   result: ChartNoAxesCombined,
@@ -60,6 +69,7 @@ export const SectionAnchors = memo(function SectionAnchors({ phone = false }: { 
                 href={`#${id}`}
                 data-testid={`section-link-${id}`}
                 data-section-link={id}
+                {...sectionIntent[id]}
                 data-resume={(editing && active === id) || undefined}
                 aria-current={mode === 'plan' && !editing && active === id ? 'location' : undefined}
                 onClick={(event) => onClick(event, id)}

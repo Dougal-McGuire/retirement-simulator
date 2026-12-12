@@ -7,7 +7,6 @@ import { WithdrawalOutcome } from '@/components/plans/WithdrawalPlanner'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { useWorkspace } from '../WorkspaceProvider'
 import { WorkspaceSection } from './WorkspaceSection'
-import { RetirementAgePlanner } from './RetirementAgePlanner'
 import './withdrawal.css'
 
 /**
@@ -52,7 +51,7 @@ export const WithdrawalSection = memo(function WithdrawalSection() {
       title={t('sections.withdrawal.title')}
       actions={<RulePointer />}
     >
-      <WithdrawalOutcome agePlanner={<RetirementAgePlanner />} />
+      <WithdrawalOutcome />
     </WorkspaceSection>
   )
 })

@@ -2,12 +2,22 @@
 
 import { memo } from 'react'
 import { useTranslations } from 'next-intl'
-import { RecommendationList } from '@/components/charts/RecommendationList'
+import { SectionBoundary } from '@/components/errors/SectionBoundary'
+import { lazyComponent, preloadOnIntent } from '@/components/lazy/lazyComponent'
+import { ViewLoading } from '../ViewLoading'
 import { LazyMount } from '../LazyMount'
-import { LeverImpactList } from '../levers/LeverImpactList'
-import { UncertainFlowsList } from '../levers/UncertainFlowsList'
 import { WorkspaceSection } from './WorkspaceSection'
 import './levers.css'
+
+const ImpactPanel = lazyComponent(
+  () => import('../levers/ImpactPanel').then((m) => m.ImpactPanel),
+  () => (
+    <ViewLoading view="levers">
+      <LeversSkeleton />
+    </ViewLoading>
+  )
+)
+export const leversIntent = preloadOnIntent(ImpactPanel.preload)
 
 /** Placeholder until the section comes near the viewport: three measured rows. */
 function LeversSkeleton() {
@@ -42,11 +52,9 @@ export const LeversSection = memo(function LeversSection() {
   return (
     <WorkspaceSection id="levers" title={t('sections.levers.title')}>
       <LazyMount minHeight={520} fallback={<LeversSkeleton />}>
-        <div className="ws-levers">
-          <LeverImpactList />
-          <UncertainFlowsList />
-          <RecommendationList />
-        </div>
+        <SectionBoundary name="impact-list">
+          <ImpactPanel />
+        </SectionBoundary>
       </LazyMount>
     </WorkspaceSection>
   )

@@ -154,6 +154,33 @@
 
 /* ---- Skeletons -------------------------------------------------------- */
 
+.ws-view-loading {
+  position: relative;
+}
+.ws-view-loading > [role='status'] {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--ui-text);
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  background: var(--skeleton-base);
+}
+/* Keep quick transitions quiet. The status is always announced. */
+@media (prefers-reduced-motion: no-preference) {
+  .ws-view-loading > [role='status'] {
+    animation: ws-loading-message 120ms ease-out 350ms backwards;
+  }
+}
+@keyframes ws-loading-message {
+  from {
+    opacity: 0;
+  }
+}
+
 .ws-skeleton {
   position: relative;
   display: block;

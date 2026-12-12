@@ -2,7 +2,9 @@
 
 import { memo } from 'react'
 import { useTranslations } from 'next-intl'
-import { CashflowCard } from '@/components/charts/CashflowCard'
+import type { CashflowCardProps } from '@/components/charts/CashflowCard'
+import { lazyComponent, preloadOnIntent } from '@/components/lazy/lazyComponent'
+import { ViewLoading } from '../ViewLoading'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { LazyMount } from '../LazyMount'
@@ -10,6 +12,16 @@ import { Skeleton } from '../Skeleton'
 import { useWorkspace } from '../WorkspaceProvider'
 import { WorkspaceSection } from './WorkspaceSection'
 import './cashflow.css'
+
+const CashflowCard = lazyComponent<CashflowCardProps>(
+  () => import('@/components/charts/CashflowCard').then((m) => m.CashflowCard),
+  () => (
+    <ViewLoading view="cashflow">
+      <CashflowSkeleton />
+    </ViewLoading>
+  )
+)
+export const cashflowIntent = preloadOnIntent(CashflowCard.preload)
 
 /** The Sankey and its table only redraw for a new result (`onEdit` is stable). */
 const MemoCashflowCard = memo(CashflowCard)

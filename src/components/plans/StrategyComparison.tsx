@@ -28,7 +28,7 @@ import { useStrategyComparison } from './useStrategyComparison'
 import './strategy-comparison.css'
 import './strategy-history.css'
 
-type Props = { params: SimulationParams; visible: boolean }
+export type StrategyComparisonProps = { params: SimulationParams; visible: boolean }
 
 const initialView: StrategyView = {
   pickedAge: null,
@@ -38,12 +38,12 @@ const initialView: StrategyView = {
   expanded: false,
 }
 
-export function StrategyComparison(props: Props) {
+export function StrategyComparison(props: StrategyComparisonProps) {
   const planId = useSimulationStore((state) => state.activePlanId)
   return <CompareRules key={planId} planId={planId} {...props} />
 }
 
-function CompareRules({ planId, params, visible }: Props & { planId: string }) {
+function CompareRules({ planId, params, visible }: StrategyComparisonProps & { planId: string }) {
   const t = useTranslations('withdrawalPlanner.compare')
   const money = useMoney()
   const view = useWorkspaceUiStore(({ strategyView }) =>
@@ -167,7 +167,7 @@ function CompareRules({ planId, params, visible }: Props & { planId: string }) {
   )
 }
 
-interface TableProps extends Props {
+interface TableProps extends StrategyComparisonProps {
   selectedAge: number | null
   showHistory: boolean
   selectAge: (age: number | null) => void

@@ -2047,6 +2047,7 @@
     "navigation": "Sections",
     "saved": "Plan saved",
     "calculate": "Recalculate",
+    "loadingView": "Loading view…",
     "computing": "Calculating …",
     "edit": "Edit",
     "footer": "All results depend on your assumptions. Taxes and capital markets are simplified models. A model, not a guarantee.",

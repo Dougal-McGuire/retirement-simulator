@@ -46,7 +46,7 @@ import {
   type YearsHandle,
 } from './CashflowYears'
 
-interface CashflowCardProps {
+export interface CashflowCardProps {
   params: SimulationParams
   results: SimulationResults | null
   /**

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { WITHDRAWAL_STRATEGIES } from '@/types'
 import { mainPension } from '@/lib/insights/ledger'
@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
 import type { SpendingCorridorChartProps } from '@/components/charts/SpendingCorridorChart'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
-import { lazyComponent } from '@/components/lazy/lazyComponent'
+import { lazyComponent, preloadOnIntent } from '@/components/lazy/lazyComponent'
 import { useChartFormatters } from '@/components/charts/useChartFormatters'
 import { AnimatedNumber } from '@/components/workspace/AnimatedNumber'
 import { LazyMount } from '@/components/workspace/LazyMount'
@@ -22,9 +22,41 @@ import {
 import { WithdrawalBreakdown } from './WithdrawalBreakdown'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
-import { StrategyComparison } from './StrategyComparison'
+import type { StrategyComparisonProps } from './StrategyComparison'
+import { ViewLoading } from '@/components/workspace/ViewLoading'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { useWorkspaceUiStore, type WithdrawalTab } from '@/components/workspace/useWorkspaceUiStore'
+
+const StrategyComparison = lazyComponent<StrategyComparisonProps>(
+  () => import('./StrategyComparison').then((m) => m.StrategyComparison),
+  () => (
+    <ViewLoading view="compare">
+      <Skeleton height={44} />
+      {WITHDRAWAL_STRATEGIES.map((strategy) => (
+        <Skeleton key={strategy} height={60} style={{ marginTop: 8 }} />
+      ))}
+    </ViewLoading>
+  )
+)
+const RetirementAgePlanner = lazyComponent(
+  () =>
+    import('@/components/workspace/sections/RetirementAgePlanner').then(
+      (m) => m.RetirementAgePlanner
+    ),
+  () => (
+    <ViewLoading view="age">
+      <Skeleton height={68} />
+      <Skeleton height={108} style={{ marginTop: 12 }} />
+      <Skeleton variant="chart" height={142} style={{ marginTop: 12 }} />
+    </ViewLoading>
+  )
+)
+const tabs: readonly WithdrawalTab[] = ['corridor', 'compare', 'age']
+const tabIntent = {
+  corridor: undefined,
+  compare: preloadOnIntent(StrategyComparison.preload),
+  age: preloadOnIntent(RetirementAgePlanner.preload),
+}
 
 /**
  * The corridor chart, code-split: it is the only Recharts chart on the page's
@@ -275,7 +307,7 @@ export function WithdrawalRuleGroup() {
  * Entnahme on the canvas (`#withdrawal`): what the rule does — four readouts,
  * the spending corridor, and the same plan under all five rules.
  */
-export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {}) {
+export function WithdrawalOutcome() {
   const activeTab = useWorkspaceUiStore((state) => state.withdrawalTab)
   // Mount on first selection and keep the calculated rows across tab changes.
   const [comparisonOpened, setComparisonOpened] = useState(activeTab === 'compare')
@@ -379,10 +411,6 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
     [t, tSpending, displayReal]
   )
 
-  const tabs: readonly WithdrawalTab[] = agePlanner
-    ? ['corridor', 'compare', 'age']
-    : ['corridor', 'compare']
-
   return (
     <div className="ws-withdrawal" data-testid="withdrawal-planner">
       <div
@@ -403,6 +431,7 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
               aria-controls={`withdrawal-panel-${tab}`}
               tabIndex={selected ? 0 : -1}
               data-testid={`withdrawal-tab-${tab}`}
+              {...tabIntent[tab]}
               onClick={() => selectTab(tab)}
               onKeyDown={(event) => {
                 if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
@@ -494,20 +523,24 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
         hidden={activeTab !== 'compare'}
       >
         {comparisonOpened && (
-          <StrategyComparison params={params} visible={activeTab === 'compare'} />
+          <SectionBoundary name="strategy-comparison">
+            <StrategyComparison params={params} visible={activeTab === 'compare'} />
+          </SectionBoundary>
         )}
       </div>
 
-      {agePlanner && (
-        <div
-          id="withdrawal-panel-age"
-          role="tabpanel"
-          aria-labelledby="withdrawal-tab-age"
-          hidden={activeTab !== 'age'}
-        >
-          {ageOpened && agePlanner}
-        </div>
-      )}
+      <div
+        id="withdrawal-panel-age"
+        role="tabpanel"
+        aria-labelledby="withdrawal-tab-age"
+        hidden={activeTab !== 'age'}
+      >
+        {ageOpened && (
+          <SectionBoundary name="retirement-age">
+            <RetirementAgePlanner />
+          </SectionBoundary>
+        )}
+      </div>
     </div>
   )
 }

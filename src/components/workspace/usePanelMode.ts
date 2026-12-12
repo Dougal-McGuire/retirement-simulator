@@ -32,13 +32,16 @@ function read(): PanelMode {
 }
 
 function subscribe(onChange: () => void) {
-  if (typeof ResizeObserver === 'undefined') {
+  // The full-width bar follows the layout viewport (including scrollbar
+  // changes) but keeps its height when a tall chart gives way to a shorter
+  // loading view. Observing the root also delivered those height changes
+  // during WebKit's chart resize cycle.
+  const bar = document.querySelector('.ws-page > .ws-bar')
+  if (!bar || typeof ResizeObserver === 'undefined') {
     window.addEventListener('resize', onChange)
     return () => window.removeEventListener('resize', onChange)
   }
-  // Moving the section links can change the document height. Rendering in
-  // the root observer's delivery cycle would resize the observed element
-  // again before WebKit has finished measuring it.
+  // Move section links outside the observer's delivery cycle.
   let frame = 0
   let mode = read()
   const observer = new ResizeObserver(() => {
@@ -49,7 +52,7 @@ function subscribe(onChange: () => void) {
       onChange()
     })
   })
-  observer.observe(document.documentElement)
+  observer.observe(bar, { box: 'border-box' })
   return () => {
     observer.disconnect()
     if (frame) window.cancelAnimationFrame(frame)
