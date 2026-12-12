@@ -276,6 +276,12 @@ type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
 export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {}) {
   const [activeTab, setActiveTab] = useState<WithdrawalTab>('corridor')
+  // Mount on first selection and keep the calculated rows across tab changes.
+  const [comparisonOpened, setComparisonOpened] = useState(false)
+  function selectTab(tab: WithdrawalTab) {
+    if (tab === 'compare') setComparisonOpened(true)
+    setActiveTab(tab)
+  }
   const t = useTranslations('withdrawalPlanner')
   const tSpending = useTranslations('spendingChart')
 
@@ -406,14 +412,14 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
               aria-controls={`withdrawal-panel-${tab}`}
               tabIndex={selected ? 0 : -1}
               data-testid={`withdrawal-tab-${tab}`}
-              onClick={() => setActiveTab(tab)}
+              onClick={() => selectTab(tab)}
               onKeyDown={(event) => {
                 if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
                 event.preventDefault()
                 const nextIndex =
                   (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
                 const nextTab = tabs[nextIndex]
-                setActiveTab(nextTab)
+                selectTab(nextTab)
                 document.getElementById(`withdrawal-tab-${nextTab}`)?.focus()
               }}
             >
@@ -516,9 +522,9 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
         aria-labelledby="withdrawal-tab-compare"
         hidden={activeTab !== 'compare'}
       >
-        <LazyMount minHeight={480} rootMargin="200px 0px">
+        {comparisonOpened && (
           <StrategyComparison params={params} visible={activeTab === 'compare'} />
-        </LazyMount>
+        )}
       </div>
 
       {agePlanner && (

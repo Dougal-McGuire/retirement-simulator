@@ -1264,6 +1264,10 @@
   .ws-dock .ws-figure-rate {
     color: var(--ui-accent);
   }
+  /* Reserve a full "8,88 Mio €" even on devices without tabular digits. */
+  .ws-dock .ws-figure-end {
+    min-inline-size: 8.5ch;
+  }
   .ws-dock-age,
   .ws-dock .ws-figure-end {
     color: var(--ui-text);
