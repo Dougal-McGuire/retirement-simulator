@@ -2019,7 +2019,7 @@
       "firstAge": "Age at first gap",
       "monthlyGap": "Monthly gap in today’s euros",
       "duration": "Years with a gap",
-      "atHorizon": "At age {age}, {count, number} of the {affected, number} affected paths still had a gap. The simulation ends at that age.",
+      "atHorizon": "In the final year at age {age}, {count, number} of the {affected, number} affected paths had a gap.",
       "bequest": "In {count, number} of {total, number} paths, spending was funded in every year but the final balance fell short of the {target} bequest goal in today’s euros.",
       "seeLevers": "See what improves this",
       "lifestyleHeading": "Everyday spending in retirement",
@@ -2028,7 +2028,20 @@
       "noFloor": "Set a personal monthly minimum to see how often your withdrawal rule leaves less for everyday spending, even when all payments are funded.",
       "setFloor": "Set monthly minimum",
       "editFloor": "Edit monthly minimum",
-      "method": "Figures are medians across the paths affected by each type of gap. Each path contributes its average monthly gap during affected years. Years with a gap can be separated by fully funded years."
+      "method": "For the monthly gap, we average the shortfall over the affected years of each path, then take the median across those paths. Years with a gap can be separated by fully funded years.",
+      "typical": "Median across affected paths",
+      "gaps": {
+        "title": "When do gaps first appear?",
+        "pick": "Age for funding gaps",
+        "firstAt": "First gap at {age}",
+        "byAge": "By age {age}",
+        "count": "{count, number} of {paths, number}",
+        "reading": "Age {age}. First gap in {first, plural, one {# path} other {# paths}}. By this age, {count, number} of {paths, number} paths had a gap.",
+        "earliest": "Earliest at {age}",
+        "peak": "Most often at {age}",
+        "same": "First and most common at {age}",
+        "description": "Each bar counts the paths where spending first went unpaid at that age. Later gaps on the same path do not count again."
+      }
     },
     "brand": "Retirement planner",
     "navigation": "Sections",

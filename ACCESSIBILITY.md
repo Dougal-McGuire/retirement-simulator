@@ -6,6 +6,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 
 - **Skip links** (`src/components/navigation/SkipLinks.tsx`) and a correct `<html lang>` per locale.
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
+- **Funding gaps** opens below the pinned results. The slider announces the selected age, first gaps that year and total paths affected so far. Arrow keys move one year, Page Up and Page Down move five, Home and End reach the limits. A native age picker, step buttons and links to the earliest and most frequent first gaps also support touch.
 - **Withdrawal comparisons** share one keyboard slider across five spending charts. Arrow keys move one year, Page Up and Page Down move five, and Home and End go to the first and last year. The slider announces the selected age and all five monthly medians. Opening an alternative’s success rate gives a two-rule comparison. Its slider reads both spending amounts and the signed difference at the selected percentile. The age labels are direct tap targets.
 - **Retirement age comparison** has a native age selector and a keyboard slider that announces age, success rate, path count and monthly spending limit. The table link focuses the selected rate. Tab reaches the action for that age. Activating a rate returns focus to the selector. The separate Apply action updates the draft and offers Undo. Saving an alternative opens a named copy dialog and returns focus to the save button.
 - **Edit panel** (`src/components/workspace/edit/EditPanel.tsx`) opens beside the canvas on wide screens. On phones, the canvas is inert while Inputs is open. The four section links and the Inputs toggle stay available in the bottom bar. Escape closes the current layer.
@@ -22,6 +23,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Contrast of the text and graphic token pairs in both schemes | `src/lib/__tests__/contrast.test.ts` (Jest) |
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |
 | Section links, keyboard navigation, phone touch targets and focus on short screens | `tests/section-navigation.spec.ts` |
+| Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
 | Spending comparisons, shared age slider, small-screen chart positions and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-inspector.spec.ts` |
 | Age selection, keyboard and touch, focus when moving between the chart, settings and table, saving a copy, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts`, `tests/age-variants.spec.ts` |
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |

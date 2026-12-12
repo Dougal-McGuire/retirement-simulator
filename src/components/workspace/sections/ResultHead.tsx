@@ -178,12 +178,9 @@ const HeadNumbers = memo(function HeadNumbers() {
                       '[data-testid="shortfall-details"]'
                     )
                     if (!details) return
-                    details.open = true
-                    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-                    details.scrollIntoView({
-                      block: 'nearest',
-                      behavior: reduce ? 'auto' : 'smooth',
-                    })
+                    if (details.open)
+                      details.scrollIntoView({ block: 'start', behavior: 'instant' })
+                    else details.open = true
                     details.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true })
                   }}
                 >

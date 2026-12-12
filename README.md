@@ -62,6 +62,13 @@ corridor looks like, and which levers move the result.
   the selected age. Choose “Ruhestart folgen” to track the planned
   retirement age again. The chart options let you focus on working years,
   retirement or a range of ages you choose.
+- **Explore funding gaps** by opening “Ausgabenlücken im Detail” below
+  the asset chart. Each path is counted at its first gap. Choose an age
+  to see both the new cases that year and the total through that age.
+  Jump to the earliest or most frequent first gap. Geldfluss opens at
+  the selected year and shows averages across all simulated paths.
+  The personal monthly minimum and the inheritance target have their
+  own measures.
 - **See what changed** by opening “Änderung” under the asset chart while
   editing a plan. The bars compare the draft and saved medians at each
   age. Tap a bar or jump to the largest difference in the visible range.

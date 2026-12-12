@@ -3,31 +3,54 @@
   color: var(--ui-text);
   border-block: 1px solid var(--ui-border);
   font-size: var(--ui-font-body);
+  scroll-margin-top: calc(var(--ws-sticky-top) + 8px);
+  font-variant-numeric: tabular-nums;
 }
+
 .ws-shortfalls summary {
-  min-height: var(--ui-control-height);
+  display: grid;
+  grid-template-columns: 16px max-content 1fr;
+  gap: 2px var(--ui-space-2);
+  align-items: center;
+  min-height: 44px;
   padding: var(--ui-space-3) 0;
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
+}
+.ws-shortfalls summary::-webkit-details-marker {
+  display: none;
+}
+.ws-shortfalls summary svg {
+  color: var(--ui-accent);
+}
+.ws-shortfalls:not([open]) summary svg {
+  transform: rotate(-90deg);
 }
 .ws-shortfalls summary:focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: 2px;
 }
 .ws-shortfalls-count {
-  margin-inline-start: var(--ui-space-3);
   font-weight: 400;
+  text-align: end;
   color: var(--ui-muted);
 }
 .ws-shortfalls-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ui-space-4);
   padding-bottom: var(--ui-space-4);
 }
 .ws-shortfalls-body section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: var(--ui-space-2);
+}
+.ws-shortfalls-body section + section {
+  border-top: 1px solid var(--ui-border);
+  padding-top: var(--ui-space-4);
 }
 .ws-shortfalls h3 {
   margin: 0;
@@ -39,24 +62,208 @@
   max-width: 76ch;
   color: var(--ui-muted);
 }
+.ws-shortfalls button {
+  min-height: 44px;
+}
+.ws-gap-summary {
+  width: 100%;
+}
 .ws-shortfalls-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  grid-template-columns: 1fr 1.3fr 1fr;
   width: 100%;
   gap: var(--ui-space-3);
-  padding-block: var(--ui-space-2);
+  padding-block: 4px var(--ui-space-2);
   margin: 0;
 }
+.ws-shortfalls-metrics > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ws-gap-summary p,
 .ws-shortfalls-metrics dt,
-.ws-shortfalls-method {
+.ws-shortfalls-method,
+.ws-gaps dt,
+.ws-gaps p {
   font-size: var(--ui-font-small);
 }
-.ws-shortfalls-metrics dt {
+.ws-shortfalls-metrics dt,
+.ws-gaps dt {
   color: var(--ui-muted);
 }
 .ws-shortfalls-metrics dd {
   margin: 0;
   font-size: var(--ui-font-kpi);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ws-gaps {
+  width: 100%;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.ws-gaps h4 {
+  margin: 0;
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+}
+.ws-gaps-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-4);
+  margin-top: var(--ui-space-2);
+}
+.ws-gaps-toolbar dl {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: var(--ui-space-2);
+  margin: 0;
+}
+.ws-gaps-toolbar dd {
+  margin: 0;
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+}
+.ws-gaps-series {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--ui-space-2);
+  margin: var(--ui-space-4) 2px 20px 0;
+  height: clamp(76px, 12dvh, 136px);
+}
+.ws-gaps-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: end;
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+  line-height: 1;
+  margin-block: -0.5em;
+}
+.ws-gaps-bars {
+  position: relative;
+  display: flex;
+  box-shadow:
+    inset 0 1px var(--ui-border),
+    inset 0 -1px var(--ui-border);
+  scroll-margin-bottom: calc(var(--ws-scroll-pad-bottom, 0px) + 28px);
+}
+.ws-gaps-bar {
+  width: min(80%, 40px);
+  background: var(--ui-accent);
+  opacity: 0.72;
+}
+.ws-gaps-bars .ws-bar-column:is([data-current], [data-pinned]) {
+  background: var(--ui-subtle);
+  outline: 1px solid var(--ui-accent);
+  outline-offset: -1px;
+}
+.ws-gaps-bars .ws-bar-column[data-pinned] {
+  outline-style: dashed;
+}
+.ws-gaps-bars [data-current] .ws-gaps-bar {
+  opacity: 1;
+}
+.ws-gaps-hover {
+  position: absolute;
+  pointer-events: none;
+  top: 4px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  padding: 4px 8px;
+  font-size: var(--ui-font-small);
+}
+.ws-gaps-jumps {
+  display: flex;
+  gap: 0 var(--ui-space-4);
+}
+.ws-gaps-jumps button[aria-disabled='true'] {
+  color: var(--ui-muted);
+  text-decoration: none;
+  cursor: default;
+}
+.ws-gaps p {
+  max-width: none;
+}
+@container ws-head (max-width:620px) {
+  .ws-shortfalls summary {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+  .ws-shortfalls-count {
+    grid-column: 2;
+    text-align: start;
+    font-size: var(--ui-font-small);
+  }
+  .ws-gaps-toolbar {
+    column-gap: var(--ui-space-2);
+  }
+  .ws-gaps-toolbar .ws-year-link {
+    justify-self: end;
+  }
+}
+@container ws-head (max-width:510px) {
+  .ws-gaps-toolbar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ws-gaps-toolbar dl {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .ws-gaps-jumps {
+    justify-content: space-between;
+    column-gap: 8px;
+  }
+}
+@container ws-head (max-width:460px) {
+  .ws-shortfalls-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .ws-shortfalls-metrics > div {
+    flex-direction: row;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .ws-shortfalls-metrics dd {
+    font-size: var(--ui-font-lead);
+    min-width: 0;
+    text-align: end;
+  }
+  .ws-gaps {
+    padding: 10px;
+  }
+  .ws-gaps h4 {
+    font-size: var(--ui-font-body);
+  }
+  .ws-gaps-jumps button,
+  .ws-gaps .ws-year-link {
+    font-size: var(--ui-font-small);
+    line-height: 1.35;
+  }
+}
+@media (max-height: 420px) {
+  .ws-gaps-series {
+    margin-top: 8px;
+    height: 64px;
+  }
+  .ws-gaps-bars {
+    scroll-margin-top: calc(var(--ws-sticky-top) + 56px);
+  }
+}
+@media (forced-colors: active) {
+  .ws-gaps-bar {
+    background: CanvasText;
+    opacity: 1;
+  }
+  .ws-gaps-bars .ws-bar-column[data-current] {
+    outline-color: Highlight;
+  }
+  .ws-gaps-bars [data-current] .ws-gaps-bar {
+    background: Highlight;
+  }
 }

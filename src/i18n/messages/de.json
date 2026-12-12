@@ -2019,7 +2019,7 @@
       "firstAge": "Alter bei der ersten Lücke",
       "monthlyGap": "Monatliche Lücke in heutigen Euro",
       "duration": "Jahre mit einer Lücke",
-      "atHorizon": "Mit {age} Jahren hatten {count, number} der {affected, number} betroffenen Verläufe weiterhin eine Lücke. Hier endet die Simulation.",
+      "atHorizon": "Im letzten Jahr (Alter {age}) hatten {count, number} der {affected, number} betroffenen Verläufe eine Lücke.",
       "bequest": "In {count, number} von {total, number} Verläufen waren die Ausgaben jedes Jahr gedeckt, doch das Endvermögen lag unter dem Nachlassziel von {target} in heutigen Euro.",
       "seeLevers": "Was am meisten bewirkt",
       "lifestyleHeading": "Alltagsausgaben im Ruhestand",
@@ -2028,7 +2028,20 @@
       "noFloor": "Mit einem persönlichen Monatsminimum siehst du, wie oft deine Entnahmeregel weniger Geld für den Alltag vorsieht, selbst wenn alle Ausgaben gedeckt sind.",
       "setFloor": "Monatsminimum festlegen",
       "editFloor": "Monatsminimum ändern",
-      "method": "Die Kennzahlen zeigen den Median der jeweils betroffenen Verläufe. Jeder Verlauf geht mit seiner durchschnittlichen Monatslücke in den betroffenen Jahren ein. Zwischen Jahren mit einer Lücke können Jahre ohne Lücke liegen."
+      "method": "Für die Monatslücke berechnen wir je Verlauf den Durchschnitt über die betroffenen Jahre. Davon zeigen wir den Median. Zwischen Jahren mit einer Lücke können Jahre ohne Lücke liegen.",
+      "typical": "Median der betroffenen Verläufe",
+      "gaps": {
+        "title": "Wann treten die ersten Lücken auf?",
+        "pick": "Alter für die Ausgabenlücken",
+        "firstAt": "Erstmals mit {age}",
+        "byAge": "Bis einschließlich {age}",
+        "count": "{count, number} von {paths, number}",
+        "reading": "Mit {age} erstmals eine Lücke in {first, plural, one {# Verlauf} other {# Verläufen}}. Bis dahin in {count, number} von {paths, number} Verläufen.",
+        "earliest": "Frühestens mit {age}",
+        "peak": "Am häufigsten mit {age}",
+        "same": "Erste und häufigste Lücke mit {age}",
+        "description": "Jeder Balken zählt die Verläufe, in denen in diesem Alter zum ersten Mal Geld fehlte. Spätere Lücken im selben Verlauf zählen nicht erneut."
+      }
     },
     "brand": "Ruhestandsplanung",
     "navigation": "Abschnitte",

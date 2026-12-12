@@ -1,14 +1,17 @@
 'use client'
 
+import { useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import type { ShortfallSummary } from '@/types'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useUsableResults } from '../useUsableResults'
 import { useWorkspace } from '../WorkspaceProvider'
+import { fundingGapsByAge } from '../fundingGapsByAge'
+import { FundingGapChart } from './FundingGapChart'
 import './shortfallDetails.css'
 
-function TypicalShortfall({ summary, endAge }: { summary: ShortfallSummary; endAge: number }) {
+function TypicalShortfall({ summary }: { summary: ShortfallSummary }) {
   const t = useTranslations('workspace.shortfalls')
   const format = useFormatter()
   const money = useMoney()
@@ -17,7 +20,8 @@ function TypicalShortfall({ summary, endAge }: { summary: ShortfallSummary; endA
     return null
   }
   return (
-    <>
+    <div className="ws-gap-summary" data-testid="gap-typical">
+      <p>{t('typical')}</p>
       <dl className="ws-shortfalls-metrics">
         <div>
           <dt>{t('firstAge')}</dt>
@@ -32,14 +36,22 @@ function TypicalShortfall({ summary, endAge }: { summary: ShortfallSummary; endA
           <dd>{format.number(medianAffectedYears)}</dd>
         </div>
       </dl>
-      <p>
-        {t('atHorizon', { count: summary.atHorizon, affected: summary.affectedPaths, age: endAge })}
-      </p>
-    </>
+    </div>
+  )
+}
+
+function AtHorizon({ summary, endAge }: { summary: ShortfallSummary; endAge: number }) {
+  const t = useTranslations('workspace.shortfalls')
+  if (!summary.affectedPaths) return null
+  return (
+    <p>
+      {t('atHorizon', { count: summary.atHorizon, affected: summary.affectedPaths, age: endAge })}
+    </p>
   )
 }
 
 export function ShortfallDetails() {
+  const [expanded, setExpanded] = useState(false)
   const t = useTranslations('workspace.shortfalls')
   const money = useMoney()
   const { openEditor, scrollToSection } = useWorkspace()
@@ -49,9 +61,23 @@ export function ShortfallDetails() {
 
   const { paths, funding, lifestyle, bequestOnlyPaths } = details
   const { endAge, legacyTargetReal, lifestyleFloorMonthlyReal } = results.params
+  const timeline = expanded
+    ? fundingGapsByAge(results.ages, results.depletionByAge, paths, funding.affectedPaths)
+    : null
   return (
-    <details className="ws-shortfalls" data-testid="shortfall-details">
+    <details
+      className="ws-shortfalls"
+      data-testid="shortfall-details"
+      onToggle={(event) => {
+        const details = event.currentTarget
+        setExpanded(details.open)
+        // The disclosure is usually at the foot of the screen. Reveal its
+        // figures as soon as it opens, leaving the summary in reach.
+        if (details.open) details.scrollIntoView({ block: 'start', behavior: 'instant' })
+      }}
+    >
       <summary>
+        <ChevronDown size={16} aria-hidden="true" />
         <span>{t('title')}</span>
         <span className="ws-shortfalls-count">
           {t('fundingCount', { count: funding.affectedPaths, total: paths })}
@@ -60,8 +86,10 @@ export function ShortfallDetails() {
       <div className="ws-shortfalls-body">
         <section aria-labelledby="funding-shortfall-heading">
           <h3 id="funding-shortfall-heading">{t('fundingHeading')}</h3>
+          <TypicalShortfall summary={funding} />
+          {timeline && <FundingGapChart timeline={timeline} ages={results.ages} paths={paths} />}
+          <AtHorizon summary={funding} endAge={endAge} />
           <p>{t('fundingDefinition')}</p>
-          <TypicalShortfall summary={funding} endAge={endAge} />
           {legacyTargetReal > 0 && (
             <p>
               {t('bequest', {
@@ -96,7 +124,8 @@ export function ShortfallDetails() {
               {lifestyle.affectedPaths > 0 && (
                 <p>{t('lifestyleFunded', { count: details.fundedPathsBelowLifestyleFloor })}</p>
               )}
-              <TypicalShortfall summary={lifestyle} endAge={endAge} />
+              <TypicalShortfall summary={lifestyle} />
+              <AtHorizon summary={lifestyle} endAge={endAge} />
             </>
           ) : (
             <p>{t('noFloor')}</p>
