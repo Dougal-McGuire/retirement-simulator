@@ -2,8 +2,11 @@
 
 import { memo, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
+import { Link } from '@/navigation'
+import { ArrowRight } from 'lucide-react'
+import { useExamplePlan } from './useExamplePlan'
 import { MiniFanChart } from '@/components/simulation-compact/MiniFanChart'
-import { useDisplayReal } from '@/lib/stores/displayStore'
+import { useDisplayReal, useWelcomeDismissed } from '@/lib/stores/displayStore'
 import { usePlanIsDirty } from '@/lib/stores/simulationStore'
 import { ChangeMenu, ChangeMenuSizer } from './ChangeChips'
 import {
@@ -76,12 +79,28 @@ const DockChart = memo(function DockChart() {
   )
 })
 
+/** The starter-plan hint belongs in the column when open. Put it in the
+ * empty changes slot while that column is folded, without moving the chart. */
+const FoldedExample = memo(function FoldedExample() {
+  const example = useExamplePlan()
+  const dismissed = useWelcomeDismissed()
+  const t = useTranslations('workspace.dock')
+  if (!example || dismissed) return null
+  return (
+    <Link href="/setup" className="ws-folded-example">
+      {t('example')}
+    </Link>
+  )
+})
+
 /** The dock's figures: only this re-renders when a run lands. */
 const DockFigures = memo(function DockFigures() {
   const t = useTranslations('workspace.dock')
   const { results, kpis, rate, end } = useResultFigures()
   const { status, needsRun } = useRunStatus()
   const horizon = results?.params.endAge
+  const example = useExamplePlan()
+  const dirty = usePlanIsDirty()
   const lastsTo = kpis
     ? kpis.lastsToMedian === null
       ? `${horizon}+`
@@ -107,6 +126,17 @@ const DockFigures = memo(function DockFigures() {
         <span className="ws-dock-age">{lastsTo}</span>
         <span className="ws-dock-until">{t('lastsTo', { age: lastsTo })}</span>
       </div>
+      {!dirty && results && (
+        <div className="ws-dock-context">
+          {example ? (
+            <Link href="/setup">
+              {t('example')} <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          ) : (
+            t('retirement', { age: results.params.retirementAge })
+          )}
+        </div>
+      )}
       <div className="ws-dock-run">
         <RunStatusFigure surface="dock" status={status} needsRun={needsRun} />
       </div>
@@ -147,6 +177,7 @@ export const ResultDock = memo(function ResultDock() {
         <DockChart />
         <div className="ws-dock-changes-slot">
           <ChangeMenuSizer />
+          <FoldedExample />
           <ChangeMenu />
         </div>
       </div>

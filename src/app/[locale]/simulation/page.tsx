@@ -154,7 +154,7 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
   )
 }
 
-/** The canvas, inert while the phone shows "Stellen" in its place. */
+/** The canvas, inert while the phone shows "Eingaben" in its place. */
 function WorkspaceCanvas({ children }: { children: ReactNode }) {
   const { panelMode } = useWorkspace()
   const columnOpen = useColumnOpen()
@@ -173,7 +173,7 @@ function WorkspaceCanvas({ children }: { children: ReactNode }) {
  * - the dock, the head's collapsed form, pinned under the bar once the
  *   head's chart has scrolled away (always, below 1180 px);
  * - the control column with every input exactly once: a permanent pane from
- *   1180 px, a drawer at 761–1179, the mode "Stellen" on phones.
+ *   1180 px, a drawer at 761–1179, the mode "Eingaben" on phones.
  *
  * Plan comparison is a mode of the same page: CompareView takes the canvas
  * and the column gives way.
@@ -265,8 +265,10 @@ function WorkspacePage() {
 
 export default function SimulationPage() {
   return (
-    <WorkspaceProvider>
-      <WorkspacePage />
-    </WorkspaceProvider>
+    <div className="ws-viewport">
+      <WorkspaceProvider>
+        <WorkspacePage />
+      </WorkspaceProvider>
+    </div>
   )
 }

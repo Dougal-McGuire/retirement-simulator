@@ -572,7 +572,12 @@
       "retirementMarker": "Retirement {age}",
       "savedMarker": "was {age}",
       "pensionMarker": "Pension from {age}",
-      "savedMedian": "saved, middle path"
+      "savedMedian": "saved, middle path",
+      "inspectAge": "Select age {age}",
+      "columns": "Columns alongside the median",
+      "medianShort": "P50 · Median",
+      "tableHint": "Pick an age for details. P50 is the middle path.",
+      "showChart": "Show asset chart"
     },
     "compare": {
       "title": "Compare plans",
@@ -1463,17 +1468,16 @@
     "saleMethod": "The model allocates the same share of the portfolio’s purchase cost to each euro sold. It applies the selected partial exemption and remaining annual allowance to gains. Individual purchase lots (FIFO) and loss carryforwards are outside the model.",
     "noParams": "This strategy has no settings: it simply spends the plan’s budget, inflation-linked.",
     "stats": {
-      "firstYear": "First retirement year",
-      "firstYearHint": "Median monthly spending at age {age}, today’s €",
+      "firstYear": "First year",
+      "firstYearHint": "Median at {age} · today’s €",
       "floor": "Planned floor",
-      "floorHint": "Least the plan sets aside at age {age} (rule plus scheduled items), today’s €",
+      "floorHint": "At {age} · today’s €",
       "volatility": "Spending spread",
-      "volatilityHint": "P90 ÷ P10 of real spending at age {age}",
+      "volatilityHint": "At {age} · P90 divided by P10",
       "success": "Success rate",
-      "successHint": "Share of futures that met the plan’s goal",
+      "successHint": "Paths meeting the goal",
       "none": "None",
-      "unit": "/mo",
-      "typicalRange": "Retirement income averaged over the years (today’s €): {low}/mo at the weak tenth, {median}/mo at the median, {high}/mo at the strong tenth."
+      "unit": "/mo"
     },
     "tradeoff": "A lower spread means a more predictable income; a higher success rate means less chance of running out. Move the rate and watch both move.",
     "steps": {
@@ -1485,7 +1489,7 @@
     "corridor": {
       "title": "Spending corridor",
       "legend": {
-        "band": "P10–P90 of futures",
+        "band": "8 in 10 paths",
         "median": "Median",
         "floor": "Planned floor",
         "ceiling": "Planned ceiling",
@@ -1510,7 +1514,9 @@
       "noFloorHint": "This rule promises no floor. Set a spending floor under “Tune the rule” that your spending should not fall below.",
       "empty": "Run the simulation to see the corridor.",
       "aria": "Spending corridor from age {retirementAge}: median spending with the P10–P90 band and the strategy’s planned floor and ceiling.",
-      "keyboardAria": "Values by age – use the arrow keys to step through the years"
+      "keyboardAria": "Values by age – use the arrow keys to step through the years",
+      "nominalMonthly": "per month · nominal €",
+      "realMonthly": "per month · today’s €"
     },
     "compare": {
       "paths": "{runs} shared market paths",
@@ -1533,6 +1539,20 @@
       "range": "Monthly spending in retirement · The marker shows the median and the bar spans P10 to P90.",
       "details": "How to read the comparison",
       "runsNote": "Each rule uses the same market paths. We average each year’s 10th, 50th and 90th percentiles of actual monthly spending across retirement. Total spending adds up the yearly median amounts. At age {age}, the planned monthly floor depends on available funds. The spread divides the 90th percentile by the 10th. A smaller ratio means more similar spending across paths."
+    },
+    "breakdown": {
+      "spending": "Monthly spending",
+      "average": "Average over retirement · today’s €",
+      "low": "Low · P10",
+      "median": "Median · P50",
+      "high": "High · P90",
+      "first": "First portfolio sale at {age}",
+      "annual": "Annual average · {unit, select, real {today’s €} other {nominal €}}",
+      "gross": "Gross proceeds",
+      "gain": "Gain or loss included",
+      "tax": "Capital gains tax",
+      "net": "Available",
+      "explain": "How much of the sale is available?"
     }
   },
   "cashflowSankey": {
@@ -1658,7 +1678,9 @@
     "agePlanner": {
       "count": "{hits, number} of {paths, number} paths succeeded",
       "title": "When can I retire?",
-      "intro": "Compare retirement ages for a steady monthly budget in today’s euros. Each additional working year adds savings and shortens retirement. It tests a fixed budget – even if your plan uses a dynamic withdrawal rule – so the result can be stricter than your plan’s success rate.",
+      "intro": "This comparison tests a fixed monthly budget in today’s euros. A plan with dynamic withdrawals can have a different success rate.",
+      "atBudget": "success at {budget} per month",
+      "gainCompact": "{amount} vs. prior year",
       "budget": "Living costs (€/month)",
       "probability": "Target success (%)",
       "end": "Plan through age",
@@ -1666,9 +1688,12 @@
       "running": "Calculating…",
       "progress": "Compared {done} of {total} ages…",
       "error": "The comparison could not run. Try again.",
-      "earliest": "Earliest age meeting your target: {age}.",
+      "earliest": "Earliest age meeting your target is {age}.",
       "none": "No age from {from} to {to} meets your target.",
       "table": "Retirement ages and monthly spending",
+      "short": { "age": "Age", "rate": "Success", "limit": "Limit/month" },
+      "chosen": "Age {age} in plan",
+      "comparisonOnly": "Your plan needs a retirement age after {current} and before {end}.",
       "age": "Retire at",
       "rate": "Success at target budget",
       "limit": "Affordable per month",
@@ -1784,6 +1809,30 @@
       "compare": "Compare",
       "pdf": "PDF"
     },
+    "timing": {
+      "currentAge": "Age now",
+      "legalRetirementAge": "Pension at",
+      "endAge": "Plan to",
+      "retirementAge": "Retire at",
+      "earlier": "Retire one year earlier",
+      "later": "Retire one year later",
+      "workingYears": "Until retirement",
+      "retirementYears": "In retirement",
+      "pensionGap": "Pension gap"
+    },
+    "year": {
+      "previous": "Previous year",
+      "next": "Next year",
+      "age": "Age {age}",
+      "slider": "Assets by age",
+      "pickYear": "Age on chart",
+      "follow": "Follow retirement age · {age}",
+      "value": "Age {age}, median assets {median}. 8 in 10 paths fall between {low} and {high}.",
+      "median": "Median",
+      "range": "8 in 10 paths",
+      "cashflow": "Cash flow at {age}",
+      "shortLink": "Cash flow"
+    },
     "verdict": {
       "sentence": "Share of paths funded through age {end}.",
       "sentenceLegacy": "Share of paths funded through age {end} that also meet the bequest goal.",
@@ -1804,12 +1853,21 @@
       "description": "Switch, create, rename, duplicate or delete plans."
     },
     "levers": {
-      "impactTitle": "What moves the needle",
+      "impactTitle": "Compare three changes",
+      "later": "Retire later",
+      "oneYearLater": "Retire 1 year later",
+      "agePreview": "Retirement age {before} → {after}",
+      "savingsPreview": "{before} → {after} per year",
+      "spendingPreview": "{before} → {after} per month",
+      "scheduledPreview": "{count, plural, one {# time-limited expense} other {# time-limited expenses}}",
+      "ageLimit": "This plan is already at its latest retirement age.",
+      "noSavingsChange": "Your annual savings would stay the same.",
+      "noSpendingChange": "No recurring expenses would change.",
       "apply": "Apply",
       "applyAria": "Apply “{name}” to your draft",
       "appliedToast": "Applied “{name}” – not saved yet.",
-      "baseline": "Baseline {rate} — the figure shown in Result, measured over {runs} runs. Every effect below is the change against it.",
-      "baselineHistorical": "Baseline {rate} — the figure shown in Result, measured over {runs} historical start years. Every effect below is the change against it.",
+      "baseline": "Baseline {rate} · Each change tested separately on the same {runs} market paths.",
+      "baselineHistorical": "Baseline {rate} · Each change tested separately over the same {runs} historical start years.",
       "measuring": "Measuring …",
       "waiting": "Re-measured once your inputs settle.",
       "leadsTo": "resulting in",
@@ -1860,18 +1918,22 @@
     },
     "head": {
       "lastsTo": "Lasts to",
-      "lastsToP10": "9/10 case: {age}",
+      "lastsToP10": "9 in 10 to {age}",
       "lastsToP10Hint": "The age at which one in ten simulated runs has run out of money – in the other nine it lasts until then.",
-      "atEnd": "At the end",
+      "atEnd": "End assets",
       "afterTax": "after tax ≈ {value}",
       "afterTaxHint": "Estimated median value after full liquidation capital gains tax.",
       "firstDraw": "1st draw (nominal)",
       "firstDrawHint": "Average portfolio withdrawal in the first year of retirement, gross. Goes to the Withdrawal section.",
-      "badCase": "Bad run (P10)",
+      "badCase": "Weak market path",
+      "p10": "At {age} · 10th percentile",
+      "grossAverage": "Gross average in year 1",
       "badCaseHint": "Open shortfall details",
       "firstDrawReal": "1st draw (today’s €)"
     },
     "dock": {
+      "example": "Example · Enter my details",
+      "retirement": "Retire at {age}",
       "label": "Result in view",
       "navLabel": "Workspace sections",
       "assets": "End assets",
@@ -1883,8 +1945,8 @@
     },
     "modes": {
       "label": "Switch view",
-      "view": "View",
-      "edit": "Adjust"
+      "view": "Results",
+      "edit": "Inputs"
     },
     "withdrawal": {
       "rule": "Rule: {strategy}",
@@ -1896,6 +1958,7 @@
       "once": "{amount} once"
     },
     "column": {
+      "jump": "Sections",
       "title": "Assumptions",
       "fold": "Fold the assumptions away",
       "unfold": "Show the assumptions",
@@ -1925,12 +1988,15 @@
       },
       "flows": {
         "add": "Item",
+        "editAmount": "Change amount for {name}, {amount}",
+        "amountField": "Amount for {name} in euros, {frequency}",
+        "keptAmount": "{name} stays at {amount}. Enter an amount above €0.",
         "count": "{count, plural, =0 {No items yet} one {# item} other {# items}}",
         "allOn": "all on",
         "off": "{count} off"
       },
       "pristine": {
-        "cta": "Using example figures — enter yours in 2 minutes",
+        "cta": "Example · Enter my details",
         "dismiss": "Dismiss setup hint"
       }
     },

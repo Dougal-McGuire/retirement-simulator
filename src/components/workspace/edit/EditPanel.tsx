@@ -6,9 +6,9 @@ import { ArrowRight, ChevronDown, ChevronsLeft, ChevronsRight, X } from 'lucide-
 import { COLUMN_GROUPS, type ColumnGroup } from '@/components/plans/planSections'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { changedGroups } from '@/lib/simulation/draftChanges'
-import { isPristineStoreState } from '@/lib/stores/authMigration'
+import { useExamplePlan } from '../useExamplePlan'
 import { useDismissWelcome, useWelcomeDismissed } from '@/lib/stores/displayStore'
-import { useSimulationStore } from '@/lib/stores/simulationStore'
+import { GroupJump } from './GroupJump'
 import { Link } from '@/navigation'
 import { useDraftChanges } from '../useDraftChanges'
 import { useColumnOpen, useOpenGroups } from '../useWorkspaceUiStore'
@@ -126,9 +126,7 @@ const PristineSetupBanner = memo(function PristineSetupBanner() {
   const t = useTranslations('workspace.column.pristine')
   const dismissed = useWelcomeDismissed()
   const dismiss = useDismissWelcome()
-  const pristine = useSimulationStore((state) =>
-    isPristineStoreState({ plans: state.plans, params: state.params, isDirty: state.isDirty })
-  )
+  const pristine = useExamplePlan()
   if (!pristine || dismissed) return null
   return (
     <div className="ws-pristine-banner" data-testid="pristine-setup-banner">
@@ -153,9 +151,9 @@ const PristineSetupBanner = memo(function PristineSetupBanner() {
 /**
  * The control column: every input of the plan exactly once, in five groups,
  * beside the result it changes. A permanent pane from 1180 px (sticky under
- * the bar, its own scroll); a drawer over the right side of the canvas at
+ * the bar, its own scroll); a drawer beside the resized canvas at
  * 761–1179 (below the dock, no scrim, folds to a 48 px rail); the page's
- * second mode "Stellen" on phones. It never covers the dock.
+ * second mode "Eingaben" on phones. It never covers the dock.
  *
  * Several groups can be open; a deep link or an edit affordance elsewhere
  * (`openEditor`) opens the group it names, scrolls the column to the field
@@ -222,11 +220,7 @@ export function EditPanel() {
       // from 1000, a rail below, nothing on phones. Saying "open" here would
       // flash the column over a phone's canvas before hydration.
       data-open={
-        columnOpen === null
-          ? undefined
-          : panelMode === 'docked' || columnOpen
-            ? 'true'
-            : 'false'
+        columnOpen === null ? undefined : panelMode === 'docked' || columnOpen ? 'true' : 'false'
       }
       className="ws-panel"
       aria-labelledby="edit-panel-title"
@@ -250,6 +244,8 @@ export function EditPanel() {
         <h2 id="edit-panel-title" data-testid="edit-panel-title" tabIndex={-1}>
           {t('title')}
         </h2>
+        <PristineSetupBanner />
+        <GroupJump />
         {/* The drawer's one fold control: the same button, in the same
             corner under the dock, whether the drawer is open or a rail. */}
         <button
@@ -271,7 +267,6 @@ export function EditPanel() {
       </div>
 
       <div ref={bodyRef} id="edit-panel-body" className="ws-panel-body @container">
-        <PristineSetupBanner />
         <ColumnGroups />
         <footer className="ws-column-footer">
           <p className="ws-footnote">{tw('cards.startingValues')}</p>

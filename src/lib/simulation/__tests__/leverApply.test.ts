@@ -65,6 +65,14 @@ describe('stress lever "Übernehmen": apply keys, patch and undo snapshot', () =
     expect(buildScenarioPatch('laterRetirement', late).retirementAge).toBe(89)
   })
 
+  it('only offers the years the editor and projection can use, even on a long horizon', () => {
+    const late: SimulationParams = { ...DEFAULT_PARAMS, retirementAge: 99, endAge: 110 }
+    expect(buildScenarioPatch('laterRetirement', late).retirementAge).toBe(100)
+    expect(
+      buildScenarioPatch('laterRetirement', { ...late, retirementAge: 100 }).retirementAge
+    ).toBe(100)
+  })
+
   it('snapshots the draft’s current values for undo, detached from the draft', () => {
     const draft: SimulationParams = {
       ...DEFAULT_PARAMS,

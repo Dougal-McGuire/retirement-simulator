@@ -39,6 +39,9 @@ describe('createMoney', () => {
     expect(deMoney.axis(1_000_000)).toBe('1 Mio €')
     expect(deMoney.axis(1_500_000)).toBe('1,5 Mio €')
     expect(enMoney.axis(500_000)).toBe('€500k')
+    expect(deMoney.axis(250)).toBe('250 €')
+    expect(enMoney.axis(25)).toBe('€25')
+    expect(enMoney.axis(2.5)).toBe('€2.5')
   })
 
   it('signed deltas and percentage points', () => {

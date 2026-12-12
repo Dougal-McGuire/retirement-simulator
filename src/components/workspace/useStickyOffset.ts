@@ -12,7 +12,7 @@ import { useWorkspaceUiStore } from './useWorkspaceUiStore'
  *   docked column start there);
  * - `--ws-sticky-top`: the pinned bottom of all chrome at the top — the bar
  *   plus the dock. Sections' `scroll-margin-top`, the drawer and the phone's
- *   "Stellen" mode build on it. From 1180 px the dock only shows once the
+ *   "Eingaben" mode build on it. From 1180 px the dock only shows once the
  *   head's chart has left, but everything a jump can land on lies below the
  *   head, so its height always counts;
  * - `--ws-bottom-inset`: the height of chrome fixed at the bottom (the

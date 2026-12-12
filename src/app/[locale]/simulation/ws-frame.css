@@ -12,14 +12,20 @@
  *   ≥1680      canvas ≤1240 · column 560, permanent
  *   1440–1679  column 520
  *   1180–1439  column 480; dock appears when the head's chart has left
- *   761–1179   dock always pinned · column is a drawer (440) over the right
- *              side, below the dock, no scrim; folds to a 48 px rail
- *   ≤760       bar 44 · dock 88 in two rows · two modes, "Ansehen │ Stellen",
+ *   761–1179   dock always pinned · column is a drawer (440) alongside
+ *              the results, below the dock; folds to a 48 px rail
+ *   ≤760       bar 44 · dock 88 in two rows · two modes, "Ergebnisse │ Eingaben",
  *              switched by a bottom bar; the draft row sits above it
  *
  * Type in here is 12, 14, 16, 20 or 32 px, in two weights (400, 600).
  * Structure is hairlines; the chart and what floats are the only cards.
  */
+
+/* Use the actual layout width. During an iPad resize WebKit can update
+   matchMedia before it invalidates a stylesheet's old media rules. */
+.ws-viewport {
+  container: ws-viewport / inline-size;
+}
 
 .ws-page {
   --ws-bar-h: 48px;
@@ -54,7 +60,7 @@
   font-size: var(--ui-font-body);
   line-height: 1.5;
 }
-@media (min-width: 1440px) {
+@container ws-viewport (min-width: 1440px) {
   .ws-page {
     --ws-column-w: 520px;
     --ws-canvas-pad: var(--ui-space-8);
@@ -62,7 +68,7 @@
     --ws-fan-plot-h: 300px;
   }
 }
-@media (min-width: 1680px) {
+@container ws-viewport (min-width: 1680px) {
   .ws-page {
     --ws-column-w: 560px;
     --ws-fan-plot-h: clamp(280px, 34vh, 380px);
@@ -201,7 +207,7 @@
   display: none;
   padding-inline: var(--ui-space-3);
 }
-@media (min-width: 1180px) {
+@container ws-viewport (min-width: 1180px) {
   .ws-bar-compare {
     display: inline-flex;
   }
@@ -426,6 +432,9 @@
 /* Canvas                                                              */
 /* ------------------------------------------------------------------ */
 
+.ws-sections {
+  container: ws-canvas / inline-size;
+}
 .ws-main {
   grid-area: main;
   justify-self: center;
@@ -436,7 +445,7 @@
   scroll-margin-top: var(--ws-sticky-top);
 }
 /* Compare and non-overview tabs: the dock is pinned over the top of the canvas; make room for it. */
-@media (min-width: 1180px) {
+@container ws-viewport (min-width: 1180px) {
   .ws-page[data-mode='compare'] .ws-main,
   .ws-page:has(.ws-sections[data-section]:not([data-section='result'])) .ws-main {
     padding-top: calc(var(--ws-dock-h) + var(--ui-space-4));
@@ -460,10 +469,26 @@
   min-height: 44px;
 }
 .ws-head-figures {
-  display: inline-flex;
+  display: grid;
   flex: none;
-  align-items: center;
-  gap: var(--ui-space-3);
+  gap: 4px;
+  padding-bottom: 4px;
+}
+.ws-rate-track {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: var(--ui-border);
+}
+.ws-rate-track > span {
+  display: block;
+  height: 100%;
+  background: var(--ui-accent);
+  transition: width var(--motion-base) var(--motion-ease);
+}
+.ws-head-summary {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .ws-figure {
   font-weight: 600;
@@ -541,12 +566,9 @@
   color: var(--danger);
 }
 .ws-head-sentence {
-  flex: 1 1 auto;
-  min-width: 0;
   margin: 0;
   font-size: var(--ui-font-lead);
-  /* Two lines are exactly the row's 44 px: a sentence that wraps (a narrow
-     canvas, a wide font) does not make the row a fraction taller. */
+  font-weight: 600;
   line-height: 22px;
   color: var(--ui-text);
   text-wrap: pretty;
@@ -555,6 +577,7 @@
   display: inline-flex;
   flex: none;
   align-items: center;
+  gap: var(--ui-space-3);
 }
 .ws-figure-run {
   display: inline-flex;
@@ -611,11 +634,20 @@
   opacity: 0.55;
 }
 .ws-head-precision {
-  margin: -4px 0 0;
+  margin: 2px 0 0;
   font-size: var(--ui-font-small);
   line-height: 1.4;
   color: var(--ui-muted);
   font-variant-numeric: tabular-nums;
+}
+@container ws-head (max-width: 750px) {
+  .ws-head-run .ws-figure-status-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 .ws-head-facts {
   display: grid;
@@ -642,7 +674,9 @@
 }
 @container ws-head (min-width: 600px) {
   .ws-head-facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* The end balance carries a delta and a net figure. Keep enough
+       space as it crosses the million mark while editing. */
+    grid-template-columns: 0.88fr 1.2fr 0.99fr 0.93fr;
   }
   .ws-head-facts > div:nth-child(n) {
     border-top: 0;
@@ -658,9 +692,6 @@
   font-weight: 500;
   line-height: 1.35;
   color: var(--ui-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .ws-head-facts dd {
   margin: 0;
@@ -690,9 +721,15 @@
   line-height: 1.35;
   color: var(--ui-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: pretty;
+}
+@container ws-head (max-width: 339px) {
+  .ws-head-facts > div {
+    padding-inline: var(--ui-space-2);
+  }
+  .ws-head-fact {
+    font-size: var(--ui-font-lead);
+  }
 }
 .ws-head-fact-quiet .ws-head-fact {
   color: var(--ui-muted);
@@ -836,6 +873,7 @@
 }
 .ws-fan-marker {
   position: absolute;
+  z-index: 1;
   top: 4px;
   padding: 0 3px;
   font-size: var(--ui-font-small);
@@ -854,10 +892,10 @@
 .ws-fan-marker[data-marker='pension'] {
   top: 24px;
 }
-.ws-fan-marker[data-marker='saved'][data-side='before'] {
+.ws-fan-marker[data-side='before'] {
   transform: translateX(calc(-100% - 4px));
 }
-.ws-fan-marker[data-marker='saved'][data-side='after'] {
+.ws-fan-marker[data-marker='saved'] {
   top: 44px;
 }
 .ws-chart-tooltip-saved {
@@ -865,20 +903,110 @@
   padding-top: 2px;
   border-top: 1px dashed var(--ui-border);
 }
-.ws-fan .ws-chart-table[hidden] {
+.ws-fan-view {
+  margin-inline: -12px -16px;
+}
+.ws-fan :is(.ws-chart-table, .ws-chart-plot, .ws-chart-axis)[hidden] {
   display: none;
 }
 .ws-fan .ws-chart-table {
-  max-height: 320px;
-  margin-top: var(--ui-space-2);
-  padding-top: var(--ui-space-2);
+  position: relative;
+  height: calc(var(--ws-fan-plot-h) + 20px);
+  margin-top: 0;
   overflow: auto;
   font-size: var(--ui-font-small);
   border-top: 1px solid var(--ui-border);
+  scroll-padding: 44px 0 0 44px;
+}
+.ws-fan .ws-chart-table th {
+  position: sticky;
+  background: var(--ui-surface);
+  z-index: 1;
+}
+.ws-fan .ws-chart-table thead th {
+  top: 0;
+  box-shadow: 0 1px var(--ui-border);
+}
+.ws-fan .ws-chart-table thead th:first-child {
+  left: 0;
+  z-index: 2;
+}
+.ws-fan .ws-chart-table tbody th {
+  left: 0;
+  width: 44px;
+  padding: 0;
+  box-shadow: 1px 0 var(--ui-border);
+}
+.ws-fan .ws-chart-table th button {
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ui-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ws-fan .ws-chart-table th button:focus-visible {
+  outline-offset: -2px;
+}
+.ws-fan .ws-chart-table [aria-current] > * {
+  background: var(--ui-tint-accent);
+  font-weight: 600;
+}
+.ws-fan .ws-chart-table [aria-current] button {
+  text-decoration: none;
 }
 .ws-chart-table-strong {
   font-weight: 600;
   color: var(--ui-text);
+}
+.ws-fan-columns {
+  display: none;
+}
+.ws-fan .ws-chart-table .ds-num {
+  padding-inline: var(--ui-space-2);
+}
+.ws-fan .ws-chart-ylabel {
+  z-index: 1;
+}
+/* A whole interval, plus its median, fits even in a folded tablet layout.
+   At larger widths all five percentiles are visible together. */
+@container ws-head (max-width: 700px) {
+  .ws-fan .ws-chart-table .ds-num {
+    padding-inline: var(--ui-space-1);
+  }
+}
+@container ws-head (max-width: 600px) {
+  .ws-fan-hint > span,
+  .ws-fan:not([data-columns='inner']) [data-values='inner'],
+  .ws-fan:not([data-columns='outer']) [data-values='outer'],
+  .ws-fan:not([data-columns='saved']) [data-values='saved'] {
+    display: none;
+  }
+  .ws-fan-columns {
+    display: flex;
+    gap: var(--ui-space-1);
+    max-width: 100%;
+  }
+  .ws-fan-columns button {
+    min-height: 44px;
+    padding-inline: var(--ui-space-2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ws-fan-columns button[aria-pressed='true'] {
+    color: var(--ui-accent);
+    border-color: currentColor;
+    font-weight: 600;
+  }
+  .ws-fan .ws-chart-table .ds-num {
+    padding-inline: 2px;
+  }
+  .ws-fan .ws-chart-table thead th:first-child {
+    padding-inline: 4px;
+  }
 }
 
 /* ---- Change row and chips -------------------------------------------- */
@@ -1112,7 +1240,7 @@
     visibility 0s;
 }
 /* From 1180 px the dock steps in when the head's chart has left the screen. */
-@media (min-width: 1180px) {
+@container ws-viewport (min-width: 1180px) {
   .ws-dock[data-pinned='false'] {
     visibility: hidden;
     opacity: 0;
@@ -1239,6 +1367,27 @@
   width: max-content;
   min-width: 260px;
 }
+.ws-folded-example,
+.ws-dock-context {
+  display: none;
+}
+@container ws-viewport (min-width: 761px) and (width < 1180px) {
+  .ws-page:has(.ws-panel[data-open='false']) .ws-folded-example {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 0;
+    min-width: 100%;
+    text-align: center;
+    font-weight: 500;
+    font-size: var(--ui-font-small);
+    color: var(--ui-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-wrap: balance;
+  }
+}
 .ws-dock-run {
   order: 9;
 }
@@ -1246,7 +1395,7 @@
    sheds in steps: first the long change label, then "bis …" and the quiet
    Recalculate (which comes back, in the mini chart's place, when results are
    out of date). The figures and their deltas always stay. */
-@media (min-width: 761px) {
+@container ws-viewport (min-width: 761px) {
   .ws-dock-rate,
   .ws-dock-end,
   .ws-dock-lasts {
@@ -1329,15 +1478,63 @@
   background: var(--ui-surface);
   border-left: 1px solid var(--ui-border);
 }
-/* Docked and on phones the column needs no bar of its own: the title stays
-   for screen readers and as the focus target of `#assumptions`. */
+/* A fixed row keeps the first edit under the pointer when the example
+   invitation gives way to the title. Group navigation never scrolls away. */
 .ws-panel-top {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 48px;
+  padding: 0 var(--ui-space-2) 0 var(--ws-column-pad);
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+}
+.ws-panel-top:has(.ws-pristine-banner) {
+  background: var(--ui-tint-accent);
+}
+.ws-panel-top:has(.ws-pristine-banner) h2 {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
+}
+.ws-group-jump {
+  margin-left: auto;
+}
+.ws-group-jump-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: var(--ui-space-2);
+  font-size: var(--ui-font-body);
+  font-weight: 500;
+  color: var(--ui-accent);
+  cursor: pointer;
+}
+.ws-group-jump-button:hover,
+.ws-group-jump-button[aria-expanded='true'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ws-group-jump .ws-popover-panel {
+  width: max-content;
+  max-height: min(320px, 100dvh - var(--ws-sticky-top) - var(--ws-bottom-inset, 0px) - 60px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@container ws-viewport (max-width: 380px) {
+  .ws-group-jump-button {
+    padding-inline: var(--ui-space-1);
+    font-size: var(--ui-font-small);
+  }
+  .ws-group-jump-button svg:first-child {
+    display: none;
+  }
 }
 .ws-panel-top h2 {
   margin: 0;
@@ -1375,11 +1572,7 @@
 .ws-pristine-banner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-2);
-  padding: 0 var(--ui-space-2) 0 var(--ws-column-pad);
-  background: var(--ui-tint-accent);
-  border-bottom: 1px solid var(--ui-border);
+  min-width: 0;
 }
 .ws-pristine-link {
   display: inline-flex;
@@ -1486,6 +1679,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@container (max-width: 424px) {
+  .ws-panel-body .ws-group-header {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr;
+    row-gap: 0;
+    align-content: center;
+  }
+  .ws-group-chevron {
+    grid-row: 1 / 3;
+  }
+  .ws-group-summary {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    text-align: left;
+    line-height: 18px;
+    font-size: var(--ui-font-small);
+  }
+}
 .ws-group-body {
   padding: var(--ui-space-4) var(--ws-column-pad) var(--ui-space-6);
   animation: ws-fade-in var(--motion-base) var(--motion-ease);
@@ -1513,6 +1724,64 @@
 }
 .ws-column-footer .ws-text-link {
   min-height: 44px;
+}
+
+/* Keep all three ages next to the lever they constrain. */
+.ws-time-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--ui-space-3);
+}
+.ws-time-fields > div:has([role='alert']) {
+  align-self: start;
+}
+.ws-slider-steps {
+  display: inline-grid;
+  grid-template-columns: 44px auto 44px;
+  align-items: center;
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.ws-slider-steps > button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--ui-accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ws-slider-steps > button:enabled:hover {
+  background: var(--ui-subtle);
+}
+.ws-slider-steps > button:disabled {
+  color: var(--ui-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+.ws-panel-body .ws-slider-steps > output {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+@container (max-width: 379px) {
+  .ws-stats {
+    padding-inline: var(--ui-space-2);
+  }
+  .ws-stats > div {
+    padding-inline: 6px;
+  }
+  .ws-stats .ws-stats-value {
+    font-size: var(--ui-font-body);
+  }
+  .ws-time-fields {
+    gap: var(--ui-space-2);
+  }
+  .ws-panel-body .ws-time-fields label {
+    font-size: var(--ui-font-small);
+    line-height: 1.25;
+  }
 }
 
 /* Touch targets inside the groups: switches, sliders and row actions. */
@@ -1563,6 +1832,60 @@
 }
 
 /* Einnahmen & Ausgaben: "+ Posten" leads the group; its form opens here. */
+.ws-flow-amount {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-width: 44px;
+  min-height: 44px;
+  margin-block: -8px -18px;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted var(--ui-muted);
+  text-underline-offset: 3px;
+  cursor: text;
+}
+.ws-flow-amount:hover,
+.ws-flow-amount:focus-visible {
+  color: var(--ui-accent);
+  text-decoration-style: solid;
+}
+.ws-flow-amount-edit {
+  position: relative;
+  display: inline-grid;
+  width: 110px;
+  margin-block: 4px;
+  text-align: left;
+  white-space: normal;
+}
+.ws-flow-amount-edit input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 24px 0 4px;
+  font-size: var(--ui-font-lead);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-accent);
+  border-radius: var(--ui-radius);
+}
+.ws-flow-amount-edit > [aria-hidden] {
+  position: absolute;
+  inset: 0 8px auto auto;
+  line-height: 44px;
+  color: var(--ui-muted);
+}
+.ws-flow-amount-edit > [role='alert'] {
+  margin-top: 4px;
+  font-weight: 500;
+  color: var(--danger);
+}
 .ws-flows-top {
   display: flex;
   align-items: center;
@@ -1622,9 +1945,10 @@
 /* 761–1179: dock always pinned, column is a drawer                    */
 /* ------------------------------------------------------------------ */
 
-@media (max-width: 1179px) {
+@container ws-viewport (width < 1180px) {
   .ws-page {
     --ws-fan-plot-h: 300px;
+    --ws-drawer-w: 440px;
     grid-template-columns: minmax(0, 1fr) var(--ws-rail-w);
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
@@ -1668,23 +1992,13 @@
     right: 0;
     bottom: 0;
     z-index: 40;
-    width: min(440px, 100vw - 64px);
+    width: var(--ws-drawer-w);
     height: auto;
     box-shadow: var(--shadow-sheet);
     transition: box-shadow var(--motion-base) var(--motion-ease);
   }
   .ws-panel-top {
-    position: static;
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    width: auto;
-    height: 48px;
-    padding: 0 2px 0 var(--ws-column-pad);
-    overflow: visible;
-    clip-path: none;
-    border-bottom: 1px solid var(--ui-border);
+    padding-right: 2px;
   }
   .ws-panel-toggle {
     display: inline-flex;
@@ -1713,15 +2027,39 @@
 
 /* The folded drawer: a 48 px rail whose one control unfolds it again. The
    canvas never changes width — the open drawer lies over it. */
-@media (min-width: 761px) and (max-width: 1179px) {
+/* The fixed drawer takes the rail's place plus the space beside it. Keep
+   the whole age axis and the section controls in the exposed canvas. Match
+   the pre-hydration default so opening the page doesn't move the plot. */
+@container ws-viewport (min-width: 761px) and (width < 1180px) {
+  .ws-page[data-mode='plan'][data-column='open'] .ws-main {
+    --ws-drawer-inset: calc(var(--ws-drawer-w) - var(--ws-rail-w));
+  }
+  .ws-main {
+    padding-inline-end: calc(var(--ws-canvas-pad) + var(--ws-drawer-inset, 0px));
+  }
+}
+@container ws-viewport (min-width: 1000px) and (width < 1180px) {
+  .ws-page[data-mode='plan']:not([data-column]) .ws-main {
+    --ws-drawer-inset: calc(var(--ws-drawer-w) - var(--ws-rail-w));
+  }
+}
+@container ws-viewport (min-width: 761px) and (width < 1000px) {
+  .ws-page[data-mode='plan'][data-column='open'] .ws-main {
+    --ws-canvas-pad: 14px;
+    --ws-fan-plot-h: 260px;
+  }
+}
+
+@container ws-viewport (min-width: 761px) and (width < 1180px) {
   .ws-panel[data-open='false'] {
     width: var(--ws-rail-w);
     box-shadow: none;
   }
-  .ws-panel[data-open='false'] .ws-panel-body {
+  .ws-panel[data-open='false'] :is(.ws-panel-body, .ws-pristine-banner, .ws-group-jump) {
     display: none;
   }
   .ws-panel[data-open='false'] .ws-panel-top {
+    background: var(--ui-surface);
     flex-direction: column;
     height: auto;
     padding: 2px;
@@ -1746,15 +2084,16 @@
   }
 }
 /* Before the page has looked at the width (first paint): folded below 1000. */
-@media (min-width: 761px) and (max-width: 999px) {
+@container ws-viewport (min-width: 761px) and (width < 1000px) {
   .ws-panel:not([data-open]) {
     width: var(--ws-rail-w);
     box-shadow: none;
   }
-  .ws-panel:not([data-open]) .ws-panel-body {
+  .ws-panel:not([data-open]) :is(.ws-panel-body, .ws-pristine-banner, .ws-group-jump) {
     display: none;
   }
   .ws-panel:not([data-open]) .ws-panel-top {
+    background: var(--ui-surface);
     flex-direction: column;
     height: auto;
     padding: 2px;
@@ -1781,7 +2120,7 @@
 
 /* Where the bar gets tight, Discard is its undo icon and the PDF its arrow
    (the words stay in aria-label / the visually hidden label). */
-@media (min-width: 761px) and (max-width: 999px) {
+@container ws-viewport (min-width: 761px) and (width < 1000px) {
   .ws-discard-label,
   .ws-bar-report-button > span[aria-hidden='true'] {
     position: absolute;
@@ -1803,16 +2142,72 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* ≤760: two modes, "Ansehen │ Stellen"                                */
+/* ≤760: two modes, "Ergebnisse │ Eingaben"                                */
 /* ------------------------------------------------------------------ */
 
-@media (max-width: 760px) {
+/* Compact results apply equally to a phone and the space beside an
+   unfolded tablet drawer. */
+@container ws-canvas (max-width: 710px) {
+  .ws-anchors ol {
+    gap: clamp(8px, 10cqi - 20px, var(--ui-space-4));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ws-fan {
+    padding-inline: var(--ui-space-2);
+  }
+  .ws-fan-head {
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-3);
+  }
+  /* Title, unit and ⋯ on the first line; the legend under them. It keeps
+     room for two lines, so the chart does not move when "gespeichert" joins
+     it with the first edit. */
+  .ws-fan-unit {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .ws-fan-view {
+    margin-inline: -8px -12px;
+  }
+  .ws-fan-legend {
+    order: 3;
+    flex: 1 1 100%;
+    align-content: flex-start;
+    justify-content: flex-start;
+    gap: 2px var(--ui-space-3);
+    min-height: 44px;
+  }
+  .ws-fan-legend .ws-fan-legend-inner {
+    display: none;
+  }
+  .ws-section-header {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--ui-space-4);
+  }
+  .ws-section-actions {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: var(--ui-space-2);
+  }
+  .ws-rule-pointer {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .ws-sankey {
+    padding: var(--ui-space-4);
+  }
+}
+
+@container ws-viewport (width < 761px) {
   .ws-page {
     --ws-bar-h: 44px;
     --ws-dock-h: 88px;
     --ws-canvas-pad: var(--ui-space-4);
     --ws-column-pad: var(--ui-space-4);
-    --ws-fan-plot-h: 260px;
+    --ws-fan-plot-h: clamp(180px, 100svh - 520px, 260px);
     --ws-section-gap: var(--ui-space-8);
     --ws-modes-h: calc(56px + env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr);
@@ -1881,92 +2276,50 @@
   .ws-head-sentence {
     font-size: var(--ui-font-body);
   }
-  .ws-anchors ol {
-    gap: var(--ui-space-4);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .ws-fan {
-    padding-inline: var(--ui-space-2);
-  }
-  .ws-fan-head {
-    flex-wrap: wrap;
-    gap: 0 var(--ui-space-3);
-  }
-  /* Title, unit and ⋯ on the first line; the legend under them. It keeps
-     room for two lines, so the chart does not move when "gespeichert" joins
-     it with the first edit. */
-  .ws-fan-unit {
-    margin-left: 0;
-    padding-left: 0;
-    border-left: 0;
-  }
-  .ws-fan-legend {
-    order: 3;
-    flex: 1 1 100%;
-    align-content: flex-start;
-    justify-content: flex-start;
-    gap: 2px var(--ui-space-3);
-    min-height: 44px;
-  }
-  .ws-fan-legend .ws-fan-legend-inner {
-    display: none;
-  }
-  .ws-anchors ol {
-    gap: clamp(10px, 10vw - 22px, var(--ui-space-4));
-  }
-  .ws-section-header {
-    grid-template-columns: minmax(0, 1fr);
-    margin-bottom: var(--ui-space-4);
-  }
-  .ws-section-actions {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    margin-top: var(--ui-space-2);
-  }
-  .ws-rule-pointer {
-    justify-content: flex-start;
-    text-align: left;
-  }
-  .ws-sankey {
-    padding: var(--ui-space-4);
-  }
-
-  /* Dock: two rows — rate, delta and the mini chart; then end assets, how
-     long the money lasts and the changes. */
+  /* Every headline number keeps its label. On the first edit the two
+     deltas and the changes menu occupy the context row, without moving
+     the figures, the mini chart or anything the user is adjusting. */
   .ws-dock-inner {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(88px, 0.95fr) minmax(104px, 1.12fr) minmax(0, 1.35fr);
     grid-template-rows: 44px 36px;
     grid-template-areas:
-      'rate chart chart'
-      'end lasts changes';
+      'rate end chart'
+      'rate end changes';
     align-content: center;
     align-items: center;
     gap: 0 var(--ui-space-3);
     padding: 4px var(--ui-space-3);
   }
+  .ws-dock-rate,
+  .ws-dock-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 18px 26px 36px;
+    gap: 0;
+  }
   .ws-dock-heading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    color: var(--ui-muted);
+    font-size: var(--ui-font-small);
+    line-height: 18px;
   }
   .ws-dock-lasts .ws-dock-heading,
+  .ws-dock-label,
   .ws-dock-age {
     display: none;
   }
   .ws-dock-rate {
     grid-area: rate;
   }
+  .ws-dock .ws-figure-rate {
+    color: var(--ui-accent);
+    font-size: var(--ui-font-section);
+  }
   .ws-dock .ws-dock-chart {
     grid-area: chart;
     justify-self: end;
     width: 100%;
-    max-width: 180px;
+    max-width: 210px;
     height: 44px;
   }
   .ws-dock-end {
@@ -1974,9 +2327,32 @@
     padding-left: 0;
     border-left: 0;
   }
+  .ws-dock-context {
+    grid-area: 2 / 1 / 3 / 3;
+    display: flex;
+    align-items: center;
+    color: var(--ui-muted);
+    font-size: var(--ui-font-small);
+    line-height: 18px;
+    z-index: 1;
+  }
+  .ws-dock-context a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+    min-height: 44px;
+    color: var(--ui-accent);
+    font-weight: 600;
+  }
   .ws-dock-lasts {
-    grid-area: lasts;
-    padding-left: var(--ui-space-3);
+    grid-area: changes;
+    justify-self: end;
+    padding-left: 0;
+    border: 0;
+    font-size: var(--ui-font-small);
+  }
+  .ws-dock-inner:has(.ws-change-menu) .ws-dock-lasts {
+    display: none;
   }
   .ws-dock .ws-dock-changes-slot {
     grid-area: changes;
@@ -2005,9 +2381,7 @@
   .ws-dock-changes-short {
     display: inline;
   }
-  /* Both delta slots keep their room here too: the first column (rate above,
-     end assets below) is as wide clean as dirty, so the mini chart beside it
-     does not change size with the first edit. */
+  /* Compact deltas under each labelled figure. */
   .ws-dock .ws-figure-slot[data-slot='rate-delta'] {
     min-inline-size: 80px;
   }
@@ -2024,8 +2398,12 @@
   .ws-dock .ws-figure-end {
     min-inline-size: 0;
   }
-  .ws-dock-end {
-    gap: 6px;
+  .ws-dock .ws-figure-delta,
+  .ws-dock .ws-figure-money-delta {
+    font-size: var(--ui-font-small);
+  }
+  .ws-dock .ws-figure-delta {
+    padding-inline: var(--ui-space-1);
   }
   /* Run status: dimmed figures show a run in flight; out-of-date results
      bring up Recalculate in the chart's place. */
@@ -2041,7 +2419,7 @@
     display: none;
   }
 
-  /* "Stellen": the column in the canvas's place, between the dock and the
+  /* "Eingaben": the column in the canvas's place, between the dock and the
      bottom chrome. Hidden until the mode is chosen. */
   .ws-panel {
     display: none;
@@ -2057,14 +2435,21 @@
   .ws-panel[data-open='true'] {
     display: flex;
   }
+  /* The phone dock already carries the example link in both modes. */
+  .ws-panel-top .ws-pristine-banner {
+    display: none;
+  }
+  .ws-panel-top:has(.ws-pristine-banner) {
+    background: var(--ui-surface);
+  }
+  .ws-panel-top:has(.ws-pristine-banner) h2 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
   .ws-panel-top {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    border: 0;
+    padding-right: var(--ui-space-2);
   }
   .ws-panel-toggle {
     display: none;
@@ -2108,7 +2493,7 @@
     outline-offset: -2px;
   }
 }
-@media (max-width: 419px) {
+@container ws-viewport (width < 420px) {
   .workspace-euro-full {
     position: absolute;
     width: 1px;
@@ -2132,6 +2517,13 @@
   .ws-bar-draft [data-testid='command-save-more'] svg {
     display: inline;
   }
+  .ws-bar-marker {
+    font-size: var(--ui-font-small);
+    gap: var(--ui-space-1);
+  }
+  .ws-bar .ws-bar-save {
+    padding-inline: var(--ui-space-3);
+  }
   .ws-dock-inner {
     gap: 0 var(--ui-space-2);
   }
@@ -2139,13 +2531,14 @@
     display: none;
   }
 }
-/* The narrowest phones: "bis …" gives its room to the list of changes. */
-@media (max-width: 359px) {
-  .ws-dock-lasts {
+@container ws-viewport (width < 375px) {
+  .ws-bar-draft .ws-bar-discard svg {
+    display: inline;
+  }
+  .ws-bar-discard .ws-discard-label {
     display: none;
   }
 }
-
 /* ------------------------------------------------------------------ */
 /* Menü: the PDF export only where the bar has none (phones)            */
 /* ------------------------------------------------------------------ */

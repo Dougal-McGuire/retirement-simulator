@@ -18,11 +18,12 @@ import {
   corridorReferenceAge,
   summarizeStrategyOutcome,
 } from '@/lib/simulation/spendingCorridor'
-import { ledgerRows } from '@/lib/insights/ledger'
+import { WithdrawalBreakdown } from './WithdrawalBreakdown'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { StrategyComparison } from './StrategyComparison'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
+import { useWorkspaceUiStore, type WithdrawalTab } from '@/components/workspace/useWorkspaceUiStore'
 
 /**
  * The corridor chart, code-split: it is the only Recharts chart on the page's
@@ -272,15 +273,15 @@ export function WithdrawalRuleGroup() {
  * Entnahme on the canvas (`#withdrawal`): what the rule does — four readouts,
  * the spending corridor, and the same plan under all five rules.
  */
-type WithdrawalTab = 'corridor' | 'compare' | 'age'
-
 export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {}) {
-  const [activeTab, setActiveTab] = useState<WithdrawalTab>('corridor')
+  const activeTab = useWorkspaceUiStore((state) => state.withdrawalTab)
   // Mount on first selection and keep the calculated rows across tab changes.
-  const [comparisonOpened, setComparisonOpened] = useState(false)
+  const [comparisonOpened, setComparisonOpened] = useState(activeTab === 'compare')
+  const [ageOpened, setAgeOpened] = useState(activeTab === 'age')
   function selectTab(tab: WithdrawalTab) {
     if (tab === 'compare') setComparisonOpened(true)
-    setActiveTab(tab)
+    if (tab === 'age') setAgeOpened(true)
+    useWorkspaceUiStore.setState({ withdrawalTab: tab })
   }
   const t = useTranslations('withdrawalPlanner')
   const tSpending = useTranslations('spendingChart')
@@ -290,8 +291,6 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
   const displayReal = useDisplayReal()
   const { formatCurrency, formatCurrencyShort } = useChartFormatters()
   const { formatPercent, formatRatio } = useWithdrawalFormat()
-
-  const referenceAge = corridorReferenceAge(params)
 
   // The corridor always follows the *results'* own parameter set: drawing the
   // floor of the strategy the user just picked over a band produced by the
@@ -306,6 +305,11 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
     [results]
   )
 
+  const referenceAge = metrics?.referenceAge ?? corridorReferenceAge(params)
+  const retirementAge = Math.max(
+    results?.params.currentAge ?? params.currentAge,
+    results?.params.retirementAge ?? params.retirementAge
+  )
   const stats = useMemo<StatItem[]>(() => {
     const none = t('stats.none')
     const pending = t('compare.none')
@@ -322,7 +326,7 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
         value: metrics ? Math.round(metrics.firstYearMonthlySpending) : null,
         format: monthly,
         placeholder: pending,
-        hint: t('stats.firstYearHint', { age: Math.max(params.currentAge, params.retirementAge) }),
+        hint: t('stats.firstYearHint', { age: retirementAge }),
       },
       {
         key: 'floor',
@@ -351,16 +355,7 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
         hint: t('stats.successHint'),
       },
     ]
-  }, [
-    t,
-    metrics,
-    formatCurrency,
-    formatPercent,
-    formatRatio,
-    params.currentAge,
-    params.retirementAge,
-    referenceAge,
-  ])
+  }, [t, metrics, formatCurrency, formatPercent, formatRatio, retirementAge, referenceAge])
 
   // Stable, so the memoized chart does not redraw on every planner render.
   const corridorHeading = useMemo(
@@ -374,18 +369,12 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
           label={tSpending('explanation.readingLabel')}
           side="bottom"
         />
+        <span className="ws-withdrawal-chart-unit">
+          {t(displayReal ? 'corridor.realMonthly' : 'corridor.nominalMonthly')}
+        </span>
       </div>
     ),
-    [t, tSpending]
-  )
-
-  const ledger = results ? ledgerRows(results, displayReal ? 'real' : 'nominal') : null
-  const saleIndex = ledger?.findIndex((row) => row.portfolioWithdrawal > 0) ?? -1
-  const sale = ledger?.[saleIndex]
-
-  const retirementAge = Math.max(
-    results?.params.currentAge ?? 0,
-    results?.params.retirementAge ?? 0
+    [t, tSpending, displayReal]
   )
 
   const tabs: readonly WithdrawalTab[] = agePlanner
@@ -454,29 +443,6 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
             </div>
           ))}
         </dl>
-        {metrics && metrics.typicalRangeP90 > 0 && (
-          <p className="ws-withdrawal-muted" data-testid="withdrawal-income-range">
-            {t('stats.typicalRange', {
-              low: formatCurrency(Math.round(metrics.typicalRangeP10)),
-              high: formatCurrency(Math.round(metrics.typicalRangeP90)),
-              median: formatCurrency(Math.round(metrics.typicalMedianMonthly)),
-            })}
-          </p>
-        )}
-        {sale && sale.realizedGain !== undefined && results && (
-          <p className="ws-withdrawal-muted" data-testid="first-sale-tax">
-            {t('firstSale', {
-              age: results.ages[saleIndex],
-              unit: displayReal ? 'real' : 'nominal',
-              gross: formatCurrency(sale.portfolioWithdrawal),
-              gain: formatCurrency(sale.realizedGain),
-              tax: formatCurrency(sale.capitalGainsTax),
-              net: formatCurrency(sale.portfolioWithdrawal - sale.capitalGainsTax),
-            })}{' '}
-            <InfoTip label={t('saleMethodLabel')} content={t('saleMethod')} side="bottom" />
-          </p>
-        )}
-
         <section className="ws-withdrawal-card" aria-labelledby="withdrawal-corridor-title">
           <LazyMount
             minHeight="var(--ws-withdrawal-chart-reserve)"
@@ -514,6 +480,9 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
             )}
           </LazyMount>
         </section>
+        {metrics && results && (
+          <WithdrawalBreakdown results={results} metrics={metrics} displayReal={displayReal} />
+        )}
       </div>
 
       <div
@@ -534,7 +503,7 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
           aria-labelledby="withdrawal-tab-age"
           hidden={activeTab !== 'age'}
         >
-          {agePlanner}
+          {ageOpened && agePlanner}
         </div>
       )}
     </div>

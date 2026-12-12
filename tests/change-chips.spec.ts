@@ -38,7 +38,8 @@ test.describe('change chips', () => {
     await gotoWorkspace(page)
     const bar = page.getByTestId('result-bar')
     await expect(bar.getByRole('slider')).toHaveCount(0)
-    await expect(page.locator('main').getByRole('slider')).toHaveCount(0)
+    await expect(page.locator('main').getByRole('slider')).toHaveCount(1)
+    await expect(page.locator('main').getByRole('slider')).toHaveAccessibleName('Assets by age')
     await expect(page.getByTestId('quick-levers')).toHaveCount(0)
     // Clean: no chips, no ghost — and the row keeps its place for them.
     await expect(chips(page)).toHaveCount(0)
@@ -194,10 +195,7 @@ test.describe('change chips', () => {
     await trigger.click()
     const menu = page.getByTestId('change-menu')
     await expect(menu.getByTestId('change-chip')).toHaveCount(4)
-    await menu
-      .locator('[data-change="field:currentAssets"]')
-      .getByTestId('change-revert')
-      .click()
+    await menu.locator('[data-change="field:currentAssets"]').getByTestId('change-revert').click()
     await expect(trigger).toHaveAccessibleName('3 changes')
     expect((await readPersistedState(page))?.working?.currentAssets).toBe(
       (await readPersistedState(page))?.storedPlan?.currentAssets

@@ -20,6 +20,10 @@ export function isCompleteMonth(value: string): boolean {
   return MONTH_PATTERN.test(value.trim())
 }
 
+export function isValidFlowAmount(amount: number): boolean {
+  return Number.isFinite(amount) && Math.round(amount) > 0
+}
+
 /**
  * Why a draft cannot be saved, in form order (empty when it can). The form
  * used to return silently and reset anyway, so a typo threw the whole entry
@@ -35,7 +39,7 @@ export function cashFlowDraftIssues(draft: {
 }): CashFlowDraftIssue[] {
   const issues = new Set<CashFlowDraftIssue>()
   if (draft.name.trim() === '') issues.add('name')
-  if (!Number.isFinite(draft.amount) || Math.round(draft.amount) <= 0) issues.add('amount')
+  if (!isValidFlowAmount(draft.amount)) issues.add('amount')
   if (draft.once && draft.startDate.trim() !== '' && !isCompleteMonth(draft.startDate))
     issues.add('date')
   return ORDER.filter((issue) => issues.has(issue))

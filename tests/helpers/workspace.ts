@@ -232,8 +232,8 @@ export async function expectViewportPanelMode(page: Page) {
 }
 
 /**
- * Brings the whole result canvas on screen: on phones the mode "Ansehen" (the
- * column takes its place under "Stellen"); at 761–1179 it folds the drawer,
+ * Brings the whole result canvas on screen: on phones the mode "Ergebnisse" (the
+ * column takes its place under "Eingaben"); at 761–1179 it folds the drawer,
  * which lies over the canvas's right side. A no-op from 1180 px, where the
  * canvas has its own pane.
  */
@@ -255,7 +255,7 @@ export async function showCanvas(page: Page) {
 /**
  * Brings the control column on screen: nothing to do from 1180 px (a
  * permanent pane); unfolds the drawer at 761–1179; switches a phone to
- * "Stellen". Returns the column.
+ * "Eingaben". Returns the column.
  */
 export async function showColumn(page: Page): Promise<Locator> {
   await expectViewportPanelMode(page)
@@ -264,7 +264,7 @@ export async function showColumn(page: Page): Promise<Locator> {
   if (await edit.isVisible()) {
     if ((await edit.getAttribute('aria-pressed')) !== 'true') {
       await edit.click()
-      // "Stellen" moves focus to the column's title after the next paint;
+      // "Eingaben" moves focus to the column's title after the next paint;
       // let it land before the caller focuses a control, which it would
       // otherwise take the focus from.
       await expect(page.locator('#edit-panel-title')).toBeFocused()

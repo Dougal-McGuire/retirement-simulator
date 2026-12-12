@@ -11,7 +11,7 @@ import {
   pensionMonthlyAtAge,
 } from '@/lib/simulation/cashFlows'
 import { calculateCombinedExpenses, taxContext } from '@/lib/simulation/engine'
-import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
+import { useActivePlanId, useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { PanelGroupBody, useEditorFormat } from './shared'
 
 /** Panel `flows`: Einnahmen & Ausgaben. */
@@ -19,6 +19,7 @@ export function FlowsGroup() {
   const t = useTranslations('planEditor')
   const tSetup = useTranslations('setup')
   const params = useSimulationParams()
+  const planId = useActivePlanId()
   const updateParams = useUpdateParams()
   const { formatCurrency } = useEditorFormat()
 
@@ -89,6 +90,7 @@ export function FlowsGroup() {
       ]}
     >
       <CashFlowList
+        key={planId}
         compact
         layout="column"
         flows={cashFlows}

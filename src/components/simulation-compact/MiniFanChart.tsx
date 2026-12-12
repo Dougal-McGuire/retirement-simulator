@@ -34,9 +34,9 @@ export const MiniFanChart = memo(function MiniFanChart({
   const needed = useMemo(
     () =>
       seriesPeak([
-        percentiles.p80,
+        percentiles.p90,
         percentiles.p50,
-        ...(ghostPercentiles ? [ghostPercentiles.p50] : []),
+        ...(ghostPercentiles ? [ghostPercentiles.p50, ghostPercentiles.p90] : []),
       ]),
     [percentiles, ghostPercentiles]
   )

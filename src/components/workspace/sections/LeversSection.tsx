@@ -40,11 +40,7 @@ function LeversSkeleton() {
 export const LeversSection = memo(function LeversSection() {
   const t = useTranslations('workspace')
   return (
-    <WorkspaceSection
-      id="levers"
-      title={t('sections.levers.title')}
-      description={t('sections.levers.description')}
-    >
+    <WorkspaceSection id="levers" title={t('sections.levers.title')}>
       <LazyMount minHeight={520} fallback={<LeversSkeleton />}>
         <div className="ws-levers">
           <LeverImpactList />

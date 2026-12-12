@@ -52,8 +52,8 @@ export const SectionAnchors = memo(function SectionAnchors() {
 })
 
 /**
- * The phone's two modes, switched by a bar fixed at the bottom: "Ansehen"
- * (the canvas) and "Stellen" (the control column). The dock stays pinned in
+ * The phone's two modes, switched by a bar fixed at the bottom: "Ergebnisse"
+ * (the canvas) and "Eingaben" (the control column). The dock stays pinned in
  * both, so the result is in view whichever one is showing. Hidden above
  * 760 px by CSS, where both are on screen (or one tap of the drawer away).
  */
@@ -62,7 +62,7 @@ export const ModeBar = memo(function ModeBar() {
   const { mode, setColumnOpen, exitCompare } = useWorkspace()
   const editing = useColumnOpen() === true
   const select = (edit: boolean) => {
-    // Out of the comparison first: "Stellen" edits the active plan.
+    // Out of the comparison first: "Eingaben" edits the active plan.
     if (edit && mode === 'compare') exitCompare()
     setColumnOpen(edit, { focus: true })
   }

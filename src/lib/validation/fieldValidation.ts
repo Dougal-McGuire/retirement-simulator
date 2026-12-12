@@ -98,6 +98,23 @@ export interface TimelineAges {
   endAge: number
 }
 
+/**
+ * Allow every retirement year the plan can use. When another input makes
+ * the current selection invalid, keep it under the thumb until the reader
+ * corrects it. Radix needs a non-zero span even on a disabled scale.
+ */
+export function retirementSliderRange({ currentAge, retirementAge, endAge }: TimelineAges) {
+  const first = currentAge + 1
+  const last = Math.min(endAge - 1, 100)
+  const max = Math.max(last, retirementAge)
+  return {
+    min: Math.min(first, retirementAge, max - 1),
+    max,
+    disabled: first > last || (first === last && retirementAge === first),
+    accept: (age: number) => (first > last ? retirementAge : Math.max(first, Math.min(last, age))),
+  }
+}
+
 export type TimelineIssueId =
   | 'retirementAfterCurrent'
   | 'horizonAfterRetirement'

@@ -192,7 +192,7 @@ test('phones open the stacked rows the same way', async ({ page }) => {
   await expect(caption).toBeFocused()
   await expect(out.locator('[data-node^="baselineSpending:"]')).toHaveCount(6)
   await expectNoHorizontalOverflow(page)
-  // An item switches the phone to "Stellen", on that flow's row.
+  // An item switches the phone to "Eingaben", on that flow's row.
   await out.getByRole('button', { name: /^Krankenversicherung/ }).click()
   await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'true')
   await expect(groupHeader(page, 'flows')).toHaveAttribute('aria-expanded', 'true')

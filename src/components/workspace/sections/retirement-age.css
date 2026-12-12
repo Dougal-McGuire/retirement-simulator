@@ -1,5 +1,6 @@
 .ws-age-planner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ui-space-3);
   min-width: 0;
   margin-bottom: var(--ui-space-6);
@@ -11,34 +12,91 @@
 .ws-age-planner header p {
   margin: var(--ui-space-1) 0 0;
 }
-.ws-age-form {
-  display: flex;
-  flex-wrap: wrap;
+.ws-age-form,
+.ws-age-targets {
+  display: grid;
   align-items: end;
   gap: var(--ui-space-3);
 }
+.ws-age-targets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .ws-age-form label {
   display: grid;
-  flex: 1 1 8.5rem;
+  min-width: 0;
   gap: var(--ui-space-1);
   font-size: var(--ui-font-small);
+  font-weight: 500;
   color: var(--ui-muted);
 }
-.ws-age-form input {
+.ws-age-form :is(input, select) {
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
   color: var(--ui-text);
+  font-size: var(--ui-font-body);
   font-variant-numeric: tabular-nums;
 }
 .ws-age-form select {
-  height: 2.5rem;
-  min-width: 0;
   padding-inline: var(--ui-space-2);
-  color: var(--ui-text);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius);
 }
-.ws-age-form button {
-  flex: 0 1 auto;
+.ws-age-compute {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.ws-age-compute > label {
+  flex: 1 1 220px;
+  max-width: 26rem;
+}
+.ws-age-compute button,
+.ws-age-status-row button {
+  min-height: 44px;
+  white-space: normal;
+  height: auto;
+}
+.ws-age-answer {
+  flex: 1 1 240px;
+}
+.ws-age-answer p {
+  margin: 0;
+}
+.ws-age-result {
+  font-size: var(--ui-font-body);
+  color: var(--ui-muted);
+}
+.ws-age-result strong {
+  color: var(--ui-accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ws-age-status-row[data-ready] {
+  margin-top: var(--ui-space-1);
+  padding: var(--ui-space-3);
+  background: var(--ui-tint-accent);
+  border-left: 3px solid var(--ui-accent);
+}
+.ws-age-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 0;
+  background: var(--ui-border);
+  color: var(--ui-accent);
+  accent-color: var(--ui-accent);
+}
+.ws-age-progress::-webkit-progress-bar {
+  background: var(--ui-border);
+}
+.ws-age-progress::-webkit-progress-value {
+  background: var(--ui-accent);
 }
 .ws-age-status-row {
   display: flex;
@@ -60,13 +118,19 @@
 .ws-age-action-cell {
   width: 1%;
 }
-.ws-age-current {
-  font-size: var(--ui-font-small);
-  color: var(--ui-muted);
-}
-.ws-age-apply {
+.ws-age-table .ws-age-apply {
+  min-height: 44px;
+  min-width: 44px;
   font-size: var(--ui-font-small);
   color: var(--ui-accent);
+  white-space: nowrap;
+}
+.ws-age-planner button[aria-disabled='true'] {
+  color: var(--ui-muted);
+  text-decoration: none;
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
 }
 .ws-age-method {
   font-size: var(--ui-font-small);
@@ -74,14 +138,17 @@
 }
 .ws-age-method summary {
   width: fit-content;
+  padding-block: var(--ui-space-3);
   cursor: pointer;
 }
 .ws-age-method p {
   margin: var(--ui-space-2) 0 0;
 }
 .ws-age-table {
+  position: relative;
   max-height: 19rem;
   overflow: auto;
+  scroll-padding-block-start: 44px;
   border-block: 1px solid var(--ui-border);
 }
 .ws-age-table table {
@@ -89,14 +156,17 @@
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
-.ws-age-table :is(th, td) {
+/* Override the shared table cell spacing for this narrow scroll region. */
+html .ws-age-table table :is(th, td) {
   padding: var(--ui-space-2);
   text-align: right;
 }
 .ws-age-table thead th {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: var(--ui-surface);
+  box-shadow: 0 1px var(--ui-border);
   color: var(--ui-muted);
   font-size: var(--ui-font-small);
   font-weight: 500;
@@ -107,20 +177,80 @@
 .ws-age-table tbody tr {
   border-top: 1px solid var(--ui-border);
 }
-.ws-age-table tbody td {
+html .ws-age-table table tbody td {
+  padding-block: 2px;
   white-space: nowrap;
+}
+.ws-age-table [aria-current='true'] th {
+  color: var(--ui-accent);
+  font-weight: 600;
+}
+.ws-age-gain-inline,
+.ws-age-compact {
+  display: none;
 }
 .ws-age-table tr[data-earliest] {
   background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-surface));
 }
 .ws-age-income {
-  display: grid;
-  gap: var(--ui-space-1);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--ui-space-4);
+  padding-block: 4px;
+  border-block: 1px solid var(--ui-border);
 }
 .ws-age-income .ws-switch {
-  justify-self: start;
+  min-height: 44px;
 }
 .ws-age-income p {
   margin: 0;
   font-variant-numeric: tabular-nums;
+}
+
+@container ws-withdrawal (max-width: 680px) {
+  .ws-age-targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ws-age-gain,
+  .ws-age-wide {
+    display: none;
+  }
+  .ws-age-compact {
+    display: inline;
+  }
+  .ws-age-gain-inline {
+    display: block;
+    font-size: var(--ui-font-small);
+    color: var(--ui-muted);
+    white-space: normal;
+  }
+  html .ws-age-table table :is(th, td) {
+    padding-inline: var(--ui-space-1);
+    overflow-wrap: normal;
+  }
+}
+@container ws-withdrawal (max-width: 460px) {
+  .ws-age-planner {
+    padding: var(--ui-space-3);
+  }
+  .ws-age-form :is(input, select) {
+    font-size: var(--ui-font-lead);
+  }
+  .ws-age-compute button,
+  .ws-age-status-row button {
+    width: 100%;
+  }
+  .ws-age-table {
+    margin-inline: calc(-1 * var(--ui-space-2));
+    font-size: var(--ui-font-small);
+  }
+  html .ws-age-table table tbody td {
+    white-space: normal;
+  }
+}
+@container ws-withdrawal (max-width: 340px) {
+  html .ws-age-table table :is(th, td) {
+    padding-inline: 2px;
+  }
 }

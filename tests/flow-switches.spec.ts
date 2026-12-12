@@ -142,7 +142,7 @@ test.describe('flow switches in the flow list', () => {
     await expect(page.getByTestId('assumption-card-flows')).not.toContainText('1 aus')
   })
 
-  test('works on a phone, under "Stellen"', async ({ page }) => {
+  test('works on a phone, under "Eingaben"', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openDemoPlan(page)
     await openPanel(page, 'flows')
@@ -779,4 +779,82 @@ test.describe('compare: flows that set two plans apart', () => {
     await expect(flowRow.locator('td').nth(1)).toContainText('Ab Alter 67')
     await expect(flowRow.locator('td').nth(2)).toContainText('Ab Alter 63')
   })
+})
+
+test('edit one amount in the list, cancel and apply without changing its terms', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page, '/de/simulation')
+  await openPanel(page, 'flows')
+  const before = await storedFlow(page, 'food')
+  const row = flowRow(page, 'food')
+  const button = row.getByRole('button', { name: /Betrag.*Lebensmittel/ })
+  await expect(button).toContainText('1.200')
+  await button.click()
+  const amount = row.getByRole('textbox', { name: /Lebensmittel/ })
+  await expect(amount).toBeFocused()
+  await expect(amount).toHaveValue('1.200')
+  await expect(page.locator('#cashflow-name-food')).toHaveCount(0)
+  await amount.fill('1400')
+  await expect(amount).toHaveValue('1.400')
+  await amount.press('Escape')
+  await expect(button).toBeFocused()
+  expect(await storedFlow(page, 'food')).toEqual(before)
+  await expect(page.getByTestId('command-save')).toHaveCount(0)
+  await button.press('Enter')
+  await amount.fill('0')
+  await amount.press('Enter')
+  await expect(amount).toHaveAttribute('aria-invalid', 'true')
+  await expect(amount).toHaveAccessibleDescription(/über 0/)
+  expect(await storedFlow(page, 'food')).toEqual(before)
+  await amount.fill('1.400')
+  await amount.press('Enter')
+  await expect(button).toBeFocused()
+  await expect(button).toContainText('1.400')
+  await expect(page.getByTestId('success-delta')).toBeInViewport()
+  expect(await storedFlow(page, 'food')).toEqual({ ...before, amount: 1400 })
+  await button.click()
+  await amount.fill('1200')
+  await amount.press('Tab')
+  await expect(page.getByTestId('command-save')).toHaveCount(0)
+  expect(await storedFlow(page, 'food')).toEqual(before)
+})
+
+test('direct amount edits on a phone keep switched-off items off and the list in view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await gotoWorkspace(page, '/en/simulation')
+  await openPanel(page, 'flows')
+  const row = flowRow(page, 'health')
+  await flowSwitch(page, 'health').click()
+  const off = await storedFlow(page, 'health')
+  const amountButton = row.getByRole('button', { name: /Change amount/ })
+  await expect(amountButton).toBeVisible()
+  await amountButton.evaluate((el) => {
+    const body = el.closest<HTMLElement>('.ws-panel-body')!
+    body.scrollTop += el.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom
+  })
+  await amountButton.click()
+  const amount = row.getByRole('textbox')
+  await expect(amount).toBeFocused()
+  expect(
+    await amount.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  ).toBeGreaterThanOrEqual(16)
+  await amount.fill('0')
+  await amount.press('Enter')
+  await expect(row.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  const name = (await row.getByTestId('cashflow-name-health').boundingBox())!
+  const field = (await amount.boundingBox())!
+  expect(field.y - name.y - name.height).toBeGreaterThanOrEqual(1)
+  await amount.fill('2600')
+  await expect(amount).toHaveValue('2,600')
+  await expectNoHorizontalOverflow(page)
+  await amount.press('Enter')
+  await expect(amountButton).toContainText('2,600')
+  await expect(row).toHaveAttribute('data-enabled', 'false')
+  expect(await storedFlow(page, 'health')).toEqual({ ...off, amount: 2600 })
+  await expect(page.getByTestId('result-dock')).toBeInViewport()
+  await expect(row).toBeInViewport()
 })

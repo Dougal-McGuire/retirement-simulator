@@ -12,7 +12,7 @@ import {
   type RefObject,
 } from 'react'
 import type { AssumptionPanel, ColumnGroup } from '@/components/plans/planSections'
-import { DRAWER_OPEN_MIN_WIDTH, usePanelMode, type PanelMode } from './usePanelMode'
+import { DRAWER_OPEN_MIN_WIDTH, usePanelMode, workspaceWidth, type PanelMode } from './usePanelMode'
 import { useStickyOffset } from './useStickyOffset'
 import { useWorkspaceHash, type WorkspaceHashApi } from './useWorkspaceHash'
 import { beginProgrammaticScroll, useWorkspaceUiStore } from './useWorkspaceUiStore'
@@ -38,7 +38,7 @@ export interface ScrollToSectionOptions {
   behavior?: ScrollBehavior
   /**
    * Leave the phone's mode as it is. Without it a section jump returns the
-   * phone to "Ansehen", since the canvas is behind "Stellen".
+   * phone to "Ergebnisse", since the canvas is behind "Eingaben".
    */
   keepColumn?: boolean
 }
@@ -64,7 +64,7 @@ export interface WorkspaceApi {
   panelMode: PanelMode
   /**
    * Opens a group of the control column (unfolding the drawer, or switching
-   * the phone to "Stellen"), scrolls the column to it and focuses the field,
+   * the phone to "Eingaben"), scrolls the column to it and focuses the field,
    * or the group's header when no field is named. `invoker` gets focus back
    * when the column is folded again; when omitted, the focused element is
    * used.
@@ -72,7 +72,7 @@ export interface WorkspaceApi {
   openEditor: (target: EditTarget, invoker?: HTMLElement | null) => void
   /**
    * Leaves the column for what led into it (Escape does this): folds the
-   * drawer / returns the phone to "Ansehen" and gives focus back to the
+   * drawer / returns the phone to "Ergebnisse" and gives focus back to the
    * invoker. From 1180 px nothing folds; only the focus returns.
    */
   closeEditor: () => void
@@ -188,7 +188,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [focusRequest, setFocusRequest] = useState<ColumnFocusRequest | null>(null)
 
   const pageRef = useRef<HTMLDivElement | null>(null)
-  /** Element that gets focus back when the drawer folds or the phone returns to "Ansehen". */
+  /** Element that gets focus back when the drawer folds or the phone returns to "Ergebnisse". */
   const invokerRef = useRef<HTMLElement | null>(null)
   // Synchronous mirrors of state, for handlers that run before a re-render.
   const modeRef = useRef<WorkspaceMode>('plan')
@@ -205,11 +205,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const focusSeqRef = useRef(0)
 
   // The column's fold state follows the width until the reader decides: the
-  // drawer starts unfolded from 1000 px, the phone on "Ansehen". Set once the
+  // drawer starts unfolded from 1000 px, the phone on "Ergebnisse". Set once the
   // width is known and again whenever the presentation changes.
   useEffect(() => {
     panelModeRef.current = panelMode
-    const open = panelMode === 'drawer' && window.innerWidth >= DRAWER_OPEN_MIN_WIDTH
+    const open = panelMode === 'drawer' && workspaceWidth() >= DRAWER_OPEN_MIN_WIDTH
     useWorkspaceUiStore.getState().setColumnOpen(panelMode === 'docked' ? true : open)
   }, [panelMode])
 
@@ -262,7 +262,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const scrollToSection = useCallback(
     (id: WorkspaceSectionId, opts: ScrollToSectionOptions = {}) => {
-      // On the phone the canvas is behind "Stellen": a section jump goes back.
+      // On the phone the canvas is behind "Eingaben": a section jump goes back.
       if (panelModeRef.current === 'sheet' && !opts.keepColumn) {
         useWorkspaceUiStore.getState().setColumnOpen(false)
       }
@@ -391,7 +391,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     (invoker?: HTMLElement | null, source: 'ui' | 'landing' | 'history' = 'ui') => {
       if (modeRef.current === 'compare') return
       const push = source === 'ui'
-      // The comparison takes the whole page: the phone leaves "Stellen".
+      // The comparison takes the whole page: the phone leaves "Eingaben".
       if (panelModeRef.current === 'sheet') useWorkspaceUiStore.getState().setColumnOpen(false)
       compareRef.current = {
         scrollY: window.scrollY,
@@ -461,7 +461,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           showGroup(named, { focus: true, link: false, unfold: true })
           return
         }
-        // A bare section is about the canvas: the phone shows "Ansehen".
+        // A bare section is about the canvas: the phone shows "Ergebnisse".
         if (panelModeRef.current === 'sheet') useWorkspaceUiStore.getState().setColumnOpen(false)
         if (implied) showGroup(implied, { focus: false, link: false, unfold: false })
       },

@@ -1,5 +1,6 @@
 'use client'
 
+import { Minus, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { InfoTip } from '@/components/ui/info-tip'
 import { Label } from '@/components/ui/label'
@@ -25,6 +26,8 @@ interface WizardSliderFieldProps {
   meta?: ReactNode
   /** Greys the control out and stops interaction (e.g. an input the active market model ignores). */
   disabled?: boolean
+  /** For values that benefit from exact one-step changes on a touch screen. */
+  stepControls?: { decrease: string; increase: string }
   className?: string
 }
 
@@ -46,6 +49,7 @@ export function WizardSliderField({
   helpText,
   meta,
   disabled = false,
+  stepControls,
   className,
 }: WizardSliderFieldProps) {
   const helpId = helpText ? `${id}-help` : undefined
@@ -65,13 +69,39 @@ export function WizardSliderField({
           </Label>
           {helpText && <InfoTip content={helpText} label={label} descriptionId={helpId} />}
         </span>
-        <output
-          htmlFor={id}
-          aria-live="off"
-          className="rounded-sm border border-border bg-secondary px-2.5 py-0.5 text-xs font-bold tabular-nums text-secondary-foreground shadow-sm"
-        >
-          {valueLabel}
-        </output>
+        {stepControls ? (
+          <div className="ws-slider-steps">
+            <button
+              type="button"
+              aria-label={stepControls.decrease}
+              data-testid={`${id}-decrease`}
+              disabled={disabled || value <= min}
+              onClick={() => onValueChange(Math.max(min, value - step))}
+            >
+              <Minus size={16} aria-hidden="true" />
+            </button>
+            <output htmlFor={id} aria-live="polite">
+              {valueLabel}
+            </output>
+            <button
+              type="button"
+              aria-label={stepControls.increase}
+              data-testid={`${id}-increase`}
+              disabled={disabled || value >= max}
+              onClick={() => onValueChange(Math.min(max, value + step))}
+            >
+              <Plus size={16} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <output
+            htmlFor={id}
+            aria-live="off"
+            className="rounded-sm border border-border bg-secondary px-2.5 py-0.5 text-xs font-bold tabular-nums text-secondary-foreground shadow-sm"
+          >
+            {valueLabel}
+          </output>
+        )}
       </div>
       <div className="rounded-sm border border-border bg-field px-4 pb-3 pt-5 shadow-sm">
         <Slider

@@ -75,16 +75,12 @@ export function sliceByAge(
   return series.filter((_, index) => seriesAges[index] >= firstAge && seriesAges[index] <= lastAge)
 }
 
-/** A grid step that yields 2–6 rules: 1-2-5 ladder starting at 100 k€. */
+/** The first 1–2–2.5–5 step that fits at most six rules, including
+ * balances below €100k and the peaks of long nominal projections. */
 function pickGridStep(ymax: number): number {
-  const ladder = [
-    100_000, 200_000, 250_000, 500_000, 1_000_000, 2_000_000, 2_500_000, 5_000_000, 10_000_000,
-    20_000_000, 50_000_000, 100_000_000,
-  ]
-  for (const step of ladder) {
-    if (ymax / step <= 6) return step
-  }
-  return ladder[ladder.length - 1]
+  const minimum = ymax / 6
+  const unit = 10 ** Math.floor(Math.log10(minimum))
+  return ([1, 2, 2.5, 5].find((factor) => factor * unit >= minimum) ?? 10) * unit
 }
 
 /**
@@ -143,9 +139,22 @@ export function buildFanGeometry(
     gridLines.push({ y: gy, topPct: ((gy / FAN_H) * 100).toFixed(2) + '%', value })
   }
 
+  // The endpoints always describe the actual window, even at a tight
+  // zoom. Leave enough room around each date on a phone-sized plot.
   const axisTicks: FanAxisTick[] = []
-  for (let age = Math.ceil(firstAge / 5) * 5; age <= lastAge; age += 5) {
-    axisTicks.push({ leftPct: agePct(age), age })
+  if (ages.length > 0) {
+    const tick = (age: number) => axisTicks.push({ age, leftPct: agePct(age) })
+    const step = span <= 9 ? 1 : span <= 18 ? 2 : span <= 45 ? 5 : 10
+    const margin = Math.ceil(span / 11)
+    tick(firstAge)
+    for (
+      let age = Math.ceil((firstAge + margin) / step) * step;
+      age <= lastAge - margin;
+      age += step
+    ) {
+      tick(age)
+    }
+    if (lastAge > firstAge) tick(lastAge)
   }
 
   return { ymax, x, y, agePct, ageX, line, band, lineByAge, gridLines, axisTicks }

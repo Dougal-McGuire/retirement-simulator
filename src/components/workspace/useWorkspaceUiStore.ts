@@ -1,6 +1,9 @@
 import { create } from 'zustand'
+import type { LedgerSelection } from '@/components/charts/cashflowSankeyModel'
 import { DEFAULT_OPEN_GROUPS, type ColumnGroup } from '@/components/plans/planSections'
 import type { WorkspaceSectionId } from './workspaceNav'
+
+export type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
 /**
  * View state of the one-page workspace that is neither a plan input nor
@@ -15,6 +18,9 @@ export interface WorkspaceUiState {
   /** The section the reader is in (scroll-spy), or the one just jumped to. */
   activeSection: WorkspaceSectionId
   setActiveSection: (id: WorkspaceSectionId) => void
+  /** Shared by the asset chart and ledger. A different plan starts at retirement. */
+  inspection: { planId: string; year: LedgerSelection } | null
+  withdrawalTab: WithdrawalTab
   /** A programmatic scroll is running: the spy and hash writes wait for it. */
   programmaticScroll: boolean
   /** Pinned bottom of all sticky chrome at the top (px), from `useStickyOffset`. */
@@ -25,9 +31,9 @@ export interface WorkspaceUiState {
   openGroups: readonly ColumnGroup[]
   setGroupOpen: (group: ColumnGroup, open: boolean) => void
   /**
-   * The drawer is unfolded (761–1179) or the phone shows "Stellen" (≤760).
+   * The drawer is unfolded (761–1179) or the phone shows "Eingaben" (≤760).
    * `null` until the page has looked at the width: CSS then decides (drawer
-   * unfolded from 1000 px, phone on "Ansehen"). Ignored from 1180 px, where
+   * unfolded from 1000 px, phone on "Ergebnisse"). Ignored from 1180 px, where
    * the column is a permanent pane.
    */
   columnOpen: boolean | null
@@ -43,6 +49,8 @@ export interface WorkspaceUiState {
 
 export const useWorkspaceUiStore = create<WorkspaceUiState>()((set) => ({
   activeSection: 'result',
+  inspection: null,
+  withdrawalTab: 'corridor',
   setActiveSection: (id) =>
     set((state) => (state.activeSection === id ? state : { activeSection: id })),
   programmaticScroll: false,

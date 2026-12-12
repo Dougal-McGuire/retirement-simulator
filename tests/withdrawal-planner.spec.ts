@@ -368,3 +368,17 @@ test.describe('withdrawal planner', () => {
     }).toPass({ timeout: 10000 })
   })
 })
+
+test('the corridor is in view before the breakdown and the first sale links to its ledger year', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await gotoWorkspace(page, '/de/simulation#withdrawal')
+  const chart = page.getByTestId('spending-corridor-chart')
+  await expect(chart.locator('.ws-withdrawal-chart-frame')).toBeInViewport({ ratio: 0.72 })
+  const sale = page.getByTestId('first-sale-tax')
+  await expect(sale.getByTestId('sale-net')).toContainText('€')
+  await sale.getByRole('button', { name: 'Geldfluss mit 60' }).click()
+  await expect(page.getByTestId('cashflow-year-select')).toHaveValue('60')
+  await expect(page.getByTestId('command-save')).toHaveCount(0)
+})

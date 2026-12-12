@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { AlertTriangle } from 'lucide-react'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
-import { timelineIssues } from '@/lib/validation/fieldValidation'
+import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { PanelGroupBody, useEditorFormat, useInvalidFields } from './shared'
 
@@ -13,6 +13,7 @@ import { PanelGroupBody, useEditorFormat, useInvalidFields } from './shared'
 export function PersonalGroup() {
   const t = useTranslations('planEditor')
   const tSetup = useTranslations('setup')
+  const timing = useTranslations('workspace.timing')
   const params = useSimulationParams()
   const updateParams = useUpdateParams()
   const { invalidFields, markInvalid } = useInvalidFields()
@@ -20,7 +21,7 @@ export function PersonalGroup() {
 
   const workingYears = Math.max(0, params.retirementAge - params.currentAge)
   const retirementYears = Math.max(0, params.endAge - params.retirementAge)
-  const retirementSliderMin = Math.max(50, Math.min(params.currentAge + 1, 69))
+  const range = retirementSliderRange(params)
 
   // Cross-field checks. The wizard has had this callout since the first
   // release; the editor let the same four ages contradict each other in
@@ -48,25 +49,25 @@ export function PersonalGroup() {
       statsStaleNote={t('sections.staleStats')}
       stats={[
         {
-          label: t('summary.workingYears'),
+          label: timing('workingYears'),
           value: t('summary.years', { count: workingYears }),
         },
         {
-          label: t('summary.retirementYears'),
+          label: timing('retirementYears'),
           value: t('summary.years', { count: retirementYears }),
         },
         {
-          label: t('summary.pensionGap', { age: params.legalRetirementAge }),
+          label: timing('pensionGap'),
           value: t('summary.years', {
             count: Math.max(0, params.legalRetirementAge - params.retirementAge),
           }),
         },
       ]}
     >
-      <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
+      <div className="ws-time-fields">
         <LabeledNumberInput
           id="editor-currentAge"
-          label={tSetup('personal.fields.currentAge.label')}
+          label={timing('currentAge')}
           value={params.currentAge}
           onChange={(value) => updateParams({ currentAge: value })}
           helpText={tSetup('personal.fields.currentAge.help')}
@@ -79,7 +80,7 @@ export function PersonalGroup() {
         />
         <LabeledNumberInput
           id="editor-legalRetirementAge"
-          label={tSetup('personal.fields.legalRetirementAge.label')}
+          label={timing('legalRetirementAge')}
           value={params.legalRetirementAge}
           onChange={(value) => updateParams({ legalRetirementAge: value })}
           helpText={tSetup('personal.fields.legalRetirementAge.help')}
@@ -91,23 +92,37 @@ export function PersonalGroup() {
           invalidMessage={notANumber}
           onInvalidChange={(invalid) => markInvalid('editor-legalRetirementAge', invalid)}
         />
+        <LabeledNumberInput
+          id="editor-endAge"
+          label={timing('endAge')}
+          value={params.endAge}
+          onChange={(value) => updateParams({ endAge: value })}
+          helpText={tSetup('personal.fields.endAge.help')}
+          className="w-full"
+          min={65}
+          max={110}
+          rangeMessage={ageRange(65, 110)}
+          invalidMessage={notANumber}
+          onInvalidChange={(invalid) => markInvalid('editor-endAge', invalid)}
+        />
       </div>
 
       <WizardSliderField
         id="editor-retirementAge"
-        label={tSetup('personal.fields.retirementAge.label')}
+        stepControls={{ decrease: timing('earlier'), increase: timing('later') }}
+        label={timing('retirementAge')}
         value={params.retirementAge}
-        onValueChange={(value) => updateParams({ retirementAge: value })}
-        min={retirementSliderMin}
-        max={70}
+        onValueChange={(value) => updateParams({ retirementAge: range.accept(value) })}
+        min={range.min}
+        max={range.max}
+        disabled={range.disabled}
         step={1}
         valueLabel={formatInteger(params.retirementAge)}
-        minLabel={formatInteger(retirementSliderMin)}
-        maxLabel={formatInteger(70)}
+        minLabel={formatInteger(range.min)}
+        maxLabel={formatInteger(range.max)}
         helpText={tSetup('personal.fields.retirementAge.help')}
       />
 
-      {/* Cross-field callout, sitting between the fields it is about. */}
       {ageIssues.length > 0 && (
         <div
           role="alert"
@@ -123,22 +138,6 @@ export function PersonalGroup() {
           </div>
         </div>
       )}
-
-      <div className="@md:max-w-[50%]">
-        <LabeledNumberInput
-          id="editor-endAge"
-          label={tSetup('personal.fields.endAge.label')}
-          value={params.endAge}
-          onChange={(value) => updateParams({ endAge: value })}
-          helpText={tSetup('personal.fields.endAge.help')}
-          className="w-full"
-          min={65}
-          max={110}
-          rangeMessage={ageRange(65, 110)}
-          invalidMessage={notANumber}
-          onInvalidChange={(invalid) => markInvalid('editor-endAge', invalid)}
-        />
-      </div>
     </PanelGroupBody>
   )
 }

@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/select'
 import { showActionToast } from '@/components/ui/action-toast'
 import { useGroupedNumber } from './useGroupedNumber'
+import { FlowAmountEditor } from './FlowAmountEditor'
 import { FlowOffTag, FlowSwitch } from './FlowSwitch'
 import { createFlowId, removeFlow, toggleFlow } from '@/lib/plans/flowOps'
 import { flowWindowLabel, monthFormatter, oneOffCreditLabel } from '@/lib/plans/flowWindow'
@@ -282,8 +283,7 @@ export function CashFlowList({
     return counts
   }, [safeFlows])
   const presentKinds = useMemo(
-    () =>
-      (['expense', 'income', 'pension'] as const).filter((kind) => kindCounts[kind] > 0),
+    () => (['expense', 'income', 'pension'] as const).filter((kind) => kindCounts[kind] > 0),
     [kindCounts]
   )
   const effectiveKindFilter: 'all' | CashFlowKind =
@@ -763,7 +763,9 @@ export function CashFlowList({
             min={currentAge}
             max={endAge}
             aria-describedby={
-              state.kind === 'income' && state.frequency === 'once' ? `cashflow-credit-${key}` : undefined
+              state.kind === 'income' && state.frequency === 'once'
+                ? `cashflow-credit-${key}`
+                : undefined
             }
             value={state.startAge}
             placeholder={String(state.kind === 'pension' ? legalRetirementAge : currentAge)}
@@ -1317,7 +1319,23 @@ export function CashFlowList({
                                 : 'text-ok'
                           )}
                         >
-                          {signedAmount(flow)}
+                          {column ? (
+                            <FlowAmountEditor
+                              name={displayName(flow)}
+                              amount={flow.amount}
+                              formatted={signedAmount(flow)}
+                              frequency={frequencyLabel(flow.frequency)}
+                              onCommit={(amount) =>
+                                onChange(
+                                  safeFlows.map((entry) =>
+                                    entry.id === flow.id ? { ...entry, amount } : entry
+                                  )
+                                )
+                              }
+                            />
+                          ) : (
+                            signedAmount(flow)
+                          )}
                         </span>
                       </span>
                       <span className="mt-0.5 block pl-5 text-xs text-muted-foreground">

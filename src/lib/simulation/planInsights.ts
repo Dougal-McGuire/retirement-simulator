@@ -272,7 +272,9 @@ export function buildScenarioBaselineParams(params: SimulationParams): Simulatio
 
 export function buildScenarioParams(params: SimulationParams) {
   const previewRuns = scenarioPreviewRuns(params)
-  const maxRetirementAge = Math.max(params.currentAge, params.endAge - 1)
+  // The projection accepts a retirement age up to 100, even on a longer
+  // horizon. The measured scenario and the draft must use the same age.
+  const maxRetirementAge = Math.min(100, Math.max(params.currentAge, params.endAge - 1))
 
   return [
     {

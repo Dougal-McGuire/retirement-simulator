@@ -375,7 +375,7 @@ test.describe('result bar', () => {
     await expect(page.getByTestId('result-dock')).toBeInViewport()
     await expect(page.getByTestId('fan-chart')).toBeInViewport()
 
-    // "Ansehen │ Stellen" is a fixed bottom bar; the result sits above it.
+    // "Ergebnisse │ Eingaben" is a fixed bottom bar; the result sits above it.
     const modes = page.getByRole('navigation', { name: 'Ansicht wechseln' })
     await expect(modes).toHaveAttribute('data-testid', 'mode-bar')
     await expect(modes).toHaveCSS('position', 'fixed')
@@ -383,8 +383,8 @@ test.describe('result bar', () => {
     expect(modesBox.y + modesBox.height).toBeCloseTo(844, 0)
     const kpiBox = (await kpi.boundingBox())!
     expect(kpiBox.y + kpiBox.height).toBeLessThan(modesBox.y)
-    await expect(page.getByTestId('mode-view')).toHaveText('Ansehen')
-    await expect(page.getByTestId('mode-edit')).toHaveText('Stellen')
+    await expect(page.getByTestId('mode-view')).toHaveText('Ergebnisse')
+    await expect(page.getByTestId('mode-edit')).toHaveText('Eingaben')
     await expect(page.getByTestId('section-link-cashflow')).toContainText('Geldfluss')
 
     // The anchors jump; the head is the top of the page.

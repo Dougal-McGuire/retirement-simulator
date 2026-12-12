@@ -22,6 +22,7 @@ import { Skeleton } from '../Skeleton'
 import { useSavedPlanResults } from '../useSavedPlanResults'
 import { useUsableResults } from '../useUsableResults'
 import { useWorkspace } from '../WorkspaceProvider'
+import { useWorkspaceUiStore } from '../useWorkspaceUiStore'
 import { SimulationPrecision } from '@/components/simulation-compact/SimulationPrecision'
 import { ShortfallDetails } from './ShortfallDetails'
 
@@ -71,23 +72,27 @@ const HeadNumbers = memo(function HeadNumbers() {
       >
         <span className="ws-head-figures">
           <RateFigure surface="head" rate={rate} />
-          <RateDelta surface="head" />
+          <span className="ws-rate-track" aria-hidden="true">
+            <span style={{ width: (rate ?? 0) + '%' }} />
+          </span>
         </span>
-        <p className="ws-head-sentence">
-          {stale
-            ? t('verdict.previous')
-            : (sentence ?? t(status === 'running' ? 'computing' : 'status.empty'))}
-        </p>
+        <div className="ws-head-summary">
+          <p className="ws-head-sentence">
+            {stale
+              ? t('verdict.previous')
+              : (sentence ?? t(status === 'running' ? 'computing' : 'status.empty'))}
+          </p>
+          {results && (
+            <p className="ws-head-precision">
+              <SimulationPrecision results={results} />
+            </p>
+          )}
+        </div>
         <span className="ws-head-run">
+          <RateDelta surface="head" />
           <RunStatusFigure surface="head" status={status} needsRun={needsRun} showLabel />
         </span>
       </div>
-
-      {results && (
-        <p className="ws-head-precision">
-          <SimulationPrecision results={results} />
-        </p>
-      )}
 
       <dl
         className="ws-head-facts"
@@ -145,7 +150,10 @@ const HeadNumbers = memo(function HeadNumbers() {
                 type="button"
                 className="ws-link-button"
                 title={t('head.firstDrawHint')}
-                onClick={() => scrollToSection('withdrawal', { focus: true })}
+                onClick={() => {
+                  useWorkspaceUiStore.setState({ withdrawalTab: 'corridor' })
+                  scrollToSection('withdrawal', { focus: true })
+                }}
               >
                 {tu('monthly', { amount: money.full(Math.round(kpis.firstYearWithdrawalMonthly)) })}
               </button>
@@ -153,6 +161,7 @@ const HeadNumbers = memo(function HeadNumbers() {
               <Skeleton width={96} height={16} />
             )}
           </dd>
+          <dd className="ws-head-fact-sub">{t('head.grossAverage')}</dd>
         </div>
         <div className="ws-head-fact-quiet" data-fact="bad">
           <dt>{t('head.badCase')}</dt>
@@ -187,6 +196,7 @@ const HeadNumbers = memo(function HeadNumbers() {
               '—'
             )}
           </dd>
+          <dd className="ws-head-fact-sub">{t('head.p10', { age: horizon })}</dd>
         </div>
       </dl>
     </>
@@ -206,6 +216,12 @@ function FanSkeleton() {
       </div>
       <Skeleton variant="chart" height="var(--ws-fan-plot-h)" />
       <div className="ws-chart-axis" />
+      <div className="ws-year-reader">
+        <Skeleton height={44} width="8rem" />
+        <Skeleton height={44} width="5rem" />
+        <Skeleton height={44} width="7rem" />
+        <Skeleton height={44} width="5rem" />
+      </div>
     </div>
   )
 }

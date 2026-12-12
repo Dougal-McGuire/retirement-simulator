@@ -4,6 +4,7 @@ import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 're
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ChevronRight, PencilLine, PowerOff } from 'lucide-react'
 import type { AnnualCashFlow, CashFlow, SimulationParams, SimulationResults } from '@/types'
+import { useYearSelection, YearStepper } from '@/components/workspace/YearStepper'
 import type { EditTarget } from '@/components/workspace/WorkspaceProvider'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import { flowWindowLabel, monthFormatter, oneOffCreditLabel } from '@/lib/plans/flowWindow'
@@ -35,7 +36,6 @@ import {
   type CashflowSankeyModel,
   type CashflowSankeyNode,
   type Expansion,
-  type LedgerSelection,
   type SankeyNodeId,
 } from './cashflowSankeyModel'
 import { useMoney } from '@/lib/hooks/useMoney'
@@ -85,7 +85,7 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
   const locale = useLocale()
   const displayReal = useDisplayReal()
   const sectionRef = useRef<HTMLDivElement>(null)
-  const [selection, setSelection] = useState<LedgerSelection | null>(null)
+  const { selection, setSelection } = useYearSelection()
   // Remembered across ages and units: a reader who opened "Laufende Ausgaben"
   // keeps it open while stepping through the years.
   const [expanded, setExpanded] = useState<Expansion>({})
@@ -159,7 +159,11 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
       )
       if (!params || !isOnceIncomeFlow(flow)) return label
       const credit = oneOffCreditLabel(
-        flow.startAge ?? params.currentAge, params.currentAge, params.endAge, params.oneOffIncomeTiming, tFlows
+        flow.startAge ?? params.currentAge,
+        params.currentAge,
+        params.endAge,
+        params.oneOffIncomeTiming,
+        tFlows
       )
       return `${label} · ${credit}`
     }
@@ -260,13 +264,17 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
   }
 
   // Stable, so the memoized "all years" table does not re-render on hover.
-  const selectAge = useCallback((age: number) => {
-    setSelection(age)
-    const section = sectionRef.current
-    if (!section || section.getBoundingClientRect().top >= 0) return
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  }, [])
+  const selectAge = useCallback(
+    (age: number) => {
+      setActive(null)
+      setSelection(age)
+      const section = sectionRef.current
+      if (!section || section.getBoundingClientRect().top >= 0) return
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    },
+    [setSelection]
+  )
 
   const line = (label: string, amount: number, emphasis = false) => (
     <div key={label} className="ws-ledger-line" data-emphasis={emphasis || undefined}>
@@ -279,10 +287,17 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
   // it): the year, which euros, and — when there are flows to open — "all items".
   const controls = selected && (
     <>
-      <label className="ws-cashflow-year">
-        {t('age')}
+      <YearStepper
+        ages={ages}
+        index={selected.index}
+        onSelect={(age) => {
+          setActive(null)
+          setSelection(age)
+        }}
+      >
         <select
-          className="ds-select"
+          className="ds-select ws-cashflow-year"
+          aria-label={t('age')}
           value={selected.sum ? RETIREMENT_SUM : String(ages[selected.index])}
           onChange={(event) => {
             setActive(null)
@@ -295,11 +310,11 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
           {hasRetirement && <option value={RETIREMENT_SUM}>{ts('wholeRetirement')}</option>}
           {ages.map((age) => (
             <option key={age} value={age}>
-              {age}
+              {t('age')} {age}
             </option>
           ))}
         </select>
-      </label>
+      </YearStepper>
       {/* A single year is "annual amounts"; the retirement sum is not. */}
       <span className="ws-cashflow-unit" data-testid="cashflow-unit">
         {selected.sum
@@ -427,7 +442,11 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
             <div className="ws-disclosure-body ws-footnote" style={{ maxWidth: '72ch' }}>
               <p>{t('assumptions')}</p>
               <p style={{ marginTop: 8 }}>
-                {t(results?.params.oneOffIncomeTiming === 'bookingAge' ? 'oneOffTiming' : 'legacyOneOffTiming')}
+                {t(
+                  results?.params.oneOffIncomeTiming === 'bookingAge'
+                    ? 'oneOffTiming'
+                    : 'legacyOneOffTiming'
+                )}
               </p>
             </div>
           </details>

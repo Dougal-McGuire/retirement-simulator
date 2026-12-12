@@ -103,7 +103,9 @@ test('1 · the column is a permanent pane at 1366: groups toggle, the hash names
 
 for (const [width, openAtFirst] of [
   [1100, true],
+  [1024, true],
   [820, false],
+  [761, false],
 ] as const) {
   test(`2 · drawer at ${width}px: below the dock, no scrim, canvas and bar live, folds to a rail`, async ({
     page,
@@ -130,6 +132,14 @@ for (const [width, openAtFirst] of [
     await expect(page.locator('.ws-main')).not.toHaveAttribute('inert', /.*/)
     await expect(page.getByTestId('result-bar')).not.toHaveAttribute('inert', /.*/)
 
+    // Both ends of the chart and all four section links stay usable while
+    // editing. In particular the drawer must not hide the last years.
+    const fan = page.getByTestId('fan-chart')
+    const plot = (await fan.boundingBox())!
+    expect(plot.x + plot.width).toBeLessThanOrEqual(box.x)
+    await page.getByTestId('section-link-levers').click({ trial: true })
+    await expectNoHorizontalOverflow(page)
+
     // Edit in the drawer; the bar goes dirty and Save works with it open.
     await openPanel(page, 'savings')
     const savings = page.locator('#editor-annualSavings')
@@ -140,14 +150,14 @@ for (const [width, openAtFirst] of [
     await expect(page.getByTestId('command-save')).toHaveCount(0)
     await expect(column).toBeVisible()
 
-    // Folded: a 48 px rail with the one control that brings it back. The
-    // canvas keeps its width either way — the open drawer lies over it.
+    // The frame stays put, but the chart reclaims the space beside the rail.
     const canvasOpen = (await page.locator('.ws-main').boundingBox())!.width
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(page.locator('#edit-panel-body')).toBeHidden()
     expect((await column.boundingBox())!.width).toBe(48)
     expect((await page.locator('.ws-main').boundingBox())!.width).toBe(canvasOpen)
+    expect((await fan.boundingBox())!.width).toBeGreaterThan(plot.width + 300)
     await expect(toggle).toBeVisible()
     await toggle.click()
     await expect(page.locator('#edit-panel-body')).toBeVisible()
@@ -155,7 +165,7 @@ for (const [width, openAtFirst] of [
   })
 }
 
-test('3 · phone: "Stellen" shows the column between the pinned dock and the mode bar; the dock carries the live result', async ({
+test('3 · phone: "Eingaben" shows the column between the pinned dock and the mode bar; the dock carries the live result', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })

@@ -97,6 +97,9 @@ export function createMoney(locale: string, units: MoneyUnits): Money {
       return `${sign(value)}${fill(units.unit, fixed(Math.round(abs), 0))}`
     },
     axis: (value) => {
+      if (Math.abs(value) < 1_000) {
+        return fill(units.unit, numberFormat(locale, { maximumFractionDigits: 2 }).format(value))
+      }
       if (value >= 1_000_000) {
         const m = value / 1_000_000
         return fill(units.million, fixed(m, Number.isInteger(m) ? 0 : 1))

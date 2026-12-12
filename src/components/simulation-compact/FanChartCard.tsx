@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { Ellipsis } from 'lucide-react'
+import { FanYearReader } from './FanYearReader'
+import { ChartSpline, Ellipsis, Table2 } from 'lucide-react'
 import type { SimulationResults } from '@/types'
 import { Popover } from '@/components/workspace/Popover'
 import { useMoney } from '@/lib/hooks/useMoney'
@@ -64,8 +65,8 @@ const percentilesOf = (results: SimulationResults, displayReal: boolean) =>
  * holds still, so every edit shows the old and the new future. Markers name
  * the retirement start and the pension start on the age axis.
  *
- * Zoom, the value-axis scale and the table of the same numbers sit behind
- * one "⋯" menu; hover or touch inspects a year.
+ * The table shares the chart’s year and footprint. The “⋯” menu adjusts
+ * the age window and the value scale.
  */
 export function FanChartCard({
   results,
@@ -86,14 +87,13 @@ export function FanChartCard({
   const maxIndex = Math.max(0, results.ages.length - 1)
   const [startIndex, setStartIndex] = useState(0)
   const [endIndex, setEndIndex] = useState(maxIndex)
-  const [scaleMode, setScaleMode] = useState<ScaleMode>('focus')
-  const [inspectIndex, setInspectIndex] = useState<number | null>(null)
+  const [scaleMode, setScaleMode] = useState<ScaleMode>('full')
   const [tableOpen, setTableOpen] = useState(false)
+  const [columns, setColumns] = useState<'outer' | 'inner' | 'saved'>('outer')
 
   useEffect(() => {
     setStartIndex(0)
     setEndIndex(maxIndex)
-    setInspectIndex(null)
   }, [maxIndex])
 
   const start = Math.max(0, Math.min(startIndex, maxIndex))
@@ -137,6 +137,16 @@ export function FanChartCard({
 
   const { retirementAge, legalRetirementAge } = results.params
   const inRange = (age: number) => age > firstAge && age < lastAge
+  // Keep the space occupied by the value labels clear, even if a marker
+  // sits in the first few pixels of a phone chart.
+  const markerPosition = (age: number) => {
+    const before = geometry.ageX(age) > FAN_W * 0.63
+    return {
+      'data-side': before ? 'before' : 'after',
+      style: { left: before ? geometry.agePct(age) : `max(68px, ${geometry.agePct(age)})` },
+    }
+  }
+  const band = columns === 'saved' && !ghost ? 'outer' : columns
   const savedRetirementAge =
     ghost && ghost.params.retirementAge !== retirementAge ? ghost.params.retirementAge : null
   const isZoomed = start > 0 || end < maxIndex
@@ -144,14 +154,6 @@ export function FanChartCard({
   const resetZoom = () => {
     setStartIndex(0)
     setEndIndex(maxIndex)
-    setInspectIndex(null)
-  }
-
-  const handlePointer = (clientX: number, currentTarget: HTMLDivElement) => {
-    if (visibleAges.length === 0) return
-    const rect = currentTarget.getBoundingClientRect()
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)))
-    setInspectIndex(Math.round(ratio * (visibleAges.length - 1)))
   }
 
   /** The saved plan's median at an age of this chart, when it has that age. */
@@ -161,50 +163,75 @@ export function FanChartCard({
     return index === -1 ? null : (ghostPercentiles.p50[index] ?? null)
   }
 
-  const inspected =
-    inspectIndex == null
-      ? null
-      : {
-          age: visibleAges[inspectIndex],
-          p10: visible.p10[inspectIndex],
-          p20: visible.p20[inspectIndex],
-          p50: visible.p50[inspectIndex],
-          p80: visible.p80[inspectIndex],
-          p90: visible.p90[inspectIndex],
-          saved: ghostMedianAt(visibleAges[inspectIndex]),
-        }
-  const inspectX = inspectIndex == null ? 0 : geometry.x(inspectIndex) / FAN_W
-
   return (
-    <div className="ws-fan" data-testid="fan-chart" data-ghost={ghost ? 'true' : undefined}>
+    <div
+      className="ws-fan"
+      data-testid="fan-chart"
+      data-ghost={ghost ? 'true' : undefined}
+      data-columns={band}
+    >
       <div className="ws-fan-head">
         <h3 id="result-assets-title" className="ws-fan-title">
           {t('title')}
         </h3>
-        <ul className="ws-fan-legend" data-testid="fan-legend">
-          <li>
-            <span className="ws-fan-key" data-key="now" aria-hidden="true" />
-            {ghost ? t('now') : t('median')}
-          </li>
-          {ghost && (
-            <li data-testid="fan-legend-saved">
-              <span className="ws-fan-key" data-key="saved" aria-hidden="true" />
-              {t('saved')}
+        {tableOpen ? (
+          <div className="ws-fan-legend ws-fan-hint">
+            <span>{t('tableHint')}</span>
+            <div className="ws-fan-columns" role="group" aria-label={t('columns')}>
+              {(['outer', 'inner', 'saved'] as const).map((key) =>
+                key === 'saved' && !ghost ? null : (
+                  <button
+                    type="button"
+                    key={key}
+                    aria-pressed={band === key}
+                    onClick={() => setColumns(key)}
+                  >
+                    {key === 'outer' ? 'P10–P90' : key === 'inner' ? 'P20–P80' : t('saved')}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        ) : (
+          <ul className="ws-fan-legend" data-testid="fan-legend">
+            <li>
+              <span className="ws-fan-key" data-key="now" aria-hidden="true" />
+              {ghost ? t('now') : t('median')}
             </li>
-          )}
-          <li>
-            <span className="ws-fan-key" data-key="outer" aria-hidden="true" />
-            {t('bandOuter')}
-          </li>
-          <li className="ws-fan-legend-inner">
-            <span className="ws-fan-key" data-key="inner" aria-hidden="true" />
-            {t('bandInner')}
-          </li>
-        </ul>
+            {ghost && (
+              <li data-testid="fan-legend-saved">
+                <span className="ws-fan-key" data-key="saved" aria-hidden="true" />
+                {t('saved')}
+              </li>
+            )}
+            <li>
+              <span className="ws-fan-key" data-key="outer" aria-hidden="true" />
+              {t('bandOuter')}
+            </li>
+            <li className="ws-fan-legend-inner">
+              <span className="ws-fan-key" data-key="inner" aria-hidden="true" />
+              {t('bandInner')}
+            </li>
+          </ul>
+        )}
         {/* Which euros the axis shows; follows the bar's switch. */}
         <span className="ws-fan-unit" data-testid="fan-unit">
           {displayReal ? t('real') : t('nominal')}
         </span>
+        <button
+          type="button"
+          className="ws-icon-button ws-fan-view"
+          data-testid="fan-table-toggle"
+          title={tableOpen ? t('showChart') : tSimulation('assetTable.toggle')}
+          aria-label={tableOpen ? t('showChart') : tSimulation('assetTable.toggle')}
+          onClick={() => setTableOpen((open) => !open)}
+        >
+          {tableOpen ? (
+            <ChartSpline size={18} aria-hidden="true" />
+          ) : (
+            <Table2 size={18} aria-hidden="true" />
+          )}
+        </button>
         <Popover
           label={t('options')}
           className="ws-fan-options"
@@ -223,18 +250,20 @@ export function FanChartCard({
         >
           {() => (
             <div className="ws-fan-menu">
-              <div role="group" aria-label={tAssets('scale.label')} className="ws-segmented">
-                {(['focus', 'full'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={scaleMode === mode}
-                    onClick={() => setScaleMode(mode)}
-                  >
-                    {tAssets(`scale.${mode}`)}
-                  </button>
-                ))}
-              </div>
+              {!tableOpen && (
+                <div role="group" aria-label={tAssets('scale.label')} className="ws-segmented">
+                  {(['focus', 'full'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={scaleMode === mode}
+                      onClick={() => setScaleMode(mode)}
+                    >
+                      {tAssets(`scale.${mode}`)}
+                    </button>
+                  ))}
+                </div>
+              )}
               {maxIndex > 0 && (
                 <div className="ws-chart-brush">
                   <span className="ws-fan-menu-label">
@@ -270,26 +299,20 @@ export function FanChartCard({
               >
                 {tAssets('reset')}
               </button>
-              <button
-                type="button"
-                className="ws-chart-button"
-                aria-pressed={tableOpen}
-                data-testid="fan-table-toggle"
-                onClick={() => setTableOpen((open) => !open)}
-              >
-                {tSimulation('assetTable.toggle')}
-              </button>
             </div>
           )}
         </Popover>
       </div>
 
-      <div
-        className="ws-chart-plot"
-        style={height ? { height } : undefined}
-        onPointerMove={(event) => handlePointer(event.clientX, event.currentTarget)}
-        onPointerDown={(event) => handlePointer(event.clientX, event.currentTarget)}
-        onPointerLeave={() => setInspectIndex(null)}
+      <FanYearReader
+        tableOpen={tableOpen}
+        hasSaved={Boolean(ghost)}
+        ages={visibleAges}
+        values={visible}
+        savedAt={ghostMedianAt}
+        height={height}
+        geometry={geometry}
+        retirementAge={retirementAge}
       >
         <svg viewBox={`0 0 ${FAN_W} ${FAN_H}`} preserveAspectRatio="none" aria-hidden="true">
           {geometry.gridLines.map((grid) => (
@@ -373,18 +396,6 @@ export function FanChartCard({
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
-          {inspectIndex != null && (
-            <line
-              x1={geometry.x(inspectIndex)}
-              x2={geometry.x(inspectIndex)}
-              y1={0}
-              y2={FAN_H}
-              stroke="var(--text-label)"
-              strokeWidth={1}
-              strokeDasharray="2 3"
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
         </svg>
         {geometry.gridLines.map((grid) => (
           <span
@@ -401,7 +412,7 @@ export function FanChartCard({
           <span
             className="ws-fan-marker"
             data-marker="retirement"
-            style={{ left: geometry.agePct(retirementAge) }}
+            {...markerPosition(retirementAge)}
           >
             {t('retirementMarker', { age: retirementAge })}
           </span>
@@ -410,8 +421,7 @@ export function FanChartCard({
           <span
             className="ws-fan-marker"
             data-marker="saved"
-            data-side={savedRetirementAge < retirementAge ? 'before' : 'after'}
-            style={{ left: geometry.agePct(savedRetirementAge) }}
+            {...markerPosition(savedRetirementAge)}
           >
             {t('savedMarker', { age: savedRetirementAge })}
           </span>
@@ -420,81 +430,12 @@ export function FanChartCard({
           <span
             className="ws-fan-marker"
             data-marker="pension"
-            style={{ left: geometry.agePct(legalRetirementAge) }}
+            {...markerPosition(legalRetirementAge)}
           >
             {t('pensionMarker', { age: legalRetirementAge })}
           </span>
         )}
-        {inspected && (
-          <div
-            className="ws-chart-tooltip"
-            style={
-              inspectX < 0.68
-                ? { left: `calc(${inspectX * 100}% + 10px)` }
-                : { right: `calc(${100 - inspectX * 100}% + 10px)` }
-            }
-          >
-            <div>{tAssets('tooltip.label', { age: inspected.age })}</div>
-            {(['p90', 'p80', 'p50', 'p20', 'p10'] as const).map((key) => (
-              <div key={key}>
-                <span>{key === 'p50' ? tAssets('tooltip.median') : tAssets(`tooltip.${key}`)}</span>
-                <strong>{money.full(inspected[key])}</strong>
-              </div>
-            ))}
-            {inspected.saved !== null && (
-              <div className="ws-chart-tooltip-saved">
-                <span>{t('savedMedian')}</span>
-                <strong>{money.full(inspected.saved)}</strong>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="ws-chart-axis" aria-hidden="true">
-        {geometry.axisTicks.map((tick) => (
-          <span key={tick.age} style={{ left: tick.leftPct }}>
-            {format.number(tick.age)}
-          </span>
-        ))}
-      </div>
-
-      {/* Always in the document (the chart's text equivalent); shown from the menu. */}
-      <div className="ws-chart-table" data-testid="fan-table" hidden={!tableOpen}>
-        <table>
-          <caption className="sr-only">{tSimulation('assetTable.caption')}</caption>
-          <thead>
-            <tr>
-              {['age', 'p10', 'p20', 'p50', 'p80', 'p90'].map((key) => (
-                <th key={key} className={key === 'age' ? undefined : 'ds-num'}>
-                  {key === 'age'
-                    ? tSimulation('assetTable.headers.age')
-                    : key === 'p50'
-                      ? tSimulation('assetTable.headers.p50')
-                      : key.toUpperCase()}
-                </th>
-              ))}
-              {ghost && <th className="ds-num">{t('savedMedian')}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {visibleAges.map((age, index) => {
-              const saved = ghostMedianAt(age)
-              return (
-                <tr key={age}>
-                  <td>{format.number(age)}</td>
-                  <td className="ds-num">{money.full(visible.p10[index])}</td>
-                  <td className="ds-num">{money.full(visible.p20[index])}</td>
-                  <td className="ds-num ws-chart-table-strong">{money.full(visible.p50[index])}</td>
-                  <td className="ds-num">{money.full(visible.p80[index])}</td>
-                  <td className="ds-num">{money.full(visible.p90[index])}</td>
-                  {ghost && <td className="ds-num">{saved === null ? '—' : money.full(saved)}</td>}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+      </FanYearReader>
     </div>
   )
 }

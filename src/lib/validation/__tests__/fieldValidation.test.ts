@@ -3,14 +3,55 @@ import {
   evaluateNumericDraft,
   hasTimelineErrors,
   parseNumericDraft,
+  retirementSliderRange,
   timelineIssues,
 } from '@/lib/validation/fieldValidation'
 import { DEFAULT_PARAMS } from '@/types'
 
-describe('parseNumericDraft', () => {
-  it.each(['', '   ', '-', '−', '.', ',', '-.', '−.', '+'])('treats %p as still being typed', (raw) => {
-    expect(parseNumericDraft(raw)).toEqual({ kind: 'incomplete' })
+describe('retirementSliderRange', () => {
+  it('lets the editor revisit every applicable age in a comparison', () => {
+    const range = retirementSliderRange({
+      ...DEFAULT_PARAMS,
+      currentAge: 35,
+      retirementAge: 76,
+      endAge: 92,
+    })
+    expect([range.min, range.max]).toEqual([36, 91])
+    expect(range.accept(75)).toBe(75)
+    expect(retirementSliderRange({ ...DEFAULT_PARAMS, endAge: 110 }).max).toBe(100)
   })
+
+  it('keeps a conflicting age visible until an edit moves it inside the plan', () => {
+    const range = retirementSliderRange({
+      ...DEFAULT_PARAMS,
+      currentAge: 68,
+      retirementAge: 60,
+      endAge: 70,
+    })
+    expect(range.min).toBe(60)
+    expect(range.accept(61)).toBe(69)
+    expect(range.disabled).toBe(false)
+    const fixed = retirementSliderRange({
+      ...DEFAULT_PARAMS,
+      currentAge: 68,
+      retirementAge: 69,
+      endAge: 70,
+    })
+    expect(fixed.min).toBeLessThan(fixed.max)
+    expect(fixed.disabled).toBe(true)
+    expect(retirementSliderRange({ ...DEFAULT_PARAMS, currentAge: 98, endAge: 90 }).disabled).toBe(
+      true
+    )
+  })
+})
+
+describe('parseNumericDraft', () => {
+  it.each(['', '   ', '-', '−', '.', ',', '-.', '−.', '+'])(
+    'treats %p as still being typed',
+    (raw) => {
+      expect(parseNumericDraft(raw)).toEqual({ kind: 'incomplete' })
+    }
+  )
 
   it.each(['abc', '12abc', '1.2.3'])('rejects %p as not a number', (raw) => {
     expect(parseNumericDraft(raw)).toEqual({ kind: 'invalid' })

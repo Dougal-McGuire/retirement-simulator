@@ -1,0 +1,88 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import type { SimulationResults } from '@/types'
+import { InfoTip } from '@/components/ui/info-tip'
+import { YearCashflowLink } from '@/components/workspace/YearStepper'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { ledgerRows } from '@/lib/insights/ledger'
+import type { StrategyOutcomeMetrics } from '@/lib/simulation/spendingCorridor'
+
+interface Props {
+  results: SimulationResults
+  metrics: StrategyOutcomeMetrics
+  displayReal: boolean
+}
+
+/** The strategy metrics are monthly in today's money. The first sale is
+ * an annual ledger entry, follows the display switch and can be earlier. */
+export function WithdrawalBreakdown({ results, metrics, displayReal }: Props) {
+  const t = useTranslations('withdrawalPlanner')
+  const money = useMoney()
+  const unit = displayReal ? 'real' : 'nominal'
+  const ledger = ledgerRows(results, unit)
+  const index = ledger?.findIndex((row) => row.portfolioWithdrawal > 0) ?? -1
+  const sale = ledger?.[index]
+  const age = results.ages[index]
+  const amounts =
+    sale && sale.realizedGain !== undefined && age !== undefined
+      ? {
+          gross: money.full(sale.portfolioWithdrawal),
+          gain: money.full(sale.realizedGain),
+          tax: money.full(sale.capitalGainsTax),
+          net: money.full(sale.portfolioWithdrawal - sale.capitalGainsTax),
+        }
+      : null
+  return (
+    <>
+      {metrics.typicalRangeP90 > 0 && (
+        <section className="ws-withdrawal-breakdown" data-testid="withdrawal-income-range">
+          <header>
+            <h4 className="ws-withdrawal-h3">{t('breakdown.spending')}</h4>
+            <p className="ws-withdrawal-muted">{t('breakdown.average')}</p>
+          </header>
+          <dl>
+            {(
+              [
+                ['low', metrics.typicalRangeP10],
+                ['median', metrics.typicalMedianMonthly],
+                ['high', metrics.typicalRangeP90],
+              ] as const
+            ).map(([key, amount]) => (
+              <div key={key} data-emphasis={key === 'median' || undefined}>
+                <dt>{t(`breakdown.${key}`)}</dt>
+                <dd>{money.full(Math.round(amount))}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {amounts && (
+        <section className="ws-withdrawal-breakdown" data-testid="first-sale-tax">
+          <header>
+            <div>
+              <h4 className="ws-withdrawal-h3">{t('breakdown.first', { age })}</h4>
+              <p className="ws-withdrawal-muted">
+                {t('breakdown.annual', { unit })}
+                <InfoTip label={t('saleMethodLabel')} content={t('saleMethod')} side="bottom" />
+              </p>
+            </div>
+            <YearCashflowLink age={age} testId="first-sale-cashflow" />
+          </header>
+          <dl>
+            {(['gross', 'gain', 'tax', 'net'] as const).map((key) => (
+              <div key={key} data-emphasis={key === 'net' || undefined}>
+                <dt>{t(`breakdown.${key}`)}</dt>
+                <dd data-testid={`sale-${key}`}>{amounts[key]}</dd>
+              </div>
+            ))}
+          </dl>
+          <details>
+            <summary>{t('breakdown.explain')}</summary>
+            <p className="ws-withdrawal-muted">{t('firstSale', { age, unit, ...amounts })}</p>
+          </details>
+        </section>
+      )}
+    </>
+  )
+}

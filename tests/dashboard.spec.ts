@@ -47,9 +47,10 @@ test.describe('one-page workspace', () => {
     await gotoWorkspace(page)
     await expect(page.getByTestId('verdict')).toContainText('Share of paths funded through age 90.')
     await expect(page.getByTestId('fan-chart')).toBeInViewport()
-    // No second set of sliders anywhere on the canvas.
+    // The only slider in the results inspects a year. No duplicate plan inputs.
     await expect(page.getByTestId('quick-levers')).toHaveCount(0)
-    await expect(page.locator('main [role="slider"]')).toHaveCount(0)
+    await expect(page.locator('main [role="slider"]')).toHaveCount(1)
+    await expect(page.locator('main [role="slider"]')).toHaveAccessibleName('Assets by age')
     expect(await isInViewport(page.getByTestId('lever-list'))).toBe(false)
 
     await openSection(page, 'levers')
@@ -131,6 +132,13 @@ test.describe('one-page workspace', () => {
     await expect(list.getByTestId('stress-lever')).toHaveCount(3)
     const lever = list.locator('[data-testid="stress-lever"][data-lever="laterRetirement"]')
     await expect(lever).toContainText('Retire 2 years later')
+    await expect(lever.getByTestId('lever-preview')).toContainText('60 → 62')
+    await expect(
+      list.locator('[data-lever="moreSavings"]').getByTestId('lever-preview')
+    ).toContainText('€48,000 → €52,800')
+    await expect(
+      list.locator('[data-lever="lowerSpending"]').getByTestId('lever-preview')
+    ).toContainText('€5,242 → €4,718')
     await expect(lever.getByTestId('stress-lever-delta')).toContainText('pts')
 
     await lever.getByTestId('stress-lever-apply').click()
@@ -148,6 +156,25 @@ test.describe('one-page workspace', () => {
     const after = await readStoredParams(page)
     expect(after?.annualSavings).toBe(before?.annualSavings)
     expect(after?.cashFlows).toEqual(before?.cashFlows)
+  })
+
+  test('a percentage change to zero savings explains why there is no draft to apply', async ({
+    page,
+  }) => {
+    await gotoWorkspace(page)
+    await openPanel(page, 'savings')
+    const annual = page.locator('#editor-annualSavings')
+    await annual.fill('0')
+    await annual.blur()
+    await openSection(page, 'levers')
+    const list = await waitForLeversMeasured(page)
+    const savings = list.locator('[data-lever="moreSavings"]')
+    await expect(savings.getByTestId('lever-preview')).toContainText('savings')
+    await expect(savings.getByTestId('stress-lever-apply')).toBeDisabled()
+    await expect(savings.getByTestId('stress-lever-save')).toBeDisabled()
+    await expect(
+      list.locator('[data-lever="lowerSpending"]').getByTestId('stress-lever-apply')
+    ).toBeEnabled()
   })
 
   test('switches every figure between nominal and real from the bar', async ({ page }) => {

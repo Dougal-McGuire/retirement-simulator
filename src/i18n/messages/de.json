@@ -572,7 +572,12 @@
       "retirementMarker": "Ruhestart {age}",
       "savedMarker": "war {age}",
       "pensionMarker": "Rente ab {age}",
-      "savedMedian": "gespeichert, mittlerer Verlauf"
+      "savedMedian": "gespeichert, mittlerer Verlauf",
+      "inspectAge": "Alter {age} auswählen",
+      "columns": "Spalten neben dem Median",
+      "medianShort": "P50 · Median",
+      "tableHint": "Wähle ein Alter für die Details. P50 ist der mittlere Verlauf.",
+      "showChart": "Vermögen als Diagramm anzeigen"
     },
     "compare": {
       "title": "Pläne vergleichen",
@@ -1075,11 +1080,11 @@
           "description": "Mehr Sparjahre und kürzere Entnahmephase."
         },
         "moreSavings": {
-          "name": "10% mehr sparen",
+          "name": "10 % mehr sparen",
           "description": "Erhöht die jährlichen Einzahlungen vor Rentenbeginn."
         },
         "lowerSpending": {
-          "name": "10% weniger ausgeben",
+          "name": "10 % weniger ausgeben",
           "description": "Reduziert alle wiederkehrenden Ausgabenposten im Ruhestand."
         }
       },
@@ -1463,17 +1468,16 @@
     "saleMethod": "Jeder verkaufte Euro enthält denselben Anteil der gesamten Anschaffungskosten. Auf Gewinne wendet das Modell die eingestellte Teilfreistellung und den verbleibenden Jahresfreibetrag an. Einzelne Kaufzeitpunkte (FIFO) und Verlustverrechnungstöpfe bleiben unberücksichtigt.",
     "noParams": "Diese Strategie hat keine Einstellungen: Sie gibt einfach das Budget des Plans aus, inflationsgebunden.",
     "stats": {
-      "firstYear": "Erstes Ruhestandsjahr",
-      "firstYearHint": "Mediane Monatsausgaben mit {age}, heutige €",
-      "floor": "Geplante Untergrenze",
-      "floorHint": "Mindestens so viel sieht der Plan mit {age} vor (Regel plus Sonderposten), heutige €",
+      "firstYear": "Erstes Jahr",
+      "firstYearHint": "Median mit {age} · heutige €",
+      "floor": "Untergrenze",
+      "floorHint": "Mit {age} geplant · heutige €",
       "volatility": "Ausgabenspanne",
-      "volatilityHint": "P90 ÷ P10 der realen Ausgaben mit {age}",
+      "volatilityHint": "Mit {age} · P90 geteilt durch P10",
       "success": "Erfolgsquote",
-      "successHint": "Anteil der Zukünfte, die das Planziel erreichen",
+      "successHint": "Verläufe mit erreichtem Ziel",
       "none": "Keine",
-      "unit": "/Mon.",
-      "typicalRange": "Ruhestandseinkommen im Schnitt der Jahre (heutige €): {low}/Mon. im schwachen Zehntel, {median}/Mon. im Median, {high}/Mon. im starken Zehntel."
+      "unit": "/Mon."
     },
     "tradeoff": "Eine kleinere Spanne heißt planbareres Einkommen; eine höhere Erfolgsquote heißt weniger Pleiterisiko. Verschiebe die Rate und beobachte beides.",
     "steps": {
@@ -1485,7 +1489,7 @@
     "corridor": {
       "title": "Entnahmekorridor",
       "legend": {
-        "band": "P10–P90 der Zukünfte",
+        "band": "8 von 10 Verläufen",
         "median": "Median",
         "floor": "Geplante Untergrenze",
         "ceiling": "Geplante Obergrenze",
@@ -1510,7 +1514,9 @@
       "noFloorHint": "Diese Regel sagt keine Untergrenze zu. Leg unter „Regel einstellen“ eine Ausgaben-Untergrenze fest, unter die deine Ausgaben nicht fallen sollen.",
       "empty": "Starte die Simulation, um den Korridor zu sehen.",
       "aria": "Entnahmekorridor ab Alter {retirementAge}: mediane Ausgaben mit P10–P90-Band sowie geplanter Unter- und Obergrenze der Strategie.",
-      "keyboardAria": "Werte je Alter – mit den Pfeiltasten durch die Jahre gehen"
+      "keyboardAria": "Werte je Alter – mit den Pfeiltasten durch die Jahre gehen",
+      "nominalMonthly": "pro Monat · nominale €",
+      "realMonthly": "pro Monat · heutige €"
     },
     "compare": {
       "paths": "{runs} gemeinsame Marktpfade",
@@ -1533,6 +1539,20 @@
       "range": "Monatsausgaben im Ruhestand · Der Strich zeigt den Median, der Balken die Spanne von P10 bis P90.",
       "details": "Wie lese ich den Vergleich?",
       "runsNote": "Für jede Regel gelten dieselben Marktverläufe. Wir mitteln das 10., 50. und 90. Perzentil der tatsächlich bezahlten Monatsausgaben über die Rentenjahre. Die Gesamtausgaben sind die Summe der jährlichen Medianwerte. Die geplante monatliche Untergrenze mit {age} gilt nur, solange das Geld reicht. Die Spanne in diesem Alter ist das Verhältnis von P90 zu P10. Je kleiner der Wert, desto ähnlicher sind die Ausgaben in den verschiedenen Verläufen."
+    },
+    "breakdown": {
+      "spending": "Monatliche Ausgaben",
+      "average": "Ø über alle Ruhestandsjahre · heutige €",
+      "low": "Schwach · P10",
+      "median": "Median · P50",
+      "high": "Stark · P90",
+      "first": "Erster Depotverkauf mit {age}",
+      "annual": "Ø im Jahr · {unit, select, real {heutige €} other {nominale €}}",
+      "gross": "Verkaufserlös",
+      "gain": "Davon Gewinn oder Verlust",
+      "tax": "Kapitalertragsteuer",
+      "net": "Verfügbar",
+      "explain": "Wie viel vom Verkauf bleibt?"
     }
   },
   "cashflowSankey": {
@@ -1658,7 +1678,9 @@
     "agePlanner": {
       "count": "{hits, number} von {paths, number} Verläufen erfolgreich",
       "title": "Wann kann ich in den Ruhestand gehen?",
-      "intro": "Vergleiche, ab welchem Alter du dir ein festes Monatsbudget in heutiger Kaufkraft leisten kannst. Mit jedem weiteren Arbeitsjahr sparst du länger und verkürzt die Entnahmephase. Geprüft wird ein festes Budget – auch wenn dein Plan eine dynamische Entnahmeregel nutzt. Das Ergebnis kann deshalb strenger ausfallen als die Erfolgsquote deines Plans.",
+      "intro": "Der Vergleich prüft ein festes Monatsbudget in heutigen Euro. Bei einer dynamischen Entnahme kann die Erfolgsquote deines Plans abweichen.",
+      "atBudget": "Erfolgsquote bei {budget} pro Monat",
+      "gainCompact": "{amount} zum Vorjahr",
       "budget": "Lebenshaltung (€/Monat)",
       "probability": "Erfolgsziel (%)",
       "end": "Planung bis Alter",
@@ -1666,9 +1688,12 @@
       "running": "Berechnung läuft …",
       "progress": "{done} von {total} Altersstufen verglichen …",
       "error": "Der Vergleich konnte nicht berechnet werden. Versuche es erneut.",
-      "earliest": "Frühester Ruhestand mit deinem Erfolgsziel: mit {age} Jahren.",
+      "earliest": "Erstmals mit {age} erreichst du dein Ziel.",
       "none": "Kein Ruhestandsalter von {from} bis {to} Jahren erreicht dein Ziel.",
       "table": "Ruhestandsalter und Monatsbudget",
+      "short": { "age": "Alter", "rate": "Erfolg", "limit": "Tragbar/Monat" },
+      "chosen": "Mit {age} im Plan",
+      "comparisonOnly": "Im Plan muss der Ruhestand nach {current} und vor {end} beginnen.",
       "age": "Ruhestand mit",
       "rate": "Erfolg beim Wunschbudget",
       "limit": "Tragbar pro Monat",
@@ -1784,9 +1809,33 @@
       "compare": "Vergleichen",
       "pdf": "PDF"
     },
+    "timing": {
+      "currentAge": "Alter heute",
+      "legalRetirementAge": "Rente ab",
+      "endAge": "Plan bis",
+      "retirementAge": "Ruhestand mit",
+      "earlier": "Ein Jahr früher in den Ruhestand",
+      "later": "Ein Jahr später in den Ruhestand",
+      "workingYears": "Bis Ruhestand",
+      "retirementYears": "Im Ruhestand",
+      "pensionGap": "Zu überbrücken"
+    },
+    "year": {
+      "previous": "Ein Jahr zurück",
+      "next": "Ein Jahr weiter",
+      "age": "Alter {age}",
+      "slider": "Vermögen nach Alter",
+      "pickYear": "Alter im Diagramm",
+      "follow": "Ruhestart folgen · {age}",
+      "value": "Mit {age}, mittleres Vermögen {median}. 8 von 10 Verläufen liegen zwischen {low} und {high}.",
+      "median": "Median",
+      "range": "8 von 10 Verläufen",
+      "cashflow": "Geldfluss mit {age}",
+      "shortLink": "Geldfluss"
+    },
     "verdict": {
-      "sentence": "Anteil der Verläufe, in denen das Geld bis {end} reicht.",
-      "sentenceLegacy": "Anteil der bis {end} finanzierten Verläufe mit erreichtem Vermögensziel.",
+      "sentence": "So oft reicht dein Geld bis {end}.",
+      "sentenceLegacy": "So oft reicht das Geld bis {end} samt Vermögensziel.",
       "previous": "Letztes berechnetes Ergebnis."
     },
     "cards": {
@@ -1804,12 +1853,21 @@
       "description": "Wechseln, anlegen, umbenennen, duplizieren oder löschen."
     },
     "levers": {
-      "impactTitle": "Was am meisten bewirkt",
+      "impactTitle": "Drei Änderungen im Vergleich",
+      "later": "Später in Rente",
+      "oneYearLater": "1 Jahr später in Rente",
+      "agePreview": "Rentenalter {before} → {after}",
+      "savingsPreview": "{before} → {after} pro Jahr",
+      "spendingPreview": "{before} → {after} pro Monat",
+      "scheduledPreview": "{count, plural, one {# zeitlich begrenzter Posten} other {# zeitlich begrenzte Posten}}",
+      "ageLimit": "Dein Plan lässt keinen späteren Ruhestart zu.",
+      "noSavingsChange": "Bei deiner Sparrate bleibt der Betrag gleich.",
+      "noSpendingChange": "Keine laufende Ausgabe ändert sich.",
       "apply": "Übernehmen",
       "applyAria": "„{name}“ in den Entwurf übernehmen",
       "appliedToast": "„{name}“ übernommen – noch nicht gespeichert.",
-      "baseline": "Basis {rate} — der Wert aus dem Ergebnis, gemessen über {runs} Läufe. Jeder Effekt unten ist die Veränderung dazu.",
-      "baselineHistorical": "Basis {rate} — der Wert aus dem Ergebnis, gemessen über {runs} historische Startjahre. Jeder Effekt unten ist die Veränderung dazu.",
+      "baseline": "Ausgangswert {rate} · Jede Änderung einzeln über dieselben {runs} Marktverläufe gerechnet.",
+      "baselineHistorical": "Ausgangswert {rate} · Jede Änderung einzeln über dieselben {runs} historischen Startjahre gerechnet.",
       "measuring": "Wird gemessen …",
       "waiting": "Wird neu gemessen, sobald deine Eingaben ruhen.",
       "leadsTo": "ergibt",
@@ -1860,18 +1918,22 @@
     },
     "head": {
       "lastsTo": "Reicht bis",
-      "lastsToP10": "9/10-Fall: {age}",
+      "lastsToP10": "In 9 von 10 bis {age}",
       "lastsToP10Hint": "Das Alter, in dem das Geld in einem von zehn simulierten Verläufen aufgebraucht ist – in den anderen neun reicht es bis dahin.",
-      "atEnd": "Am Ende",
+      "atEnd": "Endvermögen",
       "afterTax": "nach Steuer ≈ {value}",
       "afterTaxHint": "Geschätzter Medianwert nach vollständiger Abgeltungsteuer bei Verkauf.",
       "firstDraw": "1. Entnahme (nominal)",
       "firstDrawHint": "Durchschnittliche Depotentnahme im ersten Ruhestandsjahr, brutto. Führt zum Abschnitt Entnahme.",
-      "badCase": "Schlechter Verlauf",
+      "badCase": "Schwacher Verlauf",
+      "p10": "Mit {age} · 10. Perzentil",
+      "grossAverage": "Ø brutto im 1. Jahr",
       "badCaseHint": "Ausgabenlücken im Detail öffnen",
       "firstDrawReal": "1. Entnahme (heute €)"
     },
     "dock": {
+      "example": "Beispiel · Eigene Daten",
+      "retirement": "Ruhestand mit {age}",
       "label": "Ergebnis im Blick",
       "navLabel": "Bereiche",
       "assets": "Endvermögen",
@@ -1883,8 +1945,8 @@
     },
     "modes": {
       "label": "Ansicht wechseln",
-      "view": "Ansehen",
-      "edit": "Stellen"
+      "view": "Ergebnisse",
+      "edit": "Eingaben"
     },
     "withdrawal": {
       "rule": "Regel: {strategy}",
@@ -1896,6 +1958,7 @@
       "once": "{amount} einmalig"
     },
     "column": {
+      "jump": "Bereiche",
       "title": "Annahmen",
       "fold": "Annahmen einklappen",
       "unfold": "Annahmen ausklappen",
@@ -1925,12 +1988,15 @@
       },
       "flows": {
         "add": "Posten",
+        "editAmount": "Betrag für {name} ändern, {amount}",
+        "amountField": "Betrag für {name} in Euro, {frequency}",
+        "keptAmount": "Für {name} bleiben {amount} im Plan. Gib einen Betrag über 0 € ein.",
         "count": "{count, plural, =0 {Noch kein Posten} one {# Posten} other {# Posten}}",
         "allOn": "alle an",
         "off": "{count} aus"
       },
       "pristine": {
-        "cta": "Beispieldaten aktiv — gib deine Zahlen in 2 Minuten ein",
+        "cta": "Beispiel · Eigene Daten",
         "dismiss": "Hinweis ausblenden"
       }
     },

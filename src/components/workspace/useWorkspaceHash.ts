@@ -63,7 +63,7 @@ export function useWorkspaceHash(api: WorkspaceHashApi) {
   useEffect(() => {
     let cancelled = false
 
-    /** Canvas first, then the column: on the phone a named group ends on "Stellen". */
+    /** Canvas first, then the column: on the phone a named group ends on "Eingaben". */
     const apply = (parsed: SectionHash, behavior?: ScrollBehavior) => {
       if (parsed.section !== 'assumptions') landOn(parsed.section, { behavior, keepColumn: true })
       apiRef.current.applyGroup(parsed.group, groupForTarget(parsed.section))

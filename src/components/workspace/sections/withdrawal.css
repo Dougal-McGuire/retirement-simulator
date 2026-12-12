@@ -19,7 +19,7 @@
   gap: var(--ui-space-4);
   min-width: 0;
 }
-@media (max-width: 760px) {
+@container ws-canvas (max-width: 640px) {
   .ws-withdrawal {
     --ws-withdrawal-chart-h: 272px;
     --ws-withdrawal-chart-reserve: 470px;
@@ -85,7 +85,7 @@
 }
 .ws-withdrawal-outcome {
   container: ws-withdrawal-outcome / inline-size;
-  gap: var(--ui-space-6);
+  gap: var(--ui-space-4);
 }
 .ws-withdrawal-step {
   display: flex;
@@ -335,6 +335,72 @@
   transition: opacity var(--ws-motion-base) var(--ws-motion-ease);
 }
 
+.ws-withdrawal-chart-unit {
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  color: var(--ui-muted);
+}
+.ws-withdrawal-breakdown header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--ui-space-3);
+}
+.ws-withdrawal-breakdown header p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ws-withdrawal-breakdown .ws-withdrawal-h3 {
+  font-size: var(--ui-font-lead);
+}
+.ws-withdrawal-breakdown dl {
+  margin: var(--ui-space-2) 0 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-block: 1px solid var(--ui-border);
+  padding-block: var(--ui-space-3);
+}
+.ws-withdrawal-breakdown dl > div + div {
+  padding-left: var(--ui-space-3);
+  border-left: 1px solid var(--ui-border);
+}
+.ws-withdrawal-breakdown dt,
+.ws-withdrawal-breakdown summary {
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+}
+.ws-withdrawal-breakdown dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+}
+.ws-withdrawal-breakdown [data-emphasis] dd {
+  color: var(--ui-accent);
+}
+.ws-withdrawal-breakdown summary {
+  padding-block: var(--ui-space-3);
+  cursor: pointer;
+}
+@container ws-withdrawal-outcome (max-width: 540px) {
+  .ws-withdrawal-breakdown dl {
+    display: block;
+    padding-block: var(--ui-space-1);
+  }
+  .ws-withdrawal-breakdown dl > div:nth-child(n) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-1) 0;
+    border: 0;
+  }
+}
+
 /* ---- 4. The corridor: the section's one chart surface ----------------- */
 
 .ws-withdrawal-card {
@@ -342,12 +408,12 @@
   flex-direction: column;
   gap: var(--ui-space-4);
   min-width: 0;
-  padding: var(--ui-space-6);
+  padding: var(--ui-space-4);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius);
 }
-@media (max-width: 760px) {
+@container ws-canvas (max-width: 640px) {
   .ws-withdrawal-card {
     padding: var(--ui-space-4);
   }

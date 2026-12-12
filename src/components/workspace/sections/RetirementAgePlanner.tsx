@@ -1,13 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
+import { useNearViewport } from '../useNearViewport'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { showActionToast } from '@/components/ui/action-toast'
-import { comparisonRunCount, formatSamplingInterval95 } from '@/lib/simulation/context'
+import {
+  comparisonRunCount,
+  formatSamplingInterval95,
+  simulationFingerprint,
+} from '@/lib/simulation/context'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
+import { hasTimelineErrors } from '@/lib/validation/fieldValidation'
 import {
   enabledCashFlows,
   isOnceIncomeFlow,
@@ -62,7 +68,6 @@ function planIncome(params: SimulationParams, horizonEnd: number) {
 }
 
 interface Run {
-  params: SimulationParams
   inputs: string
   status: 'running' | 'error' | 'done'
   progress?: { done: number; total: number }
@@ -97,11 +102,30 @@ function AgeComparisonForm() {
   const maximumAge = Math.min(100, Number(end))
   const maxAge = maxOverride ?? String(maximumAge)
   const historical = params.marketModel === 'historical'
-  const inputs = [budget, probability, end, maxAge, final, includeIncome].join('|')
-  const visible = run?.params === params && run.inputs === inputs ? run : null
+  // The frontier simulates every retirement age. Choosing one of those
+  // rows doesn't change its inputs; any other plan edit invalidates it.
+  const baseline = useMemo(
+    () => simulationFingerprint({ ...params, retirementAge: params.currentAge }),
+    [params]
+  )
+  const inputs = [baseline, budget, probability, end, maxAge, final, includeIncome].join('|')
+  const visible = run?.inputs === inputs ? run : null
   const data = visible?.result
   const running = visible?.status === 'running'
   const earliest = data?.rows.find((row) => row.age === data.earliestAge)
+  // Show the useful part of a long result immediately. Only move the table's
+  // own viewport, and never move it again as the reader applies a row.
+  const table = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const region = table.current
+    const row =
+      region?.querySelector<HTMLElement>('[data-earliest]') ??
+      region?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (!region || !row) return
+    const start = row.previousElementSibling?.previousElementSibling ?? row
+    const headerHeight = region.querySelector('thead')?.offsetHeight ?? 0
+    region.scrollTop = Math.max(0, (start as HTMLElement).offsetTop - headerHeight)
+  }, [data])
   const interval =
     data && earliest && !historical
       ? formatSamplingInterval95(
@@ -138,14 +162,30 @@ function AgeComparisonForm() {
         setRun(null)
       }
     },
-    [params, inputs]
+    [inputs]
   )
+
+  // One initial comparison on first viewing. Leave edits and the more
+  // costly detailed calculation to the explicit submit button. Never
+  // start a speculative run on the UI thread.
+  const form = useRef<HTMLFormElement>(null)
+  const near = useNearViewport(form, '0px')
+  const untouched = useRef(true)
+  const initialRequest = useRef(false)
+  useEffect(() => {
+    if (!near || !untouched.current || typeof Worker === 'undefined') return
+    initialRequest.current = true
+    form.current?.requestSubmit()
+    initialRequest.current = false
+  }, [near])
 
   function compare(event: FormEvent) {
     event.preventDefault()
     cancelPending()
     const token = runToken.current
-    const state = { params, inputs }
+    const automatic = initialRequest.current
+    untouched.current = false
+    const state = { inputs }
     const targets = {
       monthlyBudget: Number(budget),
       probability: Number(probability),
@@ -157,6 +197,10 @@ function AgeComparisonForm() {
     setRun({ ...state, status: 'running' })
 
     const runOnMainThread = () => {
+      if (automatic) {
+        setRun(null)
+        return
+      }
       fallbackTimer.current = setTimeout(() => {
         fallbackTimer.current = null
         if (runToken.current !== token) return
@@ -212,9 +256,13 @@ function AgeComparisonForm() {
       runOnMainThread()
     }
   }
+  const applicable = (age: number) => !hasTimelineErrors({ ...params, retirementAge: age })
   const applyAge = (age: number) => {
-    const previousAge = useSimulationStore.getState().params.retirementAge
-    if (age === previousAge) return
+    const {
+      activePlanId,
+      params: { retirementAge: previousAge },
+    } = useSimulationStore.getState()
+    if (age === previousAge || !applicable(age)) return
     updateParams({ retirementAge: age })
     showActionToast({
       testId: 'age-applied-toast',
@@ -223,7 +271,10 @@ function AgeComparisonForm() {
         label: tp('actions.undo'),
         testId: 'age-applied-undo',
         run: () => {
-          useSimulationStore.getState().updateParams({ retirementAge: previousAge })
+          const state = useSimulationStore.getState()
+          if (state.activePlanId === activePlanId && state.params.retirementAge === age) {
+            state.updateParams({ retirementAge: previousAge })
+          }
         },
       },
     })
@@ -253,7 +304,10 @@ function AgeComparisonForm() {
             aria-checked={includeIncome}
             className="ws-switch"
             data-testid="age-planner-include-income"
-            onClick={() => setIncludeIncome((on) => !on)}
+            onClick={() => {
+              untouched.current = false
+              setIncludeIncome((on) => !on)
+            }}
           >
             <span aria-hidden="true" className="ws-switch-track" />
             {t('includeIncome')}
@@ -280,133 +334,184 @@ function AgeComparisonForm() {
           </p>
         </div>
       )}
-      <form className="ws-age-form" onSubmit={compare}>
-        <label>
-          {t('budget')}
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
-            required
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-          />
-        </label>
-        <label>
-          {t('probability')}
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={100}
-            step={1}
-            required
-            value={probability}
-            onChange={(e) => setProbability(e.target.value)}
-          />
-        </label>
-        <label>
-          {t('end')}
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={params.currentAge}
-            max={120}
-            step={1}
-            required
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-          />
-        </label>
-        <label>
-          {t('maxAge')}
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={params.currentAge}
-            max={maximumAge}
-            step={1}
-            required
-            value={maxAge}
-            onChange={(e) => setMaxAge(e.target.value)}
-          />
-        </label>
-        {!historical && (
+      <form
+        ref={form}
+        className="ws-age-form"
+        onSubmit={compare}
+        onInput={() => {
+          untouched.current = false
+        }}
+      >
+        <div className="ws-age-targets">
           <label>
-            {t('precision')}
-            <select
-              value={final ? 'final' : 'quick'}
-              onChange={(e) => setFinal(e.target.value === 'final')}
-            >
-              <option value="quick">
-                {t('quick', { paths: comparisonRunCount([params], false) })}
-              </option>
-              <option value="final">
-                {t('final', { paths: comparisonRunCount([params], true) })}
-              </option>
-            </select>
+            {t('budget')}
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              required
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+            />
           </label>
-        )}
-        {running ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={(event) => {
-              event.preventDefault()
-              cancelPending()
-              setRun(null)
-            }}
-          >
-            {t('cancel')}
-          </Button>
-        ) : (
-          <Button type="submit" variant="outline">
-            {t('compare')}
-          </Button>
-        )}
+          <label>
+            {t('probability')}
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={100}
+              step={1}
+              required
+              value={probability}
+              onChange={(e) => setProbability(e.target.value)}
+            />
+          </label>
+          <label>
+            {t('end')}
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={params.currentAge}
+              max={120}
+              step={1}
+              required
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+            />
+          </label>
+          <label>
+            {t('maxAge')}
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={params.currentAge}
+              max={maximumAge}
+              step={1}
+              required
+              value={maxAge}
+              onChange={(e) => setMaxAge(e.target.value)}
+            />
+          </label>
+        </div>
+        <div className="ws-age-compute">
+          {!historical && (
+            <label>
+              {t('precision')}
+              <select
+                value={final ? 'final' : 'quick'}
+                onChange={(e) => setFinal(e.target.value === 'final')}
+              >
+                <option value="quick">
+                  {t('quick', { paths: comparisonRunCount([params], false) })}
+                </option>
+                <option value="final">
+                  {t('final', { paths: comparisonRunCount([params], true) })}
+                </option>
+              </select>
+            </label>
+          )}
+          {running ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={(event) => {
+                event.preventDefault()
+                cancelPending()
+                setRun(null)
+              }}
+            >
+              {t('cancel')}
+            </Button>
+          ) : (
+            <Button type="submit">{t('compare')}</Button>
+          )}
+        </div>
       </form>
-      <div className="ws-age-status-row">
-        <p role="status" aria-live="polite" className="ws-age-status">
-          {running
-            ? visible.progress
-              ? t('progress', visible.progress)
-              : t('running')
-            : visible?.status === 'error'
-              ? t('error')
-              : headline}
-        </p>
-        {data && data.earliestAge !== null && data.earliestAge !== params.retirementAge && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid="age-planner-apply-earliest"
-            onClick={() => applyAge(data.earliestAge!)}
-          >
-            {t('applyEarliest', { age: data.earliestAge })}
-          </Button>
-        )}
+      <div className="ws-age-status-row" data-ready={Boolean(data) || undefined}>
+        <div className="ws-age-answer">
+          <p role="status" aria-live="polite" className="ws-age-status">
+            {running
+              ? visible.progress
+                ? t('progress', visible.progress)
+                : t('running')
+              : visible?.status === 'error'
+                ? t('error')
+                : headline}
+          </p>
+          {running && (
+            <progress
+              className="ws-age-progress"
+              aria-label={t('running')}
+              value={visible.progress?.done}
+              max={visible.progress?.total ?? 1}
+            />
+          )}
+          {earliest && (
+            <p className="ws-age-result">
+              <strong data-testid="age-result-rate">
+                {formatSimulationRate(earliest.successRate, locale, Number(probability))}
+              </strong>{' '}
+              {t('atBudget', { budget: money(Number(budget)) })}
+            </p>
+          )}
+        </div>
+        {earliest &&
+          (applicable(earliest.age) ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="age-planner-apply-earliest"
+              aria-disabled={earliest.age === params.retirementAge}
+              onClick={() => applyAge(earliest.age)}
+            >
+              {t(earliest.age === params.retirementAge ? 'chosen' : 'applyEarliest', {
+                age: earliest.age,
+              })}
+            </Button>
+          ) : (
+            <p className="ws-withdrawal-muted">
+              {t('comparisonOnly', { current: params.currentAge, end: params.endAge })}
+            </p>
+          ))}
       </div>
       {data && (
         <>
-          <div className="ws-age-table" tabIndex={0} role="region" aria-label={t('table')}>
+          <div
+            className="ws-age-table"
+            ref={table}
+            tabIndex={0}
+            role="region"
+            aria-label={t('table')}
+          >
             <table>
               <caption className="sr-only">{t('table')}</caption>
               <thead>
                 <tr>
-                  <th scope="col">{t('age')}</th>
-                  <th scope="col">{t('rate')}</th>
-                  <th scope="col">{t('limit')}</th>
-                  <th scope="col">{t('gain')}</th>
-                  <th scope="col" className="sr-only">
-                    {t('action')}
+                  {(['age', 'rate', 'limit'] as const).map((field) => (
+                    <th scope="col" key={field} aria-label={t(field)}>
+                      <span className="ws-age-wide">{t(field)}</span>
+                      <span className="ws-age-compact">{t(`short.${field}`)}</span>
+                    </th>
+                  ))}
+                  <th scope="col" className="ws-age-gain">
+                    {t('gain')}
+                  </th>
+                  <th scope="col" className="ws-age-action-cell">
+                    <span className="sr-only">{t('action')}</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {data.rows.map((row) => (
-                  <tr key={row.age} data-earliest={row.age === data.earliestAge || undefined}>
+                  <tr
+                    key={row.age}
+                    data-testid={row.age === params.retirementAge ? 'age-current' : undefined}
+                    aria-current={row.age === params.retirementAge || undefined}
+                    data-earliest={row.age === data.earliestAge || undefined}
+                  >
                     <th scope="row">{row.age}</th>
                     <td
                       title={t('count', {
@@ -416,21 +521,40 @@ function AgeComparisonForm() {
                     >
                       {formatSimulationRate(row.successRate, locale, Number(probability))}
                     </td>
-                    <td>{row.monthlyLimit === null ? t('unfunded') : money(row.monthlyLimit)}</td>
-                    <td>{row.extraYearGain === null ? '—' : money(row.extraYearGain, true)}</td>
+                    <td>
+                      {row.monthlyLimit === null ? t('unfunded') : money(row.monthlyLimit)}
+                      {row.extraYearGain !== null && (
+                        <span className="ws-age-gain-inline">
+                          {t('gainCompact', { amount: money(row.extraYearGain, true) })}
+                        </span>
+                      )}
+                    </td>
+                    <td className="ws-age-gain">
+                      {row.extraYearGain === null ? '—' : money(row.extraYearGain, true)}
+                    </td>
                     <td className="ws-age-action-cell">
-                      {row.age === params.retirementAge ? (
-                        <span className="ws-age-current">{t('current')}</span>
-                      ) : (
+                      {applicable(row.age) ? (
                         <button
                           type="button"
                           className="ws-link-button ws-age-apply"
                           data-testid={`age-planner-apply-${row.age}`}
-                          aria-label={t('applyAria', { age: row.age })}
+                          aria-disabled={row.age === params.retirementAge}
+                          aria-label={t(row.age === params.retirementAge ? 'chosen' : 'applyAria', {
+                            age: row.age,
+                          })}
                           onClick={() => applyAge(row.age)}
                         >
-                          {t('apply')}
+                          {t(row.age === params.retirementAge ? 'current' : 'apply')}
                         </button>
+                      ) : (
+                        <span
+                          title={t('comparisonOnly', {
+                            current: params.currentAge,
+                            end: params.endAge,
+                          })}
+                        >
+                          —
+                        </span>
                       )}
                     </td>
                   </tr>

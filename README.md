@@ -5,14 +5,22 @@ Monte Carlo simulation (500 runs by default, lognormal market returns) from toda
 through retirement and shows how likely the money lasts, what the spending
 corridor looks like, and which levers move the result.
 
-- **One-page workspace** (`/de/simulation`): a sticky result bar with the success
-  rate over five sections — Ergebnis, Annahmen, Geldfluss, Entnahme,
-  Stellschrauben. Assumptions open in an edit panel; every edit recomputes live
-  into a working copy that you save or discard. Plan comparison is a page mode
-  (`#compare`). See `docs/specs/2026-09-28-one-page-workspace.md`.
-- **Retirement age comparison** in the Withdrawal section shows the earliest
-  tested age meeting a real monthly budget and target success rate, the budget
-  supported at each age and the gain from one extra working year.
+- **The workspace** (`/de/simulation`) keeps the result visible while you edit
+  your plan. Use the inputs beside the results on tablets and desktops, or
+  switch between Ergebnisse and Eingaben on a phone. Edits update a draft that
+  you can save or discard. Open `#compare` to compare plans.
+- **Explore a year** in Ergebnis by tapping the asset chart or using the arrow
+  keys. The table and Geldfluss follow the selected age. Choose “Ruhestart
+  folgen” to track the planned retirement age again.
+- **Edit an amount** by selecting it in Einnahmen & Ausgaben. Press Enter or
+  leave the field to apply it to the draft. Escape cancels the edit. The
+  pencil opens the full item, including dates and tax settings.
+- **Withdrawal comparisons** in Entnahme show how five rules perform on the
+  same market paths. “Wann in Rente?” checks a fixed monthly budget in today's
+  euros against a target success rate. It shows the earliest qualifying age,
+  the spending supported at each age and the gain from one extra working year.
+- **Wirkung** shows the inputs each proposed change would affect alongside
+  its measured effect. Apply a change to the draft or save a separate plan.
 - **Risk details** below the asset chart separate unfunded expenses, missed
   lifestyle budgets and paths that miss only their bequest goal. The result
   includes the number of successful paths and Monte Carlo sampling uncertainty.

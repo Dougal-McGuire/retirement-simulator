@@ -14,7 +14,6 @@ import {
 } from 'recharts'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { SpendingCorridorPoint } from '@/lib/simulation/spendingCorridor'
-import { usePhoneLayout } from '@/lib/hooks/useMediaQuery'
 import {
   axisTick,
   brushChrome,
@@ -84,9 +83,9 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
   const tTable = useTranslations('simulationChart.spendingTable')
   const tUi = useTranslations('ui')
   const format = useFormatter()
-  const isMobile = usePhoneLayout()
   const frameRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const isMobile = size.width < 600
   const [scaleMode, setScaleMode] = useState<ScaleMode>('focus')
   const [indexRange, setIndexRange] = useState<ChartIndexRange>({
     startIndex: 0,

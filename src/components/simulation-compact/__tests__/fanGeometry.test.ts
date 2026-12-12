@@ -66,6 +66,25 @@ describe('buildFanGeometry', () => {
     expect(geometry.axisTicks.map((tick) => tick.age)).toEqual([55, 60, 65, 70, 75, 80, 85, 90])
   })
 
+  it('labels both ends of a zoomed range, without crowding the edge ticks', () => {
+    const zoom = buildFanGeometry([61, 62, 63, 64], [])
+    expect(zoom.axisTicks.map((tick) => tick.age)).toEqual([61, 62, 63, 64])
+    const irregular = buildFanGeometry([54, 91], [])
+    expect(irregular.axisTicks.map((tick) => tick.age)).toEqual([54, 60, 65, 70, 75, 80, 85, 91])
+    const long = buildFanGeometry([16, 110], [])
+    expect(long.axisTicks[0].age).toBe(16)
+    expect(long.axisTicks.at(-1)?.age).toBe(110)
+    expect(long.axisTicks.length).toBeLessThanOrEqual(11)
+  })
+
+  it('keeps the value axis legible for modest balances and very long horizons', () => {
+    for (const peak of [8_000, 42_000, 950_000_000, 12_000_000_000]) {
+      const { gridLines } = buildFanGeometry(ages, [[peak]])
+      expect(gridLines.length).toBeGreaterThanOrEqual(2)
+      expect(gridLines.length).toBeLessThanOrEqual(6)
+    }
+  })
+
   describe('the saved plan under a draft (ghost)', () => {
     it('a held peak raises the scale and never lowers it', () => {
       const own = buildFanGeometry(ages, [flat])
@@ -81,7 +100,12 @@ describe('buildFanGeometry', () => {
 
     it('seriesPeak takes the largest finite value of any series', () => {
       expect(seriesPeak([flat, rising])).toBe(rising[rising.length - 1])
-      expect(seriesPeak([[1, Number.NaN, 3], [Number.POSITIVE_INFINITY, 2]])).toBe(3)
+      expect(
+        seriesPeak([
+          [1, Number.NaN, 3],
+          [Number.POSITIVE_INFINITY, 2],
+        ])
+      ).toBe(3)
       expect(seriesPeak([])).toBe(0)
       expect(seriesPeak([[-5, -1]])).toBe(0)
     })

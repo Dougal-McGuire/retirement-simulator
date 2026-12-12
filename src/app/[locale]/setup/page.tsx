@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
 import { WizardLiveResult } from '@/components/forms/WizardLiveResult'
-import { timelineIssues } from '@/lib/validation/fieldValidation'
+import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { oneOffCreditLabel } from '@/lib/plans/flowWindow'
 import { OneTimeIncomeList } from '@/components/forms/fields/OneTimeIncomeList'
@@ -285,7 +285,7 @@ export default function SetupPage() {
     (field) => invalidFields[field]
   )
 
-  const retirementSliderMin = Math.max(50, Math.min(params.currentAge + 1, 69))
+  const ageRange = retirementSliderRange(params)
 
   const renderStepContent = () => {
     switch (activeStepKey) {
@@ -339,15 +339,16 @@ export default function SetupPage() {
               id="retirementAge"
               label={t('personal.fields.retirementAge.label')}
               value={params.retirementAge}
-              onValueChange={(value) => updateParams({ retirementAge: value })}
-              min={retirementSliderMin}
-              max={70}
+              onValueChange={(value) => updateParams({ retirementAge: ageRange.accept(value) })}
+              min={ageRange.min}
+              max={ageRange.max}
+              disabled={ageRange.disabled}
               step={1}
               valueLabel={t('personal.fields.retirementAge.valueLabel', {
                 value: formatInteger(params.retirementAge),
               })}
-              minLabel={formatInteger(retirementSliderMin)}
-              maxLabel={formatInteger(70)}
+              minLabel={formatInteger(ageRange.min)}
+              maxLabel={formatInteger(ageRange.max)}
               helpText={t('personal.fields.retirementAge.help')}
               meta={
                 <p

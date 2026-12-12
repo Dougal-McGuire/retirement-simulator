@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useEffect, useRef, useState, type RefObject } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { MAX_PLANS, type SimulationParams } from '@/types'
@@ -12,6 +12,8 @@ import {
   type ScenarioId,
 } from '@/lib/simulation/planInsights'
 import { diffParams } from '@/lib/simulation/planDiff'
+import { isLifetimeExpenseFlow } from '@/lib/simulation/cashFlows'
+import { calculateCombinedExpenses } from '@/lib/simulation/engine'
 import { planDisplayName } from '@/lib/plans/planName'
 import { useSetComparisonSelection } from '@/lib/stores/comparisonStore'
 import {
@@ -115,6 +117,51 @@ const LeverImpactView = memo(function LeverImpactView({
   const formatCurrency = money.full
   const sign = (rounded: number) => (rounded > 0 ? '+' : rounded < 0 ? '−' : '±')
 
+  const nameOf = (id: ScenarioId, before?: number, after?: number) => {
+    if (id === 'laterRetirement' && before !== undefined && after !== undefined) {
+      if (after === before + 1) return tl('oneYearLater')
+      if (after <= before) return tl('later')
+    }
+    return t(`items.${id}.name`)
+  }
+
+  // Read the scenario itself so rounding, a short horizon and any scheduled
+  // spending are reflected in exactly what the reader will apply.
+  const previewOf = (id: ScenarioId, base: SimulationParams, next: SimulationParams) => {
+    if (id === 'laterRetirement') {
+      const after = next.retirementAge
+      return after > base.retirementAge
+        ? { text: tl('agePreview', { before: base.retirementAge, after }), enabled: true }
+        : { text: tl('ageLimit'), enabled: false }
+    }
+    if (id === 'moreSavings') {
+      const after = next.annualSavings
+      return after > base.annualSavings
+        ? {
+            text: tl('savingsPreview', {
+              before: formatCurrency(base.annualSavings),
+              after: formatCurrency(after),
+            }),
+            enabled: true,
+          }
+        : { text: tl('noSavingsChange'), enabled: false }
+    }
+    const before = calculateCombinedExpenses(base.customExpenses).combinedMonthly
+    const after = calculateCombinedExpenses(next.customExpenses).combinedMonthly
+    const scheduled =
+      next.cashFlows?.filter(
+        (flow, index) =>
+          !isLifetimeExpenseFlow(flow) && flow.amount !== base.cashFlows?.[index]?.amount
+      ).length ?? 0
+    const changes = []
+    if (after !== before)
+      changes.push(
+        tl('spendingPreview', { before: formatCurrency(before), after: formatCurrency(after) })
+      )
+    if (scheduled) changes.push(tl('scheduledPreview', { count: scheduled }))
+    return { text: changes.join(' · ') || tl('noSpendingChange'), enabled: changes.length > 0 }
+  }
+
   const effectOf = (lever: LeverResult, saturated: boolean) => {
     if (saturated) {
       const rounded = Math.round(lever.worstDecileDelta)
@@ -163,9 +210,10 @@ const LeverImpactView = memo(function LeverImpactView({
       setRefocusLever(id)
     }
     const { params, activePlanId: planId } = useSimulationStore.getState()
-    const name = t(`items.${id}.name`)
+    const patch = buildScenarioPatch(id, params)
+    const name = nameOf(id, params.retirementAge, patch.retirementAge)
     const snapshot = pickScenarioKeys(id, params)
-    updateParams(buildScenarioPatch(id, params))
+    updateParams(patch)
     if (appliedToastRef.current) toast.dismiss(appliedToastRef.current.id)
     const toastId = showActionToast({
       testId: 'lever-applied-toast',
@@ -254,6 +302,8 @@ const LeverImpactView = memo(function LeverImpactView({
   // ---- Rows -----------------------------------------------------------------------
 
   const baseResults = measurement?.base ?? results
+  const base = baseResults?.params
+  const scenarios = useMemo(() => (base ? buildScenarioParams(base) : []), [base])
   const context = baseResults ? simulationContextOf(baseResults.params, baseResults) : null
   const saturated = measurement?.saturated ?? false
   const state = measurement ? (fresh ? 'ready' : 'stale') : 'pending'
@@ -323,17 +373,28 @@ const LeverImpactView = memo(function LeverImpactView({
           {rows.map(({ id, lever }) => {
             const effect = lever ? effectOf(lever, saturated) : null
             const nameId = `stress-lever-${id}-name`
-            const name = t(`items.${id}.name`)
+            const next = scenarios.find((entry) => entry.id === id)?.params
+            const name = nameOf(id, base?.retirementAge, next?.retirementAge)
+            const preview = base && next && previewOf(id, base, next)
+            const previewId = `stress-lever-${id}-preview`
             return (
               <li key={id} className="ws-levers-row" data-testid="stress-lever" data-lever={id}>
                 <div className="ws-levers-row-text">
                   <p id={nameId} className="ws-levers-row-name">
                     {name}
                   </p>
-                  <p className="ws-levers-row-description">{t(`items.${id}.description`)}</p>
+                  <p
+                    className="ws-levers-row-description"
+                    id={previewId}
+                    data-testid="lever-preview"
+                  >
+                    {preview?.text ?? t(`items.${id}.description`)}
+                  </p>
                 </div>
                 <div className="ws-levers-effect">
-                  {effect ? (
+                  {preview && !preview.enabled ? (
+                    <span aria-hidden="true">—</span>
+                  ) : effect ? (
                     <>
                       <span
                         className={`ds-delta ds-delta--${effect.tone}`}
@@ -357,6 +418,8 @@ const LeverImpactView = memo(function LeverImpactView({
                     type="button"
                     className="ws-levers-button"
                     aria-label={tl('applyAria', { name })}
+                    aria-describedby={previewId}
+                    disabled={!preview?.enabled}
                     data-testid="stress-lever-apply"
                     onClick={() => apply(id)}
                   >
@@ -365,8 +428,8 @@ const LeverImpactView = memo(function LeverImpactView({
                   <button
                     type="button"
                     className="ws-levers-button ws-levers-button-quiet"
-                    aria-describedby={nameId}
-                    disabled={atPlanLimit}
+                    aria-describedby={`${nameId} ${previewId}`}
+                    disabled={atPlanLimit || !preview?.enabled}
                     title={t('savedHint')}
                     data-testid="stress-lever-save"
                     onClick={(event) => {
@@ -389,7 +452,11 @@ const LeverImpactView = memo(function LeverImpactView({
           if (!open) setPending(null)
         }}
         sourceName={sourceName}
-        suggestedName={pending ? t(`items.${pending.id}.name`) : ''}
+        suggestedName={
+          pending
+            ? nameOf(pending.id, pending.base.retirementAge, pendingScenario?.params.retirementAge)
+            : ''
+        }
         changes={pending && pendingScenario ? diffParams(pending.base, pendingScenario.params) : []}
         onConfirm={saveScenarioAsPlan}
         blockedReason={atPlanLimit ? tPlans('switcher.limit', { max: MAX_PLANS }) : undefined}

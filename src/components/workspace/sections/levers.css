@@ -161,6 +161,7 @@
 }
 .ws-levers-row-description {
   margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
   color: var(--ui-muted);
 }
 .ws-levers-effect {
