@@ -90,6 +90,8 @@ test('mobile review can be dismissed, opened again and used without leaving the 
 }) => {
   await page.setViewportSize({ width: 320, height: 680 })
   await gotoWorkspace(page, '/de/simulation#withdrawal')
+  const withdrawal = page.getByTestId('section-link-withdrawal')
+  await expect(withdrawal).toHaveAttribute('aria-current', 'location')
   await nudgeLever(page)
   const trigger = page.getByTestId('bar-dirty')
   await trigger.click()
@@ -112,12 +114,19 @@ test('mobile review can be dismissed, opened again and used without leaving the 
   await expect(dialog).not.toBeVisible()
   await expect(trigger).toHaveCount(0)
   await expect(page.getByTestId('plan-menu-trigger')).toBeFocused()
-  await expect(page.getByTestId('section-link-withdrawal')).toHaveAttribute(
-    'aria-current',
-    'location'
-  )
+  // The slider is in Inputs. Reviewing a change must leave this sheet open
+  // and keep the original destination ready to resume.
+  await expect(page.getByTestId('edit-panel')).toBeVisible()
+  await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'true')
+  await expect(withdrawal).toHaveAttribute('data-resume', 'true')
+  await expect(withdrawal).not.toHaveAttribute('aria-current')
   await page.keyboard.press('Control+z')
   await expect(trigger).toContainText('1 Änderung')
+  await withdrawal.click()
+  await expect(page.getByTestId('edit-panel')).toBeHidden()
+  await expect(withdrawal).toHaveAttribute('aria-current', 'location')
+  await expect(page.locator('#withdrawal')).toBeInViewport()
+  await expect(page).toHaveURL(/#withdrawal$/)
   await expectNoHorizontalOverflow(page)
 })
 
