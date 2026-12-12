@@ -1932,7 +1932,7 @@
       "firstDrawReal": "1st draw (today’s €)"
     },
     "dock": {
-      "example": "Example · Enter my details",
+      "example": "Example · Enter data",
       "retirement": "Retire at {age}",
       "label": "Result in view",
       "navLabel": "Workspace sections",
@@ -1996,7 +1996,7 @@
         "off": "{count} off"
       },
       "pristine": {
-        "cta": "Example · Enter my details",
+        "cta": "Example · Enter data",
         "dismiss": "Dismiss setup hint"
       }
     },

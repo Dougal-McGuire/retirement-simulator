@@ -1478,8 +1478,8 @@
   background: var(--ui-surface);
   border-left: 1px solid var(--ui-border);
 }
-/* A fixed row keeps the first edit under the pointer when the example
-   invitation gives way to the title. Group navigation never scrolls away. */
+/* Keep the title, example link and group navigation independently
+   reachable. The first edit must not move any of the inputs. */
 .ws-panel-top {
   position: relative;
   z-index: 4;
@@ -1493,13 +1493,6 @@
 }
 .ws-panel-top:has(.ws-pristine-banner) {
   background: var(--ui-tint-accent);
-}
-.ws-panel-top:has(.ws-pristine-banner) h2 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 .ws-group-jump {
   margin-left: auto;
@@ -1573,6 +1566,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
+  margin-left: var(--ui-space-4);
 }
 .ws-pristine-link {
   display: inline-flex;
@@ -2000,6 +1994,19 @@
   .ws-panel-top {
     padding-right: 2px;
   }
+  .ws-panel-top:has(.ws-pristine-banner) h2 {
+    font-size: var(--ui-font-body);
+  }
+  .ws-pristine-banner {
+    margin-left: var(--ui-space-3);
+  }
+  .ws-pristine-link svg,
+  .ws-panel-top:has(.ws-pristine-banner) .ws-group-jump-button svg:first-child {
+    display: none;
+  }
+  .ws-group-jump-button {
+    padding-inline: var(--ui-space-1);
+  }
   .ws-panel-toggle {
     display: inline-flex;
     flex: none;
@@ -2025,8 +2032,6 @@
   }
 }
 
-/* The folded drawer: a 48 px rail whose one control unfolds it again. The
-   canvas never changes width — the open drawer lies over it. */
 /* The fixed drawer takes the rail's place plus the space beside it. Keep
    the whole age axis and the section controls in the exposed canvas. Match
    the pre-hydration default so opening the page doesn't move the plot. */
@@ -2196,6 +2201,11 @@
     justify-content: flex-start;
     text-align: left;
   }
+}
+
+/* Preserve the wider gutter until the flow is safely in its stacked
+   layout. A tighter inset can otherwise turn the three columns back on. */
+@container ws-canvas (max-width: 640px) {
   .ws-sankey {
     padding: var(--ui-space-4);
   }
@@ -2441,12 +2451,6 @@
   }
   .ws-panel-top:has(.ws-pristine-banner) {
     background: var(--ui-surface);
-  }
-  .ws-panel-top:has(.ws-pristine-banner) h2 {
-    position: static;
-    width: auto;
-    height: auto;
-    clip-path: none;
   }
   .ws-panel-top {
     padding-right: var(--ui-space-2);
