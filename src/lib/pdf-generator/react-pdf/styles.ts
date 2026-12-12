@@ -24,46 +24,31 @@ export const tokens = {
   },
   colors: {
     ink: {
-      900: '#101828',
-      800: '#1d2939',
-      700: '#344054',
-      600: '#475467',
-      500: '#667085',
-      400: '#98a2b3',
-      300: '#d0d5dd',
-      200: '#eaecf0',
-      150: '#f0f2f5',
-      100: '#f2f4f7',
-      50: '#f9fafb',
+      900: '#152e32',
+      800: '#203b3f',
+      700: '#334d52',
+      600: '#405b60',
+      500: '#4b6269',
+      400: '#566d73',
+      300: '#b8ccca',
+      200: '#d8e4e3',
+      150: '#e3eceb',
+      100: '#eef4f3',
+      50: '#f5f8f7',
     },
-    /**
-     * Accent scale derived from the app's `--neo-blue` (rgb 14 103 246) so the
-     * report and the product read as one brand. Darker steps are print-safe
-     * (>= 4.5:1 on white) and used for text; 600 is the pure app blue used for
-     * rules, markers and data lines.
-     */
+    // The workspace's dark teal and mint. Printed captions use the same
+    // dark inks as the text on a white page.
     accent: {
-      900: '#062a63',
-      800: '#083a86',
-      700: '#0a4aad',
-      600: '#0e67f6',
-      500: '#3d85f8',
-      200: '#bcd6fd',
-      100: '#dce8fe',
-      50: '#eff5ff',
+      900: '#003a37',
+      800: '#004a46',
+      700: '#005b55',
+      600: '#006961',
+      500: '#158478',
+      200: '#a7d9d2',
+      100: '#cfede8',
+      50: '#eaf5f3',
     },
-    /**
-     * Signature colours lifted straight from the app shell: near-black ink,
-     * the neo-brutalist yellow used for badges/markers, and paper white.
-     * Yellow is only ever used as a fill behind near-black text or as a rule,
-     * never as ink — it does not carry contrast on white.
-     */
-    brand: {
-      ink: '#05080f',
-      yellow: '#f6c90e',
-      yellowSoft: '#fdf4cd',
-      yellowLine: '#e0b40a',
-    },
+    brand: { ink: '#152e32', marker: '#755024' },
     success: {
       700: '#05603a',
       600: '#067647',
@@ -214,11 +199,11 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1.4,
     borderBottomColor: tokens.colors.brand.ink,
   },
-  /** The app's yellow marker square, reused as the section tick. */
+  /** Section marker. */
   brandMark: {
     width: 7,
     height: 7,
-    backgroundColor: tokens.colors.brand.yellow,
+    backgroundColor: tokens.colors.accent[600],
     marginRight: 5,
   },
   /** Card variant that carries the app accent on its top edge. */
@@ -226,7 +211,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: tokens.colors.ink[200],
     borderTopWidth: 2,
-    borderTopColor: tokens.colors.brand.yellow,
+    borderTopColor: tokens.colors.accent[600],
     borderRadius: tokens.radius.md,
     backgroundColor: tokens.colors.white,
     padding: tokens.spacing[5],

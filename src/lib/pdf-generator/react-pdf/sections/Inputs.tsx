@@ -2,7 +2,7 @@ import { View, Text } from '@react-pdf/renderer'
 import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
-import { allPensionsSwitchedOff } from '@/lib/pdf-generator/pensionSwitch'
+import { allPensionsSwitchedOff, reportPension } from '@/lib/pdf-generator/pensionSwitch'
 import { fmtCurrency, fmtNumber, fmtPercent } from '@/lib/pdf-generator/formatters'
 import {
   withdrawalStrategyLabel,
@@ -23,6 +23,7 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
   const baseSpend = expenses.monthlyTotal * 12 + expenses.annualTotal
   // Every pension switched off: none is described as paid or taxed.
   const pensionsOff = allPensionsSwitchedOff(expenses)
+  const pension = reportPension(content)
   const strategyLabel = withdrawalStrategyLabel(assumptions.withdrawalStrategy, isGerman)
 
   const { person } = profile
@@ -40,15 +41,19 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
         : `in ${person.retireAge - person.currentAge} years`,
     },
     {
-      label: isGerman ? 'Gesetzliche Rente' : 'State Pension Age',
-      value: person.pensionAge,
+      label: isGerman ? 'Rentenbeginn' : 'Pension start',
+      value: pension?.age,
       note: pensionsOff
         ? isGerman
           ? 'Rente ausgeschaltet'
           : 'Pension switched off'
-        : isGerman
-          ? 'Rentenzahlung beginnt'
-          : 'Pension income starts',
+        : !pension
+          ? isGerman
+            ? 'Keine Rente eingeplant'
+            : 'No pension included'
+          : isGerman
+            ? `Gesetzliches Rentenalter ${person.pensionAge}`
+            : `Statutory pension age ${person.pensionAge}`,
     },
     {
       label: isGerman ? 'Planungsende' : 'Planning Horizon',
@@ -110,7 +115,7 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
       value: fmtPercent(assumptions.equityFundExemption, 0, locale),
     })
   }
-  if (!pensionsOff && assumptions.pensionTaxablePortion > 0 && assumptions.pensionTaxRate > 0) {
+  if (pension && assumptions.pensionTaxablePortion > 0 && assumptions.pensionTaxRate > 0) {
     marketRows.push({
       label: isGerman ? 'Rentenbesteuerung' : 'Pension taxation',
       value: `${fmtPercent(assumptions.pensionTaxablePortion, 0, locale)} ${
@@ -184,7 +189,7 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
   }
   if (phases?.pension) {
     phaseRows.push({
-      phase: pensionsOff
+      phase: !pension
         ? isGerman
           ? 'Ruhestand'
           : 'Retirement'
@@ -192,11 +197,16 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
           ? 'Rentenphase'
           : 'Pension phase',
       ages: span(phases.pension),
-      income: pensionsOff
-        ? isGerman
-          ? 'keine Rente berücksichtigt'
-          : 'no pension included'
-        : incomeNote(phases.pension.incomeGross, isGerman ? 'keine Einnahmen' : 'no income'),
+      income: incomeNote(
+        phases.pension.incomeGross,
+        !pension
+          ? isGerman
+            ? 'keine Rente berücksichtigt'
+            : 'no pension included'
+          : isGerman
+            ? 'keine Einnahmen'
+            : 'no income'
+      ),
       flow: signed(phases.pension.netPortfolioFlow),
     })
   }
@@ -268,7 +278,7 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
                 <TableCell width="40%">{row.label}</TableCell>
                 <TableCell width="14%" align="right">
                   <Text style={{ fontWeight: 600, color: tokens.colors.ink[900] }}>
-                    {fmtNumber(row.value, { locale })}
+                    {row.value === undefined ? '–' : fmtNumber(row.value, { locale })}
                   </Text>
                 </TableCell>
                 <TableCell width="46%" align="right">
@@ -298,57 +308,58 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
 
       {/* Phases: what actually flows in and out of the portfolio, and when */}
       {phaseRows.length > 0 && (
-      <View style={[styles.card, { marginBottom: 12 }]}>
-        <Text style={[styles.cardTitle, { marginBottom: 3 }]}>
-          {isGerman ? 'Phasen des Plans' : 'Phases of the Plan'}
-        </Text>
-        <Text style={{ fontSize: 7, color: tokens.colors.ink[500], marginBottom: 4 }}>
-          {isGerman
-            ? `Wie die Simulation die Jahre gebucht hat: Durchschnitt pro Jahr der Phase, ${meanOfRuns}, ${unitCopy.tag}. Depotfluss vor Marktrendite; Entnahmen einschließlich der Steuern auf Kursgewinne.`
-            : `As the simulation booked the years: average per year of the phase, ${meanOfRuns}, ${unitCopy.tag}. Portfolio flow before market returns; withdrawals include the tax on gains.`}
-        </Text>
-        <Table>
-          <TableRow header>
-            <TableCell header width="26%">
-              {isGerman ? 'Phase' : 'Phase'}
-            </TableCell>
-            <TableCell header width="18%">
-              {isGerman ? 'Alter' : 'Ages'}
-            </TableCell>
-            <TableCell header width="34%">
-              {isGerman ? 'Einkommensquelle' : 'Income source'}
-            </TableCell>
-            <TableCell header width="22%" align="right">
-              {isGerman ? 'Depotfluss p.a.' : 'Portfolio flow p.a.'}
-            </TableCell>
-          </TableRow>
-          {phaseRows.map((row, index) => (
-            <TableRow key={row.phase} alt={index % 2 === 1}>
-              <TableCell width="26%">
-                <Text style={{ fontWeight: 600, color: tokens.colors.ink[900] }}>{row.phase}</Text>
+        <View style={[styles.card, { marginBottom: 12 }]}>
+          <Text style={[styles.cardTitle, { marginBottom: 3 }]}>
+            {isGerman ? 'Phasen des Plans' : 'Phases of the Plan'}
+          </Text>
+          <Text style={{ fontSize: 7, color: tokens.colors.ink[500], marginBottom: 4 }}>
+            {isGerman
+              ? `Wie die Simulation die Jahre gebucht hat: Durchschnitt pro Jahr der Phase, ${meanOfRuns}, ${unitCopy.tag}. Depotfluss vor Marktrendite; Entnahmen einschließlich der Steuern auf Kursgewinne.`
+              : `As the simulation booked the years: average per year of the phase, ${meanOfRuns}, ${unitCopy.tag}. Portfolio flow before market returns; withdrawals include the tax on gains.`}
+          </Text>
+          <Table>
+            <TableRow header>
+              <TableCell header width="26%">
+                {isGerman ? 'Phase' : 'Phase'}
               </TableCell>
-              <TableCell width="18%">{row.ages}</TableCell>
-              <TableCell width="34%">
-                <Text style={{ fontSize: 7.5 }}>{row.income}</Text>
+              <TableCell header width="18%">
+                {isGerman ? 'Alter' : 'Ages'}
               </TableCell>
-              <TableCell width="22%" align="right">
-                <Text
-                  style={{
-                    fontWeight: 600,
-                    color: row.flow.startsWith('+')
-                      ? tokens.colors.success[600]
-                      : tokens.colors.ink[900],
-                  }}
-                >
-                  {row.flow}
-                </Text>
+              <TableCell header width="34%">
+                {isGerman ? 'Einkommensquelle' : 'Income source'}
+              </TableCell>
+              <TableCell header width="22%" align="right">
+                {isGerman ? 'Depotfluss p.a.' : 'Portfolio flow p.a.'}
               </TableCell>
             </TableRow>
-          ))}
-        </Table>
-      </View>
+            {phaseRows.map((row, index) => (
+              <TableRow key={row.phase} alt={index % 2 === 1}>
+                <TableCell width="26%">
+                  <Text style={{ fontWeight: 600, color: tokens.colors.ink[900] }}>
+                    {row.phase}
+                  </Text>
+                </TableCell>
+                <TableCell width="18%">{row.ages}</TableCell>
+                <TableCell width="34%">
+                  <Text style={{ fontSize: 7.5 }}>{row.income}</Text>
+                </TableCell>
+                <TableCell width="22%" align="right">
+                  <Text
+                    style={{
+                      fontWeight: 600,
+                      color: row.flow.startsWith('+')
+                        ? tokens.colors.success[600]
+                        : tokens.colors.ink[900],
+                    }}
+                  >
+                    {row.flow}
+                  </Text>
+                </TableCell>
+              </TableRow>
+            ))}
+          </Table>
+        </View>
       )}
-
     </View>
   )
 }

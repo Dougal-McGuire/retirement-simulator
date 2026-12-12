@@ -39,13 +39,6 @@ export function deriveKeyFindings(content: ReportContent): KeyFinding[] {
   // A historical backtest has no "simulation runs" — it has start years. Every
   // count in this list is the context's, and so is the word used for it.
   const isHistorical = simulation.marketModel === 'historical'
-  const pathWord = isHistorical
-    ? isGerman
-      ? 'historischen Startjahre'
-      : 'historical start years'
-    : isGerman
-      ? 'Simulationsläufe'
-      : 'simulation runs'
   const pathWordShort = isHistorical
     ? isGerman
       ? 'Startjahre'
@@ -59,40 +52,24 @@ export function deriveKeyFindings(content: ReportContent): KeyFinding[] {
   // differently from the score card. With a bequest goal the headline answers
   // a harder question, so the finding says so and names the funding-only
   // number alongside it.
-  const legacyNote =
-    simulation.successDefinition === 'legacyConditioned'
-      ? isGerman
-        ? ` Gemessen inklusive Nachlassziel von ${money(simulation.legacyTargetReal)}; ohne dieses Ziel sind die Ausgaben in ${fmtPercent(simulation.depletionSuccessRate, 1, locale)} der ${pathWordShort} durchgehend gedeckt.`
-        : ` Measured including the ${money(simulation.legacyTargetReal)} bequest goal; without it spending is funded throughout in ${fmtPercent(simulation.depletionSuccessRate, 1, locale)} of ${pathWordShort}.`
-      : ''
   const rate = success.successRate
-  const ratePct = fmtPercent(rate, 1, locale)
   const band = planBandOfRate(rate)
-  if (band === 'strong') {
-    findings.push({
-      id: 'successBand',
-      tone: 'positive',
-      text: isGerman
-        ? `${ratePct} der ${num(success.trials)} ${pathWord} tragen den Plan bis Alter ${person.horizonAge} — deutlich über der üblichen Komfortschwelle von 85 %.${legacyNote}`
-        : `${ratePct} of ${num(success.trials)} ${pathWord} fund the plan to age ${person.horizonAge} — comfortably above the usual 85% threshold.${legacyNote}`,
-    })
-  } else if (band === 'watch') {
-    findings.push({
-      id: 'successBand',
-      tone: 'neutral',
-      text: isGerman
-        ? `${ratePct} der ${num(success.trials)} ${pathWordShort} tragen bis Alter ${person.horizonAge}; ${num(success.trials - success.successCount)} verfehlen das Ziel — tragfähig, aber ohne großen Puffer.${legacyNote}`
-        : `${ratePct} of ${num(success.trials)} ${pathWordShort} fund the plan to age ${person.horizonAge}; ${num(success.trials - success.successCount)} miss the goal — workable, but without much buffer.${legacyNote}`,
-    })
-  } else {
-    findings.push({
-      id: 'successBand',
-      tone: 'risk',
-      text: isGerman
-        ? `Nur ${ratePct} der ${num(success.trials)} ${pathWordShort} tragen bis Alter ${person.horizonAge}; ${num(success.trials - success.successCount)} verfehlen das Ziel.${legacyNote}`
-        : `Only ${ratePct} of ${num(success.trials)} ${pathWordShort} fund the plan to age ${person.horizonAge}; ${num(success.trials - success.successCount)} miss the goal.${legacyNote}`,
-    })
-  }
+  const count = num(success.successCount)
+  const total = num(success.trials)
+  const end = person.horizonAge
+  const funding = fmtPercent(simulation.depletionSuccessRate, 1, locale)
+  const joint = simulation.successDefinition === 'legacyConditioned'
+  findings.push({
+    id: 'successBand',
+    tone: band === 'strong' ? 'positive' : band === 'watch' ? 'neutral' : 'risk',
+    text: joint
+      ? isGerman
+        ? `In ${count} von ${total} Fällen sind die Ausgaben bis Alter ${end} und das Nachlassziel von ${money(simulation.legacyTargetReal)} gedeckt. Ohne Nachlassziel liegt die Quote bei ${funding}.`
+        : `In ${count} of ${total} cases, spending through age ${end} and the ${money(simulation.legacyTargetReal)} bequest goal are covered. For spending alone, the rate is ${funding}.`
+      : isGerman
+        ? `In ${count} von ${total} Fällen sind die Ausgaben bis Alter ${end} jedes Jahr gedeckt.`
+        : `In ${count} of ${total} cases, spending is covered every year through age ${end}.`,
+  })
 
   // 2 — The stress case, stated as the event the success rate counts: a year
   // whose spending portfolio and income together could not pay. The age is

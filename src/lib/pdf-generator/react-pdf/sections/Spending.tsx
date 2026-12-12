@@ -1,8 +1,9 @@
-import { oneOffSpendableAge } from '@/lib/simulation/cashFlows'
+import { oneOffSpendableAge, pensionStartAge } from '@/lib/simulation/cashFlows'
 import { View, Text } from '@react-pdf/renderer'
 import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import { SpendingChart } from '../charts'
+import { wrapName } from '../fonts'
 import type { ReportCashFlow, ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { fmtCurrency, fmtNumber, fmtPercent } from '@/lib/pdf-generator/formatters'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
@@ -28,16 +29,9 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
       : isGerman
         ? 'Mittel der Läufe'
         : 'mean across runs'
-  // The section has to hold the chart, the category table AND the scheduled
-  // flows on one page; every flow row costs one category row. Shrinking the
-  // list is preferable to spilling a two-line table onto a blank page.
-  const scheduledCount = (expenses.scheduledFlows ?? []).length
-  const categoryLimit = scheduledCount > 0 ? Math.max(4, 7 - scheduledCount) : 8
-  const topCategories = expenses.allCategories.slice(0, categoryLimit)
-  const shownLabels = new Set(topCategories.map((category) => category.id ?? category.label))
-  const shown = (list: typeof expenses.monthlyCategories) =>
-    list.filter((category) => shownLabels.has(category.id ?? category.label))
-  const topShare = topCategories.reduce((sum, category) => sum + category.share, 0)
+  // Only the chart is a selection. The table reconciles every recurring
+  // input with the annual budget, even for an item too small for the chart.
+  const categories = expenses.allCategories
 
   // Scheduled flows live here rather than with the planning assumptions: they
   // are spending (or income that offsets it), and the "retirement spending"
@@ -53,7 +47,10 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
   }
   /** Ages the flow is active for — open ends read as "from"/"until". */
   const periodLabel = (flow: ReportCashFlow) => {
-    const from = flow.startAge
+    const from =
+      flow.kind === 'pension'
+        ? pensionStartAge(flow, content.profile.person.pensionAge)
+        : flow.startAge
     const to = flow.frequency === 'once' ? from : flow.endAge
     if (flow.frequency === 'once') {
       if (flow.kind === 'income') {
@@ -63,7 +60,8 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
           return isGerman ? `Mit ${booked}, außerhalb des Plans` : `Age ${booked}, outside plan`
         }
         const age = oneOffSpendableAge(booked, content.assumptions.oneOffIncomeTiming)
-        if (age > horizonAge) return isGerman ? `Jahresende mit ${horizonAge}` : `Age ${horizonAge}, year end`
+        if (age > horizonAge)
+          return isGerman ? `Jahresende mit ${horizonAge}` : `Age ${horizonAge}, year end`
         return isGerman ? `Verfügbar mit ${age}` : `Available at ${age}`
       }
       return from === undefined ? '–' : `${isGerman ? 'Alter' : 'age'} ${from}`
@@ -145,17 +143,14 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
       </View>
 
       {/* Bar chart */}
-      <View style={[styles.figure, { marginTop: 0, marginBottom: 12 }]}>
-        <Text style={[styles.cardTitle, { marginBottom: 8 }]}>
-          {isGerman ? 'Kostentreiber (Jahreswerte)' : 'Cost Drivers (Annualized)'}
-        </Text>
-        <SpendingChart
-          monthlyCategories={shown(expenses.monthlyCategories)}
-          annualCategories={shown(expenses.annualCategories)}
-          width={481}
-          locale={content.locale}
-        />
-      </View>
+      {categories.length > 0 && (
+        <View style={[styles.figure, { marginTop: 0, marginBottom: 12 }]}>
+          <Text style={[styles.cardTitle, { marginBottom: 8 }]}>
+            {isGerman ? 'Größte Ausgaben pro Jahr' : 'Largest annual expenses'}
+          </Text>
+          <SpendingChart categories={categories} width={481} locale={content.locale} />
+        </View>
+      )}
 
       {/* Detail table */}
       <View style={[styles.card, { marginBottom: 0 }]}>
@@ -178,9 +173,9 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
               {isGerman ? 'Anteil' : 'Share'}
             </TableCell>
           </TableRow>
-          {topCategories.map((category, index) => (
+          {categories.map((category, index) => (
             <TableRow key={`${category.id ?? category.label}-${index}`} alt={index % 2 === 1}>
-              <TableCell width="40%">{category.label}</TableCell>
+              <TableCell width="40%">{wrapName(category.label, 174, 8, 400)}</TableCell>
               <TableCell width="14%">
                 <Text style={{ fontSize: 7, color: tokens.colors.ink[500] }}>
                   {category.interval === 'annual'
@@ -210,7 +205,7 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
           <TableRow total>
             <TableCell width="54%">
               <Text style={{ fontWeight: 600, color: tokens.colors.ink[900] }}>
-                {isGerman ? 'Summe (Top-Kategorien)' : 'Total (top categories)'}
+                {isGerman ? 'Jahresbudget' : 'Annual budget'}
               </Text>
             </TableCell>
             <TableCell width="16%" align="right">
@@ -218,30 +213,21 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
             </TableCell>
             <TableCell width="15%" align="right">
               <Text style={{ fontWeight: 700, color: tokens.colors.ink[900] }}>
-                {fmtCurrency(
-                  topCategories.reduce((sum, category) => sum + category.annualAmount, 0),
-                  locale
-                )}
+                {fmtCurrency(annualTotal, locale)}
               </Text>
             </TableCell>
             <TableCell width="15%" align="right">
               <Text style={{ fontWeight: 600, color: tokens.colors.ink[900] }}>
-                {fmtPercent(topShare, 1, locale)}
+                {annualTotal > 0 ? fmtPercent(1, 1, locale) : '–'}
               </Text>
             </TableCell>
           </TableRow>
         </Table>
-
-        <Text style={{ marginTop: 5, fontSize: 7, color: tokens.colors.ink[400], lineHeight: 1.4 }}>
-          {isGerman
-            ? 'Die Tabelle zeigt die größten Kostenblöcke; sämtliche Kategorien fließen in die Simulation ein.'
-            : 'The table shows the largest cost drivers; all categories are included in the simulation.'}
-        </Text>
       </View>
 
       {scheduledFlows.length > 0 && (
         <View style={[styles.card, { marginTop: 12, marginBottom: 0 }]}>
-          <Text style={[styles.cardTitle, { marginBottom: 3 }]}>
+          <Text minPresenceAhead={73} style={[styles.cardTitle, { marginBottom: 3 }]}>
             {isGerman ? 'Geplante Zahlungsströme' : 'Scheduled Cash Flows'}
           </Text>
           <Text style={{ fontSize: 7, color: tokens.colors.ink[500], marginBottom: 3 }}>
@@ -268,7 +254,11 @@ export function Spending({ content, sectionNumber = '04' }: SpendingProps) {
               <TableRow key={flow.id} alt={index % 2 === 1}>
                 <TableCell width="34%">
                   <Text style={{ fontWeight: 600, color: tokens.colors.ink[900] }}>
-                    {flow.name || (flow.kind !== 'expense' ? incomeWord : expenseWord)}
+                    {wrapName(
+                      flow.name || (flow.kind !== 'expense' ? incomeWord : expenseWord),
+                      148,
+                      8
+                    )}
                   </Text>
                 </TableCell>
                 <TableCell width="20%">{frequencyLabel(flow.frequency)}</TableCell>

@@ -74,9 +74,7 @@ interface GridProps extends LayoutProps {
 
 export function Grid({ children, columns = 2, style }: GridProps) {
   return (
-    <View style={mergeStyles(columns === 2 ? styles.grid2 : styles.grid3, style)}>
-      {children}
-    </View>
+    <View style={mergeStyles(columns === 2 ? styles.grid2 : styles.grid3, style)}>{children}</View>
   )
 }
 
@@ -145,7 +143,9 @@ export function Badge({ children, variant = 'default', style }: BadgeProps) {
   const combinedBase = [styles.badge, variantStyles[variant] || {}] as Style[]
 
   return (
-    <View style={style ? [...combinedBase, ...(Array.isArray(style) ? style : [style])] : combinedBase}>
+    <View
+      style={style ? [...combinedBase, ...(Array.isArray(style) ? style : [style])] : combinedBase}
+    >
       <Text style={styles.badgeText}>{children}</Text>
     </View>
   )
@@ -176,7 +176,11 @@ export function TableRow({ children, header, alt, total, style }: TableRowProps)
   const rowStyle = header ? styles.tableHeader : total ? styles.tableRowTotal : styles.tableRow
   const base = alt && !header && !total ? [rowStyle, styles.tableRowAlt] : [rowStyle]
   return (
-    <View style={style ? [...base, ...(Array.isArray(style) ? style : [style])] : base}>
+    <View
+      fixed={header}
+      wrap={false}
+      style={style ? [...base, ...(Array.isArray(style) ? style : [style])] : base}
+    >
       {children}
     </View>
   )
@@ -223,7 +227,9 @@ export function Callout({ children, variant = 'info', style }: CalloutProps) {
   const combinedBase = [styles.callout, variantStyles[variant] || {}] as Style[]
 
   return (
-    <View style={style ? [...combinedBase, ...(Array.isArray(style) ? style : [style])] : combinedBase}>
+    <View
+      style={style ? [...combinedBase, ...(Array.isArray(style) ? style : [style])] : combinedBase}
+    >
       {children}
     </View>
   )

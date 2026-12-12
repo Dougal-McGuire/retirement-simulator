@@ -11,12 +11,11 @@ import {
   usePlanIsDirty,
   useRevertPlanDraft,
   useSavePlanDraft,
-  useSimulationLoading,
   useSimulationStore,
 } from '@/lib/stores/simulationStore'
 import { useComparisonStore, useSetComparisonSelection } from '@/lib/stores/comparisonStore'
 import { planDisplayName } from '@/lib/plans/planName'
-import { GenerateReportButton } from '@/components/GenerateReportButton'
+import { GenerateReportButton, ReportProvider } from '@/components/GenerateReportButton'
 import { DashboardTools } from '@/components/simulation-compact/DashboardTools'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { lazyComponent } from '@/components/lazy/lazyComponent'
@@ -26,8 +25,7 @@ import { EuroDisplay } from './EuroDisplay'
 import { PlanMenu } from './PlanMenu'
 import { Popover } from './Popover'
 import { useDraftChangeCount } from './useDraftChanges'
-import { selectResultsStale, useRunStatus } from './useRunStatus'
-import { useUsableStoreResults } from './useUsableResults'
+import { useRunStatus } from './useRunStatus'
 import { useWorkspace } from './WorkspaceProvider'
 
 // Client-only and retryable (see `lazyComponent`): a dialog whose chunk does
@@ -335,18 +333,9 @@ const BarDraft = memo(function BarDraft({
 const BarReport = memo(function BarReport() {
   const t = useTranslations('report')
   const tw = useTranslations('workspace.bar')
-  const results = useUsableStoreResults()
-  const stale = useSimulationStore(selectResultsStale)
-  const loading = useSimulationLoading()
   return (
     <div className="ws-bar-report" data-testid="bar-report">
-      <GenerateReportButton
-        results={stale ? null : results}
-        disabled={loading}
-        size="sm"
-        variant="outline"
-        buttonClassName="ws-bar-report-button"
-      >
+      <GenerateReportButton size="sm" variant="outline" buttonClassName="ws-bar-report-button">
         <Download size={16} aria-hidden="true" />
         <span aria-hidden="true">{tw('pdf')}</span>
         <span className="sr-only">{t('actions.generate')}</span>
@@ -506,8 +495,10 @@ export function ResultBar() {
             <span>{t('bar.compare')}</span>
           </button>
         )}
-        <BarReport />
-        <MemoDashboardTools />
+        <ReportProvider>
+          <BarReport />
+          <MemoDashboardTools />
+        </ReportProvider>
       </div>
 
       {managerMounted && (

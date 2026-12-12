@@ -1,15 +1,13 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { AuthMenu } from '@/components/auth/AuthMenu'
 import { LocaleSwitcher } from '@/components/navigation/LocaleSwitcher'
 import { AppearanceSwitch } from '@/components/navigation/AppearanceSwitch'
 import { GenerateReportButton } from '@/components/GenerateReportButton'
 import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
-import { selectResultsStale } from '@/components/workspace/useRunStatus'
-import { useUsableStoreResults } from '@/components/workspace/useUsableResults'
 import { formatDeployTimestamp, getAppVersionInfo } from '@/lib/version'
-import { useSimulationLoading, useSimulationStore } from '@/lib/stores/simulationStore'
 import {
   Dialog,
   DialogContent,
@@ -24,27 +22,6 @@ export const FOCUSABLE =
   'button:not([disabled]):not([aria-disabled="true"]), a[href], [role="combobox"]:not([disabled])'
 
 /**
- * The report export as the Menü carries it on phones, where the bar has no
- * room for its own PDF button. Mounted only while the dialog is open, so the
- * bar does not subscribe to results twice.
- */
-function MenuReport() {
-  const results = useUsableStoreResults()
-  const stale = useSimulationStore(selectResultsStale)
-  const loading = useSimulationLoading()
-  return (
-    <div className="workspace-menu-report">
-      <GenerateReportButton
-        results={stale ? null : results}
-        disabled={loading}
-        size="sm"
-        variant="outline"
-      />
-    </div>
-  )
-}
-
-/**
  * The workspace "Menü": language, account and appearance. The nominal /
  * today's-€ switch and the PDF export have their own places in the bar; on
  * phones, where the bar keeps to the plan menu, the € switch and this
@@ -53,11 +30,12 @@ function MenuReport() {
  * the control column.
  */
 export function DashboardTools() {
+  const [open, setOpen] = useState(false)
   const t = useTranslations('simulationCompact.tools')
   const versionInfo = getAppVersionInfo()
   const deployedLabel = formatDeployTimestamp(versionInfo.deployedAt)
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
           type="button"
@@ -87,7 +65,9 @@ export function DashboardTools() {
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-3" data-tools-body>
-          <MenuReport />
+          <div className="workspace-menu-report">
+            <GenerateReportButton size="sm" variant="outline" onItemPrompt={() => setOpen(false)} />
+          </div>
           <LocaleSwitcher />
           <AuthMenu />
         </div>

@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, type RefObject } from 'react'
 
 interface FlowEditor {
-  hasChanges: () => boolean
+  /** Read on demand without broadcasting every keystroke. */
+  pendingName: () => string | null
   /** Navigation asks what to do with an unfinished item. */
   leave: (proceed: () => void) => void
   /** Explicit Save includes the item. On failure return the first invalid field. */
@@ -17,7 +18,7 @@ export const FlowGuardContext = createContext<FlowEditorGuard | null>(null)
 /** A notice can be used after the reader starts typing in another item. */
 export function useHasPendingItem() {
   const guard = useContext(FlowGuardContext)
-  return useCallback(() => guard?.current?.hasChanges() ?? false, [guard])
+  return useCallback(() => Boolean(guard?.current?.pendingName()), [guard])
 }
 
 export type PendingFlow = { field: string; invalid: boolean }

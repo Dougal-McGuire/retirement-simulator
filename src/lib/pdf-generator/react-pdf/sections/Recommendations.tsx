@@ -3,7 +3,7 @@ import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import type { ReportContent, ReportLeverEffects } from '@/lib/pdf-generator/reportTypes'
 import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
-import { allPensionsSwitchedOff } from '@/lib/pdf-generator/pensionSwitch'
+import { allPensionsSwitchedOff, reportPension } from '@/lib/pdf-generator/pensionSwitch'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 
 interface RecommendationsProps {
@@ -70,12 +70,13 @@ function signedMoney(amount: number, locale: string): string {
 }
 
 export function Recommendations({ content, sectionNumber = '05' }: RecommendationsProps) {
-  const { recommendations, profile, expenses, finances, projections, simulation } = content
+  const { recommendations, profile, expenses, projections, simulation } = content
   const isGerman = content.locale !== 'en'
   const locale = content.locale === 'en' ? 'en-US' : 'de-DE'
 
   const annualSpend = expenses.monthlyTotal * 12 + expenses.annualTotal
   const { person } = profile
+  const pension = reportPension(content)
   // Every amount below says which euro it is in: derived amounts follow the
   // report's unit, entered ones are today's euros in either mode.
   const unitCopy = buildEuroUnitCopy(content.units, content.locale)
@@ -170,9 +171,13 @@ export function Recommendations({ content, sectionNumber = '05' }: Recommendatio
         ? isGerman
           ? `Rentenbescheid (die Rente ist im Plan derzeit ausgeschaltet), Ausgabenliste und Planungshorizont bis ${person.horizonAge} überprüfen.`
           : `Revisit the pension statement (the pension is currently switched off in the plan), the expense list and the horizon at age ${person.horizonAge}.`
-        : isGerman
-          ? `Rentenbescheid (eingegeben: ${fmtCurrency(finances.monthlyPension, locale)} monatlich, brutto), Ausgabenliste und Horizont bis ${person.horizonAge} prüfen.`
-          : `Revisit the pension statement (entered: ${fmtCurrency(finances.monthlyPension, locale)} monthly, gross), the expense list and the horizon at age ${person.horizonAge}.`,
+        : pension
+          ? isGerman
+            ? `Prüfen Sie die Renten mit ${pension.age} (${fmtCurrency(pension.monthly, locale)} brutto pro Monat), die Ausgaben und den Horizont bis ${person.horizonAge}.`
+            : `Check the pensions at age ${pension.age} (${fmtCurrency(pension.monthly, locale)} gross per month), spending and the horizon through age ${person.horizonAge}.`
+          : isGerman
+            ? `Prüfen Sie Einnahmen, Ausgaben und den Horizont bis ${person.horizonAge}.`
+            : `Check income, spending and the horizon through age ${person.horizonAge}.`,
     },
   ]
 

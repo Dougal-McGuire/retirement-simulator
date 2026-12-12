@@ -1172,6 +1172,13 @@
     }
   },
   "report": {
+    "pending": {
+      "title": "Include this edit in the report?",
+      "description": "You’re still editing “{name}”. Applying the changes recalculates your draft. Exporting the result on screen leaves the edit open. Your saved plan stays the same.",
+      "current": "Export as shown",
+      "apply": "Apply and export PDF",
+      "cancel": "Keep editing"
+    },
     "errors": {
       "generic": "The report could not be created. Please try again.",
       "chunkLoad": "The report module could not be loaded. Check your connection and try again.",

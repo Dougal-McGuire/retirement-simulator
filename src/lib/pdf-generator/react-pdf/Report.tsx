@@ -1,31 +1,21 @@
 import React from 'react'
 import { View, Text, Link } from '@react-pdf/renderer'
-import { ReportDocument, ReportPage, CoverPage } from './Document'
+import { ReportDocument, ReportPage } from './Document'
+import { CoverPage } from './CoverPage'
+import { fitLabel } from './fonts'
 import { ExecutiveSummary, Inputs, Results, Spending, Recommendations } from './sections'
 import { SectionHeader, Table, TableRow, TableCell } from './primitives'
-import { CoverSparkline } from './charts'
 import { styles, tokens } from './styles'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
-import {
-  fmtCompactCurrency,
-  fmtCurrency,
-  fmtDateLong,
-  fmtNumber,
-  fmtPercent,
-} from '@/lib/pdf-generator/formatters'
-import { withdrawalStrategyLabel } from '@/lib/pdf-generator/withdrawalStrategy'
+import { fmtCurrency, fmtDateLong, fmtNumber, fmtPercent } from '@/lib/pdf-generator/formatters'
 import { buildMethodologyCopy } from '@/lib/pdf-generator/methodologyCopy'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
-import { planBandOfRate } from '@/lib/pdf-generator/planScoreCopy'
+import { reportPension } from '@/lib/pdf-generator/pensionSwitch'
 
 interface RetirementReportProps {
   content: ReportContent
 }
 
-/** Characters of "Plan: <name>" that fit one line under the cover title. */
-const COVER_PLAN_LINE_CHARS = 52
-/** Longest plan name the cover's narrow metadata column shows in two lines. */
-const COVER_METADATA_PLAN_CHARS = 28
 /** Longest plan name that fits the running header next to brand and date. */
 const RUNNING_HEADER_PLAN_CHARS = 60
 /** Longest plan name that fits the footer's left third next to the report id. */
@@ -115,7 +105,7 @@ function AppendixSection({
       label: isGerman
         ? 'Alter heute / Ruhestand / Rente / Ende'
         : 'Age today / retirement / pension / end',
-      value: `${profile.person.currentAge} · ${profile.person.retireAge} · ${profile.person.pensionAge} · ${profile.person.horizonAge}`,
+      value: `${profile.person.currentAge} · ${profile.person.retireAge} · ${reportPension(content)?.age ?? '–'} · ${profile.person.horizonAge}`,
     },
     {
       label: isGerman ? 'Startvermögen' : 'Starting assets',
@@ -319,7 +309,7 @@ function AppendixSection({
               style={{
                 width: 4,
                 height: 4,
-                backgroundColor: tokens.colors.brand.yellow,
+                backgroundColor: tokens.colors.accent[600],
                 marginTop: 3.5,
                 marginRight: 6,
               }}
@@ -337,7 +327,7 @@ function AppendixSection({
 }
 
 export function RetirementReport({ content }: RetirementReportProps) {
-  const { metadata, profile, expenses, assumptions, projections, simulation } = content
+  const { metadata, profile, expenses, simulation } = content
   const isHistoricalModel = simulation.marketModel === 'historical'
   const intlLocale = content.locale === 'en' ? 'en-US' : 'de-DE'
   const isGerman = content.locale !== 'en'
@@ -352,7 +342,7 @@ export function RetirementReport({ content }: RetirementReportProps) {
   // mistaken for the saved plan whose name it carries.
   const planName = metadata.planName?.trim()
   const isDraft = metadata.isDraft === true
-  const planLabel = isGerman ? 'Plan' : 'Plan'
+  const planLabel = 'Plan'
   const draftLong = isGerman ? 'Entwurf · ungespeicherte Änderungen' : 'Draft · unsaved changes'
   const draftShort = isGerman ? 'Entwurf' : 'Draft'
   const coverPlanLine = planName
@@ -362,7 +352,6 @@ export function RetirementReport({ content }: RetirementReportProps) {
     : isDraft
       ? draftLong
       : undefined
-  const coverMetaPlan = planName ? (isDraft ? `${planName} (${draftShort})` : planName) : undefined
   const documentTitle = planName
     ? `${reportTitle} — ${planName}${isDraft ? ` (${draftShort})` : ''}`
     : isDraft
@@ -374,7 +363,8 @@ export function RetirementReport({ content }: RetirementReportProps) {
   const shortPlan = (limit: number) => {
     if (!planName) return undefined
     const budget = isDraft ? Math.max(10, limit - draftShort.length - 3) : limit
-    const base = planName.length > budget ? `${planName.slice(0, budget - 1).trimEnd()}…` : planName
+    const space = limit === RUNNING_HEADER_PLAN_CHARS ? 255 : 105
+    const base = fitLabel(planName, space - (isDraft ? 34 : 0), budget)
     return isDraft ? `${base} (${draftShort})` : base
   }
 
@@ -402,14 +392,6 @@ export function RetirementReport({ content }: RetirementReportProps) {
 
   const annualSpend = expenses.monthlyTotal * 12 + expenses.annualTotal
   const successRate = profile.success.successRate
-  // One grading of the success rate for the whole report: the app's bands
-  // (`getPlanHealth`, 90 % / 75 %), not a second set of thresholds.
-  const band = planBandOfRate(successRate)
-  const badgeTone: 'success' | 'warning' | 'danger' =
-    band === 'strong' ? 'success' : band === 'watch' ? 'warning' : 'danger'
-
-  const milestones = projections.milestones
-  const finalMedian = milestones[milestones.length - 1]?.p50 ?? 0
   // Nominal or today's purchasing power — the app's € switch at export time.
   const unitCopy = buildEuroUnitCopy(content.units, content.locale)
 
@@ -417,7 +399,7 @@ export function RetirementReport({ content }: RetirementReportProps) {
     {
       id: 'section-summary',
       number: '01',
-      title: isGerman ? 'Management Summary' : 'Management Summary',
+      title: isGerman ? 'Ergebnis im Überblick' : 'Results at a glance',
       description: isGerman
         ? 'Erfolgsquote, Planungs-Score und Kernbefunde im Überblick'
         : 'Success rate, plan score, and key findings at a glance',
@@ -477,47 +459,34 @@ export function RetirementReport({ content }: RetirementReportProps) {
     },
   ]
 
-  const readingGuide = isGerman
-    ? [
-        {
-          step: 'Schritt 1',
-          title: 'Erfolgsquote prüfen',
-          text:
-            simulation.successDefinition === 'legacyConditioned'
-              ? `Sie zeigt, in wie vielen Läufen die Ausgaben bis zum Planungsende in jedem Jahr gedeckt sind UND das Nachlassziel erreicht wird. Ohne Nachlassziel liegt die Quote bei ${fmtPercent(simulation.depletionSuccessRate, 1, intlLocale)}. Ab 85 % gilt ein Plan üblicherweise als tragfähig.`
-              : 'Sie zeigt, in wie vielen der Läufe die Ausgaben bis zum Planungsende in jedem Jahr gedeckt sind. Ab 85 % gilt ein Plan üblicherweise als tragfähig.',
-        },
-        {
-          step: 'Schritt 2',
-          title: 'Bandbreite lesen',
-          text: 'Die Grafik in Abschnitt 03 zeigt nicht eine Zukunft, sondern eine Spanne. Entscheidend ist der untere Rand (P10), nicht der Median.',
-        },
-        {
-          step: 'Schritt 3',
-          title: 'Eine Maßnahme wählen',
-          text: 'Abschnitt 05 priorisiert die Hebel nach Wirkung und enthält einen 90-Tage-Plan mit konkreten Beträgen.',
-        },
-      ]
-    : [
-        {
-          step: 'Step 1',
-          title: 'Check the success rate',
-          text:
-            simulation.successDefinition === 'legacyConditioned'
-              ? `It shows in how many runs every year's spending to the horizon is funded AND the bequest goal is met. Without the bequest goal the rate is ${fmtPercent(simulation.depletionSuccessRate, 1, intlLocale)}. Above 85% a plan is usually considered sustainable.`
-              : "It shows in how many runs every year's spending to the planning horizon is funded. Above 85% a plan is usually considered sustainable.",
-        },
-        {
-          step: 'Step 2',
-          title: 'Read the range',
-          text: 'The figure in section 03 shows a spread, not a single future. The lower edge (P10) matters more than the median.',
-        },
-        {
-          step: 'Step 3',
-          title: 'Pick one action',
-          text: 'Section 05 ranks the levers by effect and closes with a 90-day plan carrying concrete amounts.',
-        },
-      ]
+  const readingGuide = [
+    {
+      step: isGerman ? 'Schritt 1' : 'Step 1',
+      title: isGerman ? 'Erfolgsquote prüfen' : 'Read the success rate',
+      text:
+        simulation.successDefinition === 'legacyConditioned'
+          ? isGerman
+            ? `Hier zählen nur Verläufe, die alle Ausgaben und das Nachlassziel decken. Ohne Nachlassziel liegt die Quote bei ${fmtPercent(simulation.depletionSuccessRate, 1, intlLocale)}.`
+            : `The rate counts paths that cover spending and meet your bequest goal. For spending alone it is ${fmtPercent(simulation.depletionSuccessRate, 1, intlLocale)}.`
+          : isGerman
+            ? 'Die Quote zeigt, in wie vielen Verläufen die Ausgaben jedes Jahr gedeckt sind. Die Annahmen dazu finden Sie in Abschnitt 02.'
+            : 'The rate counts paths in which spending is covered every year. See section 02 for the assumptions behind it.',
+    },
+    {
+      step: isGerman ? 'Schritt 2' : 'Step 2',
+      title: isGerman ? 'Bandbreite lesen' : 'Read the range',
+      text: isGerman
+        ? 'Vergleichen Sie in Abschnitt 03 den Median mit P10. In etwa einem von zehn Verläufen liegt das Vermögen im jeweiligen Jahr unter P10.'
+        : 'Compare the median with P10 in section 03. In a given year, roughly one in ten paths has assets below P10.',
+    },
+    {
+      step: isGerman ? 'Schritt 3' : 'Step 3',
+      title: isGerman ? 'Ausgaben abgleichen' : 'Review your spending',
+      text: isGerman
+        ? 'Prüfen Sie Ihr Jahresbudget und einzelne Zahlungen in Abschnitt 04. Abschnitt 05 zeigt, wie sich Änderungen auswirken können.'
+        : 'Review your annual budget and individual payments in section 04. Section 05 explores how changes could affect your plan.',
+    },
+  ]
 
   const figureLegend: Array<{
     label: string
@@ -526,39 +495,37 @@ export function RetirementReport({ content }: RetirementReportProps) {
     kind: 'line' | 'swatch'
   }> = [
     {
-      label: isGerman ? 'Blaue Linie' : 'Blue line',
+      label: isGerman ? 'Mittellinie' : 'Centre line',
       text: isGerman ? 'Medianpfad (P50)' : 'median path (P50)',
       color: tokens.colors.accent[600],
       kind: 'line',
     },
     {
-      label: isGerman ? 'Blaue Fläche' : 'Blue area',
-      text: isGerman ? 'P10–P90-Band, also 80 % aller Läufe' : 'P10–P90 band, i.e. 80% of all runs',
+      label: isGerman ? 'Farbfläche' : 'Shaded band',
+      text: isGerman ? 'P10–P90, mittlere 80 % der Verläufe' : 'P10–P90, middle 80% of paths',
       color: tokens.colors.accent[100],
       kind: 'swatch',
     },
     {
-      label: isGerman ? 'Gelbe Markierung' : 'Yellow marker',
-      text: isGerman
-        ? 'Lebensphase: Ruhestand und Rentenbeginn'
-        : 'life stage: retirement and state pension',
-      color: tokens.colors.brand.yellow,
+      label: isGerman ? 'Senkrechte Striche' : 'Vertical dashes',
+      text: isGerman ? 'Ruhestand oder Rentenbeginn' : 'retirement or pension start',
+      color: tokens.colors.brand.marker,
       kind: 'line',
     },
     {
       label: isGerman ? 'Rote Markierung' : 'Red marker',
-      text: isGerman
-        ? 'Deckungslücke im Stressszenario — die einzige Bedeutung von Rot im Bericht'
-        : 'shortfall in the stress scenario — the only meaning red carries in this report',
+      text: isGerman ? 'Deckungslücke im Stressszenario' : 'shortfall in the stress scenario',
       color: tokens.colors.danger[600],
       kind: 'line',
     },
   ]
 
-  const frontMatterPages = 2 // cover + TOC page
+  // The list of scheduled payments may continue onto more pages. Resolve
+  // the two final sections from the actual page count on the layout pass.
   const toc = sections.map((section, index) => ({
     ...section,
-    page: frontMatterPages + index + 1,
+    page: (totalPages: number) =>
+      index < 4 ? index + 3 : totalPages - (sections.length - 1 - index),
   }))
 
   return (
@@ -575,98 +542,11 @@ export function RetirementReport({ content }: RetirementReportProps) {
       }
     >
       <CoverPage
+        content={content}
         brand={brandName}
-        classification={isGerman ? 'Vertraulich' : 'Confidential'}
-        overline={
-          isGerman
-            ? isHistoricalModel
-              ? `Historischer Backtest ${simulation.historicalFirstYear}–${simulation.historicalLastYear} · Ruhestandsplanung`
-              : 'Monte-Carlo-Analyse · Ruhestandsplanung'
-            : isHistoricalModel
-              ? `Historical Backtest ${simulation.historicalFirstYear}–${simulation.historicalLastYear} · Retirement Planning`
-              : 'Monte Carlo Analysis · Retirement Planning'
-        }
         title={reportTitle}
+        date={generatedLong}
         planLabel={coverPlanLine}
-        subtitle={
-          isGerman
-            ? 'Professionelle Auswertung Ihrer aktuellen Simulationsdaten mit Fokus auf Tragfähigkeit, Risiken und konkreten Handlungsbedarf.'
-            : 'A professional evaluation of your current simulation data, focused on sustainability, risk, and concrete actions.'
-        }
-        badge={`${isGerman ? 'Erfolgsquote' : 'Success Rate'} ${fmtPercent(successRate, 1, intlLocale)}`}
-        badgeTone={badgeTone}
-        stats={[
-          {
-            label: isGerman ? 'Erfolgsquote' : 'Success Rate',
-            value: fmtPercent(successRate, 1, intlLocale),
-            caption: isGerman
-              ? isHistoricalModel
-                ? `${fmtNumber(simulation.effectiveRuns, { locale: intlLocale })} historische Startjahre`
-                : `${fmtNumber(simulation.effectiveRuns, { locale: intlLocale })} Simulationen`
-              : isHistoricalModel
-                ? `${fmtNumber(simulation.effectiveRuns, { locale: intlLocale })} historical start years`
-                : `${fmtNumber(simulation.effectiveRuns, { locale: intlLocale })} simulations`,
-          },
-          {
-            label: isGerman ? 'Median am Horizont' : 'Median at Horizon',
-            value: fmtCompactCurrency(finalMedian, intlLocale),
-            caption: isGerman
-              ? `Alter ${profile.person.horizonAge} · ${unitCopy.short}`
-              : `Age ${profile.person.horizonAge} · ${unitCopy.short}`,
-          },
-          {
-            label: isGerman ? 'Planungshorizont' : 'Planning Horizon',
-            value: `${fmtNumber(expenses.horizonYears, { locale: intlLocale })} ${isGerman ? 'Jahre' : 'yrs'}`,
-            caption: `${isGerman ? 'Alter' : 'Age'} ${profile.person.currentAge}–${profile.person.horizonAge}`,
-          },
-          {
-            label: isGerman ? 'Jahresbudget' : 'Annual Budget',
-            value: fmtCurrency(annualSpend, intlLocale),
-            caption: isGerman ? 'Ausgaben p.a.' : 'Spending p.a.',
-          },
-        ]}
-        hero={
-          milestones.length >= 2 ? (
-            <CoverSparkline
-              data={milestones}
-              locale={content.locale}
-              retireAge={profile.person.retireAge}
-              pensionAge={profile.person.pensionAge}
-              // A plan name that wraps to a second line takes its height
-              // from the chart, so the cover stays one page.
-              height={coverPlanLine && coverPlanLine.length > COVER_PLAN_LINE_CHARS ? 222 : 246}
-            />
-          ) : undefined
-        }
-        heroCaption={
-          isGerman
-            ? `Medianpfad des Vermögens mit P10–P90-Band, Alter ${profile.person.currentAge} bis ${profile.person.horizonAge}, ${unitCopy.tag} · Detailgrafik in Abschnitt 03`
-            : `Median asset path with P10–P90 band, age ${profile.person.currentAge} to ${profile.person.horizonAge}, ${unitCopy.tag} · detailed chart in section 03`
-        }
-        metadata={[
-          // The plan is named under the title. Repeating it in this strip put
-          // an 80-character name into a fifth of the page width, where it ran
-          // to six lines and pushed the cover onto a second, blank page.
-          ...(coverMetaPlan && coverMetaPlan.length <= COVER_METADATA_PLAN_CHARS
-            ? [{ label: planLabel, value: coverMetaPlan }]
-            : []),
-          { label: isGerman ? 'Berichts-ID' : 'Report ID', value: metadata.id },
-          { label: isGerman ? 'Erstellt am' : 'Generated', value: generatedLong },
-          {
-            label: isGerman ? 'Entnahmestrategie' : 'Withdrawal Strategy',
-            value: withdrawalStrategyLabel(assumptions.withdrawalStrategy, isGerman),
-          },
-          {
-            label: 'Version',
-            value: metadata.version ?? '1.0.0',
-          },
-        ]}
-        unitNote={unitCopy.statement}
-        disclaimer={
-          isGerman
-            ? 'Dieser Bericht wurde automatisch aus Ihren Simulationsdaten erstellt. Er dient ausschließlich der Information und stellt keine Anlage-, Steuer- oder Rechtsberatung dar.'
-            : 'This report was generated automatically from your simulation data. It is provided for information purposes only and does not constitute investment, tax, or legal advice.'
-        }
       />
 
       {/* Table of contents */}
@@ -706,9 +586,16 @@ export function RetirementReport({ content }: RetirementReportProps) {
                     {entry.description}
                   </Text>
                 </View>
-                <Text style={{ fontSize: 9, fontWeight: 500, color: tokens.colors.ink[600] }}>
-                  {entry.page}
-                </Text>
+                <Text
+                  style={{
+                    width: 20,
+                    textAlign: 'right',
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: tokens.colors.ink[800],
+                  }}
+                  render={({ totalPages }) => String(entry.page(totalPages))}
+                />
               </View>
             </Link>
           ))}
@@ -901,7 +788,10 @@ export function RetirementReport({ content }: RetirementReportProps) {
 
       {sections.map((section) => (
         <ReportPage key={section.id} header={headerConfig} footer={footerConfig}>
-          <View id={section.id}>{section.render()}</View>
+          {/* A wrapping View repeats its ID on each continuation page.
+              A separate anchor sends both links to the first page. */}
+          <View id={section.id} wrap={false} />
+          {section.render()}
         </ReportPage>
       ))}
     </ReportDocument>

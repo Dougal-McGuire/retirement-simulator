@@ -25,12 +25,14 @@ const { renderToBuffer } = await import('@react-pdf/renderer')
 const { registerReportFonts } = await import('@/lib/pdf-generator/react-pdf/fonts')
 const { RetirementReport } = await import('@/lib/pdf-generator/react-pdf/Report')
 
-registerReportFonts(fonts)
+await registerReportFonts(fonts)
 
 const results = []
 for (const job of jobs) {
   const started = Date.now()
-  const buffer = await renderToBuffer(React.createElement(RetirementReport, { content: job.content }))
+  const buffer = await renderToBuffer(
+    React.createElement(RetirementReport, { content: job.content })
+  )
   writeFileSync(job.out, buffer)
   results.push({ name: job.name, out: job.out, bytes: buffer.byteLength, ms: Date.now() - started })
 }

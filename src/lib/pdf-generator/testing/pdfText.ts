@@ -16,6 +16,8 @@ export interface PdfInspection {
   pageCount: number
   /** Text of each page, in page order; line breaks between text runs. */
   pages: string[]
+  /** One-based page numbers of the internal section links. */
+  destinations: Record<string, number>
   /** All pages joined, whitespace collapsed (incl. no-break spaces) to single spaces. */
   text: string
 }
@@ -136,6 +138,13 @@ export function inspectPdf(bytes: Uint8Array): PdfInspection {
     for (const kid of kids?.[1].match(/(\d+) 0 R/g) ?? []) pageIds.push(parseInt(kid, 10))
   }
 
+  const destinations: Record<string, number> = {}
+  for (const { dictionary } of objects.values()) {
+    for (const [, name, id] of dictionary.matchAll(/\((section-[\w-]+)\)\s*\[(\d+) 0 R \/XYZ/g)) {
+      destinations[name] = pageIds.indexOf(Number(id)) + 1
+    }
+  }
+
   const pages = pageIds.map((id) => {
     const page = objects.get(id)
     const contents = page ? reference(page.dictionary, 'Contents') : null
@@ -169,6 +178,7 @@ export function inspectPdf(bytes: Uint8Array): PdfInspection {
     isPdf: /^%PDF-1\.\d/.test(raw),
     pageCount: pageIds.length,
     pages,
+    destinations,
     text: pages
       .join('\n')
       .replace(/[\u00a0\u202f]/g, ' ')

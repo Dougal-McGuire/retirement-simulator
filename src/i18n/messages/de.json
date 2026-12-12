@@ -1172,6 +1172,13 @@
     }
   },
   "report": {
+    "pending": {
+      "title": "Änderungen ins PDF übernehmen?",
+      "description": "Du bearbeitest noch „{name}“. Mit den Änderungen wird dein Entwurf neu berechnet. Beim Export des angezeigten Ergebnisses bleibt die Eingabe offen. Dein gespeicherter Plan bleibt unverändert.",
+      "current": "PDF wie angezeigt",
+      "apply": "PDF mit Änderungen",
+      "cancel": "Weiter bearbeiten"
+    },
     "errors": {
       "generic": "Der Bericht konnte nicht erstellt werden. Bitte versuch es noch einmal.",
       "chunkLoad": "Das Berichtsmodul konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.",

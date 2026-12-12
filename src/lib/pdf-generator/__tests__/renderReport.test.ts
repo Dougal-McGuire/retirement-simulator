@@ -117,11 +117,32 @@ const VARIANTS = {
     displayReal: true,
     planName: 'Prozent vom Depot',
   },
+  bequest: {
+    params: applyCashFlows({ ...basePlan, legacyTargetReal: 150_000 }),
+    locale: 'de',
+    displayReal: true,
+    planName: 'Mit Nachlassziel',
+  },
   draft: {
     params: basePlan,
     locale: 'de',
     displayReal: true,
     planName: 'Konservativ ab 60',
+    isDraft: true,
+  },
+  'custom-pension': {
+    params: applyCashFlows({
+      ...basePlan,
+      cashFlows: [
+        ...basePlan.cashFlows.map((flow) =>
+          flow.kind === 'pension' ? { ...flow, startAge: 70 } : flow
+        ),
+        { id: 'bike', name: 'Fahrrad', amount: 120, frequency: 'annual', kind: 'expense' },
+      ],
+    }),
+    locale: 'de',
+    displayReal: true,
+    planName: 'W'.repeat(60),
     isDraft: true,
   },
 } satisfies Record<string, Variant>
@@ -203,6 +224,14 @@ describe('every variant renders to a real PDF', () => {
     expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-')
     expect(bytes.subarray(-6).toString('latin1')).toContain('%%EOF')
     expect(pdf.isPdf).toBe(true)
+    expect(pdf.destinations).toEqual({
+      'section-summary': 3,
+      'section-inputs': 4,
+      'section-results': 5,
+      'section-spending': 6,
+      'section-recommendations': pdf.pageCount - 1,
+      'section-appendix': pdf.pageCount,
+    })
     // Eight pages of text and vector charts with four subsetted fonts: about
     // 115 kB. A blank or runaway document is far outside this window.
     expect(bytes.byteLength).toBeGreaterThan(60_000)
@@ -244,6 +273,8 @@ describe('German reports', () => {
     'strained',
     'percent-rule',
     'draft',
+    'bequest',
+    'custom-pension',
   ]
 
   it.each(german)('%s addresses the reader formally, never as "du"', (name) => {
@@ -418,6 +449,38 @@ describe('success is "every year paid", not "capital left"', () => {
 })
 
 describe('edge cases', () => {
+  it('keeps an unbroken name inside the cover and leaves room for the running date', () => {
+    const { pdf } = get('custom-pension')
+    const cover = pdf.pages[0]
+    expect(cover.replace(/\s/g, '')).toContain('W'.repeat(60))
+    expect(cover).not.toContain('W'.repeat(50))
+    expect(pdf.pages[1]).toMatch(/W{20,41}… \(Entwurf\)/)
+    expect(pdf.pages[1]).not.toContain('W'.repeat(43))
+  })
+
+  it('lists every expense even below the chart cutoff and reconciles the annual total', () => {
+    for (const name of ['de-nominal', 'custom-pension', 'thirty-flows'] as const) {
+      const { pdf, content } = get(name)
+      const table = pdf.text.split('Ausgabendetails')[1].split('Geplante Zahlungsströme')[0]
+      for (const { label } of content.expenses.allCategories) expect(table).toContain(label)
+      const total = name === 'custom-pension' ? '63.020' : '62.900'
+      expect(table).toContain(`Jahresbudget ${total} € 100,0 %`)
+    }
+  })
+
+  it('dates the pension from its own start or the statutory default', () => {
+    expect(get('de-nominal').pdf.text).toContain('Gesetzliche Rente monatlich ab 67')
+    expect(get('custom-pension').pdf.text).toContain('Gesetzliche Rente monatlich ab 70')
+    const later = get('custom-pension').pdf
+    expect(later.pages[2].replace(/\s+/g, ' ')).toContain('Renten mit 70')
+    expect(later.pages[2].replace(/\s+/g, ' ')).toContain('5.000 € monatlich, brutto')
+    expect(later.pages[3].replace(/\s+/g, ' ')).toContain('Rentenbeginn 70')
+    expect(later.pages[4].replace(/\s+/g, ' ')).toContain('70 Rentenbeginn')
+    expect(later.text).not.toContain('67 Rentenzahlung beginnt')
+    expect(get('en-real').pdf.text).toContain('Statutory pension monthly from 67')
+    expect(get('pension-off').pdf.text).not.toContain('Gesetzliche Rente monatlich ab 67')
+  })
+
   it('prints a long plan name in full on the cover without spilling onto a blank page', () => {
     const { pdf } = get('long-name')
     expect(LONG_NAME).toHaveLength(80)
@@ -441,6 +504,9 @@ describe('edge cases', () => {
   it('lists all thirty scheduled flows, on as many pages as they need', () => {
     const { pdf } = get('thirty-flows')
     for (let i = 1; i <= 30; i++) expect(pdf.text).toContain(`Posten ${i}:`)
+    for (const page of pdf.pages.filter((text) => /Posten \d+:/.test(text))) {
+      expect(page.replace(/\s+/g, ' ')).toContain('POSITION RHYTHMUS ZEITRAUM BETRAG')
+    }
     // The spending section is the only one that grows; the others stay one page.
     expect(pdf.pageCount).toBeGreaterThan(8)
     const sectionStarts = pdf.pages
@@ -478,5 +544,56 @@ describe('edge cases', () => {
     for (const page of pdf.pages.slice(1)) {
       expect(page.replace(/\s+/g, ' ')).toContain('(Entwurf)')
     }
+  })
+})
+
+describe('the report opens with the plan’s result', () => {
+  const clean = (text: string) => text.replace(/\s+/g, ' ')
+
+  it.each(names)('%s shows the count, relevant years and unit on the cover', (name) => {
+    const { pdf, content } = get(name)
+    const page = clean(pdf.pages[0])
+    const de = content.locale === 'de'
+    const { simulation, profile } = content
+    const { retireAge, horizonAge } = profile.person
+    const count = simulation.successCount + (de ? ' von ' : ' of ') + simulation.effectiveRuns
+    expect(page).toContain(count)
+    expect(page).toContain(`${retireAge}–${horizonAge}`)
+    expect(page).toContain(de ? 'Vermögen' : 'Assets')
+    expect(page).not.toMatch(/Professionelle Auswertung|professional evaluation|1\.0\.0/i)
+    expect(pdf.text).not.toMatch(
+      /Komfortschwelle|usual 85% threshold|Ab 85 % gilt|Above 85% a plan/
+    )
+  })
+
+  it('distinguishes a bequest goal from funding spending alone', () => {
+    const { pdf, content } = get('bequest')
+    expect(content.simulation.successDefinition).toBe('legacyConditioned')
+    expect(content.simulation.successRate).toBeLessThan(content.simulation.depletionSuccessRate)
+    const cover = clean(pdf.pages[0])
+    expect(cover).toContain('Nachlassziel')
+    expect(cover).toContain('150.000 €')
+    expect(cover).toContain('Ohne Nachlassziel')
+  })
+
+  it('labels the first annual withdrawal and gives the same end values as the detailed table', () => {
+    const { pdf, content } = get('de-nominal')
+    const last = content.projections.milestones.at(-1)!
+    const euros = (value: number) => Math.round(value).toLocaleString('de-DE') + ' €'
+    const page = clean(pdf.pages[0])
+    expect(page).toContain('ENTNAHME IM 1. JAHR')
+    expect(page).toContain(euros(content.ledger!.firstRetirementYear!.portfolioWithdrawal))
+    for (const value of [last.p90, last.p50, last.p10]) {
+      expect(page).toContain(euros(value))
+      expect(clean(pdf.pages[4])).toContain(euros(value))
+    }
+    expect(clean(get('en-real').pdf.pages[0])).toContain('YEAR 1 WITHDRAWAL')
+  })
+
+  it('updates both final page numbers when the list of items runs long', () => {
+    const { pdf } = get('thirty-flows')
+    const toc = clean(pdf.pages[1])
+    expect(toc).toContain(`Stärkung des Plans ${pdf.pageCount - 1}`)
+    expect(toc).toContain(`rechtliche Hinweise ${pdf.pageCount}`)
   })
 })

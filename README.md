@@ -82,8 +82,9 @@ corridor looks like, and which levers move the result.
 - **Flow switches**: any income, expense or pension can be switched off without
   deleting it (`docs/specs/2026-09-28-flow-switches.md`); "Unsichere Posten"
   measures what each uncertain item is worth.
-- **PDF report** built in the browser (React PDF in a worker); the plan is not
-  sent anywhere to make it.
+- **PDF report** with the result, annual budget, first-year withdrawal and
+  asset projection on the first page. Export the result on screen or include
+  the item you are editing. The browser builds the report on your device.
 - **Build id**: `NEXT_PUBLIC_BUILD_ID` (set to the commit by the deploy workflow)
   is sent as `x-build-id`; a tab running an older bundle offers a reload.
 
@@ -308,8 +309,13 @@ lives in the browser and is not protected from anyone with access to it.
 
 ## PDF Generation
 
-The report is built in the browser; there is no report endpoint. "Generate
-Report" lazy-loads `src/lib/pdf-generator/client/generateReportPdf.ts`, which
+The PDF button captures the chosen plan name, inputs and euro display.
+When an item is open with changes, you can export the current result and
+continue editing, or apply the item to the draft and export the recalculated
+result. Neither choice overwrites the saved plan. A draft is marked on the
+cover, in the running headers and in the filename.
+
+The browser lazy-loads `src/lib/pdf-generator/client/generateReportPdf.ts`, which
 maps the plan and its results into report content and renders the document with
 React PDF in a dedicated worker. The only requests are GETs for that chunk, the
 worker bundle and the four font files, all from the app's own origin.

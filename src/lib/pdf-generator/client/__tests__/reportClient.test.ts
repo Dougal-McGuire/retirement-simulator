@@ -42,6 +42,14 @@ describe('report file name', () => {
     )
   })
 
+  it('distinguishes unsaved drafts, even with a long plan name and the unit suffix', () => {
+    expect(reportFilename('Basisplan', '-heutige-euro', date, 'de')).toBe(
+      'retirement-report-basisplan-heutige-euro-entwurf-2026-11-09.pdf'
+    )
+    expect(reportFilename('a'.repeat(80), '', date, 'en')).toMatch(/-draft-2026-11-09[.]pdf$/)
+    expect(reportFilename('Plan', '', new Date(2026, 8, 24, 0, 10))).toContain('2026-09-24.pdf')
+  })
+
   it('makes any plan name safe for a file name', () => {
     expect(planFilenameSlug('Früher Ruhestand: 60 / 67 (Übergang)')).toBe(
       'fruher-ruhestand-60-67-ubergang'
@@ -129,8 +137,7 @@ describe('loadReportFonts', () => {
     URL.revokeObjectURL = realRevoke
   })
 
-  const load = () =>
-    (jest.requireActual('../loadReportFonts') as typeof import('../loadReportFonts'))
+  const load = () => jest.requireActual('../loadReportFonts') as typeof import('../loadReportFonts')
 
   it('fetches the four files from the given URLs and registers them as blob URLs', async () => {
     const fetchMock = jest.fn(async () => ok())

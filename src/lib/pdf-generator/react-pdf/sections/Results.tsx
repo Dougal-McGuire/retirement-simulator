@@ -3,13 +3,9 @@ import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import { ProjectionChart } from '../charts'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
-import {
-  fmtCurrency,
-  fmtNumber,
-  fmtPercent,
-  fmtRatioPercent,
-} from '@/lib/pdf-generator/formatters'
+import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
+import { reportPension } from '@/lib/pdf-generator/pensionSwitch'
 
 interface ResultsProps {
   content: ReportContent
@@ -33,6 +29,7 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
 
   const milestones = projections.milestones
   const { person } = profile
+  const pensionAge = reportPension(content)?.age
   // Every euro in this section is a projected asset value: say which euro.
   const unitCopy = buildEuroUnitCopy(content.units, content.locale)
 
@@ -41,7 +38,12 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
   // the life milestones are never the rows that get dropped.
   const MAX_SIMULATED_ROWS = 9
   const horizonYears = person.horizonAge - person.currentAge
-  const keyAges = new Set([person.currentAge, person.retireAge, person.pensionAge, person.horizonAge])
+  const keyAges = new Set([
+    person.currentAge,
+    person.retireAge,
+    ...(pensionAge !== undefined ? [pensionAge] : []),
+    person.horizonAge,
+  ])
   const rowsAtStep = (step: number) => {
     const ages = new Set<number>(keyAges)
     for (let age = person.currentAge; age <= person.horizonAge; age += step) ages.add(age)
@@ -61,7 +63,7 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
   const milestoneLabel = (age: number): string | null => {
     if (age === person.currentAge) return isGerman ? 'Ende 1. Planjahr' : 'End of plan year 1'
     if (age === person.retireAge) return isGerman ? 'Ruhestand' : 'Retirement'
-    if (age === person.pensionAge) return isGerman ? 'Gesetzl. Rentenalter' : 'Statutory pension age'
+    if (age === pensionAge) return isGerman ? 'Rentenbeginn' : 'Pension start'
     if (age === person.horizonAge) return isGerman ? 'Planungsende' : 'Horizon'
     return null
   }
@@ -148,8 +150,8 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
         title={isGerman ? 'Simulationsergebnis' : 'Simulation Outcome'}
         lead={
           isGerman
-            ? 'Entwicklung des Vermögens über den gesamten Planungshorizont mit Stress-, Median- und Best-Case-Band.'
-            : 'Asset trajectory across the full planning horizon with stress, median, and upside bands.'
+            ? 'Die Tabelle zeigt, wie weit die Vermögenswerte im selben Jahr auseinanderliegen.'
+            : 'The table shows how widely asset values can vary in the same year.'
         }
       />
 
@@ -167,7 +169,7 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
           height={176}
           locale={content.locale}
           retireAge={person.retireAge}
-          pensionAge={person.pensionAge}
+          pensionAge={pensionAge}
           depletionAge={projections.exhaustionAge}
           unitLabel={unitCopy.chart}
         />
@@ -294,7 +296,9 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
             )
           })}
         </Table>
-        <Text style={{ marginTop: 4, fontSize: 6.8, color: tokens.colors.ink[500], lineHeight: 1.35 }}>
+        <Text
+          style={{ marginTop: 4, fontSize: 6.8, color: tokens.colors.ink[500], lineHeight: 1.35 }}
+        >
           {isGerman
             ? '„Heute“ ist das eingegebene Vermögen; alle übrigen Zeilen zeigen den simulierten Stand zum Ende des Jahres mit dem genannten Alter.'
             : '"Today" is the capital entered; every other row is the simulated state at the end of the year of that age.'}
@@ -304,7 +308,9 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
       {/* Interpretation */}
       <View style={{ flexDirection: 'row' }}>
         <View style={[styles.card, { flex: 1, marginRight: 10, marginBottom: 0 }]} wrap={false}>
-          <Text style={styles.kpiLabel}>{isGerman ? 'Median am Horizont' : 'Median at Horizon'}</Text>
+          <Text style={styles.kpiLabel}>
+            {isGerman ? 'Median am Horizont' : 'Median at Horizon'}
+          </Text>
           <Text style={styles.kpiValue}>{fmtCurrency(finalMedian, locale)}</Text>
           <Text style={styles.kpiDescription}>
             {isGerman
@@ -322,7 +328,12 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
           {projections.exhaustionAge ? (
             <View style={[styles.callout, styles.calloutDanger, { flex: 1 }]}>
               <Text
-                style={{ fontSize: 8.5, fontWeight: 600, color: tokens.colors.ink[900], marginBottom: 3 }}
+                style={{
+                  fontSize: 8.5,
+                  fontWeight: 600,
+                  color: tokens.colors.ink[900],
+                  marginBottom: 3,
+                }}
               >
                 {isGerman ? 'Deckungslücke im Stressszenario' : 'Shortfall in the Stress Scenario'}
               </Text>
@@ -346,7 +357,12 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
               ]}
             >
               <Text
-                style={{ fontSize: 8.5, fontWeight: 600, color: tokens.colors.ink[900], marginBottom: 3 }}
+                style={{
+                  fontSize: 8.5,
+                  fontWeight: 600,
+                  color: tokens.colors.ink[900],
+                  marginBottom: 3,
+                }}
               >
                 {isGerman ? 'Stressszenario bleibt finanziert' : 'Stress Scenario Stays Funded'}
               </Text>

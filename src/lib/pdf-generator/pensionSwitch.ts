@@ -1,4 +1,20 @@
-import type { ReportExpenses } from '@/lib/pdf-generator/reportTypes'
+import { mainPension } from '@/lib/insights/ledger'
+import { pensionMonthlyAtAge } from '@/lib/simulation/cashFlows'
+import type { ReportContent, ReportExpenses } from '@/lib/pdf-generator/reportTypes'
+
+/** Match the bridge and coverage in the simulator. The input amount is
+ * the gross total of pensions active at the main pension's start, in the
+ * euros each was quoted in. Projected payments still come from the ledger. */
+export function reportPension({ expenses, profile }: ReportContent) {
+  const { pensionAge } = profile.person
+  const cashFlows = expenses.scheduledFlows
+  const main = mainPension({ cashFlows, legalRetirementAge: pensionAge })
+  if (!main) return null
+  return {
+    age: main.startAge,
+    monthly: pensionMonthlyAtAge(cashFlows, main.startAge, pensionAge).total,
+  }
+}
 
 /**
  * The plan keeps its pension(s) but every one is switched off: no pension is

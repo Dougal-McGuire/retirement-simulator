@@ -19,19 +19,23 @@ export function planFilenameSlug(name: string | undefined | null): string {
 }
 
 /**
- * `retirement-report[-<plan>][<unit suffix>]-<yyyy-mm-dd>.pdf` — the unit
+ * `retirement-report[-<plan>][<unit suffix>][-<draft>]-<yyyy-mm-dd>.pdf` — the unit
  * suffix is `euroUnitFilenameSuffix` (`-heutige-euro` / `-todays-euros`, empty
  * for a nominal report).
  */
 export function reportFilename(
   planName: string | undefined | null,
   unitSuffix: string,
-  date: Date = new Date()
+  date: Date = new Date(),
+  draftLocale?: 'de' | 'en'
 ): string {
   const slug = planFilenameSlug(planName)
-  return `retirement-report${slug ? `-${slug}` : ''}${unitSuffix}-${
-    date.toISOString().split('T')[0]
-  }.pdf`
+  // The cover prints a local calendar date. A UTC date can be a day off.
+  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-')
+  const draft = draftLocale === 'de' ? '-entwurf' : draftLocale === 'en' ? '-draft' : ''
+  return `retirement-report${slug ? `-${slug}` : ''}${unitSuffix}${draft}-${day}.pdf`
 }
 
 /**

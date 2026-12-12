@@ -182,7 +182,7 @@ export function CashFlowForm({
     else proceed()
   }
   useImperativeHandle(guard, () => ({
-    hasChanges: () => dirty,
+    pendingName: () => (dirty ? draft.name.trim() || name || t(`kind.${draft.kind}`) : null),
     leave,
     commit: (restoreFocus) => (dirty ? save(undefined, restoreFocus) : null),
   }))

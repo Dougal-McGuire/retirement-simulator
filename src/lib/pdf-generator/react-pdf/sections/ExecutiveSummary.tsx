@@ -4,7 +4,7 @@ import { SectionHeader } from '../primitives'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { deriveKeyFindings, type FindingTone } from '@/lib/pdf-generator/insights/keyFindings'
 import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
-import { allPensionsSwitchedOff } from '@/lib/pdf-generator/pensionSwitch'
+import { reportPension } from '@/lib/pdf-generator/pensionSwitch'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 import { planBandOfRate, type PlanBand } from '@/lib/pdf-generator/planScoreCopy'
 
@@ -69,8 +69,8 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
   const isGerman = content.locale !== 'en'
 
   const annualSpend = expenses.monthlyTotal * 12 + expenses.annualTotal
-  const pensionAnnual = finances.monthlyPension * 12
-  const pensionsOff = allPensionsSwitchedOff(expenses)
+  const pension = reportPension(content)
+  const pensionAnnual = (pension?.monthly ?? 0) * 12
   const confidence = profile.success.successRate
   const confidenceColor = BAND_COLORS[planBandOfRate(confidence)]
   const findings = deriveKeyFindings(content)
@@ -146,16 +146,21 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
       label: isGerman ? 'Ruhestand' : 'Retirement',
       emphasis: true,
     },
-    {
-      key: 'pension',
-      age: person.pensionAge,
-      label: isGerman ? 'Gesetzl. Rentenalter' : 'Statutory pension age',
-      emphasis: true,
-    },
+    ...(pension && pension.age >= person.currentAge && pension.age <= person.horizonAge
+      ? [
+          {
+            key: 'pension',
+            age: pension.age,
+            label: isGerman ? 'Rentenbeginn' : 'Pension start',
+            emphasis: true,
+          },
+        ]
+      : []),
     { key: 'horizon', age: person.horizonAge, label: isGerman ? 'Planungsende' : 'Horizon' },
   ]
   const timeline = timelineStops
     .filter((stop, index, all) => all.findIndex((other) => other.age === stop.age) === index)
+    .sort((a, b) => a.age - b.age)
     .map((stop) => {
       // Today is the capital that was entered. Every simulated value is the
       // end of the year of that age — the first of them already includes a
@@ -185,11 +190,11 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
       <SectionHeader
         number={sectionNumber}
         overline={isGerman ? 'Zusammenfassung' : 'Summary'}
-        title={isGerman ? 'Management Summary' : 'Management Summary'}
+        title={isGerman ? 'Ergebnis im Überblick' : 'Results at a glance'}
         lead={
           isGerman
-            ? 'Kompakte Beurteilung Ihrer Ruhestandsstrategie auf Basis der aktuellen Simulationsdaten.'
-            : 'Compact assessment of your retirement strategy based on the current simulation data.'
+            ? 'Die wichtigsten Zahlen Ihrer Ruhestandsstrategie.'
+            : 'The key figures behind your retirement strategy.'
         }
       />
 
@@ -329,15 +334,23 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
             value={fmtPercent(assumptions.inflation, 1, locale)}
           />
           <DataRow
-            label={isGerman ? 'Rente laut Eingabe' : 'Pension as entered'}
+            label={
+              pension
+                ? isGerman
+                  ? `Renten mit ${pension.age}`
+                  : `Pensions at ${pension.age}`
+                : isGerman
+                  ? 'Renten'
+                  : 'Pensions'
+            }
             unit={
-              pensionsOff
+              !pension
                 ? isGerman
                   ? 'keine Rente berücksichtigt'
                   : 'no pension included'
                 : isGerman
-                  ? `${fmtCurrency(finances.monthlyPension, locale)} monatlich, brutto`
-                  : `${fmtCurrency(finances.monthlyPension, locale)} monthly, gross`
+                  ? `${fmtCurrency(pension.monthly, locale)} monatlich, brutto`
+                  : `${fmtCurrency(pension.monthly, locale)} monthly, gross`
             }
             value={fmtCurrency(pensionAnnual, locale)}
           />
@@ -462,7 +475,7 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
           the capital entered; the others the median projected for the end of
           that year. */}
       {timeline.length > 0 && (
-        <View style={{ flexDirection: 'row', marginBottom: 10 }}>
+        <View style={{ flexDirection: 'row' }}>
           {timeline.map((stop, index) => (
             <View
               key={stop.key}
@@ -473,9 +486,7 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
                 borderColor: tokens.colors.ink[200],
                 borderRadius: tokens.radius.md,
                 borderLeftWidth: 2,
-                borderLeftColor: stop.emphasis
-                  ? tokens.colors.brand.yellow
-                  : tokens.colors.ink[200],
+                borderLeftColor: stop.emphasis ? tokens.colors.accent[600] : tokens.colors.ink[200],
                 paddingVertical: 7,
                 paddingHorizontal: 8,
               }}

@@ -1,5 +1,6 @@
 import { View, Svg, Path, Line, Text as SvgText, G, Rect } from '@react-pdf/renderer'
 import { tokens } from './styles'
+import { fitLabel } from './fonts'
 import { fmtCompactCurrency, fmtCurrency } from '@/lib/pdf-generator/formatters'
 
 function scaleLinear(domain: [number, number], range: [number, number]) {
@@ -48,22 +49,18 @@ function intlLocaleOf(locale: string): string {
  * handle narrow/no-break spaces (U+202F / U+00A0), so replace them with a
  * regular space.
  */
-function svgCurrency(value: number, intlLocale: string): string {
+function svgCurrency(value: number, intlLocale: string, endpoint = false): string {
   // German only abbreviates at millions ("Mio."); below that, compact notation
   // drops digit grouping (e.g. "6000 EUR"), so use the standard grouped format.
   const formatted =
-    intlLocale.startsWith('de') && Math.abs(value) < 1_000_000
+    (endpoint && Math.abs(value) < 10_000_000) ||
+    (intlLocale.startsWith('de') && Math.abs(value) < 1_000_000)
       ? fmtCurrency(value, intlLocale)
       : fmtCompactCurrency(value, intlLocale)
   return formatted.replace(/[\u202f\u00a0]/g, ' ')
 }
 
-/**
- * One palette for every figure in the report: the app's blue carries the data,
- * the percentile bounds are neutral dashed ink, and red is reserved for the
- * single semantic it has throughout the document — the stress case can no
- * longer pay for the plan's spending.
- */
+// Keep the dashed percentile boundaries readable in monochrome.
 const CHART_COLORS = {
   band: tokens.colors.accent[100],
   median: tokens.colors.accent[600],
@@ -72,7 +69,7 @@ const CHART_COLORS = {
   axis: tokens.colors.ink[300],
   axisText: tokens.colors.ink[500],
   zero: tokens.colors.ink[400],
-  marker: tokens.colors.brand.yellowLine,
+  marker: tokens.colors.brand.marker,
   risk: tokens.colors.danger[600],
 }
 
@@ -93,6 +90,8 @@ interface ProjectionChartProps {
   depletionAge?: number
   /** Which euro the values are in, e.g. "€ · nominal"; printed right of the legend. */
   unitLabel?: string
+  /** On the cover label all three values at the end of the plan. */
+  cover?: boolean
 }
 
 export function ProjectionChart({
@@ -104,6 +103,7 @@ export function ProjectionChart({
   pensionAge,
   depletionAge,
   unitLabel,
+  cover = false,
 }: ProjectionChartProps) {
   if (!data || data.length < 2) {
     return (
@@ -117,7 +117,9 @@ export function ProjectionChart({
 
   const intlLocale = intlLocaleOf(locale)
   const isGerman = locale !== 'en'
-  const margin = { top: 26, right: 12, bottom: 26, left: 58 }
+  const margin = cover
+    ? { top: 24, right: 96, bottom: 23, left: 55 }
+    : { top: 37, right: 12, bottom: 26, left: 58 }
   const chartWidth = width - margin.left - margin.right
   const chartHeight = height - margin.top - margin.bottom
 
@@ -126,7 +128,7 @@ export function ProjectionChart({
   const minAge = Math.min(...ages)
   const maxAge = Math.max(...ages)
 
-  const yTickValues = niceTicks(Math.min(...allValues), Math.max(...allValues), 5)
+  const yTickValues = niceTicks(Math.min(...allValues), Math.max(...allValues), cover ? 4 : 5)
   const minValue = yTickValues[0]
   const maxValue = yTickValues[yTickValues.length - 1]
 
@@ -156,35 +158,66 @@ export function ProjectionChart({
   ]
   areaPath[0] = areaPath[0].replace(/^L/, 'M')
 
-  const xTicks: number[] = []
-  const ageStep = maxAge - minAge > 20 ? 5 : 2
-  const firstTick = Math.ceil(minAge / ageStep) * ageStep
-  for (let a = firstTick; a <= maxAge; a += ageStep) {
-    xTicks.push(a)
+  // Always show both ends. Thin interior ticks rather than putting the
+  // final age on top of a neighbouring year.
+  const xTicks = [minAge]
+  const ageStep = Math.max(1, Math.ceil(niceStep((maxAge - minAge) / (chartWidth / 30))))
+  for (let age = Math.ceil(minAge / ageStep) * ageStep; age < maxAge; age += ageStep) {
+    if (x(age) >= 20 && x(age) <= chartWidth - 20) xTicks.push(age)
   }
-  if (!xTicks.includes(minAge)) xTicks.unshift(minAge)
+  if (maxAge !== minAge) xTicks.push(maxAge)
+
+  // Keep the labels in order and separated even where two or three
+  // percentiles converge. The connectors still start at the actual values.
+  const last = data[data.length - 1]
+  const middle = Math.max(39, Math.min(chartHeight - 39, y(last.p50)))
+  const endpoints = [
+    { label: 'P90', value: last.p90, top: Math.min(middle - 29, Math.max(9, y(last.p90))) },
+    { label: 'Median', value: last.p50, top: middle },
+    {
+      label: 'P10',
+      value: last.p10,
+      top: Math.max(middle + 29, Math.min(chartHeight - 10, y(last.p10))),
+    },
+  ]
 
   const markers: Array<{ age: number; label: string }> = []
   if (retireAge && retireAge > minAge && retireAge < maxAge) {
-    markers.push({ age: retireAge, label: isGerman ? `Ruhestand ${retireAge}` : `Retire ${retireAge}` })
+    markers.push({
+      age: retireAge,
+      label: isGerman ? `Ruhestand ${retireAge}` : `Retire ${retireAge}`,
+    })
   }
   if (pensionAge && pensionAge > minAge && pensionAge < maxAge && pensionAge !== retireAge) {
-    markers.push({ age: pensionAge, label: isGerman ? `Rente ${pensionAge}` : `Pension ${pensionAge}` })
+    markers.push({
+      age: pensionAge,
+      label: isGerman ? `Rente ${pensionAge}` : `Pension ${pensionAge}`,
+    })
   }
+
+  // The marker nearest the right edge can extend to the left. Stagger
+  // labels only when the two text boxes would touch.
+  const markerLayout = markers.map(({ age, label }) => {
+    const at = x(age)
+    const width = label.length * 4.5
+    const anchor: 'end' | 'start' = at + width > chartWidth ? 'end' : 'start'
+    const left = anchor === 'end' ? at - width : at
+    return { age, label, at, left, right: left + width, anchor }
+  })
+  const [a, b] = markerLayout
+  const stagger = a && b && a.left < b.right + 4 && b.left < a.right + 4
 
   const legendItems = [
     {
       type: 'line' as const,
       color: CHART_COLORS.median,
       width: 2,
-      label: isGerman ? 'Median (P50)' : 'Median (P50)',
+      label: 'Median (P50)',
     },
     {
       type: 'swatch' as const,
       color: CHART_COLORS.band,
-      label: isGerman
-        ? 'P10–P90 Band (Stress bis Chance)'
-        : 'P10–P90 band (stress to upside)',
+      label: isGerman ? 'P10–P90 (mittlere 80 %)' : 'P10–P90 (middle 80%)',
     },
     {
       type: 'dashed' as const,
@@ -211,28 +244,6 @@ export function ProjectionChart({
             />
           ))}
 
-          {/* Life-stage markers */}
-          {markers.map((marker) => (
-            <G key={`marker-${marker.age}`}>
-              <Line
-                x1={x(marker.age)}
-                y1={0}
-                x2={x(marker.age)}
-                y2={chartHeight}
-                stroke={CHART_COLORS.marker}
-                strokeWidth={0.8}
-                strokeDasharray="3,2"
-              />
-              <SvgText
-                x={x(marker.age) + 4}
-                y={9}
-                style={{ fontSize: 6.5, fill: tokens.colors.ink[500] }}
-              >
-                {marker.label}
-              </SvgText>
-            </G>
-          ))}
-
           {/* Confidence band + percentile lines */}
           <Path d={`${areaPath.join(' ')} Z`} fill={CHART_COLORS.band} fillOpacity={0.85} />
           <Path
@@ -249,6 +260,68 @@ export function ProjectionChart({
             strokeDasharray={BOUND_DASH}
             fill="none"
           />
+          {markerLayout.map(({ age, label, at, anchor }, i) => {
+            return (
+              <G key={`marker-${age}`}>
+                <Line
+                  x1={at}
+                  y1={-2}
+                  x2={at}
+                  y2={chartHeight}
+                  stroke={CHART_COLORS.marker}
+                  strokeWidth={0.9}
+                  strokeDasharray="3,2"
+                />
+                <SvgText
+                  x={at}
+                  y={stagger && i === 0 ? -15 : -5}
+                  style={{
+                    fontSize: 8,
+                    fontWeight: 600,
+                    fill: CHART_COLORS.marker,
+                    textAnchor: anchor,
+                  }}
+                >
+                  {label}
+                </SvgText>
+              </G>
+            )
+          })}
+
+          {cover &&
+            endpoints.map(({ label, value, top }) => {
+              const median = label === 'Median'
+              const color = median ? CHART_COLORS.median : CHART_COLORS.bound
+              return (
+                <G key={label}>
+                  <Path
+                    d={`M ${chartWidth} ${y(value)} l 4 0 L ${chartWidth + 15} ${top} l 5 0`}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={median ? 1.35 : 0.75}
+                  />
+                  <SvgText
+                    x={chartWidth + 24}
+                    y={top - 2}
+                    style={{ fontSize: 7.5, fill: color, fontWeight: 600 }}
+                  >
+                    {label}
+                  </SvgText>
+                  <SvgText
+                    x={chartWidth + 24}
+                    y={top + 9}
+                    style={{
+                      fontSize: 9.5,
+                      fill: median ? tokens.colors.accent[700] : tokens.colors.ink[900],
+                      fontWeight: median ? 700 : 600,
+                    }}
+                  >
+                    {svgCurrency(value, intlLocale, true)}
+                  </SvgText>
+                </G>
+              )
+            })}
+
           <Path d={p50Path} stroke={CHART_COLORS.median} strokeWidth={2} fill="none" />
 
           {/* Where the stress case goes short — the only place red appears in a figure. */}
@@ -263,9 +336,13 @@ export function ProjectionChart({
                 strokeWidth={1.2}
               />
               <SvgText
-                x={x(depletionAge) - 4}
-                y={y(0) + 17}
-                style={{ fontSize: 6, fill: CHART_COLORS.risk, textAnchor: 'end' }}
+                x={x(depletionAge) < 121 ? x(depletionAge) + 4 : x(depletionAge) - 4}
+                y={chartHeight + 22}
+                style={{
+                  fontSize: 7,
+                  fill: CHART_COLORS.risk,
+                  textAnchor: x(depletionAge) < 121 ? 'start' : 'end',
+                }}
               >
                 {isGerman
                   ? `Stressfall: Lücke ab ${depletionAge}`
@@ -290,7 +367,11 @@ export function ProjectionChart({
               key={`ly-${tick}`}
               x={-6}
               y={y(tick) + 2.5}
-              style={{ fontSize: 6.5, fill: CHART_COLORS.axisText, textAnchor: 'end' }}
+              style={{
+                fontSize: cover ? 8 : 7.5,
+                fill: CHART_COLORS.axisText,
+                textAnchor: 'end',
+              }}
             >
               {svgCurrency(tick, intlLocale)}
             </SvgText>
@@ -302,51 +383,57 @@ export function ProjectionChart({
               key={`lx-${tick}`}
               x={x(tick)}
               y={chartHeight + 11}
-              style={{ fontSize: 6.5, fill: CHART_COLORS.axisText, textAnchor: 'middle' }}
+              style={{
+                fontSize: cover ? 8 : 7.5,
+                fill: CHART_COLORS.axisText,
+                textAnchor: 'middle',
+              }}
             >
               {tick}
             </SvgText>
           ))}
           <SvgText
-            x={chartWidth}
-            y={chartHeight + 21}
-            style={{ fontSize: 6, fill: tokens.colors.ink[400], textAnchor: 'end' }}
+            x={-13}
+            y={chartHeight + 11}
+            style={{ fontSize: cover ? 8 : 7.5, fill: tokens.colors.ink[500], textAnchor: 'end' }}
           >
             {isGerman ? 'Alter' : 'Age'}
           </SvgText>
         </G>
 
         {/* Legend */}
-        <G transform={`translate(${margin.left}, 6)`}>
-          {(() => {
-            let offset = 0
-            return legendItems.map((item, index) => {
-              const start = offset
-              const labelWidth = item.label.length * 3.4
-              offset += 16 + labelWidth + 12
-              return (
-                <G key={index} transform={`translate(${start}, 0)`}>
-                  {item.type === 'swatch' ? (
-                    <Rect x={0} y={0} width={9} height={7} fill={item.color} />
-                  ) : (
-                    <Line
-                      x1={0}
-                      y1={3.5}
-                      x2={11}
-                      y2={3.5}
-                      stroke={item.color}
-                      strokeWidth={item.width}
-                      strokeDasharray={item.type === 'dashed' ? BOUND_DASH : undefined}
-                    />
-                  )}
-                  <SvgText x={14} y={6} style={{ fontSize: 6.5, fill: tokens.colors.ink[600] }}>
-                    {item.label}
-                  </SvgText>
-                </G>
-              )
-            })
-          })()}
-        </G>
+        {!cover && (
+          <G transform={`translate(${margin.left}, 6)`}>
+            {(() => {
+              let offset = 0
+              return legendItems.map((item, index) => {
+                const start = offset
+                const labelWidth = item.label.length * 3.4
+                offset += 16 + labelWidth + 12
+                return (
+                  <G key={index} transform={`translate(${start}, 0)`}>
+                    {item.type === 'swatch' ? (
+                      <Rect x={0} y={0} width={9} height={7} fill={item.color} />
+                    ) : (
+                      <Line
+                        x1={0}
+                        y1={3.5}
+                        x2={11}
+                        y2={3.5}
+                        stroke={item.color}
+                        strokeWidth={item.width}
+                        strokeDasharray={item.type === 'dashed' ? BOUND_DASH : undefined}
+                      />
+                    )}
+                    <SvgText x={14} y={6} style={{ fontSize: 6.5, fill: tokens.colors.ink[600] }}>
+                      {item.label}
+                    </SvgText>
+                  </G>
+                )
+              })
+            })()}
+          </G>
+        )}
 
         {/* Unit of the y axis, right-aligned on the legend row */}
         {unitLabel && (
@@ -369,176 +456,25 @@ export function ProjectionChart({
 }
 
 // ---------------------------------------------------------------------------
-// Cover sparkline — minimal band + median line, start/end labels only
-// ---------------------------------------------------------------------------
-
-interface CoverSparklineProps {
-  data: Array<{ age: number; p10: number; p50: number; p90: number }>
-  width?: number
-  height?: number
-  locale?: string
-  retireAge?: number
-  pensionAge?: number
-}
-
-export function CoverSparkline({
-  data,
-  width = 473,
-  height = 246,
-  locale = 'de',
-  retireAge,
-  pensionAge,
-}: CoverSparklineProps) {
-  if (!data || data.length < 2) return null
-
-  const intlLocale = intlLocaleOf(locale)
-  const isGerman = locale !== 'en'
-  const margin = { top: 18, right: 74, bottom: 26, left: 8 }
-  const chartWidth = width - margin.left - margin.right
-  const chartHeight = height - margin.top - margin.bottom
-
-  const ages = data.map((d) => d.age)
-  const values = data.flatMap((d) => [d.p10, d.p50, d.p90, 0])
-  const minAge = Math.min(...ages)
-  const maxAge = Math.max(...ages)
-  const minValue = Math.min(...values)
-  const maxValue = Math.max(...values) * 1.04
-
-  const x = scaleLinear([minAge, maxAge], [0, chartWidth])
-  const y = scaleLinear([minValue, maxValue], [chartHeight, 0])
-
-  const toPath = (get: (d: CoverSparklineProps['data'][number]) => number) =>
-    data.map((d, i) => `${i === 0 ? 'M' : 'L'} ${x(d.age).toFixed(1)} ${y(get(d)).toFixed(1)}`).join(' ')
-
-  const bandPath = [
-    ...data.map((d) => `L ${x(d.age).toFixed(1)} ${y(d.p90).toFixed(1)}`),
-    ...[...data].reverse().map((d) => `L ${x(d.age).toFixed(1)} ${y(d.p10).toFixed(1)}`),
-  ]
-  bandPath[0] = bandPath[0].replace(/^L/, 'M')
-
-  const first = data[0]
-  const last = data[data.length - 1]
-
-  const stageMarkers: Array<{ age: number; label: string }> = []
-  if (retireAge && retireAge > minAge && retireAge < maxAge) {
-    stageMarkers.push({
-      age: retireAge,
-      label: isGerman ? `Ruhestand ${retireAge}` : `Retire ${retireAge}`,
-    })
-  }
-  if (pensionAge && pensionAge > minAge && pensionAge < maxAge && pensionAge !== retireAge) {
-    stageMarkers.push({
-      age: pensionAge,
-      label: isGerman ? `Rente ${pensionAge}` : `Pension ${pensionAge}`,
-    })
-  }
-
-  const axisLabel = (age: number, caption: string) =>
-    `${isGerman ? 'Alter' : 'Age'} ${age} · ${caption}`
-
-  return (
-    <View style={{ width, height }}>
-      <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-        <G transform={`translate(${margin.left},${margin.top})`}>
-          {y(0) <= chartHeight && y(0) >= 0 && (
-            <Line x1={0} y1={y(0)} x2={chartWidth} y2={y(0)} stroke={tokens.colors.ink[200]} strokeWidth={0.7} />
-          )}
-
-          {/* Life-stage markers give the two end labels something to sit between */}
-          {stageMarkers.map((marker) => (
-            <G key={`cover-marker-${marker.age}`}>
-              <Line
-                x1={x(marker.age)}
-                y1={0}
-                x2={x(marker.age)}
-                y2={chartHeight}
-                stroke={tokens.colors.brand.yellowLine}
-                strokeWidth={0.8}
-                strokeDasharray="3,2"
-              />
-              <SvgText
-                x={x(marker.age) + 3}
-                y={-6}
-                style={{ fontSize: 6, fill: tokens.colors.ink[500] }}
-              >
-                {marker.label}
-              </SvgText>
-            </G>
-          ))}
-
-          <Path d={`${bandPath.join(' ')} Z`} fill={tokens.colors.accent[100]} fillOpacity={0.9} />
-          <Path d={toPath((d) => d.p50)} stroke={tokens.colors.accent[600]} strokeWidth={1.8} fill="none" />
-
-          {/* End-point label: median at the planning horizon */}
-          <Line
-            x1={chartWidth}
-            y1={y(last.p50)}
-            x2={chartWidth + 4}
-            y2={y(last.p50)}
-            stroke={tokens.colors.accent[600]}
-            strokeWidth={0.8}
-          />
-          <SvgText
-            x={chartWidth + 6}
-            y={y(last.p50) - 1}
-            style={{ fontSize: 6, fill: tokens.colors.ink[500] }}
-          >
-            {isGerman ? 'Median' : 'Median'}
-          </SvgText>
-          <SvgText
-            x={chartWidth + 6}
-            y={y(last.p50) + 7.5}
-            style={{ fontSize: 7, fontWeight: 600, fill: tokens.colors.ink[900] }}
-          >
-            {svgCurrency(last.p50, intlLocale)}
-          </SvgText>
-
-          {/* Age + value context at both ends. The first point is the median at
-              the END of the first plan year (a year of savings and returns
-              in), not today's capital — so it is not labelled "today". */}
-          <SvgText x={0} y={chartHeight + 12} style={{ fontSize: 6, fill: tokens.colors.ink[500] }}>
-            {axisLabel(minAge, isGerman ? 'Median zum Jahresende' : 'median at year-end')}
-          </SvgText>
-          <SvgText x={0} y={chartHeight + 20.5} style={{ fontSize: 6.5, fontWeight: 600, fill: tokens.colors.ink[700] }}>
-            {svgCurrency(first.p50, intlLocale)}
-          </SvgText>
-          <SvgText
-            x={chartWidth}
-            y={chartHeight + 12}
-            style={{ fontSize: 6, fill: tokens.colors.ink[500], textAnchor: 'end' }}
-          >
-            {axisLabel(maxAge, isGerman ? 'Planungsende' : 'horizon')}
-          </SvgText>
-        </G>
-      </Svg>
-    </View>
-  )
-}
-
-// ---------------------------------------------------------------------------
 // Spending breakdown — horizontal bars with full-width tracks
 // ---------------------------------------------------------------------------
 
 interface SpendingChartProps {
-  monthlyCategories: Array<{ label: string; annualAmount: number; share: number }>
-  annualCategories: Array<{ label: string; annualAmount: number; share: number }>
+  categories: Array<{ label: string; annualAmount: number }>
   width?: number
   height?: number
   locale?: string
 }
 
 export function SpendingChart({
-  monthlyCategories,
-  annualCategories,
+  categories,
   width = 480,
   height = 180,
   locale = 'de',
 }: SpendingChartProps) {
   const intlLocale = intlLocaleOf(locale)
-  const rows = [...monthlyCategories, ...annualCategories]
-    .filter((entry) => entry.annualAmount > 0)
-    .sort((a, b) => b.annualAmount - a.annualAmount)
-    .slice(0, 8)
+  // ReportContent already orders these by decreasing annual cost.
+  const rows = categories.filter((entry) => entry.annualAmount > 0).slice(0, 5)
 
   if (!rows.length) {
     return (
@@ -573,7 +509,7 @@ export function SpendingChart({
                   y={yPos + barHeight / 2 + 2.5}
                   style={{ fontSize: 7, fill: tokens.colors.ink[700], textAnchor: 'end' }}
                 >
-                  {row.label.length > 24 ? `${row.label.slice(0, 22)}…` : row.label}
+                  {fitLabel(row.label, margin.left - 10, 24)}
                 </SvgText>
 
                 {/* Track */}

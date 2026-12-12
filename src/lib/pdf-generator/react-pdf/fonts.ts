@@ -37,7 +37,7 @@ const sameSources = (a: ReportFontSources, b: ReportFontSources) =>
  * sources replace the earlier registration (react-pdf resolves the first
  * source it finds for a weight, so a stale one must not stay in the list).
  */
-export function registerReportFonts(sources: ReportFontSources): void {
+function registerFamily(sources: ReportFontSources): void {
   if (!hyphenationDisabled) {
     // Whole words only: hyphenated figures and names read badly in a report.
     Font.registerHyphenationCallback((word) => [word])
@@ -57,6 +57,51 @@ export function registerReportFonts(sources: ReportFontSources): void {
     ],
   })
   registered = sources
+}
+
+/** Before the first render, make the two name weights available for width
+ * measurement. The renderer reuses these same font objects for the pages. */
+export async function registerReportFonts(sources: ReportFontSources): Promise<void> {
+  registerFamily(sources)
+  await Promise.all([400, 600].map((fontWeight) => Font.load({ fontFamily: SANS, fontWeight })))
+}
+
+function measuredWidth(text: string, size: number, weight: number): number {
+  const font = Font.getFont({ fontFamily: SANS, fontWeight: weight }).data
+  if (!font) return size * text.length
+  return (font.layout(text).advanceWidth * size) / font.unitsPerEm
+}
+
+/** A single-line label in a running header or bar chart. A character
+ * limit alone cannot account for the difference between WWW and iii. */
+export function fitLabel(text: string, maxWidth: number, limit: number): string {
+  const chars = Array.from(text)
+  if (chars.length <= limit && measuredWidth(text, 7, 400) <= maxWidth) return text
+  let length = Math.min(chars.length - 1, limit - 1)
+  let label = ''
+  do {
+    label = chars.slice(0, length--).join('').trimEnd() + '…'
+  } while (length > 0 && measuredWidth(label, 7, 400) > maxWidth)
+  return label
+}
+
+/** The report disables automatic hyphenation to keep numbers intact.
+ * Split only individual words that cannot fit even on their own line. */
+export function wrapName(text: string, maxWidth: number, size: number, weight = 600): string {
+  return text.replace(/\S+/gu, (word) => {
+    if (
+      word.length <= 1 ||
+      word.length * size < maxWidth ||
+      measuredWidth(word, size, weight) <= maxWidth
+    ) {
+      return word
+    }
+    const characters = Array.from(word)
+    const at = Math.ceil(characters.length / 2)
+    return [characters.slice(0, at), characters.slice(at)]
+      .map((part) => wrapName(part.join(''), maxWidth, size, weight))
+      .join('\n')
+  })
 }
 
 /** True once `registerReportFonts` has run. */
