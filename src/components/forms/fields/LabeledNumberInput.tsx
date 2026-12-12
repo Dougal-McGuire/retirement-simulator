@@ -46,6 +46,8 @@ interface LabeledNumberInputProps {
    * The value handed to `onChange` stays a plain number.
    */
   groupThousands?: boolean
+  /** Grouped currency fields can opt into cents. */
+  groupFractionDigits?: 0 | 2
   /** Whole years only, including when a user pastes a decimal. */
   integer?: boolean
   /** Accept a signed broker percentage with a decimal comma or point and an optional % sign. */
@@ -122,6 +124,7 @@ export function LabeledNumberInput({
   tooltipAriaLabel,
   unit,
   groupThousands = false,
+  groupFractionDigits = 0,
   integer = false,
   decimalPercent = false,
   validation,
@@ -141,7 +144,7 @@ export function LabeledNumberInput({
    * derived chips next to it went quietly stale.
    */
   const [rangeIssue, setRangeIssue] = useState<RangeIssue | null>(null)
-  const grouped = useGroupedNumber(0)
+  const grouped = useGroupedNumber(groupFractionDigits)
 
   const bounds = useMemo(() => ({ min, max, integer }), [min, max, integer])
   const restValue = decimalPercent
@@ -309,7 +312,9 @@ export function LabeledNumberInput({
           ref={groupThousands ? grouped.inputRef : undefined}
           type={groupThousands || decimalPercent ? 'text' : 'number'}
           disabled={disabled}
-          inputMode={groupThousands || integer ? 'numeric' : 'decimal'}
+          inputMode={
+            (groupThousands && groupFractionDigits === 0) || integer ? 'numeric' : 'decimal'
+          }
           autoComplete="off"
           value={displayValue}
           onFocus={() => {

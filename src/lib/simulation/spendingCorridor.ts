@@ -376,13 +376,14 @@ const realSpendingAt = (results: SimulationResults) =>
  * with a nominal euro at 90 is how a plan looks like it is spending more every
  * year while its purchasing power falls.
  *
- * That series is **funded** spending (requested minus shortfall), so the four
+ * That series is **funded** spending (requested minus shortfall), so the five
  * strategies are ranked on what each one actually paid out: a rule that asks
  * for a generous budget and then runs dry does not get credit for the asking.
  */
 export function summarizeStrategyOutcome(
   params: SimulationParams,
-  results: SimulationResults
+  results: SimulationResults,
+  paths = buildPlannedSpendingPaths(params, results.ages)
 ): StrategyOutcomeMetrics {
   const spending = realSpendingAt(results)
   const referenceAge = corridorReferenceAge(params)
@@ -399,7 +400,6 @@ export function summarizeStrategyOutcome(
       ? 0
       : spending.p50.slice(firstRetirementIndex).reduce((total, monthly) => total + monthly * 12, 0)
 
-  const paths = buildPlannedSpendingPaths(params, results.ages)
   const guaranteedFloor = referenceIndex === -1 ? null : (paths.floor[referenceIndex] ?? null)
 
   const p10 = referenceIndex === -1 ? 0 : (spending.p10[referenceIndex] ?? 0)
@@ -433,7 +433,7 @@ export interface BestStrategyValues {
 }
 
 /**
- * The winning value per column of the four-strategy comparison: the highest
+ * The winning value per column of the five-strategy comparison: the highest
  * success rate, lifetime spending and floor, and the *lowest* spread (a steadier
  * income is the better one). Missing and non-finite values never win; a column
  * nobody can win is `null`.

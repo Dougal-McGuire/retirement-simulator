@@ -255,6 +255,7 @@ export function WithdrawalRuleGroup() {
           helpText={tControls('fields.lifestyleFloorMonthlyReal.tooltip')}
           unit={tSetup('units.currency')}
           groupThousands
+          groupFractionDigits={2}
           min={0}
           rangeMessage={tControls('fields.lifestyleFloorMonthlyReal.range')}
           invalidMessage={tSetup('validation.notANumber')}

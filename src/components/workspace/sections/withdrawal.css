@@ -568,261 +568,32 @@
   font-weight: 600;
 }
 
-/* ---- Five rules, aligned on a common scale ---------------------------- */
-.ws-strategies {
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-}
-.ws-strategies-context,
-.ws-strategies-key {
-  display: flex;
+/* Keep the active rule and action beside the section title. */
+#withdrawal .ws-section-header {
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 4px 12px;
-  margin: 0;
-  font-size: var(--ui-font-small);
-  color: var(--ui-muted);
-}
-.ws-strategies-context {
-  flex-wrap: wrap;
-  justify-content: space-between;
+  column-gap: var(--ui-space-3);
   margin-bottom: var(--ui-space-2);
 }
-.ws-strategies-context p {
+#withdrawal .ws-section-actions {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
   margin: 0;
-  color: var(--ui-text);
-  font-weight: 600;
 }
-.ws-strategies-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  background: var(--ui-surface);
-  border-block: 1px solid var(--ui-border);
-}
-.ws-strategies .ws-strategies-table :is(th, td) {
-  padding: 10px clamp(6px, 1.2cqw, 14px);
+#withdrawal .ws-rule-pointer {
+  justify-content: flex-end;
   text-align: right;
-  vertical-align: middle;
-  overflow-wrap: anywhere;
-  line-height: 1.35;
+  white-space: normal;
+  max-width: 100%;
 }
-.ws-strategies-table thead th {
-  color: var(--ui-table-header-text);
-  background: var(--ui-table-header);
-  font-size: var(--ui-font-small);
-  font-weight: 600;
-  text-wrap: balance;
-}
-.ws-strategies .ws-strategies-table th:first-child {
-  width: 26%;
-  text-align: left;
-}
-.ws-strategies-table th:nth-child(2) {
-  width: 14%;
-}
-.ws-strategies-table th:nth-child(3) {
-  width: 22%;
-}
-.ws-strategies-table th:nth-child(4) {
-  width: 14%;
-}
-.ws-strategies-table th:nth-child(5) {
-  width: 14%;
-}
-
-.ws-strategies-table tbody tr {
-  border-top: 1px solid var(--ui-border);
-}
-.ws-strategies-table tr[data-active] {
-  background: var(--ui-tint-accent);
-}
-.ws-strategies-table tr[data-active] th {
-  box-shadow: inset 3px 0 var(--ui-accent);
-}
-.ws-strategies-table tbody th button {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  justify-content: center;
-  align-items: flex-start;
-  width: 100%;
-  min-height: 44px;
-  font: inherit;
-  font-size: var(--ui-font-body);
-  color: var(--ui-text);
-  text-align: left;
-  cursor: pointer;
-}
-.ws-strategies-table button[aria-disabled='true'] {
-  cursor: default;
-}
-.ws-strategies-table button span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--ui-font-small);
-  font-weight: 500;
-  color: var(--ui-accent);
-}
-.ws-strategies-table button[aria-disabled='true'][aria-pressed='false'] span {
-  color: var(--ui-muted);
-}
-.ws-strategies-table button[aria-disabled='false']:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ws-strategies-table td {
-  font-size: var(--ui-font-body);
-}
-.ws-strategies-table strong {
-  font-size: var(--ui-font-lead);
-}
-.ws-strategies-table small {
-  display: block;
-  font-size: var(--ui-font-small);
-  color: var(--ui-muted);
-}
-.ws-strategy-monthly {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 4px;
-}
-.ws-strategy-monthly strong {
-  margin-left: auto;
-}
-.ws-strategies-table tbody td:is([data-column='monthly'], [data-column='success']) {
-  vertical-align: top;
-}
-.ws-strategies-table tbody tr[data-active] td[data-column='success'] .ws-strategy-track {
-  margin-bottom: 22px;
-}
-.ws-strategy-track {
-  display: block;
-  position: relative;
-  margin: 6px 0;
-  height: 5px;
-  background: var(--ui-border);
-}
-.ws-strategy-track span,
-.ws-strategy-track i {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  background: var(--viz-seq-4);
-}
-.ws-strategies-table td[data-highest] .ws-strategy-track span {
-  background: var(--ui-accent);
-}
-.ws-strategies-table td[data-column='monthly'] .ws-strategy-track span,
-.ws-strategies-key > span {
-  background: var(--viz-seq-4);
-}
-.ws-strategy-track i,
-.ws-strategies-key > span::before {
-  position: absolute;
-  inset-block: -3px;
-  width: 2px;
-  transform: translateX(-1px);
-  background: var(--ui-text);
-}
-.ws-strategies-table .ws-skeleton {
-  width: 75%;
-  margin-left: auto;
-  height: 14px;
-}
-.ws-strategies-key {
-  max-width: none;
-  margin-block: 12px;
-}
-.ws-strategies-key > span {
-  flex: none;
-  position: relative;
-  width: 32px;
-  height: 6px;
-}
-.ws-strategies-key > span::before {
-  content: '';
-  left: 45%;
-}
-.ws-strategy-label {
-  display: none;
-}
-@container ws-withdrawal (min-width: 640px) {
-  .ws-strategies-table tbody tr {
-    height: 76px;
+@container ws-canvas (max-width: 599px) {
+  #withdrawal .ws-section-header {
+    column-gap: var(--ui-space-2);
   }
-}
-@container ws-withdrawal (min-width: 640px) and (max-width: 759px) {
-  .ws-strategies .ws-strategies-table :is(th, td) {
-    padding: 8px 6px;
-  }
-  .ws-strategies-table tbody tr {
-    height: 72px;
-  }
-}
-@container ws-withdrawal (max-width: 639px) {
-  .ws-strategies-table,
-  .ws-strategies-table tbody {
-    display: block;
-  }
-  .ws-strategies-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .ws-strategies-table tbody tr {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-    padding: var(--ui-space-3);
-  }
-  .ws-strategies-table tr[data-active] {
-    box-shadow: inset 3px 0 var(--ui-accent);
-  }
-  .ws-strategies-table tr[data-active] th {
-    box-shadow: none;
-  }
-  .ws-strategies .ws-strategies-table tbody :is(th, td) {
-    padding: 0;
-    width: auto;
-    text-align: left;
-    grid-column: span 2;
-  }
-  .ws-strategies .ws-strategies-table tbody th:first-child {
-    width: auto;
-    grid-column: 1/-1;
-  }
-  .ws-strategies-table tbody th button {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .ws-strategies-table button span {
-    flex: none;
-  }
-  .ws-strategies
-    .ws-strategies-table
-    tbody
-    td:is([data-column='success'], [data-column='monthly']) {
-    grid-column: span 3;
-  }
-  .ws-strategy-label {
-    display: block;
+  #withdrawal .ws-rule-pointer {
+    gap: 2px var(--ui-space-2);
     font-size: var(--ui-font-small);
-    color: var(--ui-muted);
-    margin-bottom: 4px;
-  }
-  .ws-strategy-monthly strong {
-    order: -1;
-    margin-left: 0;
-  }
-  .ws-strategies-table .ws-skeleton {
-    margin-left: 0;
   }
 }
 @container ws-withdrawal (max-width: 430px) {
@@ -835,17 +606,6 @@
     padding-inline: 4px;
     white-space: normal;
     font-size: var(--ui-font-small);
-  }
-  .ws-strategies-table tbody tr {
-    gap: 8px;
-  }
-  .ws-strategies-table td:not([data-column='success'], [data-column='monthly']) .ws-strategy-label {
-    min-height: 2.7em;
-  }
-}
-@container ws-withdrawal (max-width: 360px) {
-  .ws-strategy-label {
-    min-height: 2.7em;
   }
 }
 

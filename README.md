@@ -36,7 +36,13 @@ corridor looks like, and which levers move the result.
   an additional expense for the indicated years. Undoing a removal or
   template addition keeps later edits to other items.
 - **Withdrawal comparisons** in Entnahme show how five rules perform on the
-  same market paths. “Wann in Rente?” checks a fixed monthly budget in today's
+  same market paths. Select a retirement age to compare spending that year.
+  “Budget prüfen” shows how many paths cover a monthly amount in today's
+  euros every year in retirement after scheduled expenses. It starts with
+  the plan's monthly minimum or, if unset, the unrounded retirement budget.
+  Testing another amount leaves the plan unchanged. Use the link below the
+  table to set a tested amount as the draft’s monthly reporting minimum.
+- **“Wann in Rente?”** checks a fixed monthly budget in today's
   euros against a target success rate. It shows the earliest qualifying age,
   the spending supported at each age and the gain from one extra working year.
 - **Wirkung** shows the inputs each proposed change would affect alongside

@@ -1,139 +1,223 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Check } from 'lucide-react'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Target } from 'lucide-react'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
-import { useSettledBase } from '@/components/workspace/levers/useLeverMeasurements'
-import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/simulationRate'
+import { showActionToast } from '@/components/ui/action-toast'
 import { useMoney } from '@/lib/hooks/useMoney'
-import { runInBackgroundSlot } from '@/lib/simulation/backgroundQueue'
 import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
-import {
-  bestStrategyValues,
-  corridorReferenceAge,
-  isBestValue,
-  summarizeStrategyOutcome,
-  type StrategyOutcomeMetrics,
-} from '@/lib/simulation/spendingCorridor'
+import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
+import { comparisonBudget, spendingAt } from '@/lib/simulation/strategyComparison'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
-import {
-  WITHDRAWAL_STRATEGIES,
-  type SimulationParams,
-  type SimulationResults,
-  type WithdrawalStrategy,
-} from '@/types'
+import { WITHDRAWAL_STRATEGIES, type SimulationParams } from '@/types'
+import { budgetColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
+import { StrategyAge, StrategyBudget } from './StrategyControls'
+import { useStrategyComparison } from './useStrategyComparison'
+import './strategy-comparison.css'
 
-type Outcomes = Partial<Record<WithdrawalStrategy, StrategyOutcomeMetrics>>
 type Props = { params: SimulationParams; visible: boolean }
 
-export function StrategyComparison({ params, visible }: Props) {
+export function StrategyComparison(props: Props) {
+  const planId = useSimulationStore((state) => state.activePlanId)
+  return <CompareRules key={planId} {...props} />
+}
+
+function CompareRules({ params, visible }: Props) {
+  const t = useTranslations('withdrawalPlanner.compare')
+  const money = useMoney()
+  const [pickedAge, setPickedAge] = useState<number | null>(null)
+  const [budgetView, setBudgetView] = useState(false)
+  const [custom, setCustom] = useState<number | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const start = Math.max(params.currentAge, params.retirementAge)
+  const age = pickedAge === null ? null : Math.max(start, Math.min(pickedAge, params.endAge))
+  const target = budgetView ? (custom ?? comparisonBudget(params)) : null
   const base = useMemo(
     () => ({ ...params, simulationRuns: Math.min(params.simulationRuns, 1200) }),
     [params]
   )
-  // Every row overrides the strategy. Switching the active row only changes
-  // the reference for the deltas. A different plan clears all rows at once.
+  // Every row overrides the strategy. A minimum tracks gaps only, so the
+  // hook can reuse a matching target when applying the test to the plan.
   const key = useMemo(
-    () => simulationFingerprint({ ...base, withdrawalStrategy: WITHDRAWAL_STRATEGIES[0] }),
+    () =>
+      simulationFingerprint({
+        ...base,
+        withdrawalStrategy: WITHDRAWAL_STRATEGIES[0],
+        lifestyleFloorMonthlyReal: 0,
+      }),
     [base]
   )
-  return <ComparisonTable key={key} params={base} visible={visible} />
+
+  return (
+    <div className="ws-strategies">
+      <div className="ws-strategy-toolbar">
+        {target === null ? (
+          <StrategyAge start={start} end={params.endAge} age={age} onChange={setPickedAge} />
+        ) : (
+          <StrategyBudget target={target} custom={custom !== null} onChange={setCustom} />
+        )}
+        <button
+          className="ws-strategy-switch"
+          type="button"
+          data-testid="strategy-compare-budget"
+          onClick={() => setBudgetView(!budgetView)}
+        >
+          {budgetView ? (
+            <ArrowLeft size={16} aria-hidden="true" />
+          ) : (
+            <Target size={16} aria-hidden="true" />
+          )}
+          {t(budgetView ? 'back' : 'compareBudget')}
+        </button>
+      </div>
+      {target !== null && target > 0 && (
+        <p className="ws-strategy-tested">
+          {t('tested', { target: money.full(target, { cents: !Number.isInteger(target) }) })}
+          {' · '}
+          {t(
+            custom !== null
+              ? 'local'
+              : params.lifestyleFloorMonthlyReal > 0
+                ? 'fromMinimum'
+                : 'fromPlan'
+          )}
+        </p>
+      )}
+      {target === 0 ? (
+        <p className="ws-withdrawal-muted" role="status">
+          {t('empty')}
+        </p>
+      ) : (
+        <ComparisonTable
+          key={key}
+          params={base}
+          visible={visible}
+          selectedAge={age}
+          target={target}
+          expanded={expanded}
+          onExpand={() => setExpanded(!expanded)}
+          onAdopt={
+            custom !== null && custom !== params.lifestyleFloorMonthlyReal
+              ? () => setCustom(null)
+              : undefined
+          }
+        />
+      )}
+    </div>
+  )
 }
 
-/** Run one missing rule per free worker slot, resuming after a tab switch. */
-function useComparison(params: SimulationParams, near: boolean) {
-  const { gateOpen, gateRef, settled } = useSettledBase({ near })
-  const [outcomes, setOutcomes] = useState<Outcomes>({})
-  const [failed, setFailed] = useState(false)
-  const active = params.withdrawalStrategy
-  const next = outcomes[active] ? WITHDRAWAL_STRATEGIES.find((rule) => !outcomes[rule]) : active
-
-  useEffect(() => {
-    if (
-      !next ||
-      failed ||
-      !gateOpen ||
-      !settled ||
-      useSimulationStore.getState().results !== settled
-    )
-      return
-    let cancelled = false
-    const wanted = () =>
-      !cancelled && gateRef.current && useSimulationStore.getState().results === settled
-
-    async function measure(rule: WithdrawalStrategy, base: SimulationResults) {
-      // The headline is already one of our five rows unless its run count
-      // exceeds the comparison cap. Never mix sample sizes.
-      const reuse =
-        rule === base.params.withdrawalStrategy &&
-        effectiveRunCount(params) === effectiveRunCount(base.params)
-      const result = reuse
-        ? base
-        : await runInBackgroundSlot({ ...params, withdrawalStrategy: rule }, wanted)
-      if (!result || !wanted()) return
-      const summary = summarizeStrategyOutcome(result.params, result)
-      setOutcomes((previous) => ({ ...previous, [rule]: summary }))
-    }
-    void measure(next, settled).catch((error) => {
-      if (!wanted()) return
-      console.error('Strategy comparison failed:', error)
-      setFailed(true)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [params, next, failed, gateOpen, gateRef, settled])
-
-  return { outcomes, failed, waiting: !gateOpen, retry: () => setFailed(false) }
+interface TableProps extends Props {
+  selectedAge: number | null
+  target: number | null
+  expanded: boolean
+  onExpand: () => void
+  onAdopt?: () => void
 }
 
-const columns = ['success', 'monthly', 'lifetimeSpending', 'floor', 'volatility'] as const
-
-function ComparisonTable({ params, visible }: Props) {
+function ComparisonTable({
+  params,
+  visible,
+  selectedAge,
+  target,
+  expanded,
+  onExpand,
+  onAdopt,
+}: TableProps) {
   const t = useTranslations('withdrawalPlanner.compare')
+  const actions = useTranslations('plans.actions')
   const steps = useTranslations('withdrawalPlanner.steps')
   const labels = useTranslations('parameterControls.fields.withdrawalStrategy.options')
-  const rateChange = useTranslations('simulationCompact.compare.rateChange')
-  const locale = useLocale()
   const format = useFormatter()
   const money = useMoney()
   const updateParams = useUpdateParams()
   const ref = useRef<HTMLDivElement>(null)
+  const legend = useRef<HTMLParagraphElement>(null)
   const near = useNearViewport(ref, '200px 0px', { once: false })
-  const { outcomes, failed, waiting, retry } = useComparison(params, visible && near)
+
+  const { outcomes, pending, failed, waiting, retry } = useStrategyComparison(
+    params,
+    visible && near,
+    target
+  )
   const active = params.withdrawalStrategy
-  const reference = outcomes[active]
+  const reference = outcomes[active] && spendingAt(outcomes[active], selectedAge)
   const rows = Object.values(outcomes)
   const total = WITHDRAWAL_STRATEGIES.length
-  const ready = rows.length === total
-  const age = corridorReferenceAge(params)
-  const best = ready ? bestStrategyValues(rows) : null
-  const scale = Math.max(1, ...rows.map((row) => row.typicalRangeP90))
-  const position = (value: number) => (value / scale) * 100 + '%'
+  const ready = pending.length === 0
+  const age = selectedAge ?? corridorReferenceAge(params)
+  const best = ready ? Math.max(...rows.map((row) => row.summary.successRate)) : null
+  const bestBudget =
+    ready && target !== null ? Math.max(...rows.map((row) => row.budget?.rate ?? 0)) : null
+  const scale = Math.max(1, ...rows.map((row) => spendingAt(row, selectedAge).typicalRangeP90))
   const runs = format.number(effectiveRunCount(params))
+  const columns = target === null ? spendingColumns : budgetColumns
+  const adopt = (amount: number) => {
+    const {
+      activePlanId,
+      params: { lifestyleFloorMonthlyReal: previous },
+    } = useSimulationStore.getState()
+    updateParams({ lifestyleFloorMonthlyReal: amount })
+    onAdopt?.()
+    legend.current?.focus({ preventScroll: true })
+    showActionToast({
+      testId: 'strategy-minimum-toast',
+      message: t('adopted', { amount: money.full(amount, { cents: !Number.isInteger(amount) }) }),
+      undo: {
+        label: actions('undo'),
+        testId: 'strategy-minimum-undo',
+        run: () => {
+          const state = useSimulationStore.getState()
+          if (
+            state.activePlanId === activePlanId &&
+            state.params.lifestyleFloorMonthlyReal === amount
+          ) {
+            state.updateParams({ lifestyleFloorMonthlyReal: previous })
+          }
+        },
+      },
+    })
+  }
 
   return (
-    <div className="ws-strategies" ref={ref}>
+    <div ref={ref}>
       <div className="ws-strategies-context">
         <p role="status">
-          {failed
-            ? t('error')
-            : ready
-              ? t('paths', { runs })
-              : waiting
-                ? t('waiting')
-                : t('progress', { done: rows.length, total })}
+          {failed ? (
+            t('error')
+          ) : ready ? (
+            <>
+              <span className="ws-strategy-full">{t('paths', { runs })}</span>
+              <span className="ws-strategy-brief">{t('shortPaths', { runs })}</span>
+            </>
+          ) : waiting ? (
+            t('waiting')
+          ) : (
+            t('progress', { done: total - pending.length, total })
+          )}
         </p>
-        {failed ? (
+        {failed && (
           <button className="ws-text-link" type="button" onClick={retry}>
             {t('rerun')}
           </button>
-        ) : (
-          <span>{t('basis')}</span>
         )}
+        <span className="ws-strategy-full">{t('basis')}</span>
+        <button
+          className="ws-strategy-more"
+          type="button"
+          data-testid="strategy-compare-details"
+          aria-expanded={expanded}
+          aria-controls="strategy-values"
+          onClick={onExpand}
+        >
+          {t(expanded ? 'less' : 'more')} <ChevronDown size={16} aria-hidden="true" />
+        </button>
       </div>
       <table
+        id="strategy-values"
+        data-expanded={expanded}
+        data-budget={target !== null}
         className="ws-strategies-table"
         role="table"
         data-testid="strategy-compare-table"
@@ -154,70 +238,11 @@ function ComparisonTable({ params, visible }: Props) {
         </thead>
         <tbody role="rowgroup">
           {WITHDRAWAL_STRATEGIES.map((rule) => {
-            const row = outcomes[rule]
+            const result = outcomes[rule]
+            const row = result && spendingAt(result, selectedAge)
+            const budget = result?.budget?.target === target ? result.budget : null
             const selected = rule === active
             const label = labels(`${rule}.label`)
-            const showDelta = row && reference && !selected
-            const highest = row && isBestValue(row.successRate, best?.successRate)
-            const values = row && {
-              success: (
-                <>
-                  <strong>{formatSimulationRate(row.successRate, locale)}</strong>
-                  <span className="ws-strategy-track" aria-hidden="true">
-                    <span style={{ width: row.successRate + '%' }} />
-                  </span>
-                  {showDelta && (
-                    <small>
-                      {formatSimulationRateDelta(
-                        row.successRate - reference.successRate,
-                        locale,
-                        rateChange
-                      )}
-                    </small>
-                  )}
-                </>
-              ),
-              monthly: (
-                <>
-                  <span className="ws-strategy-monthly">
-                    {showDelta && (
-                      <small>
-                        {money.signed(
-                          Math.round(row.typicalMedianMonthly) -
-                            Math.round(reference.typicalMedianMonthly)
-                        )}
-                      </small>
-                    )}
-                    <strong>{money.full(row.typicalMedianMonthly)}</strong>
-                  </span>
-                  <span className="ws-strategy-track" aria-hidden="true">
-                    <span
-                      style={{
-                        left: position(row.typicalRangeP10),
-                        width: position(row.typicalRangeP90 - row.typicalRangeP10),
-                      }}
-                    />
-                    <i style={{ left: position(row.typicalMedianMonthly) }} />
-                  </span>
-                  <small>
-                    {money.full(row.typicalRangeP10)} – {money.full(row.typicalRangeP90)}
-                  </small>
-                </>
-              ),
-              lifetimeSpending: money.compact(row.medianLifetimeSpending),
-              floor:
-                row.guaranteedFloor && row.guaranteedFloor > 0
-                  ? money.full(row.guaranteedFloor)
-                  : t('none'),
-              volatility:
-                row.volatilityRatio === null
-                  ? t('none')
-                  : format.number(row.volatilityRatio, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }) + '×',
-            }
-
             return (
               <tr
                 role="row"
@@ -252,38 +277,47 @@ function ComparisonTable({ params, visible }: Props) {
                     </span>
                   </button>
                 </th>
-                {columns.map((column) => (
-                  <td
-                    role="cell"
-                    key={column}
-                    data-column={column}
-                    data-testid={`strategy-compare-${column}`}
-                    data-highest={(column === 'success' && highest) || undefined}
-                  >
-                    <span className="ws-strategy-label" aria-hidden="true">
-                      {t(`columns.${column}`, { age })}
-                    </span>
-                    {values ? (
-                      values[column]
-                    ) : failed ? (
-                      t('none')
-                    ) : (
-                      <span aria-hidden="true" className="ws-skeleton" />
-                    )}
-                  </td>
-                ))}
+                <StrategyFigures
+                  columns={columns}
+                  age={age}
+                  row={row}
+                  reference={selected ? undefined : reference}
+                  budget={budget}
+                  best={{ success: best, held: bestBudget }}
+                  scale={scale}
+                  failed={failed}
+                />
               </tr>
             )
           })}
         </tbody>
       </table>
-      <p className="ws-strategies-key">
-        <span aria-hidden="true" />
-        {t('range')}
-      </p>
+      {target === null ? (
+        <p className="ws-strategies-key">
+          <span aria-hidden="true" />
+          {selectedAge === null ? t('range') : t('ageRange', { age })}
+        </p>
+      ) : (
+        <p className="ws-strategies-key" tabIndex={-1} ref={legend}>
+          {t('budgetKey')}
+        </p>
+      )}
+      {target !== null && onAdopt && ready && (
+        <button
+          type="button"
+          className="ws-text-link ws-strategy-adopt"
+          data-testid="strategy-budget-adopt"
+          onClick={() => adopt(target)}
+        >
+          {t('adopt', { amount: money.full(target, { cents: !Number.isInteger(target) }) })}
+          <ArrowRight size={14} aria-hidden="true" />
+        </button>
+      )}
       <details className="ws-withdrawal-disclosure">
         <summary>{t('details')}</summary>
-        <p className="ws-withdrawal-muted">{t('runsNote', { age })}</p>
+        <p className="ws-withdrawal-muted">
+          {target === null ? t('runsNote', { age }) : t('budgetNote')}
+        </p>
       </details>
     </div>
   )

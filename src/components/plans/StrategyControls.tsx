@@ -1,0 +1,150 @@
+import { useId, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { useGroupedNumber } from '@/components/forms/fields/useGroupedNumber'
+import { useMoney } from '@/lib/hooks/useMoney'
+
+interface AgeControlProps {
+  start: number
+  end: number
+  age: number | null
+  onChange: (age: number | null) => void
+}
+
+export function StrategyAge({ start, end, age, onChange }: AgeControlProps) {
+  const t = useTranslations('withdrawalPlanner.compare')
+  const ages = Array.from({ length: end - start + 1 }, (_, index) => start + index)
+  return (
+    <div className="ws-strategy-age">
+      <button
+        type="button"
+        aria-label={age === start ? t('average') : t('previous')}
+        disabled={age === null}
+        onClick={() => onChange(age !== null && age > start ? age - 1 : null)}
+      >
+        <ChevronLeft size={16} aria-hidden="true" />
+      </button>
+      <label>
+        <select
+          data-testid="strategy-compare-age"
+          aria-label={t('period')}
+          value={age ?? 'average'}
+          onChange={(event) =>
+            onChange(event.target.value === 'average' ? null : Number(event.target.value))
+          }
+        >
+          <option value="average">{t('average')}</option>
+          {ages.map((value) => (
+            <option key={value} value={value}>
+              {t('age', { age: value })}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={14} aria-hidden="true" />
+      </label>
+      <button
+        type="button"
+        aria-label={age === null ? t('age', { age: start }) : t('next')}
+        disabled={age === end}
+        onClick={() => onChange(age === null ? start : age + 1)}
+      >
+        <ChevronRight size={16} aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
+interface BudgetControlProps {
+  target: number
+  custom: boolean
+  onChange: (value: number | null) => void
+}
+
+/** Only an explicit submission replaces the threshold. In particular, never
+ * feed the displayed rounded plan amount back into an otherwise exact test. */
+export function StrategyBudget({ target, custom, onChange }: BudgetControlProps) {
+  const t = useTranslations('withdrawalPlanner.compare')
+  const field = useGroupedNumber(2)
+  const money = useMoney()
+  const [draft, setDraft] = useState<string | null>(null)
+  const [invalid, setInvalid] = useState(false)
+  const error = useId()
+  const hint = useId()
+  const clear = () => {
+    setDraft(null)
+    setInvalid(false)
+  }
+  const displayedTarget = Number(target.toFixed(2))
+  const value = draft ?? (target > 0 ? field.format(displayedTarget) : '')
+  return (
+    <form
+      className="ws-strategy-budget"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const amount = draft === null ? target : field.parse(draft)
+        if (!Number.isFinite(amount) || amount <= 0 || amount > Number.MAX_SAFE_INTEGER) {
+          setInvalid(true)
+          field.inputRef.current?.focus()
+          return
+        }
+        if (draft !== null && amount !== displayedTarget) onChange(amount)
+        clear()
+      }}
+    >
+      <label>
+        <span className="ws-strategy-unit">{t('monthlyTarget')}</span>
+        <input
+          ref={field.inputRef}
+          value={value}
+          data-testid="strategy-budget-target"
+          aria-label={t('monthlyTarget')}
+          inputMode="decimal"
+          autoComplete="off"
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? error : hint}
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => {
+            setDraft(field.handleChange(event).display)
+            setInvalid(false)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && draft !== null) {
+              event.preventDefault()
+              event.stopPropagation()
+              clear()
+            }
+          }}
+        />
+      </label>
+      <button type="submit" className="ws-strategy-check" data-testid="strategy-budget-submit">
+        {t('check')}
+      </button>
+      {(custom || draft !== null) && (
+        <button
+          type="button"
+          className="ws-strategy-reset"
+          data-testid="strategy-budget-reset"
+          aria-label={t('reset')}
+          title={t('reset')}
+          onClick={() => {
+            clear()
+            onChange(null)
+            field.inputRef.current?.focus()
+          }}
+        >
+          <RotateCcw size={16} aria-hidden="true" />
+        </button>
+      )}
+      {invalid && (
+        <p id={error} role="alert">
+          {t('invalid')}
+        </p>
+      )}
+      <p className="sr-only" id={hint}>
+        {target > 0
+          ? t('tested', { target: money.full(target, { cents: !Number.isInteger(target) }) })
+          : t('empty')}
+      </p>
+    </form>
+  )
+}
