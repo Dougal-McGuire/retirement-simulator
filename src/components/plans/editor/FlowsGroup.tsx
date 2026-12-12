@@ -3,6 +3,8 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { CashFlowList } from '@/components/forms/fields/CashFlowList'
+import { useYearSelection } from '@/components/workspace/YearStepper'
+import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
 import { buildCashFlowTemplates } from '@/components/forms/fields/cashFlowTemplates'
 import type { CashFlow } from '@/types'
 import {
@@ -21,6 +23,8 @@ export function FlowsGroup() {
   const params = useSimulationParams()
   const planId = useActivePlanId()
   const updateParams = useUpdateParams()
+  const { setSelection } = useYearSelection()
+  const { scrollToSection } = useWorkspace()
   const { formatCurrency } = useEditorFormat()
 
   const expenses = params.customExpenses ?? []
@@ -98,6 +102,10 @@ export function FlowsGroup() {
         endAge={params.endAge}
         tax={taxContext(params)}
         templates={cashFlowTemplates}
+        onInspectYear={(age) => {
+          setSelection(age)
+          scrollToSection('cashflow', { focus: true })
+        }}
         onChange={(next) => updateParams({ cashFlows: next })}
       />
     </PanelGroupBody>

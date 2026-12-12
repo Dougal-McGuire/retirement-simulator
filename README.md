@@ -40,6 +40,11 @@ corridor looks like, and which levers move the result.
   expense keeps it in the retirement budget. Setting either age schedules
   an additional expense for the indicated years. Undoing a removal or
   template addition keeps later edits to other items.
+- **Budget nach Alter** in Einnahmen & Ausgaben shows which entries apply
+  in each year. Jump between changes or select an age on the bars. Totals
+  use the amounts entered, before tax, growth, inflation or adjustments by
+  the withdrawal rule. Select a row to edit it. In the workspace, follow
+  the Geldfluss link to inspect the simulated payments at that age.
 - **Withdrawal comparisons** in Entnahme show how five rules perform on the
   same market paths. Select a retirement age to compare spending that year.
   “Budget prüfen” shows how many paths cover a monthly amount in today's

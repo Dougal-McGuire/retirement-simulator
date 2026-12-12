@@ -350,15 +350,6 @@
 .cf-bars[data-measure='expenses'] {
   --bar-color: var(--viz-purple);
 }
-.cf-bars > span {
-  flex: 1 1 0;
-  min-width: 0;
-  align-self: stretch;
-  display: flex;
-  justify-content: center;
-  align-items: end;
-  position: relative;
-}
 .cf-bar {
   width: clamp(1px, calc(100% - 2px), 34px);
   background: color-mix(in srgb, currentColor 42%, var(--ui-surface));
@@ -379,27 +370,6 @@
 .cf-bars > span[data-current] .cf-bar {
   width: clamp(1px, 100%, 34px);
   background: currentColor;
-}
-.cf-axis-label {
-  position: absolute;
-  top: calc(100% + 3px);
-  font-size: var(--ui-font-small);
-  color: var(--ui-muted);
-  line-height: 16px;
-  padding-inline: 2px;
-  background: var(--ui-surface);
-}
-.cf-bars [data-edge='start'] .cf-axis-label {
-  left: 0;
-}
-.cf-bars [data-edge='end'] .cf-axis-label {
-  right: 0;
-}
-.cf-bars [data-current] .cf-axis-label {
-  z-index: 1;
-  color: var(--ui-surface);
-  background: var(--ui-accent);
-  font-weight: 600;
 }
 @container (width < 790px) {
   .ws-cashflow-controls {

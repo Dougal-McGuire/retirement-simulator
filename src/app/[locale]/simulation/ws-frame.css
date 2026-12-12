@@ -1811,7 +1811,7 @@
 .ws-panel-body span[data-orientation='horizontal']:has([role='slider']) {
   min-height: 44px;
 }
-.ws-panel-body [role='slider'] {
+.ws-panel-body span[data-orientation='horizontal'] [role='slider'] {
   width: 24px;
   height: 24px;
 }

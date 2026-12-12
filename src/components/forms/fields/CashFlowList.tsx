@@ -1,11 +1,12 @@
 'use client'
 
-import { Fragment, useContext, useMemo, useRef, useState } from 'react'
+import { useContext, useMemo, useRef, useState } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ArrowDownRight, ArrowUpRight, Edit2, Landmark, Plus, Trash2 } from 'lucide-react'
 import type { CashFlow, CashFlowKind, CashFlowFrequency } from '@/types'
 import { Button } from '@/components/ui/button'
-import { InfoTip } from '@/components/ui/info-tip'
+import { CashFlowTimeline } from './CashFlowTimeline'
+import { buildBudgetTimeline } from './budgetTimeline'
 import { showActionToast } from '@/components/ui/action-toast'
 import { CashFlowForm } from './CashFlowForm'
 import { FlowGuardContext, leaveFlowEditor, type FlowEditorGuard } from './flowEditorGuard'
@@ -58,6 +59,7 @@ interface CashFlowListProps {
   tax: PensionContext
   templates?: CashFlowTemplate[]
   onChange: (flows: CashFlow[]) => void
+  onInspectYear?: (age: number) => void
 }
 
 export function CashFlowList({
@@ -69,14 +71,18 @@ export function CashFlowList({
   tax,
   templates,
   onChange,
+  onInspectYear,
 }: CashFlowListProps) {
   const t = useTranslations('setup.cashFlows')
   const tColumn = useTranslations('workspace.column.flows')
   const tUnits = useTranslations('workspace.units')
   const format = useFormatter()
-  // The document is `lang="en"` for every locale; names hyphenate by their own.
   const locale = useLocale()
-  const [editor, setEditor] = useState<{ id?: string; kind: CashFlowKind } | null>(null)
+  const [editor, setEditor] = useState<{
+    id?: string
+    kind: CashFlowKind
+    returnId?: string
+  } | null>(null)
   const editingId = editor?.id
   const composerOpen = editor !== null && !editingId
   const localGuard = useRef<FlowEditorGuard['current']>(null)
@@ -86,14 +92,23 @@ export function CashFlowList({
   const switchId = (id: string) => `cashflow-switch-${id}`
   const [nextKind, setNextKind] = useState<CashFlowKind>('expense')
 
-  function openForm(flow?: CashFlow, field = 'name') {
-    setEditor({ id: flow?.id, kind: flow?.kind ?? nextKind })
+  function openForm(flow?: CashFlow, field = 'name', returnId?: string) {
+    setEditor({ id: flow?.id, kind: flow?.kind ?? nextKind, returnId })
     focusBudgetControl(`cashflow-${field}-${flow?.id ?? 'new'}`)
   }
 
+  function timelineOrigin() {
+    // The timeline can be closed while editing. In that case the table
+    // remains the visible way back to this entry.
+    const origin = editor?.returnId
+    return origin && document.getElementById(origin)?.closest('details[open]') ? origin : null
+  }
+
   function cancel() {
+    const origin = timelineOrigin()
+    if (editor?.returnId && !origin) reveal(editor.kind)
     setEditor(null)
-    focusBudgetControl(editingId ? editId(editingId) : opener)
+    focusBudgetControl(origin ?? (editingId ? editId(editingId) : opener))
   }
 
   function toggleComposer() {
@@ -107,9 +122,11 @@ export function CashFlowList({
         ? safeFlows.map((flow) => (flow.id === item.id ? item : flow))
         : [...safeFlows, item]
     )
-    reveal(item.kind)
+    const origin = timelineOrigin()
+    if (!origin) reveal(item.kind)
     setEditor(null)
-    if (restoreFocus) focusBudgetControl(editingId ? editId(item.id) : switchId(item.id), true)
+    if (restoreFocus)
+      focusBudgetControl(origin ?? (editingId ? editId(item.id) : switchId(item.id)), true)
   }
 
   const form = (flow?: CashFlow) =>
@@ -130,7 +147,6 @@ export function CashFlowList({
     )
 
   const safeFlows = Array.isArray(flows) ? flows : []
-  const horizon = Math.max(1, endAge - currentAge)
   const taxContext = useMemo<PensionContext>(
     () => ({ ...tax, legalRetirementAge }),
     [tax, legalRetirementAge]
@@ -208,24 +224,17 @@ export function CashFlowList({
     () => safeFlows.filter((flow) => !isCashFlowEnabled(flow)).length,
     [safeFlows]
   )
-  const totals = useMemo(() => {
-    let income = 0
-    let expense = 0
-    let pension = 0
-    for (const flow of safeFlows) {
-      if (!isCashFlowEnabled(flow)) continue
-      const perYear =
-        flow.frequency === 'monthly'
-          ? flow.amount * 12
-          : flow.frequency === 'annual'
-            ? flow.amount
-            : 0
-      if (flow.kind === 'pension') pension += perYear
-      else if (flow.kind === 'income') income += perYear
-      else expense += perYear
-    }
-    return { income, expense, pension }
-  }, [safeFlows])
+  const timeline = useMemo(
+    () =>
+      buildBudgetTimeline(orderedFlows, {
+        currentAge,
+        retirementAge,
+        legalRetirementAge,
+        endAge,
+        oneOffIncomeTiming: tax.oneOffIncomeTiming,
+      }),
+    [orderedFlows, currentAge, retirementAge, legalRetirementAge, endAge, tax.oneOffIncomeTiming]
+  )
 
   function reveal(kind: CashFlowKind) {
     if (kindFilter !== 'all' && kindFilter !== kind) setKindFilter('all')
@@ -323,109 +332,6 @@ export function CashFlowList({
 
   const windowLabel = (flow: CashFlow) =>
     flowWindowLabel(flow, { currentAge, legalRetirementAge }, t, { formatMonth })
-
-  /** Left offset / width of a flow's bar as a share of the plan horizon. */
-  const barGeometry = (flow: CashFlow) => {
-    const start = Math.min(
-      endAge,
-      Math.max(
-        currentAge,
-        flow.startAge ?? (flow.kind === 'pension' ? legalRetirementAge : currentAge)
-      )
-    )
-    const stop =
-      flow.frequency === 'once' ? start : Math.min(endAge, Math.max(start, flow.endAge ?? endAge))
-    const left = ((start - currentAge) / horizon) * 100
-    const width = Math.max(((stop - start) / horizon) * 100, 1.5)
-    return { left: `${left}%`, width: `${Math.min(100 - left, width)}%` }
-  }
-
-  // Timeline: the only place a plan's windows are visible at a glance.
-  const timeline = safeFlows.length > 0 && (
-    <div
-      className="rounded-sm space-y-2 border border-border bg-card p-3 shadow-sm"
-      data-testid="cashflow-timeline"
-    >
-      <div className="flex items-center justify-between text-xs font-semibold   text-muted-foreground">
-        <span>{t('timeline.title')}</span>
-        <span className="tabular-nums">
-          {currentAge} – {endAge}
-        </span>
-      </div>
-      {/* One grid for all rows, so every bar starts at the same x: the
-                name column is as wide as the longest name, up to half the
-                strip. A longer name wraps onto a second line; only a third
-                is clipped (the full name is in its title). */}
-      <div
-        className="grid items-center gap-x-3 gap-y-1"
-        style={{ gridTemplateColumns: 'fit-content(min(50%, 18rem)) minmax(0, 1fr)' }}
-      >
-        {orderedFlows.map((flow) => {
-          const geometry = barGeometry(flow)
-          const on = isCashFlowEnabled(flow)
-          return (
-            <Fragment key={flow.id}>
-              <span
-                className={cn(
-                  'line-clamp-2 min-w-0 text-xs font-medium leading-4 [overflow-wrap:break-word]',
-                  on ? 'text-ink' : 'text-muted-foreground'
-                )}
-                title={
-                  on ? displayName(flow) : t('switch.offTimeline', { name: displayName(flow) })
-                }
-                data-flow-name
-              >
-                {displayName(flow)}
-              </span>
-              <span className="rounded-sm relative h-3 border border-ink/20 bg-muted/40">
-                {/* Switched off: the same window, hatched grey — still
-                          planned, not counted. */}
-                <span
-                  className={cn(
-                    'absolute inset-y-0 border-y-2',
-                    on
-                      ? cn(
-                          'border-border',
-                          flow.kind === 'pension'
-                            ? 'bg-accent'
-                            : flow.kind === 'income'
-                              ? 'bg-ok'
-                              : 'bg-viz-orange'
-                        )
-                      : 'border-dashed border-ink/40 bg-muted',
-                    flow.frequency === 'once' && 'border-x-2'
-                  )}
-                  style={
-                    on
-                      ? geometry
-                      : {
-                          ...geometry,
-                          backgroundImage:
-                            'repeating-linear-gradient(135deg, rgb(var(--ink-rgb) / 0.35) 0 2px, transparent 2px 6px)',
-                        }
-                  }
-                  data-flow-off={on ? undefined : 'true'}
-                  title={`${on ? displayName(flow) : t('switch.offTimeline', { name: displayName(flow) })} · ${windowLabel(flow)}`}
-                />
-              </span>
-            </Fragment>
-          )
-        })}
-        {/* Retirement marker, so a window reads against the plan's phases. */}
-        <span aria-hidden="true" />
-        <div className="relative h-4">
-          <span
-            className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-accent"
-            style={{
-              left: `${((Math.min(endAge, Math.max(currentAge, retirementAge)) - currentAge) / horizon) * 100}%`,
-            }}
-          >
-            {t('timeline.retirement', { age: retirementAge })}
-          </span>
-        </div>
-      </div>
-    </div>
-  )
 
   const filterBar = canFilter && (
     <div
@@ -657,40 +563,6 @@ export function CashFlowList({
     </div>
   )
 
-  const totalsList = (
-    <>
-      {safeFlows.length > 0 && (
-        <dl className="space-y-1.5 text-xs font-semibold text-muted-foreground">
-          {totals.pension > 0 && (
-            <div className="flex justify-between gap-3">
-              <dt>{t('summary.pension')}</dt>
-              <dd className="tabular-nums text-accent">+{formatCurrency(totals.pension)}</dd>
-            </div>
-          )}
-          <div className="flex justify-between gap-3">
-            <dt>{t('summary.income')}</dt>
-            <dd className="tabular-nums text-ok">+{formatCurrency(totals.income)}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="flex items-center gap-1.5">
-              {t('summary.expense')}
-              <InfoTip content={t('summary.note')} label={t('summary.expense')} side="bottom" />
-            </dt>
-            <dd className="tabular-nums text-ink">−{formatCurrency(totals.expense)}</dd>
-          </div>
-        </dl>
-      )}
-      {switchedOffCount > 0 && (
-        <p
-          className="mt-1.5 text-xs font-semibold text-muted-foreground"
-          data-testid="cashflow-switched-off-summary"
-        >
-          {t('summary.switchedOff', { count: switchedOffCount })}
-        </p>
-      )}
-    </>
-  )
-
   return (
     <div className="@container budget" data-testid="cashflow-list" lang={locale}>
       <div className="ws-flows-top">
@@ -719,15 +591,38 @@ export function CashFlowList({
           {templatePicker}
         </div>
       )}
+      {safeFlows.length > 0 && (
+        <CashFlowTimeline
+          timeline={timeline}
+          retirementAge={retirementAge}
+          displayName={displayName}
+          onEdit={(flow, returnId) => {
+            if (editingId === flow.id) {
+              focusBudgetControl(`cashflow-name-${flow.id}`)
+              return
+            }
+            leaveFlowEditor(guard, () => openForm(flow, 'name', returnId))
+          }}
+          onInspect={
+            onInspectYear &&
+            ((age) =>
+              leaveFlowEditor(guard, () => {
+                setEditor(null)
+                onInspectYear(age)
+              }))
+          }
+        />
+      )}
       {filterBar}
       {table}
-      {timeline && (
-        <details className="ws-disclosure">
-          <summary>{t('timeline.title')}</summary>
-          <div className="ws-disclosure-body">{timeline}</div>
-        </details>
+      {switchedOffCount > 0 && (
+        <p
+          className="text-xs font-semibold text-muted-foreground"
+          data-testid="cashflow-switched-off-summary"
+        >
+          {t('summary.switchedOff', { count: switchedOffCount })}
+        </p>
       )}
-      {totalsList}
     </div>
   )
 }

@@ -231,3 +231,34 @@
     grid-template-columns: 44px auto 44px;
   }
 }
+
+.ws-bar-column {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  position: relative;
+}
+.cf-axis-label {
+  position: absolute;
+  top: calc(100% + 3px);
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+  line-height: 16px;
+  padding-inline: 2px;
+  background: var(--ui-surface);
+}
+.ws-bar-column[data-edge='start'] .cf-axis-label {
+  left: 0;
+}
+.ws-bar-column[data-edge='end'] .cf-axis-label {
+  right: 0;
+}
+.ws-bar-column[data-current] .cf-axis-label {
+  z-index: 1;
+  color: var(--ui-surface);
+  background: var(--ui-accent);
+  font-weight: 600;
+}

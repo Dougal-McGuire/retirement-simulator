@@ -479,26 +479,46 @@
         "label": "Include",
         "aria": "“{name}” in the calculation",
         "off": "Off",
-        "offHint": "Switched off – stays in the plan but counts in no calculation.",
-        "offTimeline": "{name} · switched off"
+        "offHint": "Switched off – stays in the plan but counts in no calculation."
       },
       "advanced": {
         "show": "Advanced options",
         "hide": "Hide advanced options"
       },
       "timeline": {
-        "title": "When each item applies",
-        "retirement": "Retirement {age}"
+        "title": "Budget by age",
+        "retirement": "Retirement starts at {age}",
+        "payment": "One-off",
+        "begins": "Starts",
+        "ends": "Ends",
+        "previous": "Previous change at age {age}",
+        "next": "Next change at age {age}",
+        "first": "No earlier changes",
+        "last": "No later changes",
+        "income": "Gross income",
+        "expense": "Spending",
+        "pension": "Includes {amount} in pensions.",
+        "atClose": "A further {amount} arrives at the end of the year, too late to cover spending.",
+        "explore": "Choose a year to see planned income and spending",
+        "reading": "Age {age} · income {income} · spending {expense}",
+        "year": "Annual amounts at age {age}",
+        "note": "Yearly amounts as entered, before tax, inflation, growth and the withdrawal rule.",
+        "working": "Your salary covers regular living costs until retirement.",
+        "cashflow": "See simulated cash flow at {age}",
+        "edit": "Edit",
+        "ages": "Age",
+        "off": "Off",
+        "outside": "Outside plan",
+        "salary": "From salary",
+        "later": "Starts later",
+        "ended": "Ended",
+        "closing": "At year-end"
       },
       "empty": {
         "title": "No income or spending planned yet",
         "hint": "Start from a template above, or add your own"
       },
       "summary": {
-        "income": "Recurring income per year",
-        "expense": "Recurring expenses per year",
-        "note": "Totals cover recurring items at full rate; one-off payments and age windows are shown in the timeline above.",
-        "pension": "Pension income per year (gross)",
         "switchedOff": "{count, plural, =1 {# item switched off – in no total} other {# items switched off – in no total}}"
       },
       "templates": {

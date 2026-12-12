@@ -15,7 +15,7 @@ import {
 import { ChevronDown, ChevronLeft, ChevronRight, Table2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { AnnualCashFlow } from '@/types'
-import { YearStepper } from '@/components/workspace/YearStepper'
+import { YearColumns, YearStepper } from '@/components/workspace/YearStepper'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import {
   RETIREMENT_SUM,
@@ -66,17 +66,6 @@ function YearBars({
   const reader = useYearCursor(ages, selected.fromAge, retirementAge, onSelect, 'bars')
   const { age, cursor, events, index, last } = reader
   const peak = Math.max(1, ...series.map((row) => row[measure]))
-  // A label at each end, a few evenly spaced reference ages, and the
-  // cursor. Leave the cursor room even at the 320px breakpoint.
-  const clearance = Math.ceil(ages.length * 0.12)
-  const step = Math.max(5, Math.ceil(clearance / 5) * 5)
-  function showLabel(i: number) {
-    if (i === cursor) return true
-    if (Math.abs(i - cursor) < clearance) return false
-    return (
-      i === 0 || i === last || (i >= clearance && last - i >= clearance && ages[i] % step === 0)
-    )
-  }
   const unit = t(`timeline.${measure}`)
   const label = (index: number) => `${t('age')} ${ages[index]} · ${money(series[index][measure])}`
   return (
@@ -139,27 +128,14 @@ function YearBars({
           aria-valuetext={label(index)}
           {...events}
         >
-          {ages.map((year, i) => {
-            const value = series[i][measure]
-            return (
+          <YearColumns reader={reader}>
+            {(i) => (
               <span
-                key={year}
-                aria-hidden="true"
-                data-current={i === cursor || undefined}
-                data-pinned={(i === index && cursor !== index) || undefined}
-                data-edge={
-                  i < ages.length * 0.04
-                    ? 'start'
-                    : i > last - ages.length * 0.04
-                      ? 'end'
-                      : undefined
-                }
-              >
-                <span className="cf-bar" style={{ height: `${(100 * value) / peak}%` }} />
-                {showLabel(i) && <span className="cf-axis-label">{year}</span>}
-              </span>
-            )
-          })}
+                className="cf-bar"
+                style={{ height: `${(100 * series[i][measure]) / peak}%` }}
+              />
+            )}
+          </YearColumns>
         </div>
       )}
     </div>

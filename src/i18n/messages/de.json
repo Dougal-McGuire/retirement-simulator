@@ -479,26 +479,46 @@
         "label": "Berücksichtigen",
         "aria": "„{name}“ in der Berechnung",
         "off": "Aus",
-        "offHint": "Ausgeschaltet – bleibt im Plan, zählt aber in keiner Berechnung.",
-        "offTimeline": "{name} · ausgeschaltet"
+        "offHint": "Ausgeschaltet – bleibt im Plan, zählt aber in keiner Berechnung."
       },
       "advanced": {
         "show": "Erweiterte Optionen",
         "hide": "Erweiterte Optionen ausblenden"
       },
       "timeline": {
-        "title": "Wann welcher Posten gilt",
-        "retirement": "Ruhestand {age}"
+        "title": "Budget nach Alter",
+        "retirement": "Ruhestand ab {age}",
+        "payment": "Einmalig",
+        "begins": "Neu",
+        "ends": "Entfällt",
+        "previous": "Vorige Änderung mit {age}",
+        "next": "Nächste Änderung mit {age}",
+        "first": "Keine frühere Änderung",
+        "last": "Keine spätere Änderung",
+        "income": "Einnahmen brutto",
+        "expense": "Ausgaben",
+        "pension": "Davon {amount} aus Renten.",
+        "atClose": "Weitere {amount} kommen erst zum Jahresende hinzu und können keine Ausgaben mehr decken.",
+        "explore": "Jahr für die geplanten Einnahmen und Ausgaben wählen",
+        "reading": "Mit {age} · Einnahmen {income} · Ausgaben {expense}",
+        "year": "Jahresbeträge mit {age}",
+        "note": "Jahresbeträge wie eingegeben, vor Steuern, Inflation, Wachstum und Entnahmeregel.",
+        "working": "Bis zum Ruhestand deckt dein Gehalt die laufenden Lebenshaltungskosten.",
+        "cashflow": "Simulierten Geldfluss mit {age} ansehen",
+        "edit": "Bearbeiten",
+        "ages": "Alter",
+        "off": "Aus",
+        "outside": "Außerhalb des Plans",
+        "salary": "Aus Gehalt",
+        "later": "Später",
+        "ended": "Beendet",
+        "closing": "Zum Jahresende"
       },
       "empty": {
         "title": "Noch keine Einnahmen oder Ausgaben geplant",
         "hint": "Mit einer Vorlage oben starten oder einen eigenen Posten anlegen"
       },
       "summary": {
-        "income": "Laufende Einnahmen pro Jahr",
-        "expense": "Laufende Ausgaben pro Jahr",
-        "note": "Die Summen zeigen laufende Positionen zum vollen Satz; Einmalzahlungen und Zeitfenster stehen in der Zeitleiste oben.",
-        "pension": "Renteneinkommen pro Jahr (brutto)",
         "switchedOff": "{count, plural, =1 {# Posten ausgeschaltet – in keiner Summe} other {# Posten ausgeschaltet – in keiner Summe}}"
       },
       "templates": {
