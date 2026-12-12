@@ -386,3 +386,40 @@ describe('drill-down into plan flows', () => {
     expect(ids(model)).toEqual(['savings', 'available', 'reinvested'])
   })
 })
+
+describe('what a reader can actually spend', () => {
+  it('keeps unmet spending out of the gross receipts, even when it balances the diagram', () => {
+    const ledger = row({
+      savings: 2000,
+      incomeGross: 15000,
+      pensionGross: 15000,
+      incomeTax: 1200,
+      pensionTax: 1200,
+      portfolioWithdrawal: 5000,
+      capitalGainsTax: 800,
+      expenses: 24500,
+      shortfall: 4500,
+    })
+    const model = buildCashflowSankey(ledger)
+    expect(model.received).toBe(22000)
+    expect(model.gap).toBe(4500)
+    expect(model.totalIn).toBe(26500)
+    expect(node(model, 'available')?.value).toBe(20000)
+    expectBalanced(model)
+  })
+
+  it('treats a completely unfunded year as zero money received', () => {
+    const ledger = row({ expenses: 20000, shortfall: 20000 })
+    const model = buildCashflowSankey(ledger)
+    expect(model.received).toBe(0)
+    expect(model.gap).toBe(20000)
+    expect(node(model, 'available')).toBeUndefined()
+    expectBalanced(model)
+  })
+
+  it('keeps the unrounded cash figure for small or fully funded years', () => {
+    const model = buildCashflowSankey(row({ incomeGross: 15.23, expenses: 15.23 }))
+    expect(model.gap).toBe(0)
+    expect(model.received).toBeCloseTo(15.23)
+  })
+})

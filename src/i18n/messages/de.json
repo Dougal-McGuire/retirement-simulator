@@ -1717,13 +1717,17 @@
       "taxes": "Steuern",
       "net": "Netto",
       "netDetail": "{grossLabel} {gross} − Steuern {tax}"
-    }
+    },
+    "summaryUncovered": "{period} bleibt der gesamte Bedarf von {amount} ungedeckt.",
+    "shareRequired": "Anteil am Bedarf",
+    "required": "Gesamtbedarf",
+    "plannedUses": "Geplante Verwendung"
   },
   "cashflowResults": {
     "age": "Alter",
     "nominal": "Jahresbeträge · nominale Euro",
     "real": "Jahresbeträge · heutige Kaufkraft",
-    "method": "Durchschnitt der tatsächlichen Geldbewegungen über alle simulierten Verläufe. Diese Beträge lassen sich addieren; sie sind nicht der Median (P50) aus den Diagrammen. Durch Rundung können einzelne Euro abweichen.",
+    "method": "Durchschnitt aller simulierten Verläufe, nicht der Median (P50) aus den Diagrammen. Die Beträge lassen sich addieren. Rundungen können zu kleinen Abweichungen führen.",
     "missing": "Bitte die Simulation neu berechnen, um die jährlichen Geldbewegungen zu sehen.",
     "incomeGross": "Renten und weitere Einnahmen brutto",
     "incomeTax": "Steuern auf Renten und Einnahmen",
@@ -1744,11 +1748,33 @@
     "investmentReturn": "Wertentwicklung / Verlust",
     "closingAssets": "Depot zum Jahresende",
     "allYears": "Alle Jahre anzeigen",
-    "tableNote": "Jahresdurchschnitte; die Steuern sind bereits von Einnahmen bzw. Bruttoentnahmen abgezogen. Nicht nochmals abziehen.",
+    "tableNote": "Jährliche Durchschnittswerte. Steuern sind im Depotstand bereits berücksichtigt.",
     "assumptionsTitle": "Steuerannahmen und Zahlungszeitpunkt",
     "assumptions": "Die Besteuerung folgt der Einstellung des jeweiligen Postens (Tarif 2026 für gewöhnliche Einkünfte und Fünftelregelung). Für Renten gilt der eingestellte effektive Steuersatz auf den steuerpflichtigen Anteil. Kapitalertragsteuer fällt auf realisierte Gewinne nach gewähltem Freibetrag und Teilfreistellung an. Es bleibt eine Planungsnäherung: Gehalt über den Sparbeitrag hinaus, individuelle Abzüge, Kirchensteuer und Solidaritätszuschlag auf Einkommensteuer sind nicht abgebildet.",
     "legacyOneOffTiming": "Dieser Plan bucht Einmaleinnahmen zum Ende des eingetragenen Jahres. Die Tabelle zeigt Gutschrift und Steuer beim nächsten Alter oder zum Ende des letzten Planjahrs.",
-    "oneOffTiming": "Einmaleinnahmen stehen ab dem eingetragenen Alter zur Verfügung. Die Tabelle zeigt Gutschrift und Steuer in diesem Jahr."
+    "oneOffTiming": "Einmaleinnahmen stehen ab dem eingetragenen Alter zur Verfügung. Die Tabelle zeigt Gutschrift und Steuer in diesem Jahr.",
+    "timeline": {
+      "previousColumns": "Vorherige Spalten",
+      "taxOnGains": "Steuer auf Kapitalerträge",
+      "nextColumns": "Nächste Spalten",
+      "pick": "Kennzahl für den Jahresverlauf",
+      "every": "Alle Jahre",
+      "retire": "Ruhestand",
+      "follow": "Dem Ruhestandsbeginn mit {age} folgen",
+      "pension": "Rente",
+      "first": "Erste Rentenzahlung im Plan mit {age}",
+      "sum": "Summe",
+      "sumRange": "Ruhestand von {from} bis {to}",
+      "savings": "Sparbeitrag",
+      "incomeGross": "Einnahmen brutto",
+      "incomeTax": "Einkommensteuer",
+      "expenses": "Ausgabenbedarf",
+      "portfolioWithdrawal": "Depotentnahme brutto",
+      "capitalGainsTax": "Kapitalertragsteuer",
+      "shortfall": "Nicht gedeckt",
+      "portfolioContribution": "Einzahlung ins Depot",
+      "closingAssets": "Depot am Jahresende"
+    }
   },
   "workspace": {
     "agePlanner": {

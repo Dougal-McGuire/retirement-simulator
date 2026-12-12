@@ -13,7 +13,8 @@ import {
 } from './fanGeometry'
 import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
-import { FanAgePicker, FanPlot, useFanCursor } from './FanTimeline'
+import { useYearCursor } from '@/components/workspace/useYearCursor'
+import { FanAgePicker, FanPlot } from './FanTimeline'
 import { YearTable } from './FanYearTable'
 
 export interface CompareFanSeries {
@@ -69,7 +70,7 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
     )
     return buildFanGeometry(ages, visible)
   }, [ages, lines, scale])
-  const reader = useFanCursor(ages, range.picked, retirementAge, setPicked)
+  const reader = useYearCursor(ages, range.picked, retirementAge, setPicked)
   if (!base || !ages.length) return null
 
   const { age } = reader

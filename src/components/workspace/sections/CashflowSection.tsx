@@ -55,11 +55,7 @@ export const CashflowSection = memo(function CashflowSection() {
   const results = useUsableResults()
   const { openEditor } = useWorkspace()
   return (
-    <WorkspaceSection
-      id="cashflow"
-      title={t('sections.cashflow.title')}
-      description={t('sections.cashflow.description')}
-    >
+    <WorkspaceSection id="cashflow" title={t('sections.cashflow.title')}>
       <LazyMount minHeight={CASHFLOW_RESERVED_HEIGHT} fallback={<CashflowSkeleton />}>
         {results ? (
           <SectionBoundary name="chart-cashflow">

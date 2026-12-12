@@ -215,17 +215,265 @@
   min-width: 0;
   scroll-margin-top: calc(var(--ws-sticky-top) + 16px);
 }
-/* One control row: year · which euros · (right) the Sankey's table toggle. */
+/* Year selection, then one set of booked means across the plan. */
 .ws-cashflow-controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--ui-space-2) var(--ui-space-6);
+  gap: var(--ui-space-2) var(--ui-space-4);
+  font-variant-numeric: tabular-nums;
 }
 .ws-cashflow-unit {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.cf-pick-year,
+.cf-jumps,
+.cf-jumps button,
+.cf-choose,
+.cf-years-link,
+.cf-trend-value {
+  display: flex;
+  align-items: center;
+}
+.cf-pick-year {
+  gap: var(--ui-space-3);
+}
+.cf-pick-year .ws-year-stepper {
+  background: var(--ui-surface);
+}
+.cf-jumps {
+  gap: 2px;
+}
+.cf-jumps button,
+.cf-years-link {
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--ui-radius);
+  color: var(--ui-muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+.cf-jumps button:hover,
+.cf-jumps button[aria-pressed='true'],
+.cf-years-link:hover {
+  background: var(--ui-subtle);
+  color: var(--ui-accent);
+}
+.cf-jumps button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--ui-accent);
+  background: var(--ui-tint-accent);
+}
+.cf-jumps strong {
+  font-weight: 600;
+}
+.cf-trend {
+  grid-column: 1 / -1;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  padding: 0 16px 8px;
+  border-radius: var(--ui-radius);
+}
+.cf-trend[data-sum] {
+  padding-bottom: 0;
+}
+.cf-trend-top {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+}
+.cf-trend-value {
+  gap: 8px;
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
+  white-space: nowrap;
 }
+.cf-trend-value strong {
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+}
+.cf-years-link {
+  margin-left: auto;
+  margin-right: -10px;
+  color: var(--ui-accent);
+}
+.cf-choose {
+  position: relative;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ui-text);
+  line-height: 1.2;
+}
+.cf-choose:hover {
+  color: var(--ui-accent);
+}
+.cf-choose svg {
+  flex: none;
+  color: var(--ui-accent);
+}
+.cf-choose select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.cf-choose:focus-within {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.cf-bars {
+  --bar-color: var(--ui-accent);
+  position: relative;
+  display: flex;
+  height: 50px;
+  color: var(--bar-color);
+  box-shadow: inset 0 -1px var(--ui-border);
+  margin: 2px 0 21px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: crosshair;
+}
+.cf-bars[data-measure='incomeTax'],
+.cf-bars[data-measure='capitalGainsTax'] {
+  --bar-color: var(--danger);
+}
+.cf-bars[data-measure='shortfall'] {
+  --bar-color: var(--warn);
+}
+.cf-bars[data-measure='expenses'] {
+  --bar-color: var(--viz-purple);
+}
+.cf-bars > span {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  position: relative;
+}
+.cf-bar {
+  width: clamp(1px, calc(100% - 2px), 34px);
+  background: color-mix(in srgb, currentColor 42%, var(--ui-surface));
+}
+.cf-bars > span[data-current]::before,
+.cf-bars > span[data-pinned]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-inline: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.cf-bars > span[data-pinned]::before {
+  border: none;
+  background: none;
+  border-bottom: 3px solid currentColor;
+}
+.cf-bars > span[data-current] .cf-bar {
+  width: clamp(1px, 100%, 34px);
+  background: currentColor;
+}
+.cf-axis-label {
+  position: absolute;
+  top: calc(100% + 3px);
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+  line-height: 16px;
+  padding-inline: 2px;
+  background: var(--ui-surface);
+}
+.cf-bars [data-edge='start'] .cf-axis-label {
+  left: 0;
+}
+.cf-bars [data-edge='end'] .cf-axis-label {
+  right: 0;
+}
+.cf-bars [data-current] .cf-axis-label {
+  z-index: 1;
+  color: var(--ui-surface);
+  background: var(--ui-accent);
+  font-weight: 600;
+}
+@container (width < 790px) {
+  .ws-cashflow-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+  }
+  .cf-pick-year {
+    grid-column: 1/-1;
+  }
+  .ws-cashflow-unit {
+    grid-column: 1;
+  }
+  .cf-trend {
+    margin-top: 4px;
+  }
+}
+@container (width < 520px) {
+  .cf-age {
+    display: none;
+  }
+  .cf-pick-year {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .cf-pick-year .ws-year-stepper {
+    grid-template-columns: 42px minmax(45px, 1fr) 42px;
+  }
+  .cf-pick-year .ws-year-picker {
+    min-width: 0;
+    font-size: 13px;
+  }
+  .cf-jumps button {
+    flex-direction: column;
+    line-height: 1.15;
+    gap: 2px;
+    font-size: var(--ui-font-small);
+    padding-inline: 7px;
+  }
+  .cf-years-link span,
+  .cf-trend-value > span {
+    display: none;
+  }
+  .cf-years-link {
+    width: 44px;
+    flex: none;
+  }
+  .cf-trend-top {
+    gap: 8px;
+  }
+  .cf-trend {
+    padding-inline: 10px;
+  }
+  .cf-choose {
+    font-size: 13px;
+  }
+}
+@container (width < 350px) {
+  .cf-pick-year .ws-year-stepper {
+    grid-template-columns: 36px minmax(44px, 1fr) 36px;
+  }
+  .cf-jumps button {
+    padding-inline: 4px;
+  }
+  .cf-pick-year .ws-year-picker {
+    font-size: var(--ui-font-small);
+  }
+  .ws-cashflow-controls .ws-cashflow-expand-all {
+    font-size: var(--ui-font-small);
+  }
+  .cf-trend-top {
+    gap: 4px;
+  }
+}
+
 .ws-cashflow-method {
   max-width: 72ch;
   margin: var(--ui-space-4) 0 0;
@@ -331,45 +579,145 @@
 .ws-cashflow .ws-disclosure:last-child {
   border-bottom: 1px solid var(--ui-border);
 }
-.ws-cashflow-table {
-  overflow-x: auto;
+/* Every cell stays associated with both its age and its column when the
+   reader moves diagonally on a small touch screen. Sticky cells need opaque
+   backgrounds in both themes. */
+.cf-years {
+  scroll-margin-top: calc(var(--ws-sticky-top) + 8px);
 }
-.ws-cashflow-table table {
-  min-width: 100%;
-  text-align: right;
+.cf-table-tools,
+.cf-columns,
+.cf-columns button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.ws-cashflow-table caption {
-  margin-bottom: var(--ui-space-3);
-  text-align: left;
+.cf-table-tools {
+  justify-content: space-between;
+}
+.cf-columns {
+  flex: none;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
 }
-.ws-cashflow-table :is(th, td) {
+.cf-columns button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  color: var(--ui-accent);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+.cf-columns button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cf-columns button:enabled:hover {
+  background: var(--ui-subtle);
+}
+.cf-columns span {
+  width: 8ch;
+  text-align: center;
+}
+.ws-cashflow-table {
+  overflow: auto;
+  position: relative;
+  max-height: min(30rem, 54dvh);
+  margin: 12px 0;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  font-variant-numeric: tabular-nums;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 7rem 0 0 var(--cf-age, 54px);
+}
+.ws-cashflow-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: right;
+  font-size: var(--ui-font-body);
+}
+.cf-years .ws-cashflow-table :is(th, td) {
+  padding: 0 8px;
   white-space: nowrap;
 }
-.ws-cashflow-table thead th {
-  min-width: 8rem;
+.cf-years .ws-cashflow-table thead th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  min-width: var(--cf-column, 8rem);
+  scroll-snap-align: none start;
+  padding-block: 8px;
+  background: var(--ui-subtle);
+  color: var(--ui-text);
+  font-size: var(--ui-font-small);
   font-weight: 500;
   vertical-align: bottom;
   white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  box-shadow: inset 0 -1px var(--ui-border);
 }
-.ws-cashflow-table thead th:first-child {
-  min-width: 0;
-  text-align: left;
+.cf-years .ws-cashflow-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: center;
+  border-right: 1px solid var(--ui-border);
+  width: 54px;
+  min-width: 54px;
+  scroll-snap-align: none;
+  padding-inline: 4px;
+}
+.cf-years .ws-cashflow-table thead th:first-child {
+  z-index: 3;
+}
+.ws-cashflow-table table:lang(en) thead th {
+  hyphens: manual;
+  -webkit-hyphens: manual;
 }
 .ws-cashflow-table tbody tr {
-  border-top: 1px solid var(--ui-border);
   cursor: pointer;
-}
-.ws-cashflow-table tbody tr:hover {
-  background: color-mix(in srgb, var(--ui-subtle) 70%, transparent);
-}
-.ws-cashflow-table tbody tr[data-selected] {
-  background: var(--ui-tint-accent);
+  background: var(--ui-surface);
 }
 .ws-cashflow-table tbody th {
-  padding: 2px var(--ui-space-2);
-  text-align: left;
+  background: inherit;
+}
+.ws-cashflow-table tbody tr + tr :is(th, td) {
+  border-top: 1px solid var(--ui-border);
+}
+.ws-cashflow-table tbody tr:hover {
+  background: var(--ui-subtle);
+}
+.ws-cashflow-table tbody [data-selected] {
+  background: var(--ui-tint-accent);
+}
+.ws-cashflow-table :is(th, td)[data-measure] {
+  color: var(--ui-accent);
+  font-weight: 600;
+}
+.ws-cashflow-table tbody th button {
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ui-accent);
+  cursor: pointer;
+}
+.ws-cashflow-table button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ws-cashflow-table button:focus-visible {
+  outline-offset: -2px;
+}
+.ws-stacked-row[data-node='shortfall'] {
+  background: var(--ui-subtle);
+  font-weight: 600;
 }
 
 /* ---- Status callouts: a tinted wash, no border ----------- */

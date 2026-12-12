@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { SimulationResults } from '@/types'
 import { useMoney } from '@/lib/hooks/useMoney'
-import { FanAgePicker, FanPlot, useFanCursor } from '@/components/simulation-compact/FanTimeline'
+import { useYearCursor } from '@/components/workspace/useYearCursor'
+import { FanAgePicker, FanPlot } from '@/components/simulation-compact/FanTimeline'
 import { buildFanGeometry, FAN_H, FAN_W } from '@/components/simulation-compact/fanGeometry'
 
 /** Explore the same paths as the preview. The selection stays local to setup. */
@@ -16,7 +17,7 @@ export function WizardProjection({ results }: { results: SimulationResults }) {
   const { ages, params } = results
   const { p10, p50, p90 } = results.assetPercentilesReal ?? results.assetPercentiles
   const geometry = useMemo(() => buildFanGeometry(ages, [p90]), [ages, p90])
-  const reader = useFanCursor(ages, picked, params.retirementAge, setPicked)
+  const reader = useYearCursor(ages, picked, params.retirementAge, setPicked)
   if (ages.length < 2) return null
   const { age, index } = reader
   const median = money.full(p50[index])

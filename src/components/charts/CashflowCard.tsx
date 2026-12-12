@@ -1,10 +1,10 @@
 'use client'
 
-import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ChevronRight, PencilLine, PowerOff } from 'lucide-react'
 import type { AnnualCashFlow, CashFlow, SimulationParams, SimulationResults } from '@/types'
-import { useYearSelection, YearStepper } from '@/components/workspace/YearStepper'
+import { useYearSelection } from '@/components/workspace/YearStepper'
 import type { EditTarget } from '@/components/workspace/WorkspaceProvider'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import { flowWindowLabel, monthFormatter, oneOffCreditLabel } from '@/lib/plans/flowWindow'
@@ -31,7 +31,7 @@ import {
   buildCashflowSankey,
   itemNodeId,
   resolveLedgerSelection,
-  RETIREMENT_SUM,
+  type LedgerSelection,
   SANKEY_MIN_AMOUNT,
   type CashflowSankeyModel,
   type CashflowSankeyNode,
@@ -39,6 +39,12 @@ import {
   type SankeyNodeId,
 } from './cashflowSankeyModel'
 import { useMoney } from '@/lib/hooks/useMoney'
+import {
+  AllYearsTable,
+  CashflowControls,
+  type LedgerMeasure,
+  type YearsHandle,
+} from './CashflowYears'
 
 interface CashflowCardProps {
   params: SimulationParams
@@ -86,6 +92,9 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
   const displayReal = useDisplayReal()
   const sectionRef = useRef<HTMLDivElement>(null)
   const { selection, setSelection } = useYearSelection()
+  const years = useRef<YearsHandle>(null)
+  const selectRef = useRef<HTMLSelectElement>(null)
+  const [measure, setMeasure] = useState<LedgerMeasure>('portfolioWithdrawal')
   // Remembered across ages and units: a reader who opened "Laufende Ausgaben"
   // keeps it open while stepping through the years.
   const [expanded, setExpanded] = useState<Expansion>({})
@@ -102,7 +111,10 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
     [series, ages, retirementAge, selection]
   )
   const row = selected?.row
-  const hasRetirement = ages.some((age) => age >= retirementAge)
+  // A plan can start a pension at any age, pay several, or turn them
+  // all off. Don't infer a payment from the statutory age.
+  const pensionIndex =
+    (results?.cashFlowMeans ?? series)?.findIndex((entry) => (entry.pensionGross ?? 0) > 0) ?? -1
 
   const tracks = useMemo(() => (results ? buildFlowTracks(results.params) : null), [results])
   const breakdown = useMemo<FlowBreakdown | undefined>(() => {
@@ -263,17 +275,25 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
     }
   }
 
+  const pickYear = useCallback(
+    (age: LedgerSelection | null) => {
+      setActive(null)
+      setSelection(age)
+    },
+    [setSelection]
+  )
+
   // Stable, so the memoized "all years" table does not re-render on hover.
   const selectAge = useCallback(
     (age: number) => {
-      setActive(null)
-      setSelection(age)
+      pickYear(age)
+      selectRef.current?.focus({ preventScroll: true })
       const section = sectionRef.current
-      if (!section || section.getBoundingClientRect().top >= 0) return
+      if (!section) return
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     },
-    [setSelection]
+    [pickYear]
   )
 
   const line = (label: string, amount: number, emphasis = false) => (
@@ -283,44 +303,21 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
     </div>
   )
 
-  // One control row for the whole section (the section header above names
-  // it): the year, which euros, and — when there are flows to open — "all items".
-  const controls = selected && (
-    <>
-      <YearStepper
-        ages={ages}
-        index={selected.index}
-        onSelect={(age) => {
-          setActive(null)
-          setSelection(age)
-        }}
-      >
-        <select
-          className="ds-select ws-cashflow-year"
-          aria-label={t('age')}
-          value={selected.sum ? RETIREMENT_SUM : String(ages[selected.index])}
-          onChange={(event) => {
-            setActive(null)
-            setSelection(
-              event.target.value === RETIREMENT_SUM ? RETIREMENT_SUM : Number(event.target.value)
-            )
-          }}
-          data-testid="cashflow-year-select"
-        >
-          {hasRetirement && <option value={RETIREMENT_SUM}>{ts('wholeRetirement')}</option>}
-          {ages.map((age) => (
-            <option key={age} value={age}>
-              {t('age')} {age}
-            </option>
-          ))}
-        </select>
-      </YearStepper>
-      {/* A single year is "annual amounts"; the retirement sum is not. */}
-      <span className="ws-cashflow-unit" data-testid="cashflow-unit">
-        {selected.sum
-          ? ts(displayReal ? 'unitReal' : 'unitNominal')
-          : t(displayReal ? 'real' : 'nominal')}
-      </span>
+  const controls = selected && series && (
+    <CashflowControls
+      selected={selected}
+      series={series}
+      ages={ages}
+      money={money}
+      measure={measure}
+      onMeasure={setMeasure}
+      real={displayReal}
+      firstPension={ages[pensionIndex]}
+      retirementAge={retirementAge}
+      selectRef={selectRef}
+      onSelect={pickYear}
+      showYears={() => years.current?.show()}
+    >
       {expandable.length > 0 && (
         <button
           type="button"
@@ -340,7 +337,7 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
           {ts(allOpen ? 'collapseAll' : 'expandAll')}
         </button>
       )}
-    </>
+    </CashflowControls>
   )
 
   const disabled = breakdown?.disabled ?? []
@@ -431,6 +428,8 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
             </dl>
           </details>
           <AllYearsTable
+            ref={years}
+            measure={measure}
             series={series!}
             ages={ages}
             selectedIndex={selected.sum ? -1 : selected.index}
@@ -455,104 +454,6 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
     </div>
   )
 }
-
-const ALL_YEARS_COLUMNS = [
-  'incomeGross',
-  'incomeTax',
-  'expenses',
-  'portfolioWithdrawal',
-  'capitalGainsTax',
-  'shortfall',
-  'portfolioContribution',
-  'closingAssets',
-] as const satisfies readonly (keyof AnnualCashFlow)[]
-
-/**
- * "Alle Jahre": one row per age, ~600 formatted cells. Memoized and only
- * rendered while its <details> is open — hovering the diagram or the
- * Aufstellung (card-level highlight state) used to re-render the closed table
- * on every pointer move.
- */
-const AllYearsTable = memo(function AllYearsTable({
-  series,
-  ages,
-  selectedIndex,
-  money,
-  onSelectAge,
-}: {
-  series: AnnualCashFlow[]
-  ages: number[]
-  selectedIndex: number
-  money: (value: number) => string
-  onSelectAge: (age: number) => void
-}) {
-  const t = useTranslations('cashflowResults')
-  const ts = useTranslations('cashflowSankey')
-  const [open, setOpen] = useState(false)
-  return (
-    <details className="ws-disclosure" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>{t('allYears')}</summary>
-      {open && (
-        <div className="ws-disclosure-body">
-          <p className="ws-footnote">{ts('ledger.rowHint')}</p>
-          <div
-            className="ws-cashflow-table"
-            style={{ marginTop: 12 }}
-            tabIndex={0}
-            role="region"
-            aria-label={t('allYears')}
-          >
-            <table>
-              <caption>{t('tableNote')}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t('age')}</th>
-                  <th scope="col">{t('savings')}</th>
-                  {ALL_YEARS_COLUMNS.map((key) => (
-                    <th key={key} scope="col">
-                      {t(key)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {series.map((entry, i) => {
-                  const isSelected = selectedIndex === i
-                  return (
-                    <tr
-                      key={ages[i]}
-                      onClick={() => onSelectAge(ages[i])}
-                      data-selected={isSelected || undefined}
-                    >
-                      <th scope="row">
-                        {/* The row is clickable for the mouse; this is the keyboard way in. */}
-                        <button
-                          type="button"
-                          className={cn(
-                            'min-h-9 min-w-11 rounded-sm px-1.5 text-left font-semibold underline-offset-2 hover:underline',
-                            isSelected && 'underline'
-                          )}
-                          aria-pressed={isSelected}
-                          aria-label={ts('ledger.selectRow', { age: ages[i] })}
-                        >
-                          {ages[i]}
-                        </button>
-                      </th>
-                      <td>{money(entry.savings)}</td>
-                      {ALL_YEARS_COLUMNS.map((key) => (
-                        <td key={key}>{money(entry[key])}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-    </details>
-  )
-})
 
 interface TableProps {
   row: AnnualCashFlow
@@ -611,7 +512,7 @@ function CashflowTable({
     onBlur: () => onActive(null),
   })
 
-  // Amount and share of all inflows. Where the table is too narrow for a
+  // Amount and share of the total to cover. Where the table is too narrow for a
   // third column (phones), the share column folds away and the same figure
   // shows in small type under the amount instead (see cashflow.css).
   const figureCells = (amount: number, shareValue?: number) => (
@@ -629,7 +530,8 @@ function CashflowTable({
   const nodeOf = (id: SankeyNodeId) => overview.nodes.find((node) => node.id === id)
   const incomeTotal = row.incomeGross
   const shown = (value: number) => value >= SANKEY_MIN_AMOUNT
-  const sources = overview.nodes.filter((node) => node.column === 0)
+  const sources = overview.nodes.filter((node) => node.column === 0 && node.id !== 'shortfall')
+  const unmet = nodeOf('shortfall')
   const taxes = overview.nodes.filter(
     (node) => node.id === 'incomeTax' || node.id === 'capitalGainsTax'
   )
@@ -803,7 +705,7 @@ function CashflowTable({
           <tr>
             <th scope="col">{t('table.item')}</th>
             <th scope="col">{t('amount')}</th>
-            <th scope="col">{t('share')}</th>
+            <th scope="col">{t(unmet ? 'shareRequired' : 'share')}</th>
           </tr>
         </thead>
         <tbody data-group="in">
@@ -813,7 +715,10 @@ function CashflowTable({
             </th>
           </tr>
           {sources.flatMap(categoryRow)}
-          {sources.length > 1 && totalRow('totalIn', t('table.totalIn'), overview.totalIn, 1)}
+          {(sources.length > 1 || unmet) &&
+            totalRow('totalIn', t('table.totalIn'), overview.received, share(overview.received))}
+          {unmet && categoryRow(unmet)}
+          {unmet && totalRow('required', t('required'), overview.totalIn, 1)}
         </tbody>
         {(taxes.length > 0 || hub) && (
           <tbody data-group="taxes">
@@ -835,7 +740,7 @@ function CashflowTable({
         <tbody data-group="out">
           <tr className="ws-flowtable-head">
             <th scope="rowgroup" colSpan={3}>
-              {t('moneyOut')}
+              {t(unmet ? 'plannedUses' : 'moneyOut')}
             </th>
           </tr>
           {uses.flatMap(categoryRow)}

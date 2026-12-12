@@ -7,7 +7,8 @@ import { useMoney } from '@/lib/hooks/useMoney'
 import { Popover } from '@/components/workspace/Popover'
 import { YearCashflowLink } from '@/components/workspace/YearStepper'
 import type { FanGeometry } from './fanGeometry'
-import { FanAgePicker, FanPlot, useFanCursor } from './FanTimeline'
+import { useYearCursor } from '@/components/workspace/useYearCursor'
+import { FanAgePicker, FanPlot } from './FanTimeline'
 import { FanYearTable, type FanPercentiles } from './FanYearTable'
 
 interface FanYearReaderProps {
@@ -43,7 +44,7 @@ export function FanYearReader({
   const tt = useTranslations('assetsChart.tooltip')
   const chart = useTranslations('simulationCompact.chart')
   const money = useMoney()
-  const reader = useFanCursor(ages, selectedAge, retirementAge, setSelection)
+  const reader = useYearCursor(ages, selectedAge, retirementAge, setSelection)
   if (ages.length === 0) return null
   const { age, index } = reader
   const median = money.full(values.p50[index])

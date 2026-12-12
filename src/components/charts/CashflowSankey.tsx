@@ -256,6 +256,12 @@ export function CashflowSankey({
     if (overview.totalIn <= 0) return t('summaryEmpty')
     const phrase = (id: string, value: number) => t(`phrases.${id}`, { amount: money(value) })
     const sources = overview.nodes.filter((node) => node.column === 0 && node.id !== 'shortfall')
+    const when = period.sum
+      ? t('summaryPeriodSum', { from: period.fromAge, to: period.toAge })
+      : t('summaryPeriodAge', { age: period.fromAge })
+    if (!sources.length && overview.gap > 0) {
+      return t('summaryUncovered', { period: when, amount: money(overview.gap) })
+    }
     const terminals = overview.nodes.filter(
       (node) => !overview.links.some((link) => link.source === node.id)
     )
@@ -264,9 +270,7 @@ export function CashflowSankey({
       .map((node) => phrase(node.id, node.value - (node.unfunded ?? 0)))
     if (overview.taxes > 0) uses.push(phrase('taxes', overview.taxes))
     const text = t('summary', {
-      period: period.sum
-        ? t('summaryPeriodSum', { from: period.fromAge, to: period.toAge })
-        : t('summaryPeriodAge', { age: period.fromAge }),
+      period: when,
       sources: format.list(
         sources.map((node) => phrase(node.id, node.value)),
         { type: 'conjunction' }
@@ -274,8 +278,9 @@ export function CashflowSankey({
       count: sources.length,
       uses: format.list(uses, { type: 'conjunction' }),
     })
-    const gap = overview.nodes.find((node) => node.id === 'shortfall')
-    return gap ? `${text} ${t('summaryUnfunded', { amount: money(gap.value) })}` : text
+    return overview.gap > 0
+      ? `${text} ${t('summaryUnfunded', { amount: money(overview.gap) })}`
+      : text
   })()
 
   const wide = width >= WIDE_MIN
@@ -379,7 +384,7 @@ function nodeLabel(
   t: Translate
 ): { label: string; action: NodeAction } {
   const { kind, label } = presenter.action(node)
-  const base = `${presenter.name(node)}, ${presenter.money(node.rounded)}`
+  const base = `${presenter.name(node)} ${presenter.money(node.rounded)}`
   if (kind === 'expand') return { label: `${base} – ${t('actions.expand')}`, action: kind }
   if (kind === 'all') return { label: `${base} – ${t('actions.showAll')}`, action: kind }
   if (kind === 'edit') return { label: `${base} – ${label ?? t('actions.edit')}`, action: kind }
@@ -716,6 +721,7 @@ function SankeyDiagram({
                   {'\u2009+'}
                 </tspan>
               )}
+              {/* Two SVG lines otherwise read as one word to voice control. */}{' '}
             </text>
             <text
               x={label.x}
@@ -779,13 +785,20 @@ function StackedFlows({
   const terminals = model.nodes.filter(
     (node) => !model.links.some((link) => link.source === node.id)
   )
-  const total = model.nodes
-    .filter((node) => node.column === 0)
-    .reduce((sum, node) => sum + node.value, 0)
   const highlight = resolveActive(model, active)
   const groups = [
-    { key: 'in', title: t('moneyIn'), nodes: model.nodes.filter((node) => node.column === 0) },
-    { key: 'out', title: t('moneyOut'), nodes: terminals },
+    {
+      key: 'in',
+      title: t('moneyIn'),
+      total: model.received,
+      nodes: model.nodes.filter((node) => node.column === 0),
+    },
+    {
+      key: 'out',
+      title: t(model.gap > 0 ? 'required' : 'moneyOut'),
+      total: model.totalOut,
+      nodes: terminals,
+    },
   ]
 
   const row = (node: CashflowSankeyNode) => {
@@ -872,7 +885,7 @@ function StackedFlows({
           <div key={group.key} data-testid={`cashflow-sankey-${group.key}`}>
             <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
               <span>{group.title}</span>
-              <span className="tabular-nums">{presenter.money(total)}</span>
+              <span className="tabular-nums">{presenter.money(group.total)}</span>
             </div>
             <div
               className="mt-2 flex h-3 w-full gap-[2px] overflow-hidden rounded-sm"
@@ -886,7 +899,10 @@ function StackedFlows({
                     flexGrow: node.value,
                     flexBasis: 0,
                     backgroundColor: nodeColor(node, model),
-                    opacity: node.id === 'shortfall' ? 0.7 : 1,
+                    backgroundImage:
+                      node.id === 'shortfall'
+                        ? 'repeating-linear-gradient(120deg, transparent 0 2px, var(--ui-surface) 2px 4px)'
+                        : undefined,
                   }}
                 />
               ))}
@@ -971,7 +987,11 @@ function SankeyTooltip({ activeKey, model, presenter, share, t }: TooltipProps) 
             kind: 'band',
             emphasis: true,
           },
-          { key: 'share', label: t('share'), value: percent(share(link.value)) },
+          {
+            key: 'share',
+            label: t(model.gap > 0 ? 'shareRequired' : 'share'),
+            value: percent(share(link.value)),
+          },
         ]}
       />
     )
@@ -1021,7 +1041,11 @@ function SankeyTooltip({ activeKey, model, presenter, share, t }: TooltipProps) 
       rows.push({ key: 'rest', label: '…', value: '' })
     }
   } else {
-    rows.push({ key: 'share', label: t('share'), value: percent(share(node.value)) })
+    rows.push({
+      key: 'share',
+      label: t(model.gap > 0 ? 'shareRequired' : 'share'),
+      value: percent(share(node.value)),
+    })
   }
   if (node.unfunded !== undefined) {
     rows.push({ key: 'unfunded', label: t('unfundedPart'), value: money(node.unfunded) })

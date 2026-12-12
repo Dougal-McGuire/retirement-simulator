@@ -1717,13 +1717,17 @@
       "taxes": "Taxes",
       "net": "Net",
       "netDetail": "{grossLabel} {gross} − tax {tax}"
-    }
+    },
+    "summaryUncovered": "{period} the full {amount} of planned spending goes unfunded.",
+    "shareRequired": "Share of total needed",
+    "required": "Total needed",
+    "plannedUses": "Planned spending and deposits"
   },
   "cashflowResults": {
     "age": "Age",
     "nominal": "Annual amounts · nominal euros",
     "real": "Annual amounts · today’s purchasing power",
-    "method": "Averages of the actual cash flows across all simulated paths. These figures add up; they are not the median (P50) used in the charts. Rounded amounts may differ by a euro.",
+    "method": "Averages across all simulated paths. These amounts add up and may differ from the median (P50) in the charts. Rounding can affect the totals.",
     "missing": "Recalculate the simulation to see the annual cash-flow breakdown.",
     "incomeGross": "Gross pensions and other income",
     "incomeTax": "Tax on pensions and other income",
@@ -1744,11 +1748,33 @@
     "investmentReturn": "Investment gain / loss",
     "closingAssets": "Closing portfolio balance",
     "allYears": "Show every year",
-    "tableNote": "Annual averages; taxes are already deducted from income and gross withdrawals. Do not subtract them again.",
+    "tableNote": "Annual averages. The closing balance already accounts for taxes.",
     "assumptionsTitle": "Tax assumptions and payment timing",
     "assumptions": "Income-tax treatment follows each item’s settings (2026 tariff for ordinary and one-fifth-rule income). Pension tax uses the configured effective rate on its taxable portion. Capital gains tax applies to realised gains after the selected allowance and fund exemption. This is a planning approximation: wages beyond the savings contribution, deductions, church tax and the income-tax solidarity surcharge are not modelled.",
     "legacyOneOffTiming": "This plan credits one-off income at the end of the entered year. The table shows it with its tax at the next age, or at the close of the final year.",
-    "oneOffTiming": "One-off income is available at the start of the entered age. The table shows the credit and its tax in that year."
+    "oneOffTiming": "One-off income is available at the start of the entered age. The table shows the credit and its tax in that year.",
+    "timeline": {
+      "previousColumns": "Previous columns",
+      "taxOnGains": "Tax on gains",
+      "nextColumns": "Next columns",
+      "pick": "Measure to show by age",
+      "every": "All years",
+      "retire": "Retire",
+      "follow": "Follow retirement at age {age}",
+      "pension": "Pension",
+      "first": "First pension payment in the plan at age {age}",
+      "sum": "Total",
+      "sumRange": "Retirement from {from} to {to}",
+      "savings": "Savings",
+      "incomeGross": "Gross income",
+      "incomeTax": "Income tax",
+      "expenses": "Spending budget",
+      "portfolioWithdrawal": "Gross withdrawal",
+      "capitalGainsTax": "Capital gains tax",
+      "shortfall": "Unfunded amount",
+      "portfolioContribution": "Portfolio deposits",
+      "closingAssets": "Closing balance"
+    }
   },
   "workspace": {
     "agePlanner": {

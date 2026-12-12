@@ -18,6 +18,11 @@ corridor looks like, and which levers move the result.
   keys. The table and Geldfluss follow the selected age. Choose “Ruhestart
   folgen” to track the planned retirement age again. The chart options let
   you focus on working years, retirement or a range of ages you choose.
+- **Geldfluss** shows the average amounts booked across the simulated paths.
+  Jump to retirement, the first pension payment or the sum over retirement.
+  Select a measure above the yearly bars and choose “Alle Jahre” to find
+  the same year and column in the table. Unfunded spending appears separately
+  from the cash actually received.
 - **Compare up to three plans** in `#compare`. Tap the chart to see each
   plan’s median balance at the same age. A dash means that the age falls
   outside a plan’s projection. Choose “Nur Unterschiede” to focus on the

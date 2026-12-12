@@ -108,7 +108,11 @@ export interface CashflowSankeyModel {
   /** In display order: sources, then the middle column, then sinks. */
   nodes: CashflowSankeyNode[]
   links: CashflowSankeyLink[]
-  /** Sum of the source nodes — the denominator for every share. */
+  /** Gross cash that really arrived, before taxes. */
+  received: number
+  /** Unmet demand drawn alongside the cash sources. It never enters the after-tax hub. */
+  gap: number
+  /** Sum of the source nodes, including the gap. This is the denominator for every share. */
   totalIn: number
   /** Sum of every terminal node (taxes and sinks). Equals `totalIn`. */
   totalOut: number
@@ -366,6 +370,8 @@ export function buildCashflowSankey(
   return {
     nodes,
     links,
+    received: row.incomeGross + row.savings + row.portfolioWithdrawal,
+    gap: nodes.find((node) => node.id === 'shortfall')?.value ?? 0,
     totalIn,
     totalOut,
     taxes,
