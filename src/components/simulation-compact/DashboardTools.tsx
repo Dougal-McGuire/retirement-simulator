@@ -1,25 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { AuthMenu } from '@/components/auth/AuthMenu'
-import { LocaleSwitcher } from '@/components/navigation/LocaleSwitcher'
-import { AppearanceSwitch } from '@/components/navigation/AppearanceSwitch'
+import { WorkspaceSettings } from '@/components/workspace/WorkspaceShell'
 import { GenerateReportButton } from '@/components/GenerateReportButton'
 import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
+import { FlowGuardContext } from '@/components/forms/fields/flowEditorGuard'
+import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
 import { formatDeployTimestamp, getAppVersionInfo } from '@/lib/version'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
-
-/** First control that can actually do something — never the disabled sign-in. */
-export const FOCUSABLE =
-  'button:not([disabled]):not([aria-disabled="true"]), a[href], [role="combobox"]:not([disabled])'
+import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 
 /**
  * The workspace "Menü": language, account and appearance. The nominal /
@@ -31,6 +20,8 @@ export const FOCUSABLE =
  */
 export function DashboardTools() {
   const [open, setOpen] = useState(false)
+  const guard = useContext(FlowGuardContext)
+  const { openEditor } = useWorkspace()
   const t = useTranslations('simulationCompact.tools')
   const versionInfo = getAppVersionInfo()
   const deployedLabel = formatDeployTimestamp(versionInfo.deployedAt)
@@ -45,34 +36,20 @@ export function DashboardTools() {
           {t('button')}
         </button>
       </DialogTrigger>
-      <DialogContent
-        className="max-h-[85vh] overflow-y-auto sm:max-w-2xl"
-        // Radix focuses the first tabbable element, which used to be the
-        // disabled sign-in control (and opened its tooltip). Pick explicitly:
-        // the first control that works receives focus.
-        onOpenAutoFocus={(event) => {
-          const root = event.currentTarget as HTMLElement
-          const target = Array.from(
-            root.querySelectorAll<HTMLElement>(`[data-tools-body] :is(${FOCUSABLE})`)
-          ).find((node) => node.getClientRects().length > 0)
-          if (!target) return
-          event.preventDefault()
-          target.focus()
+      <WorkspaceSettings
+        title={t('title')}
+        description={t('description')}
+        guard={guard}
+        onPending={() => {
+          setOpen(false)
+          // Cancel and validation errors need a visible field to return to
+          // even when the reader left Inputs on a phone.
+          openEditor({ panel: 'flows' })
         }}
+        report={
+          <GenerateReportButton size="sm" variant="outline" onItemPrompt={() => setOpen(false)} />
+        }
       >
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-wrap items-center gap-3" data-tools-body>
-          <div className="workspace-menu-report">
-            <GenerateReportButton size="sm" variant="outline" onItemPrompt={() => setOpen(false)} />
-          </div>
-          <LocaleSwitcher />
-          <AuthMenu />
-        </div>
-        {/* Colour scheme (System / Light / Dark); self-contained, see AppearanceSwitch. */}
-        <AppearanceSwitch showLabel className="self-start" />
         <MethodologyDialog
           triggerClassName="ds-btn ds-btn--outline ds-btn--sm self-start inline-flex items-center gap-2"
           testId="menu-methodology-trigger"
@@ -83,11 +60,19 @@ export function DashboardTools() {
           <dl className="workspace-shortcuts-list">
             <div>
               <dt>
-                <kbd className="workspace-kbd">Ctrl/⌘</kbd>
+                <kbd className="workspace-kbd">{t('shortcuts.modifier')}</kbd>
                 {' + '}
                 <kbd className="workspace-kbd">S</kbd>
               </dt>
               <dd>{t('shortcuts.save')}</dd>
+            </div>
+            <div>
+              <dt>
+                <kbd className="workspace-kbd">{t('shortcuts.modifier')}</kbd>
+                {' + '}
+                <kbd className="workspace-kbd">Z</kbd>
+              </dt>
+              <dd>{t('shortcuts.undo')}</dd>
             </div>
             <div>
               <dt>
@@ -119,30 +104,27 @@ export function DashboardTools() {
           <span>
             {t('version.label')}{' '}
             <code className="workspace-version-code">{versionInfo.version}</code>
+            <span aria-hidden="true">·</span>
+            <code
+              className="workspace-version-code"
+              data-testid="app-version-commit"
+              title={versionInfo.commit || undefined}
+            >
+              {versionInfo.shortCommit || t('version.unknownCommit')}
+            </code>
           </span>
-          <span aria-hidden="true">·</span>
-          <code
-            className="workspace-version-code"
-            data-testid="app-version-commit"
-            title={versionInfo.commit || undefined}
-          >
-            {versionInfo.shortCommit || t('version.unknownCommit')}
-          </code>
           {deployedLabel && (
-            <>
-              <span aria-hidden="true">·</span>
-              <time
-                dateTime={versionInfo.deployedAt}
-                title={versionInfo.deployedAt}
-                data-testid="app-version-date"
-                suppressHydrationWarning
-              >
-                {t('version.deployed', { date: deployedLabel })}
-              </time>
-            </>
+            <time
+              dateTime={versionInfo.deployedAt}
+              title={versionInfo.deployedAt}
+              data-testid="app-version-date"
+              suppressHydrationWarning
+            >
+              {t('version.deployed', { date: deployedLabel })}
+            </time>
           )}
         </p>
-      </DialogContent>
+      </WorkspaceSettings>
     </Dialog>
   )
 }

@@ -577,6 +577,10 @@
         "scheduled": "Setting an age adds this expense on top of your budget, even before retirement.",
         "pendingTitle": "Apply this item?",
         "pending": "Your changes to “{name}” have yet to be applied.",
+        "languageTitle": "Switch language?",
+        "languagePending": "“{name}” is still open. Apply your edits to the draft or discard them before switching languages.",
+        "languageApply": "Apply and switch",
+        "languageDiscard": "Discard and switch",
         "keep": "Keep editing",
         "discard": "Discard",
         "removed": "Removed “{name}”."
@@ -765,7 +769,9 @@
       "description": "Change language, account or appearance.",
       "shortcuts": {
         "title": "Keyboard shortcuts",
+        "modifier": "Ctrl/⌘",
         "save": "Save changes",
+        "undo": "Undo while the notice is visible",
         "rename": "Rename active plan (when plan button is focused)",
         "switchPane": "Switch between results and assumptions",
         "recalculate": "Recalculate simulation",

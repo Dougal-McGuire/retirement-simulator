@@ -10,7 +10,8 @@ import { changedGroups } from '@/lib/simulation/draftChanges'
 import { useExamplePlan } from '../useExamplePlan'
 import { useDismissWelcome, useWelcomeDismissed } from '@/lib/stores/displayStore'
 import { GroupJump } from './GroupJump'
-import { Link, useRouter } from '@/navigation'
+import { useRouter } from '@/navigation'
+import { SetupLink } from '../SetupLink'
 import { useBudgetEditor } from '../useBudgetEditor'
 import { useDraftChanges } from '../useDraftChanges'
 import { useColumnOpen, useOpenGroups } from '../useWorkspaceUiStore'
@@ -140,10 +141,10 @@ const PristineSetupBanner = memo(function PristineSetupBanner() {
   if (!pristine || dismissed) return null
   return (
     <div className="ws-pristine-banner" data-testid="pristine-setup-banner">
-      <Link href="/setup" className="ws-pristine-link" data-testid="pristine-setup-link">
+      <SetupLink className="ws-pristine-link" data-testid="pristine-setup-link">
         <span>{t('cta')}</span>
         <ArrowRight size={14} aria-hidden="true" />
-      </Link>
+      </SetupLink>
       <button
         type="button"
         className="ws-pristine-dismiss"
@@ -295,8 +296,7 @@ export function EditPanel() {
         <footer className="ws-column-footer">
           <p className="ws-footnote">{tw('cards.startingValues')}</p>
           <div className="ws-column-footer-actions">
-            <Link
-              href="/setup"
+            <SetupLink
               className="ws-text-link"
               data-testid="setup-link"
               onNavigate={(event) => {
@@ -307,7 +307,7 @@ export function EditPanel() {
             >
               {tw('guidedSetup')}
               <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            </SetupLink>
             <ResetToDefaults />
           </div>
         </footer>

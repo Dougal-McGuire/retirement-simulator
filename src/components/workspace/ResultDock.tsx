@@ -2,7 +2,7 @@
 
 import { memo, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
-import { Link } from '@/navigation'
+import { SetupLink } from './SetupLink'
 import { ArrowRight } from 'lucide-react'
 import { useExamplePlan } from './useExamplePlan'
 import { MiniFanChart } from '@/components/simulation-compact/MiniFanChart'
@@ -86,11 +86,7 @@ const FoldedExample = memo(function FoldedExample() {
   const dismissed = useWelcomeDismissed()
   const t = useTranslations('workspace.dock')
   if (!example || dismissed) return null
-  return (
-    <Link href="/setup" className="ws-folded-example">
-      {t('example')}
-    </Link>
-  )
+  return <SetupLink className="ws-folded-example">{t('example')}</SetupLink>
 })
 
 /** The dock's figures: only this re-renders when a run lands. */
@@ -129,9 +125,9 @@ const DockFigures = memo(function DockFigures() {
       {!dirty && results && (
         <div className="ws-dock-context">
           {example ? (
-            <Link href="/setup">
+            <SetupLink>
               {t('example')} <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            </SetupLink>
           ) : (
             t('retirement', { age: results.params.retirementAge })
           )}

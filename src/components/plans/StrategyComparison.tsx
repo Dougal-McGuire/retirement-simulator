@@ -1,10 +1,11 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { ArrowLeft, ArrowRight, ChartLine, Check, ChevronDown, Target } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
+import { useWorkspaceUiStore, type StrategyView } from '@/components/workspace/useWorkspaceUiStore'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
 import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
@@ -20,19 +21,29 @@ import './strategy-history.css'
 
 type Props = { params: SimulationParams; visible: boolean }
 
-export function StrategyComparison(props: Props) {
-  const planId = useSimulationStore((state) => state.activePlanId)
-  return <CompareRules key={planId} {...props} />
+const initialView: StrategyView = {
+  pickedAge: null,
+  budgetView: false,
+  historyView: false,
+  custom: null,
+  expanded: false,
 }
 
-function CompareRules({ params, visible }: Props) {
+export function StrategyComparison(props: Props) {
+  const planId = useSimulationStore((state) => state.activePlanId)
+  return <CompareRules key={planId} planId={planId} {...props} />
+}
+
+function CompareRules({ planId, params, visible }: Props & { planId: string }) {
   const t = useTranslations('withdrawalPlanner.compare')
   const money = useMoney()
-  const [pickedAge, setPickedAge] = useState<number | null>(null)
-  const [budgetView, setBudgetView] = useState(false)
-  const [historyView, setHistoryView] = useState(false)
-  const [custom, setCustom] = useState<number | null>(null)
-  const [expanded, setExpanded] = useState(false)
+  const view = useWorkspaceUiStore(({ strategyView }) =>
+    strategyView?.planId === planId ? strategyView : initialView
+  )
+  const { pickedAge, budgetView, historyView, custom, expanded } = view
+  const updateView = (change: Partial<StrategyView>) => {
+    useWorkspaceUiStore.setState({ strategyView: { ...view, ...change, planId } })
+  }
   const start = Math.max(params.currentAge, params.retirementAge)
   const showHistory = historyView && !budgetView && start < params.endAge
   const age =
@@ -42,8 +53,7 @@ function CompareRules({ params, visible }: Props) {
         : null
       : Math.max(start, Math.min(pickedAge, params.endAge))
   const selectAge = (value: number | null) => {
-    setPickedAge(value)
-    if (value === null) setHistoryView(false)
+    updateView({ pickedAge: value, historyView: value === null ? false : historyView })
   }
   const target = budgetView ? (custom ?? comparisonBudget(params)) : null
   const base = useMemo(
@@ -68,7 +78,11 @@ function CompareRules({ params, visible }: Props) {
         {target === null ? (
           <StrategyAge start={start} end={params.endAge} age={age} onChange={selectAge} />
         ) : (
-          <StrategyBudget target={target} custom={custom !== null} onChange={setCustom} />
+          <StrategyBudget
+            target={target}
+            custom={custom !== null}
+            onChange={(custom) => updateView({ custom })}
+          />
         )}
         {!budgetView && start < params.endAge && (
           <button
@@ -77,7 +91,7 @@ function CompareRules({ params, visible }: Props) {
             aria-pressed={showHistory}
             aria-controls="strategy-values"
             data-testid="strategy-compare-history"
-            onClick={() => setHistoryView(!historyView)}
+            onClick={() => updateView({ historyView: !historyView })}
           >
             <ChartLine size={16} aria-hidden="true" />
             {t('history')}
@@ -88,7 +102,7 @@ function CompareRules({ params, visible }: Props) {
           type="button"
           data-testid="strategy-compare-budget"
           aria-label={t(budgetView ? 'back' : 'compareBudget')}
-          onClick={() => setBudgetView(!budgetView)}
+          onClick={() => updateView({ budgetView: !budgetView })}
         >
           {budgetView ? (
             <ArrowLeft size={16} aria-hidden="true" />
@@ -132,10 +146,10 @@ function CompareRules({ params, visible }: Props) {
           selectAge={selectAge}
           target={target}
           expanded={expanded}
-          onExpand={() => setExpanded(!expanded)}
+          onExpand={() => updateView({ expanded: !expanded })}
           onAdopt={
             custom !== null && custom !== params.lifestyleFloorMonthlyReal
-              ? () => setCustom(null)
+              ? () => updateView({ custom: null })
               : undefined
           }
         />

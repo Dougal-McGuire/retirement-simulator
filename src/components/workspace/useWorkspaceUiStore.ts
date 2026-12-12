@@ -5,6 +5,14 @@ import type { WorkspaceSectionId } from './workspaceNav'
 
 export type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
+export interface StrategyView {
+  pickedAge: number | null
+  budgetView: boolean
+  historyView: boolean
+  custom: number | null
+  expanded: boolean
+}
+
 /**
  * View state of the one-page workspace that is neither a plan input nor
  * worth a re-render of the page: where the reader is, which groups of the
@@ -21,6 +29,9 @@ export interface WorkspaceUiState {
   /** Shared by the asset chart and ledger. A different plan starts at retirement. */
   inspection: { planId: string; year: LedgerSelection } | null
   withdrawalTab: WithdrawalTab
+  /** A language change remounts the workspace. Keep only the controls,
+   * scoped to the current plan. The numbers are computed in the new view. */
+  strategyView: (StrategyView & { planId: string }) | null
   /** A programmatic scroll is running: the spy and hash writes wait for it. */
   programmaticScroll: boolean
   /** Pinned bottom of all sticky chrome at the top (px), from `useStickyOffset`. */
@@ -51,6 +62,7 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>()((set) => ({
   activeSection: 'result',
   inspection: null,
   withdrawalTab: 'corridor',
+  strategyView: null,
   setActiveSection: (id) =>
     set((state) => (state.activeSection === id ? state : { activeSection: id })),
   programmaticScroll: false,

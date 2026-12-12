@@ -351,7 +351,12 @@ test('setup wizard sits in the workspace shell on phones and desktops', async ({
   await expect(page.getByTestId('setup-overview-link')).toHaveAttribute('href', '/de/simulation')
   await page.getByTestId('setup-menu').click()
   // Focus lands on the first usable control, never on a (disabled) sign-in.
-  await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Sprache' })).toBeFocused()
+  const language = page.getByRole('dialog').getByRole('group', { name: 'Sprache' })
+  await expect(language.getByRole('button', { name: 'Deutsch' })).toBeFocused()
+  await expect(language.getByRole('button', { name: 'Deutsch' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
   await expect(page.getByRole('dialog').getByTestId('appearance-switch')).toBeVisible()
   await page.keyboard.press('Escape')
 
@@ -360,7 +365,7 @@ test('setup wizard sits in the workspace shell on phones and desktops', async ({
   // One header row, no second copy of the account or language controls.
   await expect(page.locator('.workspace-brand')).toBeHidden()
   await expect(page.getByTestId('setup-menu')).toBeVisible()
-  await expect(page.getByRole('combobox', { name: 'Sprache' })).toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Sprache' })).toHaveCount(0)
   await expect(page.getByRole('progressbar')).toBeInViewport()
   await expect(page.getByRole('button', { name: 'Weiter', exact: true })).toBeInViewport()
 })

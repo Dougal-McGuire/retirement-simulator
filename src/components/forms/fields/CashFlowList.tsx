@@ -97,11 +97,15 @@ export function CashFlowList({
     outside,
     () => ({
       pendingName: () => guard.current?.pendingName() ?? null,
-      leave: (proceed) =>
-        leaveFlowEditor(guard, () => {
-          setEditor(null)
-          proceed()
-        }),
+      leave: (proceed, reason) =>
+        leaveFlowEditor(
+          guard,
+          () => {
+            setEditor(null)
+            proceed()
+          },
+          reason
+        ),
       commit: (restoreFocus) => guard.current?.commit(restoreFocus) ?? null,
     }),
     []

@@ -1,10 +1,11 @@
 'use client'
 
+import { useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
+import { leaveFlowEditor, type FlowEditorGuard } from '@/components/forms/fields/flowEditorGuard'
 import { AuthMenu } from '@/components/auth/AuthMenu'
 import { LocaleSwitcher } from '@/components/navigation/LocaleSwitcher'
 import { AppearanceSwitch } from '@/components/navigation/AppearanceSwitch'
-import { FOCUSABLE } from '@/components/simulation-compact/DashboardTools'
 import {
   Dialog,
   DialogContent,
@@ -13,58 +14,95 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import './settings.css'
 
-/**
- * Small pieces of the workspace chrome that other routes reuse, so the setup
- * wizard reads as part of the same app instead of carrying a header of its
- * own. The workspace's own chrome (plan picker, save, run) is the
- * `ResultBar`; only the brand mark and the account/language menu are shared
- * here.
- */
 export function WorkspaceBrand() {
   const t = useTranslations('workspace')
   return <div className="workspace-brand">{t('brand')}</div>
 }
 
-/**
- * The toolbar's "Menu" button for pages without plan tools: account, language
- * and appearance in the same place, behind the same label, as on the workspace.
- */
-export function WorkspaceAccountMenu({ testId = 'workspace-account-menu' }: { testId?: string }) {
+interface SettingsProps {
+  title: string
+  description: string
+  guard: FlowEditorGuard | null
+  onPending: () => void
+  report?: ReactNode
+  children?: ReactNode
+}
+
+/** The language, appearance and account controls are in the same place in
+ * setup and the workspace. A pending item belongs to the page underneath. */
+export function WorkspaceSettings({
+  title,
+  description,
+  guard,
+  onPending,
+  report,
+  children,
+}: SettingsProps) {
+  return (
+    <DialogContent
+      className="workspace-settings"
+      onOpenAutoFocus={(event) => {
+        // PDF is first on phones. Otherwise focus the selected language.
+        const root = event.currentTarget as HTMLElement
+        const target = Array.from(
+          root.querySelectorAll<HTMLButtonElement>(
+            '.workspace-menu-report button:enabled, .workspace-language button[aria-pressed=true]'
+          )
+        ).find((node) => node.getClientRects().length > 0)
+        if (!target) return
+        event.preventDefault()
+        target.focus({ preventScroll: true })
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription className="sr-only">{description}</DialogDescription>
+      </DialogHeader>
+      <div className="workspace-settings-body">
+        {report && <div className="workspace-menu-report">{report}</div>}
+        <LocaleSwitcher
+          choices
+          beforeChange={(navigate) => {
+            if (!guard?.current?.pendingName()) return navigate()
+            onPending()
+            leaveFlowEditor(guard, navigate, 'language')
+          }}
+        />
+        <AppearanceSwitch showLabel className="workspace-appearance" />
+        <div className="workspace-account">
+          <AuthMenu />
+        </div>
+        {children}
+      </div>
+    </DialogContent>
+  )
+}
+
+export function WorkspaceAccountMenu({
+  testId = 'workspace-account-menu',
+  guard,
+}: {
+  testId?: string
+  guard: FlowEditorGuard
+}) {
+  const [open, setOpen] = useState(false)
   const tools = useTranslations('simulationCompact.tools')
   const t = useTranslations('setup.shell')
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button type="button" className="workspace-button" data-testid={testId}>
           {tools('button')}
         </button>
       </DialogTrigger>
-      <DialogContent
-        className="sm:max-w-md"
-        // Same rule as the workspace Menu (DashboardTools): Radix would focus
-        // the first tabbable element, which without OAuth is the disabled
-        // sign-in control. Land on the first control that works instead.
-        onOpenAutoFocus={(event) => {
-          const root = event.currentTarget as HTMLElement
-          const target = root.querySelector<HTMLElement>(`[data-menu-body] :is(${FOCUSABLE})`)
-          if (!target) return
-          event.preventDefault()
-          target.focus()
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>{t('menuTitle')}</DialogTitle>
-          <DialogDescription>{t('menuDescription')}</DialogDescription>
-        </DialogHeader>
-        {/* Usable controls first: language, then the account control (which
-            is a disabled placeholder while sign-in is not configured). */}
-        <div className="flex flex-wrap items-center gap-3" data-menu-body>
-          <LocaleSwitcher />
-          <AuthMenu />
-        </div>
-        <AppearanceSwitch showLabel className="self-start" />
-      </DialogContent>
+      <WorkspaceSettings
+        title={t('menuTitle')}
+        description={t('menuDescription')}
+        guard={guard}
+        onPending={() => setOpen(false)}
+      />
     </Dialog>
   )
 }

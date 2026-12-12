@@ -65,6 +65,42 @@ test('a reversed period keeps the whole entry and focuses the end age', async ({
   })
 })
 
+test('checking an item leaves focus where the reader moves it after seeing the error', async ({
+  page,
+}) => {
+  const list = await openBudget(page)
+  await list.getByTestId('cashflow-row-food').locator('[data-row-action=edit]').click()
+  const start = list.locator('#cashflow-start-food')
+  const end = list.locator('#cashflow-end-food')
+  await start.fill('68')
+  await end.fill('66')
+  const check = page.getByTestId('bar-pending-flow')
+  await check.focus()
+  // Move straight to the other end of the period when validation reveals
+  // the error. A second scheduled focus would interrupt the correction.
+  await end.evaluate((input) => {
+    input.addEventListener(
+      'focus',
+      () => queueMicrotask(() => document.getElementById('cashflow-start-food')?.focus()),
+      { once: true }
+    )
+  })
+  await check.click()
+  await expect(end).toHaveAttribute('aria-invalid', 'true')
+  await expect(start).toBeFocused()
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+  )
+  await expect(start).toBeFocused()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.type('5')
+  await expect(start).toHaveValue('65')
+  await expect(end).toHaveValue('66')
+  await expect(page.getByTestId('command-save')).toBeVisible()
+})
+
 test('changing a pension amount retains its link to pension age and its indexing choice', async ({
   page,
 }) => {

@@ -26,6 +26,11 @@ corridor looks like, and which levers move the result.
   section to keep your place. Tap the active section again to go to its
   start. F6 moves between the active section and the inputs. Edits update
   a draft that you can save or discard.
+- **Switch languages** in Menü. Choose English or Deutsch to stay on the
+  same setup step or workspace section. Your selected year in Geldfluss
+  and the five-rule comparison stays selected. For an unfinished budget
+  item you can keep editing, apply it to the draft or discard just that
+  edit before switching.
 - **Review changes** by tapping the change count next to the plan name.
   Compare saved and draft values, jump to the exact field with its pencil
   or select several changes to take back together. The amount and the

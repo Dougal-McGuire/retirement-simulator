@@ -40,7 +40,9 @@ test.describe('shared app header', () => {
     await expect(page.getByTestId('app-header-actions')).toHaveCount(0)
 
     await page.getByTestId('setup-menu').click()
-    await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Language' })).toBeVisible()
+    const languages = page.getByRole('dialog').getByRole('group', { name: 'Language' })
+    await expect(languages.getByRole('button')).toHaveText(['English', 'Deutsch'])
+    await expect(languages.getByRole('button', { name: 'English' })).toBeFocused()
   })
 
   // The simulation page no longer uses the shared header (compact redesign);

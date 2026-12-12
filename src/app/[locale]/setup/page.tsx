@@ -684,7 +684,7 @@ export default function SetupPage() {
             <ArrowLeft size={16} aria-hidden="true" />
             {isFirstRun ? tShell('skipToOverview') : tShell('backToOverview')}
           </Link>
-          <WorkspaceAccountMenu testId="setup-menu" />
+          <WorkspaceAccountMenu testId="setup-menu" guard={budgetGuard} />
         </div>
       </header>
       <nav className="setup-navigation" id="navigation" aria-label={t('progress.stepsLabel')}>

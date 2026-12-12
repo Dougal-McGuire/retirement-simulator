@@ -164,7 +164,7 @@
   "localeSwitcher": {
     "label": "Sprache",
     "options": {
-      "en": "Englisch",
+      "en": "English",
       "de": "Deutsch"
     }
   },
@@ -577,6 +577,10 @@
         "scheduled": "Mit Altersangaben zählt die Ausgabe zusätzlich zum Budget, auch vor dem Ruhestand.",
         "pendingTitle": "Posten übernehmen?",
         "pending": "„{name}“ ist noch nicht im Plan berücksichtigt.",
+        "languageTitle": "Sprache wechseln?",
+        "languagePending": "„{name}“ ist noch offen. Du kannst die Änderungen vor dem Sprachwechsel in den Entwurf übernehmen oder verwerfen.",
+        "languageApply": "Übernehmen und wechseln",
+        "languageDiscard": "Verwerfen und wechseln",
         "keep": "Weiter bearbeiten",
         "discard": "Verwerfen",
         "removed": "„{name}“ entfernt."
@@ -765,7 +769,9 @@
       "description": "Sprache, Konto und Darstellung ändern.",
       "shortcuts": {
         "title": "Tastenkürzel",
+        "modifier": "Strg/⌘",
         "save": "Änderungen speichern",
+        "undo": "Rückgängig, solange der Hinweis sichtbar ist",
         "rename": "Aktiven Plan umbenennen (bei Fokus auf Planauswahl)",
         "switchPane": "Zwischen Ergebnis und Annahmen wechseln",
         "recalculate": "Simulation neu berechnen",

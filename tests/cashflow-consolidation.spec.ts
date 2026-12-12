@@ -71,7 +71,15 @@ test('the menu holds language, account and appearance; the report sits in the ba
 
   await page.getByTestId('dashboard-tools').click()
   const menu = page.getByRole('dialog', { name: 'Settings' })
-  await expect(menu.getByRole('combobox', { name: 'Language' })).toBeVisible()
+  const language = menu.getByRole('group', { name: 'Language' })
+  await expect(language.getByRole('button', { name: 'English' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  await expect(language.getByRole('button', { name: 'Deutsch' })).toHaveAttribute(
+    'aria-pressed',
+    'false'
+  )
   await expect(menu.getByRole('button', { name: 'Sign in with Google' })).toBeVisible()
   await expect(menu.getByTestId('appearance-switch')).toBeVisible()
   // Not a second copy of the report button where the bar shows it.

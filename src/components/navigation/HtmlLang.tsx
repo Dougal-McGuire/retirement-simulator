@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
+import { useHydrated } from '@/lib/hooks/useHydrated'
 
 /**
  * Sets `<html lang>` to the page's locale. The root layout renders above the
@@ -10,9 +11,13 @@ import { useEffect } from 'react'
  * rendered by React does not run. `<html>` carries suppressHydrationWarning.
  */
 export function HtmlLang({ locale }: { locale: string }) {
-  useEffect(() => {
+  const hydrated = useHydrated()
+  useLayoutEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
+  // Only the initial document needs a script. React cannot execute a
+  // script inserted later during a language change.
+  if (hydrated) return null
   return (
     <script
       dangerouslySetInnerHTML={{

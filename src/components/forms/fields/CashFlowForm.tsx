@@ -88,7 +88,8 @@ export function CashFlowForm({
   const [draft, setDraft] = useState(initial)
   const [advanced, setAdvanced] = useState(false)
   const [attempted, setAttempted] = useState(false)
-  const [pending, setPending] = useState<{ proceed: () => void } | null>(null)
+  const [pending, setPending] = useState<{ proceed: () => void; reason?: 'language' } | null>(null)
+  const changeLanguage = pending?.reason === 'language'
   const patch = (change: Partial<FlowDraft>) => setDraft({ ...draft, ...change })
   const dirty = (Object.keys(initial) as Array<keyof FlowDraft>).some(
     (key) => draft[key] !== initial[key]
@@ -169,16 +170,20 @@ export function CashFlowForm({
     if (issues.length) {
       setAttempted(true)
       if (issues.includes('growth') || issues.includes('taxable')) setAdvanced(true)
-      const field = fieldId(issueField(issues[0]))
-      focusBudgetControl(field)
-      return field
+      return fieldId(issueField(issues[0]))
     }
     onSave(saveFlowDraft(draft, amount, flow?.id ?? createFlowId()), restoreFocus)
     proceed?.()
     return null
   }
-  function leave(proceed: () => void) {
-    if (dirty) setPending({ proceed })
+  // Only submissions inside the form restore an invalid field here. Plan
+  // commands reveal and focus it via openEditor, even on a folded phone.
+  function submit(proceed?: () => void) {
+    const invalidField = save(proceed)
+    if (invalidField) focusBudgetControl(invalidField)
+  }
+  function leave(proceed: () => void, reason?: 'language') {
+    if (dirty) setPending({ proceed, reason })
     else proceed()
   }
   useImperativeHandle(guard, () => ({
@@ -211,7 +216,7 @@ export function CashFlowForm({
         aria-label={editing ? t('editor.edit', { name }) : action}
         onSubmit={(event) => {
           event.preventDefault()
-          save()
+          submit()
         }}
         onKeyDown={(event) => {
           if (
@@ -538,9 +543,11 @@ export function CashFlowForm({
             }}
           >
             <DialogHeader>
-              <DialogTitle>{t('editor.pendingTitle')}</DialogTitle>
+              <DialogTitle>
+                {t(changeLanguage ? 'editor.languageTitle' : 'editor.pendingTitle')}
+              </DialogTitle>
               <DialogDescription>
-                {t('editor.pending', {
+                {t(changeLanguage ? 'editor.languagePending' : 'editor.pending', {
                   name: draft.name.trim() || name || t(`kind.${draft.kind}`),
                 })}
               </DialogDescription>
@@ -564,10 +571,10 @@ export function CashFlowForm({
                   pending.proceed()
                 }}
               >
-                {t('editor.discard')}
+                {t(changeLanguage ? 'editor.languageDiscard' : 'editor.discard')}
               </Button>
-              <Button type="button" onClick={() => save(pending.proceed)}>
-                {action}
+              <Button type="button" onClick={() => submit(pending.proceed)}>
+                {changeLanguage ? t('editor.languageApply') : action}
               </Button>
             </DialogFooter>
           </DialogContent>

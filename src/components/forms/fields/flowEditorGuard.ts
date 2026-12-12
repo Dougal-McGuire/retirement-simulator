@@ -6,7 +6,7 @@ interface FlowEditor {
   /** Read on demand without broadcasting every keystroke. */
   pendingName: () => string | null
   /** Navigation asks what to do with an unfinished item. */
-  leave: (proceed: () => void) => void
+  leave: (proceed: () => void, reason?: 'language') => void
   /** Explicit Save includes the item. On failure return the first invalid field. */
   commit: (restoreFocus: boolean) => string | null
 }
@@ -33,7 +33,11 @@ export const FlowPendingContext = createContext<{
   quick: RefObject<(() => boolean) | null>
 } | null>(null)
 
-export function leaveFlowEditor(guard: FlowEditorGuard | null, proceed: () => void) {
-  if (guard?.current) guard.current.leave(proceed)
+export function leaveFlowEditor(
+  guard: FlowEditorGuard | null,
+  proceed: () => void,
+  reason?: 'language'
+) {
+  if (guard?.current) guard.current.leave(proceed, reason)
   else proceed()
 }
