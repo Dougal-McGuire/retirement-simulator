@@ -7,6 +7,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 - **Skip links** (`src/components/navigation/SkipLinks.tsx`) and a correct `<html lang>` per locale.
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
 - **Withdrawal comparisons** share one keyboard slider across five spending charts. Arrow keys move one year, Page Up and Page Down move five, and Home and End go to the first and last year. The slider announces the selected age and all five monthly medians. Opening an alternative’s success rate gives a two-rule comparison. Its slider reads both spending amounts and the signed difference at the selected percentile. The age labels are direct tap targets.
+- **Retirement age comparison** has a native age selector and a keyboard slider that announces age, success rate, path count and monthly spending limit. The table link brings the selected row into view. Activating a rate returns focus to the selector. The separate Apply action updates the draft and offers Undo.
 - **Edit panel** (`src/components/workspace/edit/EditPanel.tsx`) opens beside the canvas on wide screens. On phones, the canvas is inert while Inputs is open. The four section links and the Inputs toggle stay available in the bottom bar. Escape closes the current layer.
 - **Cash-flow Sankey**: one tab stop, arrow keys between nodes, Enter opens and closes a group; nodes carry accessible names with their amounts.
 - **Keyboard**: Cmd/Ctrl+S saves the working copy from anywhere; dialogs and menus unwind one Escape at a time.
@@ -22,6 +23,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |
 | Section links, keyboard navigation, phone touch targets and focus on short screens | `tests/section-navigation.spec.ts` |
 | Spending comparisons, shared age slider, small-screen chart positions and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-inspector.spec.ts` |
+| Age selection, keyboard and touch, focus when moving between the chart, settings and table, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts` |
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |
 | Saving a variant, keyboard focus, a long change list and access to actions in phone landscape | `tests/save-variant.spec.ts` |

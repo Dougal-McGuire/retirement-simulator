@@ -1,0 +1,299 @@
+/* A planned age and an inspected age use the same fixed budget. Their
+   controls and readouts line up even when a plan falls outside the test. */
+.age-comparison {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.age-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block-end: 1px solid var(--ui-border);
+  padding-block-end: var(--ui-space-3);
+}
+.age-readout {
+  min-width: 0;
+  padding-inline-end: var(--ui-space-3);
+}
+.age-readout + .age-readout {
+  border-inline-start: 1px solid var(--ui-border);
+  padding-inline: var(--ui-space-4) 0;
+}
+.age-readout-head {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.age-readout-head strong {
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+}
+.age-readout dl {
+  margin-block-start: var(--ui-space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  column-gap: var(--ui-space-2);
+  row-gap: 6px;
+}
+.age-readout :is(dt, p, .age-hits, dd[data-missing]) {
+  font-size: var(--ui-font-small);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ui-muted);
+}
+.age-readout p {
+  margin-top: var(--ui-space-2);
+}
+.age-readout dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.age-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 12px;
+  font-weight: 600;
+  color: var(--ui-accent);
+  white-space: nowrap;
+}
+.age-pick:focus-within {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+.age-pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 1rem;
+  opacity: 0;
+  cursor: pointer;
+}
+.age-pick svg {
+  pointer-events: none;
+  flex: none;
+}
+.age-difference {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px;
+  font-size: var(--ui-font-body);
+  background: var(--ui-subtle);
+}
+.age-difference > span:not(:first-child) {
+  white-space: nowrap;
+}
+.age-difference > span:first-child {
+  color: var(--ui-muted);
+  margin-right: auto;
+}
+.age-difference strong {
+  font-weight: 600;
+}
+.age-chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px var(--ui-space-3);
+  padding-top: var(--ui-space-3);
+}
+.age-chart-key strong {
+  font-weight: 600;
+}
+.age-chart-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ui-font-small);
+}
+.age-chart-key span::before {
+  content: '';
+  width: 24px;
+  border-top: 2px dashed var(--ui-text);
+}
+.age-series {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--ui-space-2);
+  height: clamp(84px, 12dvh, 142px);
+  margin: 12px 4px 28px 0;
+}
+.age-axis {
+  display: grid;
+  grid-template-rows: 100%;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  text-align: right;
+  white-space: nowrap;
+}
+.age-axis span {
+  grid-area: 1/1;
+  align-self: end;
+  position: relative;
+  transform: translateY(50%);
+}
+.age-bars {
+  position: relative;
+  display: flex;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 1px var(--ui-border),
+    inset 0 -1px var(--ui-border);
+}
+.age-bars:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.age-bars::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--ui-border);
+}
+.age-bar {
+  width: min(80%, 42px);
+  background: var(--ui-muted);
+  opacity: 0.62;
+}
+.age-bar[data-met] {
+  background: var(--ui-accent);
+  opacity: 0.8;
+}
+.age-target {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px dashed var(--ui-text);
+  filter: drop-shadow(0 1px 0 var(--ui-surface));
+  pointer-events: none;
+  transform: translateY(50%);
+}
+.age-bars :is([data-current], [data-pinned]) {
+  outline: 1px solid var(--ui-accent);
+  background: var(--ui-tint-accent);
+}
+.age-bars [data-current] .age-bar {
+  opacity: 1;
+  background: var(--ui-text);
+}
+.age-zero-rates {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  pointer-events: none;
+  width: max-content;
+  max-width: 100%;
+  text-align: center;
+  padding: 4px 8px;
+}
+.age-hover {
+  position: absolute;
+  top: 4px;
+  pointer-events: none;
+  font-size: var(--ui-font-small);
+  padding: 4px 8px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--shadow-sm);
+}
+.age-compare-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--ui-space-4);
+}
+.age-compare-actions button {
+  min-height: 44px;
+  white-space: normal;
+}
+.age-compare-actions button:not(.ws-text-link) {
+  margin-inline-start: auto;
+}
+.age-compare-actions + p {
+  font-size: var(--ui-font-small);
+  margin: 4px 0 0;
+}
+@container ws-withdrawal (max-width:620px) {
+  .age-readout dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .age-readout dd {
+    font-size: var(--ui-font-lead);
+  }
+  .age-compare-actions {
+    justify-content: space-between;
+    gap: 4px 8px;
+  }
+  .age-compare-actions button:not(.ws-text-link) {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+@container ws-withdrawal (max-width:460px) {
+  .age-readout {
+    padding-inline-end: 8px;
+  }
+  .age-readout + .age-readout {
+    padding-inline-start: 10px;
+  }
+  .age-readout-head strong {
+    font-size: 1rem;
+  }
+  .age-pick {
+    width: 100%;
+    padding-inline: 4px;
+  }
+  .age-readout .ws-year-stepper {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .age-readout .ws-year-stepper button {
+    display: none;
+  }
+  .age-chart-key strong,
+  .age-compare-actions .ws-text-link {
+    font-size: var(--ui-font-small);
+  }
+}
+@media (forced-colors: active) {
+  .age-target {
+    border-color: CanvasText;
+  }
+  .age-bar {
+    background: CanvasText;
+  }
+  .age-bars [data-current] .age-bar {
+    background: Highlight;
+  }
+}
+
+.age-bars {
+  scroll-margin-bottom: calc(var(--ws-scroll-pad-bottom, 0px) + 32px);
+}
+@container ws-withdrawal (max-width:480px) {
+  .age-difference {
+    justify-content: space-between;
+    font-size: var(--ui-font-small);
+    gap: 4px 8px;
+    padding: 6px 4px;
+  }
+}

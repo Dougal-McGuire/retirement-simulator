@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Settings2, RotateCcw } from 'lucide-react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { useNearViewport } from '../useNearViewport'
@@ -32,6 +33,8 @@ import {
   type RetirementAgeComparison,
 } from '@/lib/simulation/retirementFrontier'
 import type { CashFlow, SimulationParams } from '@/types'
+import { AgeComparison } from './AgeComparison'
+import { RetirementAgeTable } from './RetirementAgeTable'
 import './retirement-age.css'
 
 const monthlyAmount = (flow: CashFlow) =>
@@ -90,6 +93,19 @@ function AgeComparisonForm() {
   const [final, setFinal] = useState(false)
   const [includeIncome, setIncludeIncome] = useState(true)
   const [run, setRun] = useState<Run | null>(null)
+  const [inspected, setInspected] = useState<number | null>(null)
+  const [restart, setRestart] = useState(0)
+  const answer = useRef<HTMLElement>(null)
+  const selection = useRef<HTMLSelectElement>(null)
+  const revealAnswer = useRef(false)
+  const fieldAnchor = useRef<{ field: HTMLElement; top: number } | null>(null)
+  const changed =
+    budgetOverride !== null ||
+    probability !== '90' ||
+    endOverride !== null ||
+    maxOverride !== null ||
+    final ||
+    !includeIncome
   const worker = useRef<Worker | null>(null)
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const runToken = useRef(0)
@@ -114,6 +130,11 @@ function AgeComparisonForm() {
   const visible = run?.inputs === inputs ? run : null
   const data = visible?.result
   const running = visible?.status === 'running'
+  const selected =
+    data &&
+    (inspected ??
+      data.earliestAge ??
+      Math.min(params.retirementAge, data.rows[data.rows.length - 1].age))
   const earliest = data?.rows.find((row) => row.age === data.earliestAge)
   // Show the useful part of a long result immediately. Only move the table's
   // own viewport, and never move it again as the reader applies a row.
@@ -136,12 +157,11 @@ function AgeComparisonForm() {
           format.number
         )
       : null
-  const money = (value: number, signed = false) =>
+  const money = (value: number) =>
     format.number(value, {
       style: 'currency',
       currency: 'EUR',
       maximumFractionDigits: 0,
-      signDisplay: signed ? 'exceptZero' : 'auto',
     })
   const percent = (value: number) =>
     format.number(value / 100, { style: 'percent', maximumFractionDigits: 1 })
@@ -171,7 +191,7 @@ function AgeComparisonForm() {
   // costly detailed calculation to the explicit submit button. Never
   // start a speculative run on the UI thread.
   const form = useRef<HTMLFormElement>(null)
-  const near = useNearViewport(form, '0px')
+  const near = useNearViewport(answer, '0px')
   const untouched = useRef(true)
   const initialRequest = useRef(false)
   useEffect(() => {
@@ -183,10 +203,13 @@ function AgeComparisonForm() {
 
   function compare(event: FormEvent) {
     event.preventDefault()
+    fieldAnchor.current = null
     cancelPending()
     const token = runToken.current
     const automatic = initialRequest.current
     untouched.current = false
+    revealAnswer.current = !automatic
+    setInspected(null)
     const state = { inputs }
     const targets = {
       monthlyBudget: Number(budget),
@@ -258,6 +281,67 @@ function AgeComparisonForm() {
       runOnMainThread()
     }
   }
+
+  // Hold the field steady as the result above it disappears or returns
+  // (e.g. deleting and retyping the last digit of the monthly budget).
+  function rememberField(field: EventTarget) {
+    if (field instanceof HTMLElement)
+      fieldAnchor.current = { field, top: field.getBoundingClientRect().top }
+  }
+  useLayoutEffect(() => {
+    const anchor = fieldAnchor.current
+    fieldAnchor.current = null
+    if (anchor?.field.isConnected) {
+      window.scrollBy({
+        top: anchor.field.getBoundingClientRect().top - anchor.top,
+        behavior: 'instant',
+      })
+    }
+  }, [inputs, data])
+  useLayoutEffect(() => {
+    if (!running || !revealAnswer.current) return
+    revealAnswer.current = false
+    answer.current?.focus({ preventScroll: true })
+    answer.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [running])
+  useEffect(() => {
+    // Submit after the inputs show the plan values, including the default
+    // maximum age for its current horizon.
+    if (restart > 0) form.current?.requestSubmit()
+  }, [restart])
+  function reset() {
+    fieldAnchor.current = null
+    cancelPending()
+    setBudget(null)
+    setProbability('90')
+    setMaxAge(null)
+    setEnd(null)
+    setIncludeIncome(true)
+    setFinal(false)
+    setRestart((version) => version + 1)
+  }
+  function showSettings() {
+    const field = form.current?.querySelector('input')
+    field?.focus({ preventScroll: true })
+    field?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    field?.select()
+  }
+  function showTable(age: number) {
+    const region = table.current
+    const row = region?.querySelector<HTMLElement>(`[data-age="${age}"]`)
+    if (!region || !row) return
+    const target = row.querySelector<HTMLButtonElement>('.ws-age-inspect') ?? region
+    target.focus({ preventScroll: true })
+    // On a previously scrolled table, WebKit can spend the scroll margin
+    // inside the table and leave its header under the dock. Position the
+    // page and the inner row independently using the live dock offset.
+    const inset = Number.parseFloat(window.getComputedStyle(region).scrollMarginTop) || 0
+    window.scrollBy({ top: region.getBoundingClientRect().top - inset, behavior: 'instant' })
+    region.scrollTop = Math.max(
+      0,
+      row.offsetTop - (region.querySelector('thead')?.offsetHeight ?? 0) - row.offsetHeight
+    )
+  }
   const applicable = (age: number) => !hasTimelineErrors({ ...params, retirementAge: age })
   const applyAge = (age: number) => {
     if (age === params.retirementAge || !applicable(age)) return
@@ -272,67 +356,146 @@ function AgeComparisonForm() {
   }
   const headline =
     data &&
-    (data.earliestAge === null
-      ? t('none', { from: data.rows[0].age, to: data.rows[data.rows.length - 1].age })
-      : t('earliest', { age: data.earliestAge }))
+    (data.rows.length === 1
+      ? t(data.earliestAge === null ? 'explore.singleMiss' : 'explore.singleHit', {
+          age: data.rows[0].age,
+        })
+      : data.earliestAge === null
+        ? t('none', { from: data.rows[0].age, to: data.rows[data.rows.length - 1].age })
+        : t('earliest', { age: data.earliestAge }))
   return (
     <section
       className="ws-age-planner"
       aria-labelledby="ws-age-title"
       data-testid="retirement-age-planner"
     >
-      <header>
-        <h3 id="ws-age-title" className="ws-withdrawal-h3">
+      <header
+        ref={answer}
+        className="ws-age-lead"
+        tabIndex={-1}
+        data-ready={Boolean(data) || undefined}
+      >
+        <h3 id="ws-age-title" className={data ? 'sr-only' : 'ws-withdrawal-h3'}>
           {t('title')}
         </h3>
-        <p className="ws-withdrawal-muted">{t('intro')}</p>
-      </header>
-      {hasIncome && (
-        <div className="ws-age-income" data-testid="age-planner-income">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={includeIncome}
-            className="ws-switch"
-            data-testid="age-planner-include-income"
-            onClick={() => {
-              untouched.current = false
-              setIncludeIncome((on) => !on)
-            }}
-          >
-            <span aria-hidden="true" className="ws-switch-track" />
-            {t('includeIncome')}
-          </button>
-          <p className="ws-withdrawal-muted" data-off={!includeIncome || undefined}>
-            {includeIncome
-              ? [
-                  income.pensionMonthly > 0 &&
-                    t('incomePension', {
-                      amount: money(income.pensionMonthly),
-                      age: income.pensionFrom ?? '',
-                    }),
-                  income.otherMonthly > 0 &&
-                    t('incomeOther', { amount: money(income.otherMonthly) }),
-                  income.oneOffCount > 0 &&
-                    t('incomeOneOff', {
-                      count: income.oneOffCount,
-                      amount: money(income.oneOffTotal),
-                    }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-              : t('incomeOff')}
-          </p>
+        <div className="ws-age-status-row">
+          <div className="ws-age-answer">
+            <p role="status" aria-live="polite" className="ws-age-status">
+              {running
+                ? visible.progress
+                  ? t('progress', visible.progress)
+                  : t('running')
+                : visible?.status === 'error'
+                  ? t('error')
+                  : (headline ?? (run ? t('explore.outdated') : null))}
+              {earliest && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span className="sr-only">. {t('explore.success')} </span>
+                  <strong data-testid="age-result-rate">
+                    {formatSimulationRate(earliest.successRate, locale, Number(probability))}
+                  </strong>
+                </>
+              )}
+            </p>
+            {running && (
+              <progress
+                className="ws-age-progress"
+                aria-label={t('running')}
+                value={visible.progress?.done}
+                max={visible.progress?.total ?? 1}
+              />
+            )}
+            {data && (
+              <p className="ws-age-result">
+                {t('explore.caption', {
+                  budget: money(Number(budget)),
+                  goal: percent(Number(probability)),
+                  end: Number(end),
+                })}
+                {hasIncome && !includeIncome && <> · {t('explore.withoutIncome')}</>}
+              </p>
+            )}
+          </div>
+          {data && (
+            <button
+              className="ws-text-link"
+              type="button"
+              onClick={showSettings}
+              data-testid="age-goals"
+            >
+              <Settings2 size={16} aria-hidden="true" />
+              {t('explore.settings')}
+            </button>
+          )}
         </div>
+      </header>
+      {data && selected !== undefined && (
+        <AgeComparison
+          data={data}
+          goal={Number(probability)}
+          selected={selected}
+          planned={params.retirementAge}
+          onSelect={setInspected}
+          selectionRef={selection}
+          onShowTable={showTable}
+          onApply={applyAge}
+          unavailable={
+            applicable(selected)
+              ? undefined
+              : t('comparisonOnly', { current: params.currentAge, end: params.endAge })
+          }
+        />
       )}
       <form
         ref={form}
         className="ws-age-form"
         onSubmit={compare}
+        onInputCapture={(event) => rememberField(event.target)}
         onInput={() => {
           untouched.current = false
         }}
       >
+        <p className="ws-withdrawal-muted">{t('intro')}</p>
+        {hasIncome && (
+          <div className="ws-age-income" data-testid="age-planner-income">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={includeIncome}
+              className="ws-switch"
+              data-testid="age-planner-include-income"
+              onClick={(event) => {
+                rememberField(event.currentTarget)
+                untouched.current = false
+                setIncludeIncome((on) => !on)
+              }}
+            >
+              <span aria-hidden="true" className="ws-switch-track" />
+              {t('includeIncome')}
+            </button>
+            <p className="ws-withdrawal-muted" data-off={!includeIncome || undefined}>
+              {includeIncome
+                ? [
+                    income.pensionMonthly > 0 &&
+                      t('incomePension', {
+                        amount: money(income.pensionMonthly),
+                        age: income.pensionFrom ?? '',
+                      }),
+                    income.otherMonthly > 0 &&
+                      t('incomeOther', { amount: money(income.otherMonthly) }),
+                    income.oneOffCount > 0 &&
+                      t('incomeOneOff', {
+                        count: income.oneOffCount,
+                        amount: money(income.oneOffTotal),
+                      }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : t('incomeOff')}
+            </p>
+          </div>
+        )}
         <div className="ws-age-targets">
           <label>
             {t('budget')}
@@ -403,6 +566,12 @@ function AgeComparisonForm() {
               </select>
             </label>
           )}
+          {changed && !running && (
+            <button type="button" className="ws-text-link" data-testid="age-reset" onClick={reset}>
+              <RotateCcw aria-hidden="true" size={16} />
+              {t('explore.reset')}
+            </button>
+          )}
           {running ? (
             <Button
               type="button"
@@ -420,139 +589,25 @@ function AgeComparisonForm() {
           )}
         </div>
       </form>
-      <div className="ws-age-status-row" data-ready={Boolean(data) || undefined}>
-        <div className="ws-age-answer">
-          <p role="status" aria-live="polite" className="ws-age-status">
-            {running
-              ? visible.progress
-                ? t('progress', visible.progress)
-                : t('running')
-              : visible?.status === 'error'
-                ? t('error')
-                : headline}
-          </p>
-          {running && (
-            <progress
-              className="ws-age-progress"
-              aria-label={t('running')}
-              value={visible.progress?.done}
-              max={visible.progress?.total ?? 1}
-            />
-          )}
-          {earliest && (
-            <p className="ws-age-result">
-              <strong data-testid="age-result-rate">
-                {formatSimulationRate(earliest.successRate, locale, Number(probability))}
-              </strong>{' '}
-              {t('atBudget', { budget: money(Number(budget)) })}
-            </p>
-          )}
-        </div>
-        {earliest &&
-          (applicable(earliest.age) ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-testid="age-planner-apply-earliest"
-              aria-disabled={earliest.age === params.retirementAge}
-              onClick={() => applyAge(earliest.age)}
-            >
-              {t(earliest.age === params.retirementAge ? 'chosen' : 'applyEarliest', {
-                age: earliest.age,
-              })}
-            </Button>
-          ) : (
-            <p className="ws-withdrawal-muted">
-              {t('comparisonOnly', { current: params.currentAge, end: params.endAge })}
-            </p>
-          ))}
-      </div>
       {data && (
         <>
-          <div
-            className="ws-age-table"
-            ref={table}
-            tabIndex={0}
-            role="region"
-            aria-label={t('table')}
-          >
-            <table>
-              <caption className="sr-only">{t('table')}</caption>
-              <thead>
-                <tr>
-                  {(['age', 'rate', 'limit'] as const).map((field) => (
-                    <th scope="col" key={field} aria-label={t(field)}>
-                      <span className="ws-age-wide">{t(field)}</span>
-                      <span className="ws-age-compact">{t(`short.${field}`)}</span>
-                    </th>
-                  ))}
-                  <th scope="col" className="ws-age-gain">
-                    {t('gain')}
-                  </th>
-                  <th scope="col" className="ws-age-action-cell">
-                    <span className="sr-only">{t('action')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((row) => (
-                  <tr
-                    key={row.age}
-                    data-testid={row.age === params.retirementAge ? 'age-current' : undefined}
-                    aria-current={row.age === params.retirementAge || undefined}
-                    data-earliest={row.age === data.earliestAge || undefined}
-                  >
-                    <th scope="row">{row.age}</th>
-                    <td
-                      title={t('count', {
-                        hits: Math.round((row.successRate * data.paths) / 100),
-                        paths: data.paths,
-                      })}
-                    >
-                      {formatSimulationRate(row.successRate, locale, Number(probability))}
-                    </td>
-                    <td>
-                      {row.monthlyLimit === null ? t('unfunded') : money(row.monthlyLimit)}
-                      {row.extraYearGain !== null && (
-                        <span className="ws-age-gain-inline">
-                          {t('gainCompact', { amount: money(row.extraYearGain, true) })}
-                        </span>
-                      )}
-                    </td>
-                    <td className="ws-age-gain">
-                      {row.extraYearGain === null ? '—' : money(row.extraYearGain, true)}
-                    </td>
-                    <td className="ws-age-action-cell">
-                      {applicable(row.age) ? (
-                        <button
-                          type="button"
-                          className="ws-link-button ws-age-apply"
-                          data-testid={`age-planner-apply-${row.age}`}
-                          aria-disabled={row.age === params.retirementAge}
-                          aria-label={t(row.age === params.retirementAge ? 'chosen' : 'applyAria', {
-                            age: row.age,
-                          })}
-                          onClick={() => applyAge(row.age)}
-                        >
-                          {t(row.age === params.retirementAge ? 'current' : 'apply')}
-                        </button>
-                      ) : (
-                        <span
-                          title={t('comparisonOnly', {
-                            current: params.currentAge,
-                            end: params.endAge,
-                          })}
-                        >
-                          —
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RetirementAgeTable
+            data={data}
+            params={params}
+            goal={Number(probability)}
+            selected={selected}
+            tableRef={table}
+            inspectAge={(age) => {
+              setInspected(age)
+              selection.current?.focus({ preventScroll: true })
+              answer.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+            }}
+            applicable={applicable}
+            applyAge={(age) => {
+              setInspected(age)
+              applyAge(age)
+            }}
+          />
           <p className="ws-withdrawal-muted">
             {t(historical ? 'historicalSample' : final ? 'finalSample' : 'quickSample', {
               paths: data.paths,

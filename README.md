@@ -106,8 +106,14 @@ corridor looks like, and which levers move the result.
   Testing another amount leaves the plan unchanged. Use the link below the
   table to set a tested amount as the draft’s monthly reporting minimum.
 - **“Wann in Rente?”** checks a fixed monthly budget in today's
-  euros against a target success rate. It shows the earliest qualifying age,
-  the spending supported at each age and the gain from one extra working year.
+  euros against a target success rate. See the first age that meets the
+  target alongside your planned age. Choose another age on the chart, in
+  the selector or via a success rate in the full table. The comparison
+  shows the change in success rate and supported monthly spending relative
+  to your plan's age. The table shows the gain for one extra working year.
+  “Test ändern” lets you try other assumptions. “Zurück zu Planwerten”
+  resets the test. Applying an age changes only the draft’s retirement
+  age and offers Undo.
 - **Wirkung** shows the inputs each proposed change would affect alongside
   its measured effect. Apply a change to the draft or save a separate plan.
 - **Risk details** below the asset chart separate unfunded expenses, missed
