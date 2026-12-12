@@ -6,7 +6,7 @@ import { FanChartCard } from '@/components/simulation-compact/FanChartCard'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useDisplayReal } from '@/lib/stores/displayStore'
-import { usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
+import { useActivePlanId, usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
 import { simulationContextOf } from '@/lib/stores/useSimulationContext'
 import { ChangeRow } from '../ChangeChips'
 import {
@@ -233,6 +233,7 @@ function FanSkeleton() {
  * drawn under it as a ghost and the value axis holds still.
  */
 const HeadChart = memo(function HeadChart() {
+  const planId = useActivePlanId()
   const results = useUsableResults()
   const displayReal = useDisplayReal()
   const dirty = usePlanIsDirty()
@@ -241,6 +242,7 @@ const HeadChart = memo(function HeadChart() {
   return (
     <SectionBoundary name="chart-fan">
       <MemoFanChartCard
+        key={planId}
         results={results}
         displayReal={displayReal}
         ghost={ghost}

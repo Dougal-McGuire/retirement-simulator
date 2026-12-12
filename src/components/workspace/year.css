@@ -84,9 +84,16 @@
   height: 11px;
   border: 2px solid var(--ui-surface);
   border-radius: var(--ui-radius);
-  background: var(--viz-seq-5);
-  box-shadow: 0 0 0 1px var(--viz-seq-5);
+  color: var(--viz-seq-5);
+  background: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
   transform: translate(-50%, -50%);
+}
+.ws-fan .ws-chart-axis [data-current] {
+  padding-inline: 3px;
+  color: var(--ui-surface);
+  background: var(--ui-accent);
+  font-weight: 600;
 }
 .ws-year-reader {
   display: grid;

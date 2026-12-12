@@ -50,8 +50,18 @@ export interface FanGeometry {
    * chart's axis and cut to the visible range. Empty when nothing overlaps.
    */
   lineByAge: (seriesAges: number[], series: number[]) => string
+  bandByAge: (seriesAges: number[], lower: number[], upper: number[]) => string
   gridLines: FanGridLine[]
   axisTicks: FanAxisTick[]
+}
+
+/** A year takes the same horizontal space in every plan, including
+ * years outside the reference plan and gaps between disjoint plans. */
+export function comparisonAges(timelines: readonly (readonly number[])[]): number[] {
+  const years = timelines.flat()
+  if (!years.length) return []
+  const first = Math.min(...years)
+  return Array.from({ length: Math.max(...years) - first + 1 }, (_, index) => first + index)
 }
 
 /** The largest finite value in any of the series (0 for none). */
@@ -122,14 +132,24 @@ export function buildFanGeometry(
       .join(' L') +
     ' Z'
 
-  const lineByAge = (seriesAges: number[], series: number[]) => {
+  const pointsByAge = (seriesAges: number[], series: number[]) => {
     const points: string[] = []
     series.forEach((value, index) => {
       const age = seriesAges[index]
       if (age === undefined || age < firstAge || age > lastAge) return
       points.push(`${ageX(age).toFixed(1)},${y(value).toFixed(1)}`)
     })
+    return points
+  }
+  const lineByAge = (seriesAges: number[], series: number[]) => {
+    const points = pointsByAge(seriesAges, series)
     return points.length > 1 ? 'M' + points.join(' L') : ''
+  }
+  const bandByAge = (seriesAges: number[], lower: number[], upper: number[]) => {
+    const top = pointsByAge(seriesAges, upper)
+    const bottom = pointsByAge(seriesAges, lower)
+    if (top.length < 2 || bottom.length !== top.length) return ''
+    return 'M' + top.concat(bottom.reverse()).join(' L') + ' Z'
   }
 
   const step = pickGridStep(ymax)
@@ -157,7 +177,7 @@ export function buildFanGeometry(
     if (lastAge > firstAge) tick(lastAge)
   }
 
-  return { ymax, x, y, agePct, ageX, line, band, lineByAge, gridLines, axisTicks }
+  return { ymax, x, y, agePct, ageX, line, band, lineByAge, bandByAge, gridLines, axisTicks }
 }
 
 /**

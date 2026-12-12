@@ -1,5 +1,6 @@
 import {
   buildFanGeometry,
+  comparisonAges,
   FAN_H,
   FAN_W,
   seriesPeak,
@@ -168,5 +169,37 @@ describe('compact formats', () => {
     expect(formatThousandsEuro(55_000, 'en')).toBe('€55.0k')
     expect(formatAxisEuro(500_000, 'en')).toBe('€500k')
     expect(formatPpDelta(3.14, 'en')).toBe('+3.1 pp')
+  })
+})
+
+describe('comparing plans on a shared age axis', () => {
+  it('covers both horizons, including the years the reference plan omits', () => {
+    expect(
+      comparisonAges([
+        [58, 59, 60],
+        [56, 57, 58, 59, 60, 61],
+        [62, 63],
+      ])
+    ).toEqual([56, 57, 58, 59, 60, 61, 62, 63])
+    expect(comparisonAges([[], [55, 56], [59]])).toEqual([55, 56, 57, 58, 59])
+    expect(comparisonAges([[], []])).toEqual([])
+  })
+
+  it('draws the ribbon and median only at their original ages, including in a zoomed window', () => {
+    const geometry = buildFanGeometry([58, 59, 60, 61, 62], [[10]])
+    const ages = [57, 58, 59, 60]
+    const lo = [1, 2, 3, 4]
+    const hi = [5, 6, 7, 8]
+    const band = geometry.bandByAge(ages, lo, hi)
+    expect(band).toMatch(/^M0\.0,/)
+    expect(band).toContain('L500.0,')
+    expect(band).not.toContain('L750.0,')
+    expect(band).not.toContain('L1000.0,')
+    expect(band).toContain(geometry.lineByAge(ages, hi))
+    expect(geometry.bandByAge([62, 63], lo, hi)).toBe('')
+    expect(geometry.bandByAge([55, 56], lo, hi)).toBe('')
+    expect(geometry.bandByAge([58, 59, 60, 61, 62], [...lo, 5], [...hi, 9])).toBe(
+      geometry.band([...lo, 5], [...hi, 9])
+    )
   })
 })

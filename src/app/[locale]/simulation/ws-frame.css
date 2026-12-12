@@ -777,14 +777,43 @@
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
 }
-.ws-fan .ws-fan-title {
+.ws-fan-heading {
+  display: flex;
   flex: 1 1 auto;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ws-fan .ws-fan-title {
   min-width: 0;
   margin: 0;
   font-size: var(--ui-font-body);
   font-weight: 600;
   line-height: 20px;
   color: var(--ui-text);
+}
+.ws-fan-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: var(--ui-space-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-accent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ws-fan-reset:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@container ws-head (max-width: 380px) {
+  .ws-fan-heading:has(.ws-fan-reset) .ws-fan-title {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
 }
 .ws-fan-legend {
   display: flex;
@@ -842,30 +871,54 @@
   display: flex;
   flex-direction: column;
   gap: var(--ui-space-3);
-  width: 260px;
+  width: 296px;
   max-width: 100%;
   padding: var(--ui-space-2);
 }
-.ws-fan-menu .ws-segmented button,
-.ws-fan-menu .ws-chart-button {
+.ws-fan-options .ws-popover-panel {
+  max-width: min(328px, 100cqi - 16px);
+  max-height: min(410px, 100dvh - var(--ws-sticky-top) - var(--ws-bottom-inset, 0px) - 72px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ws-fan-menu fieldset {
+  min-width: 0;
+}
+.ws-fan-menu legend {
+  padding: 0;
+  margin-bottom: var(--ui-space-1);
+  font-weight: 600;
+}
+.ws-fan-menu .ws-segmented button {
+  flex: 1 1 auto;
   min-height: 44px;
+  padding-inline: var(--ui-space-1);
+  font-size: var(--ui-font-small);
 }
 .ws-fan-menu .ws-segmented {
   display: flex;
 }
-.ws-fan-menu .ws-segmented button {
-  flex: 1 1 0;
-}
 .ws-fan-menu .ws-chart-brush {
-  margin-top: 0;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.ws-fan-menu .ws-chart-brush label {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 3ch;
+  align-items: center;
+  gap: 8px;
+}
+.ws-fan-menu .ws-chart-brush strong {
+  text-align: right;
 }
 .ws-fan-menu .ws-chart-brush input[type='range'] {
-  height: 32px;
+  height: 44px;
+  min-width: 0;
 }
-.ws-fan-menu-label {
+.ws-fan-scale p {
+  margin-top: var(--ui-space-2);
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
-  font-variant-numeric: tabular-nums;
 }
 .ws-fan .ws-chart-plot {
   height: var(--ws-fan-plot-h);
@@ -2158,6 +2211,23 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
+  .ws-section-header {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--ui-space-4);
+  }
+  .ws-section-actions {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: var(--ui-space-2);
+  }
+  .ws-rule-pointer {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+@container ws-head (max-width: 710px) {
   .ws-fan {
     padding-inline: var(--ui-space-2);
   }
@@ -2165,7 +2235,7 @@
     flex-wrap: wrap;
     gap: 0 var(--ui-space-3);
   }
-  /* Title, unit and ⋯ on the first line; the legend under them. It keeps
+  /* Title, unit and controls on the first line, the legend under them. It keeps
      room for two lines, so the chart does not move when "gespeichert" joins
      it with the first edit. */
   .ws-fan-unit {
@@ -2186,20 +2256,6 @@
   }
   .ws-fan-legend .ws-fan-legend-inner {
     display: none;
-  }
-  .ws-section-header {
-    grid-template-columns: minmax(0, 1fr);
-    margin-bottom: var(--ui-space-4);
-  }
-  .ws-section-actions {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-    margin-top: var(--ui-space-2);
-  }
-  .ws-rule-pointer {
-    justify-content: flex-start;
-    text-align: left;
   }
 }
 

@@ -1,14 +1,20 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { buildFanGeometry, FAN_H, FAN_W } from './fanGeometry'
-import {
-  clampChartRange,
-  sliceChartRange,
-  type ChartIndexRange,
-} from '@/components/charts/chartRange'
 import { useMoney } from '@/lib/hooks/useMoney'
+import {
+  buildFanGeometry,
+  comparisonAges,
+  FAN_H,
+  FAN_W,
+  sliceByAge,
+  type FanGeometry,
+} from './fanGeometry'
+import { useFanRange } from './FanRange'
+import { FanToolbar, type ScaleMode } from './FanToolbar'
+import { FanAgePicker, FanPlot, useFanCursor } from './FanTimeline'
+import { YearTable } from './FanYearTable'
 
 export interface CompareFanSeries {
   id: string
@@ -22,273 +28,275 @@ export interface CompareFanSeries {
   base?: boolean
 }
 
-interface CompareFanChartProps {
-  series: CompareFanSeries[]
+interface ComparisonLine extends CompareFanSeries {
+  median: Map<number, number>
 }
 
-type ScaleMode = 'focus' | 'full'
+interface CompareFanChartProps {
+  series: CompareFanSeries[]
+  displayReal: boolean
+}
 
-export function CompareFanChart({ series }: CompareFanChartProps) {
-  const tAssets = useTranslations('assetsChart')
-  const tTable = useTranslations('simulationChart.assetTable')
-  const tUi = useTranslations('ui')
+const lineStyle = (index: number) => (index === 0 ? 'solid' : index === 1 ? 'dashed' : 'dotted')
+
+/** The comparison has its own cursor. Looking at another plan must never
+ * move the year selected in the working plan and its ledger. */
+export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
+  const t = useTranslations('simulationCompact.compare')
+  const tt = useTranslations('simulationCompact.chart')
+  const year = useTranslations('workspace.year')
+  const money = useMoney()
+  const [picked, setPicked] = useState<number | null>(null)
+  const [scale, setScale] = useState<ScaleMode>('full')
+  const [table, setTable] = useState(false)
   const base = series.find((entry) => entry.base) ?? series[0]
-  const length = base?.ages.length ?? 0
-  const [range, setRange] = useState<ChartIndexRange>({
-    startIndex: 0,
-    endIndex: Math.max(0, length - 1),
-  })
-  const [scaleMode, setScaleMode] = useState<ScaleMode>('focus')
-  const [inspectIndex, setInspectIndex] = useState<number | null>(null)
-
-  useEffect(() => {
-    setRange({ startIndex: 0, endIndex: Math.max(0, length - 1) })
-    setInspectIndex(null)
-  }, [length])
-
-  const safeRange = clampChartRange(range, length)
-  const visible = useMemo(
+  const retirementAge = base?.retirementAge ?? 0
+  const timeline = useMemo(() => comparisonAges(series.map(({ ages }) => ages)), [series])
+  const range = useFanRange(timeline, retirementAge, picked, setPicked)
+  const { start, end } = range
+  const ages = useMemo(() => timeline.slice(start, end + 1), [timeline, start, end])
+  const lines = useMemo<ComparisonLine[]>(
     () =>
       series.map((entry) => ({
         ...entry,
-        ages: sliceChartRange(entry.ages, safeRange),
-        p20: sliceChartRange(entry.p20, safeRange),
-        p50: sliceChartRange(entry.p50, safeRange),
-        p80: sliceChartRange(entry.p80, safeRange),
+        median: new Map(entry.ages.map((age, index) => [age, entry.p50[index]])),
       })),
-    [series, safeRange.startIndex, safeRange.endIndex]
+    [series]
   )
-  const visibleBase = visible.find((entry) => entry.base) ?? visible[0]
-
   const geometry = useMemo(() => {
-    if (!visibleBase) return null
-    const scaleSeries =
-      scaleMode === 'focus' ? visible.map((entry) => entry.p50) : visible.map((entry) => entry.p80)
-    return buildFanGeometry(visibleBase.ages, scaleSeries)
-  }, [visible, visibleBase, scaleMode])
+    const visible = lines.map((line) =>
+      sliceByAge(line.ages, scale === 'full' ? line.p80 : line.p50, ages[0], ages[ages.length - 1])
+    )
+    return buildFanGeometry(ages, visible)
+  }, [ages, lines, scale])
+  const reader = useFanCursor(ages, range.picked, retirementAge, setPicked)
+  if (!base || !ages.length) return null
 
-  if (!base || !visibleBase || !geometry) return null
-
-  const isZoomed = safeRange.startIndex > 0 || safeRange.endIndex < length - 1
-  const firstAge = visibleBase.ages[0] ?? 0
-  const lastAge = visibleBase.ages[visibleBase.ages.length - 1] ?? firstAge
-
-  const handlePointer = (clientX: number, target: HTMLDivElement) => {
-    const rect = target.getBoundingClientRect()
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)))
-    setInspectIndex(Math.round(ratio * Math.max(0, visibleBase.ages.length - 1)))
-  }
-
-  const money = useMoney()
-  const euro = money.full
-
-  const inspectX = inspectIndex == null ? 0 : geometry.x(inspectIndex) / FAN_W
+  const { age } = reader
+  const reference = lines.find((line) => line.id === base.id)?.median.get(age)
+  const valueText = [
+    year('age', { age }),
+    ...lines.map((line) => {
+      const amount = line.median.get(age)
+      return line.name + ', ' + (amount === undefined ? t('outside') : money.full(amount))
+    }),
+  ].join('. ')
+  const dots = lines.flatMap(({ median, color }) => {
+    const amount = median.get(ages[reader.cursor])
+    return amount === undefined ? [] : [{ value: amount, color }]
+  })
+  const details = (index: number) => (
+    <div className="ws-year-values">
+      <strong>
+        {year('age', { age: ages[index] })} · {year('median')}
+      </strong>
+      <dl>
+        {lines.map(({ id, name, median }) => {
+          const value = median.get(ages[index])
+          return (
+            <div key={id}>
+              <dt>{name}</dt>
+              <dd>{value === undefined ? '—' : money.full(value)}</dd>
+            </div>
+          )
+        })}
+      </dl>
+    </div>
+  )
+  const differentPeriods = lines.some(
+    (line) => line.ages[0] !== timeline[0] || line.ages.at(-1) !== timeline.at(-1)
+  )
 
   return (
-    <div
-      className="ds-card ws-fan"
-      style={{ padding: '16px 16px 12px' }}
-      data-testid="compare-fan-chart"
-    >
-      <div className="ws-chart-toolbar">
-        <div role="group" aria-label={tAssets('scale.label')} className="ws-segmented">
-          {(['focus', 'full'] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              aria-pressed={scaleMode === mode}
-              onClick={() => setScaleMode(mode)}
-            >
-              {tAssets(`scale.${mode}`)}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="ws-chart-button"
-          onClick={() => setRange({ startIndex: 0, endIndex: Math.max(0, length - 1) })}
-          disabled={!isZoomed}
-        >
-          {tAssets('reset')}
-        </button>
-        <span className="ws-chart-meta">
-          {firstAge}–{lastAge}
-        </span>
-      </div>
-
-      <div
-        className="ws-chart-plot"
-        style={{ height: 266 }}
-        onPointerMove={(event) => handlePointer(event.clientX, event.currentTarget)}
-        onPointerDown={(event) => handlePointer(event.clientX, event.currentTarget)}
-        onPointerLeave={() => setInspectIndex(null)}
+    <div className="ws-fan compare-fan" data-testid="compare-fan-chart">
+      <FanToolbar
+        id="compare-assets-title"
+        displayReal={displayReal}
+        range={range}
+        ages={timeline}
+        retirementAge={retirementAge}
+        tableOpen={table}
+        toggleTable={() => setTable((open) => !open)}
+        scaleMode={scale}
+        setScaleMode={setScale}
       >
-        <svg viewBox={`0 0 ${FAN_W} ${FAN_H}`} preserveAspectRatio="none" aria-hidden="true">
-          {geometry.gridLines.map((grid) => (
-            <line
-              key={grid.value}
-              x1={0}
-              x2={FAN_W}
-              y1={grid.y}
-              y2={grid.y}
-              stroke="var(--gray-200)"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-          {visible.map((entry, index) => (
-            <g key={entry.id}>
-              {entry.retirementAge > firstAge && entry.retirementAge < lastAge && (
-                <line
-                  x1={geometry.ageX(entry.retirementAge)}
-                  x2={geometry.ageX(entry.retirementAge)}
-                  y1={0}
-                  y2={FAN_H}
-                  stroke={entry.color}
-                  strokeWidth={1}
-                  strokeDasharray="3 3"
-                  opacity={entry.base ? 0.45 : 0.3}
-                  vectorEffect="non-scaling-stroke"
-                />
-              )}
-              <path
-                d={geometry.band(entry.p20, entry.p80)}
-                fill={entry.color}
-                opacity={entry.base ? 0.18 : 0.1}
-              />
-              <path
-                d={geometry.line(entry.p50)}
-                fill="none"
-                stroke={entry.color}
-                strokeWidth={2}
-                strokeDasharray={entry.base ? undefined : index === 1 ? '8 4' : '2 4'}
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
-          ))}
-          {inspectIndex != null && (
-            <line
-              x1={geometry.x(inspectIndex)}
-              x2={geometry.x(inspectIndex)}
-              y1={0}
-              y2={FAN_H}
-              stroke="var(--text-label)"
-              strokeWidth={1}
-              strokeDasharray="2 3"
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-        </svg>
-        {geometry.gridLines.map((grid) => (
-          <span
-            key={grid.value}
-            className="ws-chart-ylabel"
-            data-top={grid.y < 26 ? 'true' : undefined}
-            style={{ top: grid.topPct }}
-          >
-            {money.axis(grid.value)}
-          </span>
-        ))}
-        <div className="ws-chart-legend" style={{ color: 'var(--ui-text)' }}>
-          {visible.map((entry, index) => (
-            <span key={entry.id}>
-              <span
-                style={{
-                  width: 14,
-                  borderTop: `${entry.base ? '2px solid' : index === 1 ? '2px dashed' : '2px dotted'} ${entry.color}`,
-                }}
-              />
-              {entry.name}
-            </span>
-          ))}
+        <span className="ws-fan-legend">{table ? t('tableMedian') : t('chartBand')}</span>
+      </FanToolbar>
+      <FanPlot
+        reader={reader}
+        label={t('chartLabel')}
+        valueText={valueText}
+        tableOpen={table}
+        geometry={geometry}
+        dots={dots}
+        details={details}
+      >
+        <ComparePaths lines={lines} geometry={geometry} ages={ages} />
+      </FanPlot>
+      <CompareYearTable
+        ages={ages}
+        lines={lines}
+        active={table ? reader.index : null}
+        onSelect={setPicked}
+      />
+      <div className="compare-reader">
+        <div className="compare-reader-head">
+          <FanAgePicker reader={reader} />
+          <span>{tt('medianShort')}</span>
+          {lines.length > 1 && <span>{t('difference')}</span>}
         </div>
-        {inspectIndex != null && (
-          <div
-            className="ws-chart-tooltip"
-            style={
-              inspectX < 0.68
-                ? { left: `calc(${inspectX * 100}% + 10px)`, minWidth: 190 }
-                : { right: `calc(${100 - inspectX * 100}% + 10px)`, minWidth: 190 }
-            }
-          >
-            <div>{tUi('ageLabel', { age: visibleBase.ages[inspectIndex] })}</div>
-            {visible.map((entry) => (
-              <div key={entry.id}>
-                <span>{entry.name}</span>
-                <strong style={{ color: entry.color }}>{euro(entry.p50[inspectIndex])}</strong>
+        <dl aria-live="polite" aria-atomic="true">
+          {lines.map((line, i) => {
+            const amount = line.median.get(age)
+            const delta =
+              reference !== undefined && amount !== undefined ? amount - reference : null
+            return (
+              <div key={line.id}>
+                <dt>
+                  <span
+                    className="compare-line"
+                    style={{ borderColor: line.color, borderTopStyle: lineStyle(i) }}
+                    aria-hidden="true"
+                  />
+                  <span>{line.name}</span>
+                </dt>
+                <dd
+                  data-testid="compare-year-amount"
+                  title={amount === undefined ? t('outside') : undefined}
+                >
+                  {amount === undefined ? '—' : money.full(amount)}
+                </dd>
+                {lines.length > 1 && (
+                  <dd>{line.base ? t('reference') : delta === null ? '—' : money.signed(delta)}</dd>
+                )}
               </div>
-            ))}
-          </div>
-        )}
+            )
+          })}
+        </dl>
+        {differentPeriods && <p className="ws-footnote">{t('missingYears')}</p>}
       </div>
-      <div className="ws-chart-axis" aria-hidden="true">
-        {geometry.axisTicks.map((tick) => (
-          <span key={tick.age} style={{ left: tick.leftPct }}>
-            {tick.age}
-          </span>
-        ))}
-      </div>
-
-      {length > 1 && (
-        <div className="ws-chart-brush">
-          <input
-            type="range"
-            min={0}
-            max={length - 1}
-            value={safeRange.startIndex}
-            aria-label={tAssets('aria.brushStart', { startAge: firstAge, endAge: lastAge })}
-            onChange={(event) =>
-              setRange({
-                startIndex: Math.min(Number(event.target.value), safeRange.endIndex),
-                endIndex: safeRange.endIndex,
-              })
-            }
-          />
-          <input
-            type="range"
-            min={0}
-            max={length - 1}
-            value={safeRange.endIndex}
-            aria-label={tAssets('aria.brushEnd', { startAge: firstAge, endAge: lastAge })}
-            onChange={(event) =>
-              setRange({
-                startIndex: safeRange.startIndex,
-                endIndex: Math.max(Number(event.target.value), safeRange.startIndex),
-              })
-            }
-          />
-        </div>
-      )}
-
-      <details className="ws-chart-details">
-        <summary>{tTable('toggle')}</summary>
-        <div className="ws-chart-table">
-          <table>
-            <thead>
-              <tr>
-                <th>{tUi('age')}</th>
-                {visible.map((entry) => (
-                  <th key={entry.id} className="ds-num">
-                    {entry.name} · P50
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {visibleBase.ages.map((age, index) => (
-                <tr key={age}>
-                  <td>{age}</td>
-                  {visible.map((entry) => (
-                    <td key={entry.id} className="ds-num">
-                      {euro(entry.p50[index])}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
     </div>
   )
 }
+
+interface WindowProps {
+  lines: ComparisonLine[]
+  ages: number[]
+}
+
+/** Both edges of each band and its median use the same age coordinates.
+ * Restricting the series by array index misaligns plans of different lengths. */
+const ComparePaths = memo(function ComparePaths({
+  lines,
+  geometry,
+  ages,
+}: WindowProps & { geometry: FanGeometry }) {
+  const money = useMoney()
+  const first = ages[0]
+  const last = ages[ages.length - 1]
+  return (
+    <>
+      <svg viewBox={`0 0 ${FAN_W} ${FAN_H}`} preserveAspectRatio="none" aria-hidden="true">
+        {geometry.gridLines.map((grid) => (
+          <line
+            key={grid.value}
+            x1={0}
+            x2={FAN_W}
+            y1={grid.y}
+            y2={grid.y}
+            stroke="var(--gray-200)"
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        {lines.map((line) => (
+          <path
+            key={line.id}
+            d={geometry.bandByAge(line.ages, line.p20, line.p80)}
+            fill={line.color}
+            opacity={line.base ? 0.18 : 0.1}
+          />
+        ))}
+        {lines.map((line, index) => {
+          const path = geometry.lineByAge(line.ages, line.p50)
+          const single = !path && line.ages.find((age) => age >= first && age <= last)
+          return (
+            <g key={line.id}>
+              {line.retirementAge > first && line.retirementAge < last && (
+                <line
+                  x1={geometry.ageX(line.retirementAge)}
+                  x2={geometry.ageX(line.retirementAge)}
+                  y1={0}
+                  y2={FAN_H}
+                  stroke={line.color}
+                  strokeWidth={1}
+                  strokeDasharray="3 3"
+                  opacity={line.base ? 0.55 : 0.4}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+              {single ? (
+                <rect
+                  x={geometry.ageX(single) - 5}
+                  y={geometry.y(line.median.get(single)!) - 3}
+                  width={10}
+                  height={6}
+                  fill={line.color}
+                />
+              ) : (
+                <path
+                  d={path}
+                  fill="none"
+                  stroke={line.color}
+                  strokeWidth={2.25}
+                  strokeDasharray={line.base ? undefined : index === 1 ? '8 4' : '2 4'}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+            </g>
+          )
+        })}
+      </svg>
+      {geometry.gridLines.map((grid) => (
+        <span key={grid.value} className="ws-chart-ylabel" style={{ top: grid.topPct }}>
+          {money.axis(grid.value)}
+        </span>
+      ))}
+    </>
+  )
+})
+
+const CompareYearTable = memo(function CompareYearTable({
+  lines,
+  ages,
+  active,
+  onSelect,
+}: WindowProps & { active: number | null; onSelect: (year: number) => void }) {
+  const t = useTranslations('simulationCompact.compare')
+  const money = useMoney()
+  return (
+    <YearTable
+      testId="compare-year-table"
+      caption={t('chartLabel')}
+      ages={ages}
+      active={active}
+      onSelect={onSelect}
+      headers={lines.map(({ id, name }) => (
+        <th key={id} scope="col" className="ds-num">
+          {name}
+        </th>
+      ))}
+    >
+      {(age) =>
+        lines.map(({ id, median, base }) => {
+          const value = median.get(age)
+          return (
+            <td key={id} className={base ? 'ds-num ws-chart-table-strong' : 'ds-num'}>
+              {value === undefined ? '—' : money.full(value)}
+            </td>
+          )
+        })
+      }
+    </YearTable>
+  )
+})

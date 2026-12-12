@@ -8,10 +8,15 @@ corridor looks like, and which levers move the result.
 - **The workspace** (`/de/simulation`) keeps the result visible while you edit
   your plan. Use the inputs beside the results on tablets and desktops, or
   switch between Ergebnisse and Eingaben on a phone. Edits update a draft that
-  you can save or discard. Open `#compare` to compare plans.
+  you can save or discard.
 - **Explore a year** in Ergebnis by tapping the asset chart or using the arrow
   keys. The table and Geldfluss follow the selected age. Choose “Ruhestart
-  folgen” to track the planned retirement age again.
+  folgen” to track the planned retirement age again. The chart options let
+  you focus on working years, retirement or a range of ages you choose.
+- **Compare up to three plans** in `#compare`. Tap the chart to see each
+  plan’s median balance at the same age. A dash means that the age falls
+  outside a plan’s projection. Choose “Nur Unterschiede” to focus on the
+  assumptions and cash flows that differ.
 - **Edit an amount** by selecting it in Einnahmen & Ausgaben. Press Enter or
   leave the field to apply it to the draft. Escape cancels the edit. The
   pencil opens the full item, including dates and tax settings.

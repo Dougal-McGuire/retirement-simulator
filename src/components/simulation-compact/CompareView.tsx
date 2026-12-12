@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import type { Plan, SimulationParams, SimulationResults } from '@/types'
 import { MAX_COMPARISON_PLANS } from '@/types'
@@ -20,7 +21,7 @@ import {
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import { flowWindowLabel, monthFormatter } from '@/lib/plans/flowWindow'
 import { comparisonRunCount, simulationFingerprint } from '@/lib/simulation/context'
-import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/simulationRate'
+import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { SimulationPrecision } from './SimulationPrecision'
 import { planDisplayName } from '@/lib/plans/planName'
@@ -37,11 +38,10 @@ import {
 import { useComparisonStore, useSetComparisonSelection } from '@/lib/stores/comparisonStore'
 import { buildCompactKpis, type CompactKpis } from './metrics'
 import { CompareFanChart, type CompareFanSeries } from './CompareFanChart'
-import { formatEuroDelta, formatMillionsEuro, formatThousandsEuro } from './format'
+import { CompareOutcomes } from './CompareOutcomes'
 import { createCompareRunQueue, type CompareRunJob, type CompareRunQueue } from './compareRunQueue'
 import { Skeleton } from '@/components/workspace/Skeleton'
-
-const ALT_COLORS = ['var(--viz-3)', 'var(--viz-5)'] as const
+import { ComparePlans, comparisonColor } from './ComparePlans'
 
 /** Flow rows shown before "Show n more items". */
 const MAX_FLOW_ROWS = 8
@@ -81,17 +81,11 @@ interface PlanRun {
   kpis: CompactKpis
 }
 
-function deltaBadge(text: string, tone: 'ok' | 'warn' | 'danger' | 'neutral') {
-  return <span className={`ds-delta ds-delta--${tone}`}>{text}</span>
-}
-
 export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const t = useTranslations('simulationCompact.compare')
   const tPlans = useTranslations('plans')
-  const tChart = useTranslations('simulationCompact.chart')
   const tSwitch = useTranslations('plans.comparison.flowSwitch')
   const tFlows = useTranslations('setup.cashFlows')
-  const tRateChange = useTranslations('simulationCompact.compare.rateChange')
   const format = useFormatter()
   const formatAssumption = useAssumptionValueFormatter()
   const locale = useLocale()
@@ -250,39 +244,21 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const hasError = failedPlans.length > 0
   const baseFailed = failedPlans.some((plan) => plan.id === activePlanId)
   const base = ready.find((run) => run.plan.id === activePlanId)
-  const alts = ready.filter((run) => run !== base)
-  const firstAlt = alts[0]
+  const alts = useMemo(() => ready.filter((run) => run !== base), [ready, base])
 
-  const toggle = (id: string) => {
-    if (id === activePlanId) return
-    setSelectedIds((current) =>
-      current.includes(id)
-        ? current.filter((entry) => entry !== id)
-        : current.length >= MAX_COMPARISON_PLANS
-          ? current
-          : [...current, id]
-    )
-  }
+  const planChoices = [...selectedPlans, ...plans.filter((plan) => !selectedIds.includes(plan.id))]
+  const calculating = running || staleJobs.length > 0
+  const status = calculating
+    ? t('running')
+    : hasError
+      ? t('failed')
+      : t('meta', { count: ready.length })
 
-  const addPlan = () => {
-    const unselected = plans.find((plan) => !selectedIds.includes(plan.id))
-    if (unselected) {
-      toggle(unselected.id)
-      return
-    }
+  function duplicateForComparison() {
     const copyId = duplicatePlan(activePlanId)
-    if (copyId) {
-      setSelectedIds((current) =>
-        current.length >= MAX_COMPARISON_PLANS ? current : [...current, copyId]
-      )
-    }
+    if (copyId) setSelectedIds([copyId, ...selectedIds].slice(0, MAX_COMPARISON_PLANS))
   }
 
-  const lastsValue = (run: PlanRun) =>
-    run.kpis.lastsToMedian == null
-      ? `${format.number(run.params.endAge)}+`
-      : format.number(run.kpis.lastsToMedian)
-  const lastsAge = (run: PlanRun) => run.kpis.lastsToMedian ?? run.params.endAge
   const percent = (value: number) =>
     format.number(value, { style: 'percent', maximumFractionDigits: 1 })
   const euro = (value: number) =>
@@ -373,6 +349,11 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   // window differs — matched by id, then by kind and name.
   const flowRows = useMemo(() => buildFlowDiffRows(ready.map((run) => run.params)), [ready])
   const [showAllFlows, setShowAllFlows] = useState(false)
+  const [differencesOnly, setDifferencesOnly] = useState(false)
+  const filterActive = differencesOnly && ready.length > 1
+  const rows = filterActive
+    ? diffRows.filter(({ values }) => values.some((value) => value !== values[0]))
+    : diffRows
   const visibleFlowRows = showAllFlows ? flowRows : flowRows.slice(0, MAX_FLOW_ROWS)
   const hiddenFlowRows = flowRows.length - MAX_FLOW_ROWS
 
@@ -424,7 +405,6 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
     if (!base) return []
     return ready.map((run) => {
       const band = (displayReal && run.results.assetPercentilesReal) || run.results.assetPercentiles
-      const altIndex = alts.indexOf(run)
       return {
         id: run.plan.id,
         name: planDisplayName(run.plan, tPlans),
@@ -433,68 +413,27 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
         p50: band.p50,
         p80: band.p80,
         retirementAge: run.params.retirementAge,
-        color:
-          run === base ? 'var(--viz-1)' : ALT_COLORS[Math.max(0, altIndex) % ALT_COLORS.length],
+        color: comparisonColor(selectedIds.indexOf(run.plan.id)),
         base: run === base,
       }
     })
-  }, [ready, base, alts, tPlans, displayReal])
+  }, [ready, base, selectedIds, tPlans, displayReal])
 
   return (
     <div data-testid="compare-view">
-      {/* Layout (wrapping header, KPI grid, chart/table columns that stack
-          on narrow screens) lives in workspace.css under .compare-*. */}
       <header className="compare-header">
         <h2 id="compare-title" tabIndex={-1} className="compare-title">
           {t('title')}
         </h2>
-        {plans.map((plan) => {
-          const selected = selectedIds.includes(plan.id)
-          const isBase = plan.id === activePlanId
-          const altIndex = selectedIds.filter((id) => id !== activePlanId).indexOf(plan.id)
-          const altColor =
-            selected && !isBase && altIndex !== -1 ? ALT_COLORS[altIndex % ALT_COLORS.length] : null
-          return (
-            <button
-              key={plan.id}
-              type="button"
-              className="ds-chip compare-chip"
-              aria-pressed={selected}
-              onClick={() => toggle(plan.id)}
-              style={
-                altColor
-                  ? { background: altColor, borderColor: altColor, color: 'var(--on-hue)' }
-                  : undefined
-              }
-            >
-              <span
-                className="compare-chip-dot"
-                style={{
-                  background: selected ? 'currentColor' : 'var(--gray-400)',
-                  ...(isBase && selected
-                    ? { background: 'var(--viz-1)', outline: '1px solid currentColor' }
-                    : {}),
-                }}
-              />
-              {planDisplayName(plan, tPlans)}
-            </button>
-          )
-        })}
-        <button
-          type="button"
-          className="compare-add"
-          onClick={addPlan}
-          disabled={selectedIds.length >= MAX_COMPARISON_PLANS}
-        >
-          {t('addPlan', { max: MAX_COMPARISON_PLANS })}
-        </button>
+        <ComparePlans
+          plans={planChoices}
+          selected={selectedIds}
+          onSelect={setSelectedIds}
+          onDuplicate={duplicateForComparison}
+        />
         <div className="compare-header-end">
           <span className="compare-meta" role="status">
-            {running || staleJobs.length > 0
-              ? t('running')
-              : hasError
-                ? t('failed')
-                : t('meta', { count: ready.length })}
+            {status}
           </span>
           <button
             type="button"
@@ -507,117 +446,81 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
         </div>
       </header>
 
+      {selectedIds.length === 1 && (
+        <p className="compare-hint">{plans.length === 1 ? t('copyHint') : t('selectAnother')}</p>
+      )}
       <div className="compare-precision">
-        <div className="compare-precision-controls">
-          {hasMonteCarlo && (
-            <button
-              type="button"
-              className="workspace-button"
-              data-testid="compare-final"
-              aria-pressed={final}
-              onClick={() => setFinal((current) => !current)}
-            >
+        {hasMonteCarlo && (
+          <button
+            type="button"
+            className="workspace-button"
+            data-testid="compare-final"
+            aria-pressed={final}
+            onClick={() => setFinal((current) => !current)}
+          >
+            <span className="compare-long">
               {final
                 ? t('backToPreview')
-                : t('runFinal', {
-                    runs: format.number(comparisonRunCount(selectedParams, true)),
-                  })}
-            </button>
-          )}
-          <span>
-            {hasHistorical && hasMonteCarlo
-              ? t('mixedModels')
-              : hasMonteCarlo
-                ? t(final ? 'finalPaths' : 'previewPaths', { runs: format.number(runCount) })
-                : t('historicalPaths')}
-          </span>
-        </div>
+                : t('runFinal', { runs: format.number(comparisonRunCount(selectedParams, true)) })}
+            </span>
+            <span className="compare-compact">
+              {final
+                ? t('quickShort')
+                : t('runShort', { runs: format.number(comparisonRunCount(selectedParams, true)) })}
+            </span>
+          </button>
+        )}
+        <details>
+          <summary>
+            <ChevronDown size={16} aria-hidden="true" />
+            {(calculating || hasError) && <span className="compare-compact">{status}</span>}
+            <span className={calculating || hasError ? 'compare-long' : undefined}>
+              {hasHistorical && hasMonteCarlo ? (
+                t('mixedModels')
+              ) : hasMonteCarlo ? (
+                <>
+                  <span className="compare-long">
+                    {t(final ? 'finalPaths' : 'previewPaths', { runs: format.number(runCount) })}
+                  </span>
+                  <span className="compare-compact">
+                    {t('shortPaths', { runs: format.number(runCount) })}
+                  </span>
+                </>
+              ) : (
+                t('historicalPaths')
+              )}
+            </span>
+          </summary>
+          {ready.map((run) => (
+            <p key={run.plan.id}>
+              <strong>
+                {planDisplayName(run.plan, tPlans)} ·{' '}
+                {formatSimulationRate(run.kpis.successRate, locale)}
+              </strong>
+              {' · '}
+              <SimulationPrecision results={run.results} />
+            </p>
+          ))}
+        </details>
         {hasError && (
           <button type="button" className="ws-link-button" onClick={() => setFailedById({})}>
             {t('retry')}
           </button>
         )}
-        {ready.map((run) => (
-          <p key={run.plan.id}>
-            <strong>
-              {planDisplayName(run.plan, tPlans)} ·{' '}
-              {formatSimulationRate(run.kpis.successRate, locale)}
-            </strong>
-            {' · '}
-            <SimulationPrecision results={run.results} />
-          </p>
-        ))}
       </div>
 
-      {base && firstAlt && (
-        <div className="compare-kpis">
-          {(
-            [
-              {
-                key: 'success',
-                label: t('kpi.success'),
-                baseValue: formatSimulationRate(base.kpis.successRate, locale),
-                altValue: formatSimulationRate(firstAlt.kpis.successRate, locale),
-                delta: firstAlt.kpis.successRate - base.kpis.successRate,
-                text: (d: number) => formatSimulationRateDelta(d, locale, tRateChange),
-                toneNegative: 'danger' as const,
-              },
-              {
-                key: 'lasts',
-                label: t('kpi.lastsTo'),
-                baseValue: lastsValue(base),
-                altValue: lastsValue(firstAlt),
-                delta: lastsAge(firstAlt) - lastsAge(base),
-                text: (d: number) =>
-                  `${d < 0 ? '−' : '+'}${format.number(Math.abs(d))} ${t('kpi.years')}`,
-                toneNegative: 'danger' as const,
-              },
-              {
-                key: 'draw',
-                label: [t('kpi.firstYearDraw'), tChart(displayReal ? 'real' : 'nominal')].join(
-                  ' · '
-                ),
-                baseValue: formatThousandsEuro(base.kpis.firstYearWithdrawal, locale),
-                altValue: formatThousandsEuro(firstAlt.kpis.firstYearWithdrawal, locale),
-                delta: firstAlt.kpis.firstYearWithdrawal - base.kpis.firstYearWithdrawal,
-                text: (d: number) => formatEuroDelta(d, locale),
-                toneNegative: 'warn' as const,
-              },
-              {
-                key: 'end',
-                label: [t('kpi.medianEnd'), tChart(displayReal ? 'real' : 'nominal')].join(' · '),
-                baseValue: formatMillionsEuro(base.kpis.medianEndWealth, locale),
-                altValue: formatMillionsEuro(firstAlt.kpis.medianEndWealth, locale),
-                delta: firstAlt.kpis.medianEndWealth - base.kpis.medianEndWealth,
-                text: (d: number) => formatEuroDelta(d, locale),
-                toneNegative: 'danger' as const,
-              },
-            ] as const
-          ).map((cell) => (
-            <div key={cell.key} className="compare-kpi">
-              <p className="compare-kpi-label">{cell.label}</p>
-              <div className="compare-kpi-values">
-                <span className="compare-kpi-value">{cell.baseValue}</span>
-                <span className="compare-kpi-arrow" aria-hidden="true">
-                  →
-                </span>
-                <span className="compare-kpi-value" style={{ color: ALT_COLORS[0] }}>
-                  {cell.altValue}
-                </span>
-                {deltaBadge(
-                  cell.delta === 0 ? '±0' : cell.text(cell.delta),
-                  cell.delta === 0 ? 'neutral' : cell.delta < 0 ? cell.toneNegative : 'ok'
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="compare-body">
+      <div className="compare-body" data-plans={ready.length}>
+        {base && alts.length > 0 && (
+          <CompareOutcomes
+            base={base}
+            others={alts}
+            name={(plan) => planDisplayName(plan, tPlans)}
+            displayReal={displayReal}
+          />
+        )}
         <div className="compare-chart">
           {chartSeries.length > 0 ? (
-            <CompareFanChart series={chartSeries} />
+            <CompareFanChart series={chartSeries} displayReal={displayReal} />
           ) : baseFailed ? (
             <p className="ws-callout">{t('baseChartFailed')}</p>
           ) : (
@@ -628,99 +531,128 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
           )}
         </div>
 
-        <div className="ds-table-wrap compare-table">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>{t('rows.parameter')}</th>
-                {ready.map((run, index) => {
-                  const name = planDisplayName(run.plan, tPlans)
+        <div className="compare-inputs">
+          <div className="compare-inputs-head">
+            <h3 id="compare-inputs-title">{t('inputs')}</h3>
+            {ready.length > 1 && (
+              <button
+                type="button"
+                className="compare-filter"
+                aria-pressed={filterActive}
+                data-testid="compare-filter"
+                onClick={() => setDifferencesOnly((open) => !open)}
+              >
+                {t('onlyChanges')}
+              </button>
+            )}
+          </div>
+          <div className="ds-table-wrap compare-table">
+            <table
+              className="ds-table"
+              data-testid="compare-inputs"
+              aria-labelledby="compare-inputs-title"
+            >
+              <thead>
+                <tr>
+                  <th>{t('rows.parameter')}</th>
+                  {ready.map((run, index) => {
+                    const name = planDisplayName(run.plan, tPlans)
+                    return (
+                      <th
+                        key={run.plan.id}
+                        className="ds-num"
+                        style={
+                          index > 0
+                            ? { color: comparisonColor(selectedIds.indexOf(run.plan.id)) }
+                            : undefined
+                        }
+                      >
+                        <span className="compare-col-head">
+                          <span>{name}</span>
+                          <button
+                            type="button"
+                            className="ws-link-button compare-edit-plan"
+                            data-testid={`compare-edit-plan-${run.plan.id}`}
+                            aria-label={t('editPlanAria', { name })}
+                            onClick={() => handleEditPlan(run.plan.id)}
+                          >
+                            {t('editPlan')}
+                          </button>
+                        </span>
+                      </th>
+                    )
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {filterActive && !rows.length && !flowRows.length && (
+                  <tr>
+                    <td colSpan={ready.length + 1}>{t('identical')}</td>
+                  </tr>
+                )}
+                {rows.map((row) => {
+                  const changed = row.values.some((value) => value !== row.values[0])
                   return (
-                    <th
-                      key={run.plan.id}
-                      className="ds-num"
-                      style={
-                        index > 0
-                          ? { color: ALT_COLORS[(index - 1) % ALT_COLORS.length] }
-                          : undefined
-                      }
-                    >
-                      <span className="compare-col-head">
-                        <span>{name}</span>
-                        <button
-                          type="button"
-                          className="ws-link-button compare-edit-plan"
-                          data-testid={`compare-edit-plan-${run.plan.id}`}
-                          aria-label={t('editPlanAria', { name })}
-                          onClick={() => handleEditPlan(run.plan.id)}
+                    <tr key={row.key} className={changed ? 'ds-row--behind' : undefined}>
+                      <td>{row.label}</td>
+                      {row.values.map((value, index) => (
+                        <td
+                          key={index}
+                          className="ds-num"
+                          style={changed && index > 0 ? { fontWeight: 600 } : undefined}
                         >
-                          {t('editPlan')}
-                        </button>
-                      </span>
-                    </th>
+                          {value}
+                        </td>
+                      ))}
+                    </tr>
                   )
                 })}
-              </tr>
-            </thead>
-            <tbody>
-              {diffRows.map((row) => {
-                const changed = row.values.some((value) => value !== row.values[0])
-                return (
-                  <tr key={row.key} className={changed ? 'ds-row--behind' : undefined}>
-                    <td>{row.label}</td>
-                    {row.values.map((value, index) => (
+                {visibleFlowRows.map((row) => (
+                  <tr
+                    key={row.key}
+                    className="ds-row--behind"
+                    data-testid="compare-flow-row"
+                    data-flow-change={row.change}
+                  >
+                    <td>{cashFlowDisplayName(row, (key) => tFlows(`defaults.${key}`))}</td>
+                    {row.flows.map((_, index) => (
                       <td
                         key={index}
                         className="ds-num"
-                        style={changed && index > 0 ? { fontWeight: 600 } : undefined}
+                        style={index > 0 ? { fontWeight: 600 } : undefined}
                       >
-                        {value}
+                        {flowCell(row, index)}
                       </td>
                     ))}
                   </tr>
-                )
-              })}
-              {visibleFlowRows.map((row) => (
-                <tr
-                  key={row.key}
-                  className="ds-row--behind"
-                  data-testid="compare-flow-row"
-                  data-flow-change={row.change}
-                >
-                  <td>{cashFlowDisplayName(row, (key) => tFlows(`defaults.${key}`))}</td>
-                  {row.flows.map((_, index) => (
-                    <td
-                      key={index}
-                      className="ds-num"
-                      style={index > 0 ? { fontWeight: 600 } : undefined}
-                    >
-                      {flowCell(row, index)}
+                ))}
+                {hiddenFlowRows > 0 && (
+                  <tr>
+                    <td colSpan={ready.length + 1}>
+                      <button
+                        type="button"
+                        className="ws-link-button"
+                        data-testid="compare-flow-more"
+                        aria-expanded={showAllFlows}
+                        onClick={() => setShowAllFlows((open) => !open)}
+                      >
+                        {showAllFlows ? t('flow.less') : t('flow.more', { count: hiddenFlowRows })}
+                      </button>
                     </td>
-                  ))}
-                </tr>
-              ))}
-              {hiddenFlowRows > 0 && (
-                <tr>
-                  <td colSpan={ready.length + 1}>
-                    <button
-                      type="button"
-                      className="ws-link-button"
-                      data-testid="compare-flow-more"
-                      aria-expanded={showAllFlows}
-                      onClick={() => setShowAllFlows((open) => !open)}
-                    >
-                      {showAllFlows ? t('flow.less') : t('flow.more', { count: hiddenFlowRows })}
-                    </button>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-          <div className="compare-table-foot">
-            <span>{t('changedRows')}</span>
-            <button type="button" className="ws-link-button" onClick={onOpenPlanEditor}>
-              {t('openEditor')}
-            </button>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+            <div className="compare-table-foot">
+              <span>
+                {filterActive
+                  ? t('changesCount', { count: rows.length + flowRows.length })
+                  : t('changedRows')}
+              </span>
+              <button type="button" className="ws-link-button" onClick={onOpenPlanEditor}>
+                {t('openEditor')}
+              </button>
+            </div>
           </div>
         </div>
       </div>

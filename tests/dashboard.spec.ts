@@ -371,8 +371,8 @@ test.describe('one-page workspace', () => {
     // Both plans re-run; the delta strip and the diff table arrive together.
     await expect(compare.getByText('Success rate')).toBeVisible({ timeout: 45000 })
     await expect(compare.getByText('Median end wealth')).toBeVisible()
-    await expect(compare.getByRole('table')).toContainText('Retirement age')
-    await expect(compare.getByRole('table')).toContainText('Withdrawal rule')
+    await expect(compare.getByTestId('compare-inputs')).toContainText('Retirement age')
+    await expect(compare.getByTestId('compare-inputs')).toContainText('Withdrawal rule')
 
     const counts = compare.getByTestId('simulation-precision')
     await expect(counts).toHaveCount(2)

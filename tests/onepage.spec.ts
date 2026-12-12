@@ -401,7 +401,7 @@ for (const width of [320, 390]) {
     await duplicateActivePlan(page)
     const compare = await enterCompare(page)
     // The chart and the table below it arrive with the comparison runs.
-    await expect(compare.getByRole('table')).toBeVisible({ timeout: 45000 })
+    await expect(compare.getByTestId('compare-inputs')).toBeVisible({ timeout: 45000 })
     await expectNoHorizontalOverflow(page)
 
     const exit = page.getByTestId('compare-exit')
@@ -687,7 +687,7 @@ test('compare: "Edit assumptions" leaves the comparison for the control column',
   await duplicateActivePlan(page)
 
   const compare = await enterCompare(page)
-  await expect(compare.getByRole('table')).toBeVisible({ timeout: 45000 })
+  await expect(compare.getByTestId('compare-inputs')).toBeVisible({ timeout: 45000 })
   await compare.getByRole('button', { name: /Edit assumptions/ }).click()
   await expect(page.getByTestId('compare-view')).toHaveCount(0)
   await expect(page.locator('.ws-sections')).toBeVisible()

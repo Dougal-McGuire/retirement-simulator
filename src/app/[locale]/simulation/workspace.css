@@ -616,8 +616,7 @@
 /* ------------------------------------------------------------------ */
 
 /* The header wraps instead of scrolling, so "Exit comparison" is never cut
-   off; chart and parameter table sit side by side on wide screens and stack
-   below 1100px. */
+   off. */
 .compare-header {
   display: flex;
   flex-wrap: wrap;
@@ -650,11 +649,8 @@
   color: var(--ui-text);
   border-color: var(--ui-border);
 }
-.compare-chip-dot {
+.compare-chip > svg {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--ui-radius);
 }
 .compare-add {
   min-height: 36px;
@@ -667,13 +663,9 @@
   border: 0;
   cursor: pointer;
 }
-.compare-add:hover:not(:disabled) {
+.compare-add:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.compare-add:disabled {
-  color: var(--ui-muted);
-  cursor: default;
 }
 .compare-header-end {
   display: flex;
@@ -692,76 +684,469 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
+.compare-plans {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.compare-plans .compare-chip {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.compare-chip[aria-disabled='true'] {
+  cursor: default;
+}
+.compare-hint {
+  margin: var(--ui-space-3) 0;
+  font-size: var(--ui-font-body);
+  color: var(--ui-muted);
+}
+.compare-choice-dialog[data-slot='dialog-content'] {
+  max-height: calc(100dvh - 32px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: auto;
+}
+.compare-choice-dialog [data-slot='dialog-header'] {
+  text-align: left;
+  padding-right: var(--ui-space-6);
+}
+.compare-choice-dialog [data-slot='dialog-description'] {
+  min-height: 2lh;
+}
+.compare-choices {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 84px;
+  border: 1px solid var(--ui-border);
+}
+.compare-choices button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  gap: var(--ui-space-3);
+  align-items: center;
+  font-size: var(--ui-font-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.compare-choices button + button {
+  border-top: 1px solid var(--ui-border);
+}
+.compare-choices button:not(:disabled):hover {
+  cursor: pointer;
+  background-color: var(--ui-subtle);
+}
+.compare-choices button[aria-pressed='true'] {
+  background-color: var(--ui-tint-accent);
+  font-weight: 600;
+}
+.compare-choices button[aria-pressed='false']:disabled {
+  color: var(--ui-muted);
+}
+html .compare-choices button:focus-visible {
+  outline-offset: -3px;
+}
+.compare-choices small {
+  display: block;
+  font-size: var(--ui-font-small);
+  font-weight: 400;
+  color: var(--ui-muted);
+}
+.compare-choice-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--ui-muted);
+  border-radius: var(--ui-radius);
+}
+.compare-choices [aria-pressed='true'] .compare-choice-mark {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
+}
+@media (max-width: 425px), (max-height: 560px) {
+  .compare-choice-dialog[data-slot='dialog-content'] {
+    padding: var(--ui-space-4);
+    gap: var(--ui-space-3);
+  }
+  .compare-choice-dialog [data-slot='dialog-footer'] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .compare-choice-dialog [data-slot='dialog-footer'] button {
+    padding-inline: var(--ui-space-2);
+    flex: 1 1 auto;
+    white-space: normal;
+    min-height: 44px;
+    height: auto;
+  }
+}
+.compare-compact {
+  display: none;
+}
 .compare-precision {
-  padding-block: var(--ui-space-3);
+  display: flow-root;
+  padding-block: 6px;
   border-bottom: 1px solid var(--ui-border);
   color: var(--ui-muted);
   font-size: var(--ui-font-small);
 }
-.compare-precision-controls {
+.compare-precision .workspace-button {
+  float: right;
+  margin-left: var(--ui-space-3);
+}
+.compare-precision summary {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ui-space-2) var(--ui-space-3);
+  gap: 6px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+.compare-precision summary::-webkit-details-marker {
+  display: none;
+}
+.compare-precision summary:hover {
+  color: var(--ui-accent);
+}
+.compare-precision summary svg {
+  flex: none;
+  color: var(--ui-accent);
+}
+.compare-precision [open] summary svg {
+  transform: rotate(180deg);
 }
 .compare-precision p {
-  margin: var(--ui-space-2) 0 0;
-}
-.compare-kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid var(--ui-border);
-}
-.compare-kpi {
-  min-width: 0;
-  padding: var(--ui-space-4) var(--ui-space-6);
-}
-.compare-kpi:first-child {
-  padding-left: 0;
-}
-.compare-kpi + .compare-kpi {
-  border-left: 1px solid var(--ui-border);
-}
-.compare-kpi-label {
   margin: 0;
-  font-size: var(--ui-font-small);
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--ui-muted);
+  padding: 6px 0;
+  overflow-wrap: anywhere;
 }
-.compare-kpi-values {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px var(--ui-space-2);
-  margin-top: var(--ui-space-2);
+@container ws-viewport (max-width: 840px) {
+  .compare-compact {
+    display: inline;
+  }
+  .compare-long {
+    display: none;
+  }
+  .compare-precision .workspace-button {
+    padding-inline: var(--ui-space-2);
+    font-size: var(--ui-font-small);
+  }
 }
-.compare-kpi-value {
-  font-size: var(--ui-font-lead);
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums lining-nums;
+@container ws-viewport (max-width: 760px) {
+  .ws-page[data-mode='compare'] .ws-main {
+    padding-top: var(--ui-space-2);
+  }
+  .compare-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-1) 0;
+  }
+  .compare-header .compare-header-end {
+    grid-area: 2 / 2;
+    width: auto;
+  }
+  .compare-header .compare-title {
+    grid-area: 2 / 1;
+    margin-right: 0;
+    font-size: var(--ui-font-lead);
+    white-space: normal;
+  }
+  .compare-header .compare-meta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .compare-plans {
+    grid-area: 1 / 1 / 2 / -1;
+    gap: var(--ui-space-1);
+  }
+  .compare-plans .compare-choose {
+    width: 100%;
+    min-height: 44px;
+    justify-content: space-between;
+  }
+  .compare-plans :is(.compare-chip, .compare-add) {
+    flex: 1 1 0;
+    gap: var(--ui-space-1);
+    padding: 0 var(--ui-space-1);
+    font-size: var(--ui-font-small);
+    line-height: 1.25;
+    min-height: 44px;
+    min-width: min(80px, 30%);
+  }
+  .compare-header .compare-exit {
+    padding-inline: var(--ui-space-2);
+    font-size: var(--ui-font-small);
+  }
+  .compare-precision {
+    padding-block: 4px;
+  }
 }
-.compare-kpi-arrow {
-  color: var(--ui-muted);
-}
-.compare-kpi .ds-delta {
-  align-self: center;
-  padding: 1px 6px;
-  font-size: var(--ui-font-small);
-  line-height: 16px;
-}
+
+/* The chart and outcomes share the first screen. The input comparison
+   stays below the outcomes, or below the chart on small screens. */
 .compare-body {
   display: grid;
-  /* The table takes what its columns need (a third plan adds one), up to
-     460px; the chart gets the rest. */
-  grid-template-columns: minmax(0, 1fr) fit-content(460px);
-  gap: var(--ui-space-6);
-  padding: var(--ui-space-6) 0 0;
+  grid-template-areas: 'outcomes' 'chart' 'inputs';
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ui-space-4);
+  padding-top: var(--ui-space-4);
 }
 .compare-chart {
+  grid-area: chart;
   min-width: 0;
+  container: ws-head / inline-size;
+  --ws-fan-plot-h: clamp(216px, 30svh, 320px);
+}
+.compare-inputs {
+  grid-area: inputs;
+  container: input-table / inline-size;
+  min-width: 0;
+}
+@container ws-viewport (min-width: 1010px) {
+  .compare-body {
+    grid-template-columns: minmax(0, 1fr) minmax(428px, 39%);
+    grid-template-areas: 'chart outcomes' 'chart inputs';
+    column-gap: var(--ui-space-6);
+  }
+  .compare-body[data-plans='3'] {
+    grid-template-columns: minmax(0, 1fr) minmax(485px, 45%);
+  }
+}
+.compare-outcomes {
+  grid-area: outcomes;
+  container: outcomes / inline-size;
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.compare-outcomes table {
+  width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.compare-body .compare-outcomes :is(th, td) {
+  padding: 8px 10px;
+  font-size: var(--ui-font-small);
+  line-height: 1.35;
+  border-bottom: 1px solid var(--ui-border);
+}
+.compare-metric-short {
+  display: none;
+}
+.compare-outcomes td {
+  font-weight: 500;
+}
+.compare-outcomes :is(th, td):first-child {
+  text-align: left;
+  width: 32%;
+}
+.compare-outcomes thead th {
+  vertical-align: bottom;
+  font-weight: 600;
+  hyphens: auto;
+  color: var(--ui-table-header-text);
+  background: var(--ui-table-header);
+}
+.compare-outcomes thead th span:not(.sr-only) {
+  display: block;
+}
+.compare-outcomes thead th span + span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.compare-outcomes td:nth-child(2) {
+  background: var(--ui-tint-accent);
+}
+.compare-outcomes td strong {
+  display: block;
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+}
+.compare-outcomes tbody tr:first-child strong {
+  font-size: var(--ui-font-lead);
+}
+.compare-outcomes p {
+  margin: 0;
+  padding: var(--ui-space-2) 10px;
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+}
+.compare-delta {
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+}
+.compare-delta[data-direction='down'] {
+  color: var(--danger);
+}
+.compare-delta[data-direction='up'] {
+  color: var(--success-700);
+}
+@container outcomes (max-width: 425px) {
+  .compare-body .compare-outcomes :is(th, td) {
+    padding-inline: var(--ui-space-1);
+  }
+  .compare-outcomes .compare-metric-short {
+    display: inline;
+  }
+  .compare-outcomes .compare-metric-full {
+    display: none;
+  }
+  .compare-outcomes[data-count='3'] td strong {
+    font-size: var(--ui-font-small);
+  }
+  .compare-outcomes[data-count='3'] :is(th, td):first-child {
+    width: 25%;
+  }
+  .compare-outcomes[data-count='3'] :is(th, td) {
+    padding-inline: 3px;
+  }
+}
+.compare-inputs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  min-height: 44px;
+}
+.compare-inputs-head h3 {
+  margin: 0;
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+}
+.compare-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 44px;
+  color: var(--ui-accent);
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+.compare-filter::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: var(--ui-radius);
+}
+.compare-filter[aria-pressed='true']::before {
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px var(--ui-surface);
+}
+.compare-filter:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@container ws-head (min-width: 504px) {
+  .compare-fan .ws-fan-legend {
+    order: 0;
+    flex: 0 1 auto;
+    min-height: auto;
+  }
+}
+.compare-reader {
+  padding-block: 8px 2px;
+  margin-top: 8px;
+  border-top: 1px solid var(--ui-border);
+  font-size: var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.compare-reader-head,
+.compare-reader dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28% 28%;
+  align-items: center;
+  gap: 4px var(--ui-space-2);
+  text-align: right;
+}
+.compare-reader-head {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.compare-reader-head .ws-year-stepper {
+  justify-self: start;
+  font-size: var(--ui-font-body);
+}
+.compare-reader dl {
+  margin: var(--ui-space-2) 0 0;
+}
+.compare-reader dl > div {
+  min-height: 38px;
+  padding-block: 4px;
+  border-top: 1px solid var(--ui-border);
+  overflow-wrap: anywhere;
+}
+.compare-reader dt {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  text-align: left;
+  font-weight: 500;
+}
+.compare-line {
+  flex: none;
+  width: 22px;
+  border-top-width: 3px;
+}
+.compare-reader dd {
+  font-weight: 600;
+}
+.compare-reader dd + dd {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+}
+.compare-fan .ws-year-values dt {
+  max-width: 15ch;
+  overflow-wrap: anywhere;
+}
+.compare-fan .ws-chart-table :is(th, td).ds-num {
+  max-width: 15ch;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@container ws-head (max-width: 432px) {
+  .compare-reader-head,
+  .compare-reader dl > div {
+    grid-template-columns: minmax(0, 1fr) 31% 30%;
+    font-size: var(--ui-font-small);
+  }
+  .compare-reader-head .ws-year-stepper {
+    grid-column: 1/-1;
+    justify-self: stretch;
+  }
+  .compare-reader-head > span:first-of-type {
+    grid-column: 2;
+  }
+  .compare-line {
+    width: 14px;
+  }
+  .compare-reader dt {
+    gap: 4px;
+  }
 }
 .compare-table {
   position: relative; /* keeps the cells' sr-only text inside the scroller */
@@ -795,11 +1180,58 @@
   font-weight: 400;
   color: var(--ui-muted);
 }
-/* Phones: three columns of single long words ("Renteneintrittsalter",
-   "ausgeschaltet") only fit 390px with tighter cell padding. */
-@media (max-width: 480px) {
-  html .compare-table .ds-table :is(th, td) {
+.compare-inputs .compare-col-head {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@container input-table (max-width: 528px) {
+  .compare-inputs .compare-table table.ds-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .compare-inputs .compare-table table.ds-table :is(th, td) {
+    font-size: var(--ui-font-small);
     padding-inline: var(--ui-space-2);
+    overflow-wrap: anywhere;
+    white-space: normal;
+    hyphens: auto;
+  }
+  .compare-inputs .compare-table .compare-edit-plan {
+    min-height: 32px;
+  }
+  .compare-inputs .compare-table th:first-child {
+    width: 32%;
+  }
+}
+@container input-table (max-width: 418px) {
+  .compare-inputs .compare-table table.ds-table :is(th, td) {
+    padding-inline: var(--ui-space-1);
+  }
+}
+/* A full line for the assumption leaves three equal columns for the values.
+   The same order as the outcome table, without splitting euro amounts. */
+@container input-table (max-width: 448px) {
+  .compare-body[data-plans='3'] .compare-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .compare-body[data-plans='3'] .compare-table table.ds-table th:first-child {
+    display: none;
+  }
+  .compare-body[data-plans='3'] .compare-table table.ds-table td:first-child {
+    grid-column: 1 / -1;
+    padding-block: 8px 2px;
+    color: var(--ui-muted);
+    font-weight: 500;
+    border-bottom: 0;
+  }
+  .compare-body[data-plans='3'] .compare-table table.ds-table td.ds-num {
+    padding-block: 2px 8px;
+    hyphens: manual;
+  }
+  .compare-body[data-plans='3'] .compare-table table.ds-table td[colspan] {
+    padding-block: var(--ui-space-3);
   }
 }
 .compare-table-foot {
@@ -840,9 +1272,6 @@
   }
   .workspace-page-heading {
     flex-wrap: wrap;
-  }
-  .compare-body {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* Phones and small tablets: the wizard's sidebar and body boxes dissolve
@@ -900,30 +1329,6 @@
   }
   .workspace-page-heading h1 {
     font-size: var(--ui-font-title);
-  }
-  .compare-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .compare-kpi {
-    padding: var(--ui-space-3) var(--ui-space-4);
-  }
-  .compare-kpi:nth-child(odd) {
-    padding-left: 0;
-  }
-  .compare-kpi:nth-child(3) {
-    border-left: 0;
-  }
-  .compare-kpi:nth-child(n + 3) {
-    border-top: 1px solid var(--ui-border);
-  }
-  .compare-body {
-    padding: var(--ui-space-4) 0 0;
-    gap: var(--ui-space-4);
-  }
-  .compare-header-end {
-    margin-left: 0;
-    width: 100%;
-    justify-content: space-between;
   }
 }
 @media (max-width: 600px) {

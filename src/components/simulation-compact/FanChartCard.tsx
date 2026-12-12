@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { FanYearReader } from './FanYearReader'
-import { ChartSpline, Ellipsis, Table2 } from 'lucide-react'
+import { useFanRange } from './FanRange'
+import { FanToolbar, type ScaleMode } from './FanToolbar'
 import type { SimulationResults } from '@/types'
-import { Popover } from '@/components/workspace/Popover'
+import { useYearSelection } from '@/components/workspace/YearStepper'
 import { useMoney } from '@/lib/hooks/useMoney'
 import {
   buildFanGeometry,
@@ -35,8 +36,6 @@ interface FanChartCardProps {
   holdScale?: boolean
 }
 
-type ScaleMode = 'focus' | 'full'
-
 /**
  * The peak a held scale has seen. While `hold` is true the returned value
  * never shrinks; it grows (with some headroom, so the next small step fits
@@ -65,7 +64,7 @@ const percentilesOf = (results: SimulationResults, displayReal: boolean) =>
  * holds still, so every edit shows the old and the new future. Markers name
  * the retirement start and the pension start on the age axis.
  *
- * The table shares the chart’s year and footprint. The “⋯” menu adjusts
+ * The table shares the chart’s year and footprint. Chart options adjust
  * the age window and the value scale.
  */
 export function FanChartCard({
@@ -76,28 +75,24 @@ export function FanChartCard({
   holdScale = false,
 }: FanChartCardProps) {
   const t = useTranslations('simulationCompact.chart')
-  const tAssets = useTranslations('assetsChart')
-  const tSimulation = useTranslations('simulationChart')
-  const format = useFormatter()
   const money = useMoney()
 
   const percentiles = percentilesOf(results, displayReal)
   const ghostPercentiles = ghost ? percentilesOf(ghost, displayReal) : null
 
-  const maxIndex = Math.max(0, results.ages.length - 1)
-  const [startIndex, setStartIndex] = useState(0)
-  const [endIndex, setEndIndex] = useState(maxIndex)
+  const { retirementAge, legalRetirementAge } = results.params
+  const { selection, setSelection } = useYearSelection()
+  const range = useFanRange(
+    results.ages,
+    retirementAge,
+    typeof selection === 'number' ? selection : null,
+    setSelection
+  )
+  const { start, end } = range
   const [scaleMode, setScaleMode] = useState<ScaleMode>('full')
   const [tableOpen, setTableOpen] = useState(false)
   const [columns, setColumns] = useState<'outer' | 'inner' | 'saved'>('outer')
 
-  useEffect(() => {
-    setStartIndex(0)
-    setEndIndex(maxIndex)
-  }, [maxIndex])
-
-  const start = Math.max(0, Math.min(startIndex, maxIndex))
-  const end = Math.max(start, Math.min(endIndex, maxIndex))
   const visibleAges = useMemo(() => results.ages.slice(start, end + 1), [results.ages, start, end])
   const visible = useMemo(() => {
     const slice = (series: number[]) => series.slice(start, end + 1)
@@ -135,7 +130,6 @@ export function FanChartCard({
     [visibleAges, peak]
   )
 
-  const { retirementAge, legalRetirementAge } = results.params
   const inRange = (age: number) => age > firstAge && age < lastAge
   // Keep the space occupied by the value labels clear, even if a marker
   // sits in the first few pixels of a phone chart.
@@ -149,12 +143,6 @@ export function FanChartCard({
   const band = columns === 'saved' && !ghost ? 'outer' : columns
   const savedRetirementAge =
     ghost && ghost.params.retirementAge !== retirementAge ? ghost.params.retirementAge : null
-  const isZoomed = start > 0 || end < maxIndex
-
-  const resetZoom = () => {
-    setStartIndex(0)
-    setEndIndex(maxIndex)
-  }
 
   /** The saved plan's median at an age of this chart, when it has that age. */
   const ghostMedianAt = (age: number): number | null => {
@@ -170,10 +158,17 @@ export function FanChartCard({
       data-ghost={ghost ? 'true' : undefined}
       data-columns={band}
     >
-      <div className="ws-fan-head">
-        <h3 id="result-assets-title" className="ws-fan-title">
-          {t('title')}
-        </h3>
+      <FanToolbar
+        id="result-assets-title"
+        displayReal={displayReal}
+        ages={results.ages}
+        retirementAge={retirementAge}
+        range={range}
+        tableOpen={tableOpen}
+        toggleTable={() => setTableOpen((open) => !open)}
+        scaleMode={scaleMode}
+        setScaleMode={setScaleMode}
+      >
         {tableOpen ? (
           <div className="ws-fan-legend ws-fan-hint">
             <span>{t('tableHint')}</span>
@@ -214,97 +209,11 @@ export function FanChartCard({
             </li>
           </ul>
         )}
-        {/* Which euros the axis shows; follows the bar's switch. */}
-        <span className="ws-fan-unit" data-testid="fan-unit">
-          {displayReal ? t('real') : t('nominal')}
-        </span>
-        <button
-          type="button"
-          className="ws-icon-button ws-fan-view"
-          data-testid="fan-table-toggle"
-          title={tableOpen ? t('showChart') : tSimulation('assetTable.toggle')}
-          aria-label={tableOpen ? t('showChart') : tSimulation('assetTable.toggle')}
-          onClick={() => setTableOpen((open) => !open)}
-        >
-          {tableOpen ? (
-            <ChartSpline size={18} aria-hidden="true" />
-          ) : (
-            <Table2 size={18} aria-hidden="true" />
-          )}
-        </button>
-        <Popover
-          label={t('options')}
-          className="ws-fan-options"
-          testId="fan-options"
-          trigger={(props) => (
-            <button
-              {...props}
-              className="ws-icon-button"
-              data-testid="fan-options-trigger"
-              aria-label={t('options')}
-              title={t('options')}
-            >
-              <Ellipsis size={18} aria-hidden="true" />
-            </button>
-          )}
-        >
-          {() => (
-            <div className="ws-fan-menu">
-              {!tableOpen && (
-                <div role="group" aria-label={tAssets('scale.label')} className="ws-segmented">
-                  {(['focus', 'full'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-pressed={scaleMode === mode}
-                      onClick={() => setScaleMode(mode)}
-                    >
-                      {tAssets(`scale.${mode}`)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {maxIndex > 0 && (
-                <div className="ws-chart-brush">
-                  <span className="ws-fan-menu-label">
-                    {t('range', { from: format.number(firstAge), to: format.number(lastAge) })}
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={maxIndex}
-                    value={start}
-                    aria-label={tAssets('aria.brushStart', { startAge: firstAge, endAge: lastAge })}
-                    onChange={(event) =>
-                      setStartIndex(Math.min(Number(event.target.value), end - 1))
-                    }
-                  />
-                  <input
-                    type="range"
-                    min={0}
-                    max={maxIndex}
-                    value={end}
-                    aria-label={tAssets('aria.brushEnd', { startAge: firstAge, endAge: lastAge })}
-                    onChange={(event) =>
-                      setEndIndex(Math.max(Number(event.target.value), start + 1))
-                    }
-                  />
-                </div>
-              )}
-              <button
-                type="button"
-                className="ws-chart-button"
-                onClick={resetZoom}
-                disabled={!isZoomed}
-              >
-                {tAssets('reset')}
-              </button>
-            </div>
-          )}
-        </Popover>
-      </div>
+      </FanToolbar>
 
       <FanYearReader
+        selectedAge={range.picked}
+        setSelection={range.setSelection}
         tableOpen={tableOpen}
         hasSaved={Boolean(ghost)}
         ages={visibleAges}
