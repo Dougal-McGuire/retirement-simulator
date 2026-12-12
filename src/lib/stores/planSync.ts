@@ -51,6 +51,7 @@
  */
 
 import { create } from 'zustand'
+import { stableStringify } from '@/lib/stableStringify'
 import { DEFAULT_PARAMS, MAX_PLANS, type Plan } from '@/types'
 import {
   BUILD_ID_HEADER,
@@ -170,20 +171,6 @@ export interface MergeInput {
 // ---------------------------------------------------------------------------
 // Comparing plans
 // ---------------------------------------------------------------------------
-
-/** `JSON.stringify` with sorted keys, so key order never reads as a difference. */
-function stableStringify(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
-  if (value !== null && typeof value === 'object') {
-    const record = value as Record<string, unknown>
-    const fields = Object.keys(record)
-      .filter((key) => record[key] !== undefined)
-      .sort()
-      .map((key) => `${JSON.stringify(key)}:${stableStringify(record[key])}`)
-    return `{${fields.join(',')}}`
-  }
-  return JSON.stringify(value) ?? 'null'
-}
 
 const paramsKeys = new WeakMap<Plan, string>()
 

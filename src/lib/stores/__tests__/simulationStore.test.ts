@@ -434,6 +434,35 @@ describe('simulationStore', () => {
     })
   })
 
+  it('does not present an error from a previous plan after switching', async () => {
+    jest.doMock('@/lib/simulation/engine', () => ({
+      runMonteCarloSimulation: jest.fn(() => {
+        throw Error('Earlier inputs failed')
+      }),
+    }))
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const { useSimulationStore: store } = loadStore()
+      const current = store.getState()
+      const flight = current.runSimulation()
+      expect(store.getState().isLoading).toBe(true)
+      current.setAutoRunSuspended(true)
+      current.createPlan('New inputs', { ...current.params, retirementAge: 67 })
+      jest.advanceTimersByTime(0)
+      await flight
+      expect(store.getState()).toMatchObject({ error: null, isLoading: false, pendingRun: true })
+      expect(error).not.toHaveBeenCalled()
+      // A failure belonging to the current plan must still reach the user.
+      const currentFlight = store.getState().runSimulation()
+      jest.advanceTimersByTime(0)
+      await currentFlight
+      expect(store.getState().error).toBe('Earlier inputs failed')
+    } finally {
+      error.mockRestore()
+      jest.dontMock('@/lib/simulation/engine')
+    }
+  })
+
   describe('plans', () => {
     const setupStore = () => {
       const { useSimulationStore } = loadStore()
@@ -535,6 +564,73 @@ describe('simulationStore', () => {
       expect(useSimulationStore.getState().activePlanId).toBe(baseId)
       expect(useSimulationStore.getState().params.retirementAge).toBe(DEFAULT_PARAMS.retirementAge)
       expect(runSimulation).toHaveBeenCalledTimes(1)
+    })
+
+    it('never pairs a newly selected plan with results or a date from a different plan', async () => {
+      const { useSimulationStore: store } = setupStore()
+      const base = store.getState()
+      const results = createResults(base.params)
+      store.setState({ results, resultsComputedAt: 12345 })
+      const seen: (SimulationResults | null)[] = []
+      const stop = store.subscribe((state) => {
+        if (state.activePlanId !== base.activePlanId) seen.push(state.results)
+      })
+      const later = base.createPlan('Later', { ...base.params, retirementAge: 66 })
+      stop()
+      expect(later).toBeTruthy()
+      expect(seen.length).toBeGreaterThan(0)
+      expect(seen.every((result) => result === null)).toBe(true)
+      expect(store.getState().resultsComputedAt).toBeNull()
+      await flushSimulationQueue()
+      expect(store.getState().results?.params.retirementAge).toBe(66)
+      store.getState().setActivePlan(base.activePlanId)
+      expect(store.getState().results).toBe(results)
+      expect(store.getState().resultsComputedAt).toBe(12345)
+    })
+
+    it('keeps the result when copying identical inputs and clears it after a label-only change', () => {
+      const { useSimulationStore: store } = setupStore()
+      const base = store.getState()
+      const results = createResults(base.params)
+      store.setState({ results, resultsComputedAt: 999 })
+      const copy = base.duplicatePlan(base.activePlanId, 'Same values')
+      expect(copy).toBeTruthy()
+      expect(store.getState().results).toBe(results)
+      expect(store.getState().resultsComputedAt).toBe(999)
+      const cashFlows = base.params.cashFlows.map((flow) =>
+        flow.id === 'food' ? { ...flow, nameKey: undefined, name: 'Home and groceries' } : flow
+      )
+      store.getState().updateParams({ cashFlows })
+      // Ordinary edits keep the previous chart while auto-run catches up.
+      expect(store.getState().results).toBe(results)
+      store.getState().savePlanDraft()
+      expect(store.getState().results).toBeNull()
+      expect(store.getState().resultsComputedAt).toBeNull()
+      store.getState().setActivePlan(base.activePlanId)
+      store.getState().setActivePlan(copy!)
+      expect(store.getState().params.cashFlows.find((flow) => flow.id === 'food')?.name).toBe(
+        'Home and groceries'
+      )
+      expect(store.getState().results).toBeNull()
+      expect(store.getState().resultsComputedAt).toBeNull()
+    })
+
+    it('uses the saved result after saving a variant, even when calculation is suspended', async () => {
+      const { useSimulationStore: store } = setupStore()
+      const base = store.getState()
+      const results = createResults(base.params)
+      store.setState({ results, resultsComputedAt: 678 })
+      base.updateParams({ retirementAge: 62 })
+      await flushSimulationQueue()
+      const draft = store.getState().results
+      expect(draft?.params.retirementAge).toBe(62)
+      store.getState().setAutoRunSuspended(true)
+      const variant = store.getState().saveDraftAsNewPlan('Two years later')
+      expect(store.getState().results).toBe(results)
+      expect(store.getState().resultsComputedAt).toBe(678)
+      expect(store.getState().pendingRun).toBe(true)
+      store.getState().setActivePlan(variant!)
+      expect(store.getState().results).toBe(draft)
     })
 
     it('does not re-run when the active plan is re-selected', async () => {

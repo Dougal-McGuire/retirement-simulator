@@ -792,6 +792,7 @@
   color: var(--ui-muted);
 }
 .ws-fan-heading {
+  min-height: 44px;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
@@ -937,6 +938,12 @@
 .ws-fan .ws-chart-plot {
   height: var(--ws-fan-plot-h);
   overflow: hidden;
+}
+.ws-fan-pending-marker {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed var(--ui-accent);
+  pointer-events: none;
 }
 .ws-fan-marker {
   position: absolute;
@@ -1379,6 +1386,14 @@
   border: 0;
   border-radius: var(--ui-radius);
   cursor: pointer;
+}
+.ws-dock-computing {
+  display: block;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .ws-dock-chart:hover {
   background: var(--ui-subtle);

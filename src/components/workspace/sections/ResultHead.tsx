@@ -193,7 +193,7 @@ const HeadNumbers = memo(function HeadNumbers() {
                 money.compact(kpis.p10EndWealth)
               )
             ) : (
-              '—'
+              <Skeleton width={72} height={16} />
             )}
           </dd>
           <dd className="ws-head-fact-sub">{t('head.p10', { age: horizon })}</dd>
@@ -209,13 +209,45 @@ const MemoFanChartCard = memo(FanChartCard)
 /** The chart's frame before the first result, at its final height. */
 function FanSkeleton() {
   const t = useTranslations('simulationCompact.chart')
+  const displayReal = useDisplayReal()
+  const currentAge = useSimulationStore((state) => state.params.currentAge)
+  const endAge = useSimulationStore((state) => state.params.endAge)
+  const retirementAge = useSimulationStore((state) => state.params.retirementAge)
+  const fraction = (retirementAge - currentAge) / Math.max(1, endAge - currentAge)
   return (
-    <div className="ws-fan" aria-hidden="true">
-      <div className="ws-fan-head">
-        <span className="ws-fan-title">{t('title')}</span>
+    <div className="ws-fan">
+      <div className="ws-fan-head" aria-hidden="true">
+        <div className="ws-fan-heading">
+          <span className="ws-fan-title">{t('title')}</span>
+        </div>
+        <div className="ws-fan-legend">
+          <Skeleton height={12} width="6rem" />
+          <Skeleton height={12} width="7rem" />
+        </div>
+        <span className="ws-fan-unit">{displayReal ? t('real') : t('nominal')}</span>
       </div>
-      <Skeleton variant="chart" height="var(--ws-fan-plot-h)" />
-      <div className="ws-chart-axis" />
+      <div className="ws-chart-plot">
+        <Skeleton variant="chart" height="100%" />
+        {/* This milestone is known from the inputs, even before a run. */}
+        {fraction >= 0 && fraction <= 1 && (
+          <span
+            className="ws-fan-pending-marker"
+            style={{ left: `min(calc(100% - 1px), ${fraction * 100}%)` }}
+          >
+            <span
+              className="ws-fan-marker"
+              data-marker="retirement"
+              data-side={fraction > 0.5 ? 'before' : 'after'}
+            >
+              {t('retirementMarker', { age: retirementAge })}
+            </span>
+          </span>
+        )}
+      </div>
+      <div className="ws-chart-axis" aria-hidden="true">
+        <span style={{ left: '0%' }}>{currentAge}</span>
+        <span style={{ left: '100%' }}>{endAge}</span>
+      </div>
       <div className="ws-year-reader">
         <Skeleton height={44} width="8rem" />
         <Skeleton height={44} width="5rem" />

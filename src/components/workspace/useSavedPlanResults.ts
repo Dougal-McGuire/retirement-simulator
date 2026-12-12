@@ -3,8 +3,12 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { SimulationParams, SimulationResults } from '@/types'
 import { runInBackgroundSlot } from '@/lib/simulation/backgroundQueue'
-import { simulationFingerprint } from '@/lib/simulation/context'
-import { areSimulationParamsEqual } from '@/lib/simulation/planInsights'
+import {
+  planResultKey,
+  recentResult,
+  rememberResult,
+  subscribeToPlanResults,
+} from '@/lib/results/planResultsCache'
 import { isUsableResults } from '@/lib/results/usableResults'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 
@@ -28,45 +32,7 @@ import { useSimulationStore } from '@/lib/stores/simulationStore'
  *   busy. The head never waits behind it.
  */
 
-/** A handful of plans' worth; each entry is one result object. */
-const CACHE_LIMIT = 6
-const cache = new Map<string, SimulationResults>()
-const listeners = new Set<() => void>()
-
-function remember(fingerprint: string, results: SimulationResults) {
-  // The engine is seeded: a second result for the same params is the same
-  // result. Keeping the first keeps its identity, so nothing that shows it
-  // re-renders; re-inserting only moves the entry to the fresh end.
-  const known = cache.get(fingerprint)
-  cache.delete(fingerprint)
-  cache.set(fingerprint, known ?? results)
-  while (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value as string)
-  if (!known) listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-let watching = false
-
-/** Starts remembering the store's results (once per page). */
-function watchStoreResults() {
-  if (watching) return
-  watching = true
-  const note = (state: ReturnType<typeof useSimulationStore.getState>) => {
-    const { results, params } = state
-    if (!isUsableResults(results) || !areSimulationParamsEqual(params, results.params)) return
-    remember(simulationFingerprint(params), results)
-  }
-  note(useSimulationStore.getState())
-  useSimulationStore.subscribe((state, previous) => {
-    if (state.results !== previous.results) note(state)
-  })
-}
+export { resetSavedPlanResults } from '@/lib/results/planResultsCache'
 
 const busy = () => {
   const state = useSimulationStore.getState()
@@ -76,11 +42,6 @@ const busy = () => {
 /** How often a waiting ghost run looks whether the plan's own run has finished. */
 const POLL_MS = 150
 
-/** Test hook: forget everything (module state outlives a component). */
-export function resetSavedPlanResults() {
-  cache.clear()
-}
-
 /** The saved plan's results while the plan is dirty; `null` while clean or not computed yet. */
 export function useSavedPlanResults(): SimulationResults | null {
   const dirty = useSimulationStore((state) => state.isDirty)
@@ -88,34 +49,30 @@ export function useSavedPlanResults(): SimulationResults | null {
     (state) => state.plans.find((plan) => plan.id === state.activePlanId)?.params
   )
   const fingerprint = useMemo(
-    () => (savedParams ? simulationFingerprint(savedParams) : null),
+    () => (savedParams ? planResultKey(savedParams) : null),
     [savedParams]
   )
   // Changes only when the saved plan's own result arrives: a landing draft
   // run (another fingerprint) does not re-render the caller.
   const saved = useSyncExternalStore(
-    subscribe,
-    () => (fingerprint ? (cache.get(fingerprint) ?? null) : null),
+    subscribeToPlanResults,
+    () => (fingerprint ? (recentResult(fingerprint)?.results ?? null) : null),
     () => null
   )
 
   useEffect(() => {
-    watchStoreResults()
-  }, [])
-
-  useEffect(() => {
-    if (!dirty || !savedParams || !fingerprint || cache.has(fingerprint)) return
+    if (!dirty || !savedParams || !fingerprint || recentResult(fingerprint)) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
     const wanted = () =>
-      !cancelled && !busy() && useSimulationStore.getState().isDirty && !cache.has(fingerprint)
+      !cancelled && !busy() && useSimulationStore.getState().isDirty && !recentResult(fingerprint)
     const attempt = async (params: SimulationParams) => {
-      if (cancelled || cache.has(fingerprint)) return
+      if (cancelled || recentResult(fingerprint)) return
       if (!busy()) {
         try {
           const results = await runInBackgroundSlot(params, wanted)
           if (results && isUsableResults(results)) {
-            remember(fingerprint, results)
+            rememberResult(fingerprint, { results, resultsComputedAt: Date.now() })
             return
           }
         } catch {

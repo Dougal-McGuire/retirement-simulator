@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react'
 import { useExamplePlan } from './useExamplePlan'
 import { MiniFanChart } from '@/components/simulation-compact/MiniFanChart'
 import { useDisplayReal, useWelcomeDismissed } from '@/lib/stores/displayStore'
-import { usePlanIsDirty } from '@/lib/stores/simulationStore'
+import { usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
 import { ChangeMenu, ChangeMenuSizer } from './ChangeChips'
 import {
   EndDelta,
@@ -59,6 +59,10 @@ function useDockPinning() {
 const DockChart = memo(function DockChart() {
   const t = useTranslations('workspace.dock')
   const { results } = useResultFigures()
+  const labels = useTranslations('workspace')
+  const calculating = useSimulationStore(
+    (state) => !state.results && (state.isLoading || (state.pendingRun && !state.autoRunSuspended))
+  )
   const displayReal = useDisplayReal()
   const dirty = usePlanIsDirty()
   const ghost = useSavedPlanResults()
@@ -68,10 +72,11 @@ const DockChart = memo(function DockChart() {
       type="button"
       className="ws-dock-chart"
       data-testid="dock-chart"
-      aria-label={t('toHead')}
+      aria-label={calculating ? `${labels('computing')} ${t('toHead')}` : t('toHead')}
       title={t('toHead')}
       onClick={() => scrollToSection('result', { focus: true })}
     >
+      {calculating && <span className="ws-dock-computing">{labels('computing')}</span>}
       {results && (
         <MiniFanChart results={results} displayReal={displayReal} ghost={ghost} holdScale={dirty} />
       )}
@@ -95,8 +100,10 @@ const DockFigures = memo(function DockFigures() {
   const { results, kpis, rate, end } = useResultFigures()
   const { status, needsRun } = useRunStatus()
   const horizon = results?.params.endAge
+  const retirementAge = useSimulationStore((state) =>
+    state.isDirty ? null : state.params.retirementAge
+  )
   const example = useExamplePlan()
-  const dirty = usePlanIsDirty()
   const lastsTo = kpis
     ? kpis.lastsToMedian === null
       ? `${horizon}+`
@@ -120,16 +127,16 @@ const DockFigures = memo(function DockFigures() {
       <div className="ws-dock-lasts">
         <span className="ws-dock-heading">{t('duration')}</span>
         <span className="ws-dock-age">{lastsTo}</span>
-        <span className="ws-dock-until">{t('lastsTo', { age: lastsTo })}</span>
+        <span className="ws-dock-until">{kpis ? t('lastsTo', { age: lastsTo }) : null}</span>
       </div>
-      {!dirty && results && (
+      {retirementAge !== null && (
         <div className="ws-dock-context">
           {example ? (
             <SetupLink>
               {t('example')} <ArrowRight size={14} aria-hidden="true" />
             </SetupLink>
           ) : (
-            t('retirement', { age: results.params.retirementAge })
+            t('retirement', { age: retirementAge })
           )}
         </div>
       )}

@@ -48,6 +48,10 @@ corridor looks like, and which levers move the result.
   retirement age and starting assets. Choose “Vergleichen” on a saved
   plan to compare it with the current draft. Copying, renaming or restoring
   another plan keeps the draft open. Undo also works inside the list.
+- **Switching plans** restores the figures and chart for the selected inputs
+  if they were calculated recently. Otherwise the workspace shows the chosen
+  retirement age and a loading state while the new calculation runs. The
+  six most recent results stay in memory only, scoped to the current account.
 - **Recover a deleted plan** with Undo in the confirmation. The saved
   values and any draft come back separately. If two plans have drafts,
   you can save the current one first or cancel and use Undo again later

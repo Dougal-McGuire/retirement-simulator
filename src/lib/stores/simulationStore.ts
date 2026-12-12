@@ -20,6 +20,8 @@ import {
   type Plan,
   type PlanSyncMeta,
 } from '@/types'
+import { isUsableResults } from '@/lib/results/usableResults'
+import { planResultKey, recentResult, rememberResult } from '@/lib/results/planResultsCache'
 import { runMonteCarloSimulation } from '@/lib/simulation/engine'
 import { canUseWorker, runSimulationInClient } from '@/lib/simulation/workerClient'
 import { areSimulationParamsEqual } from '@/lib/simulation/planInsights'
@@ -410,6 +412,8 @@ export const useSimulationStore = create<SimulationStore>()(
         }, delay)
       }
 
+      const noResults = { results: null, resultsComputedAt: null }
+
       /** Plans are the single source of truth for parameter sets. */
       const commitPlans = (plans: Plan[]) => {
         set({ plans })
@@ -427,7 +431,12 @@ export const useSimulationStore = create<SimulationStore>()(
         const activePlan = findPlan(get().activePlanId)
         const dirty = activePlan ? paramsDiffer(nextParams, activePlan.params) : true
 
+        // An ordinary edit can keep the previous figure while the worker
+        // catches up. Returning to an exact recent draft (e.g. Undo) can
+        // restore its own figure and chart immediately.
+        const matched = recentResult(planResultKey(nextParams))
         set({
+          ...(matched ?? (dirty ? {} : noResults)),
           params: nextParams,
           draftParams: dirty ? nextParams : null,
           isDirty: dirty,
@@ -435,9 +444,11 @@ export const useSimulationStore = create<SimulationStore>()(
         })
       }
 
-      /** Drops the working copy and points the store at `plan`'s stored params. */
+      /** Publish the new plan, its inputs, and its own results in one
+       * snapshot. A different plan's values must never appear under its name. */
       const adoptPlanParams = (plan: Plan) => {
         set({
+          ...(recentResult(planResultKey(plan.params)) ?? noResults),
           activePlanId: plan.id,
           params: plan.params,
           draftParams: null,
@@ -512,9 +523,17 @@ export const useSimulationStore = create<SimulationStore>()(
               : plan
           )
 
-          commitPlans(nextPlans)
-          set({ draftParams: null, isDirty: false, error: null })
-          rememberSuccessRate(activePlanId, successRateFor(params))
+          // Saving can beat the running worker. Never label the previous
+          // input's estimates as the newly saved plan's result.
+          const rate = successRateFor(params)
+          set({
+            plans: nextPlans,
+            ...(rate === null ? noResults : {}),
+            draftParams: null,
+            isDirty: false,
+            error: null,
+          })
+          rememberSuccessRate(activePlanId, rate)
         },
 
         revertPlanDraft: () => {
@@ -798,7 +817,8 @@ export const useSimulationStore = create<SimulationStore>()(
             ...merged,
             initialUnrealizedGain: openingPortfolioGain(
               merged.currentAssets,
-              partial.initialUnrealizedGain ?? resizeOpeningGain(currentParams, merged.currentAssets)
+              partial.initialUnrealizedGain ??
+                resizeOpeningGain(currentParams, merged.currentAssets)
             ),
             cashFlows,
             customExpenses: projectCustomExpenses(cashFlows),
@@ -825,7 +845,14 @@ export const useSimulationStore = create<SimulationStore>()(
 
           clearScheduledRun()
           const { params } = get()
-          const requestFingerprint = getParamsFingerprint(params)
+          const key = planResultKey(params)
+          const superseded = () => {
+            if (planResultKey(get().params) === key) return false
+            // The newer request owns both the result and the error surface.
+            // The finally block starts it when auto-run is enabled again.
+            set({ isLoading: false, error: null, pendingRun: true })
+            return true
+          }
 
           // Post first, then flag the run: the worker starts computing while
           // React renders the loading state.
@@ -835,17 +862,7 @@ export const useSimulationStore = create<SimulationStore>()(
           try {
             const results = await pendingResults
 
-            const latestFingerprint = getParamsFingerprint(get().params)
-            if (latestFingerprint !== requestFingerprint) {
-              set({ isLoading: false, error: null })
-
-              if (get().autoRunSuspended) {
-                set({ pendingRun: true })
-              } else {
-                scheduleSimulation(0)
-              }
-              return
-            }
+            if (superseded()) return
 
             set((state) => ({
               results,
@@ -859,6 +876,7 @@ export const useSimulationStore = create<SimulationStore>()(
                 : { ...state.planSuccessRates, [state.activePlanId]: results.successRate },
             }))
           } catch (error) {
+            if (superseded()) return
             console.error('Simulation error:', error)
             set({
               isLoading: false,
@@ -953,6 +971,18 @@ export const useSimulationStore = create<SimulationStore>()(
 )
 
 storeReady = true
+
+// The saved line and the plan switcher share these six in-memory entries.
+// Record the original input, not the engine's normalised result params.
+if (typeof window !== 'undefined') {
+  useSimulationStore.subscribe((state, previous) => {
+    const { results, resultsComputedAt, params } = state
+    if (results === previous.results || !isUsableResults(results)) return
+    if (areSimulationParamsEqual(params, results.params)) {
+      rememberResult(planResultKey(params), { results, resultsComputedAt })
+    }
+  })
+}
 
 // A legacy import that ran while the store hydrated: store its plans now.
 const flushLegacyImport = () => {
@@ -1190,8 +1220,17 @@ export const useSimulationResults = () => {
  */
 export function DeferredResultsScope({ children }: { children?: ReactNode }) {
   const results = useSimulationStore((state) => state.results)
-  const deferred = useDeferredValue(results)
-  const value = useMemo(() => ({ results: deferred }), [deferred])
+  const planId = useSimulationStore((state) => state.activePlanId)
+  const dirty = useSimulationStore((state) => state.isDirty)
+  const snapshot = useMemo(() => ({ results, planId, dirty }), [results, planId, dirty])
+  const deferred = useDeferredValue(snapshot)
+  // Never defer an old plan or a discarded draft into the next view.
+  // Normal edits still let the numbers commit before the expensive charts.
+  const shown =
+    !results || deferred.planId !== planId || (!dirty && deferred.dirty)
+      ? results
+      : deferred.results
+  const value = useMemo(() => ({ results: shown }), [shown])
   return createElement(ResultsScopeContext.Provider, { value }, children)
 }
 

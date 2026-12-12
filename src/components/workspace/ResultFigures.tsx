@@ -109,6 +109,12 @@ export function useRateFormat(): (value: number) => string {
   return useCallback((value: number) => formatSimulationRate(value, locale), [locale])
 }
 
+// A tween should describe edits to the same working copy. A switch or
+// a revert must paint the selected plan's actual value on its first frame.
+function useFigureIdentity() {
+  return useSimulationStore((state) => state.activePlanId + (state.isDirty ? '/draft' : '/saved'))
+}
+
 /** The success rate: the one large numeral of the head, the dock's first figure. */
 export const RateFigure = memo(function RateFigure({
   surface,
@@ -118,6 +124,7 @@ export const RateFigure = memo(function RateFigure({
   rate: number | null
 }) {
   const id = useFigureId(surface)
+  const identity = useFigureIdentity()
   const formatRate = useRateFormat()
   return (
     <span
@@ -128,7 +135,7 @@ export const RateFigure = memo(function RateFigure({
       {rate === null ? (
         <Skeleton width={72} height={20} />
       ) : (
-        <AnimatedNumber value={rate} format={formatRate} />
+        <AnimatedNumber key={identity} value={rate} format={formatRate} />
       )}
     </span>
   )
@@ -170,6 +177,7 @@ export const EndFigure = memo(function EndFigure({
   end: number | null
 }) {
   const id = useFigureId(surface)
+  const identity = useFigureIdentity()
   const formatEnd = useMoney().compact
   return (
     <span
@@ -180,7 +188,7 @@ export const EndFigure = memo(function EndFigure({
       {end === null ? (
         <Skeleton width={72} height={18} />
       ) : (
-        <AnimatedNumber value={end} format={formatEnd} />
+        <AnimatedNumber key={identity} value={end} format={formatEnd} />
       )}
     </span>
   )
