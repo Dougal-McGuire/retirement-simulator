@@ -3,14 +3,14 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, ChartColumn, ChevronDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { YearColumns } from '@/components/workspace/YearStepper'
+import { YearDifferencePlot } from '@/components/workspace/YearDifferencePlot'
 import { useYearCursor, type YearCursor } from '@/components/workspace/useYearCursor'
 import { useMoney } from '@/lib/hooks/useMoney'
-import type { AssetDifferences } from './assetDifferences'
+import type { YearDifferences } from '@/components/workspace/differencesByAge'
 import './year-changes.css'
 
 type Props = {
-  changes: AssetDifferences
+  changes: YearDifferences
   current: readonly number[]
   reader: YearCursor
 }
@@ -72,9 +72,7 @@ function DifferenceHistory({ changes, current, reader, id }: Props & { id: strin
   const bars = useYearCursor(ages, age, retirementAge, setSelection, 'bars')
   const { above, below, amounts, saved, peak } = changes
   const span = above + below
-  const zero = span ? (100 * above) / span : 50
   const i = bars.index
-  const preview = bars.preview === null ? null : amounts[bars.preview]
   const previous = saved[i]
   const delta = amounts[i]
   const noCommonYears = saved.every((value) => value === null)
@@ -128,57 +126,13 @@ function DifferenceHistory({ changes, current, reader, id }: Props & { id: strin
         <p>{t('noOverlap')}</p>
       ) : (
         <>
-          <div
-            className="ws-difference-plot"
-            data-testid="year-differences"
-            role="slider"
-            tabIndex={0}
-            aria-label={t('compareByAge')}
-            aria-valuemin={ages[0]}
-            aria-valuemax={ages[bars.last]}
-            aria-valuenow={bars.age}
-            aria-valuetext={value(bars.index)}
-            {...bars.events}
-            onPointerMove={(event) => {
-              // Revealing the panel can move it under a stationary mouse.
-              if (
-                event.pointerType === 'mouse' &&
-                !event.buttons &&
-                !event.movementX &&
-                !event.movementY
-              )
-                return
-              bars.events.onPointerMove(event)
-            }}
-          >
-            <span className="ws-difference-zero" aria-hidden="true" style={{ top: zero + '%' }} />
-            <YearColumns reader={bars}>
-              {(index) => {
-                const amount = amounts[index]
-                if (amount === null) return <span data-missing />
-                return (
-                  <span
-                    className="ws-difference-bar"
-                    data-sign={Math.sign(amount)}
-                    style={{
-                      top: zero - (100 * Math.max(0, amount)) / (span || 1) + '%',
-                      height: (100 * Math.abs(amount)) / (span || 1) + '%',
-                    }}
-                  />
-                )
-              }}
-            </YearColumns>
-            {bars.preview !== null && bars.preview !== i && (
-              <span
-                className="ws-difference-preview"
-                aria-hidden="true"
-                style={bars.preview < bars.last / 2 ? { right: 4 } : { left: 4 }}
-              >
-                {t('age', { age: ages[bars.preview] })} ·{' '}
-                {preview === null ? '—' : money.signed(preview)}
-              </span>
-            )}
-          </div>
+          <YearDifferencePlot
+            testId="year-differences"
+            bars={bars}
+            changes={changes}
+            label={t('compareByAge')}
+            valueText={value(bars.index)}
+          />
           {saved.includes(null) && <p className="ws-difference-note">{t('missingYears')}</p>}
           {span === 0 && <p>{t('same')}</p>}
         </>

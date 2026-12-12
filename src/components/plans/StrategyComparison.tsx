@@ -1,7 +1,15 @@
 'use client'
 
-import { useMemo, useRef } from 'react'
-import { ArrowLeft, ArrowRight, ChartLine, Check, ChevronDown, Target } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChartColumn,
+  ChartLine,
+  Check,
+  ChevronDown,
+  Target,
+} from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
@@ -11,10 +19,11 @@ import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/conte
 import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
 import { comparisonBudget, spendingAt } from '@/lib/simulation/strategyComparison'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
-import { WITHDRAWAL_STRATEGIES, type SimulationParams } from '@/types'
+import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
 import { budgetColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
 import { StrategyAge, StrategyBudget } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
+import { StrategyInspector, type InspectedRule } from './StrategyInspector'
 import { useStrategyComparison } from './useStrategyComparison'
 import './strategy-comparison.css'
 import './strategy-history.css'
@@ -188,6 +197,7 @@ function ComparisonTable({
   const updateParams = useUpdateParams()
   const ref = useRef<HTMLDivElement>(null)
   const legend = useRef<HTMLParagraphElement>(null)
+  const [inspecting, inspect] = useState<InspectedRule | null>(null)
   const near = useNearViewport(ref, '200px 0px', { once: false })
 
   const { outcomes, pending, failed, waiting, retry } = useStrategyComparison(
@@ -218,6 +228,17 @@ function ComparisonTable({
     : target === null
       ? spendingColumns
       : budgetColumns
+  const apply = (rule: WithdrawalStrategy) => {
+    if (rule === active || !ready) return
+    runWithUndo(
+      {
+        testId: 'strategy-apply-toast',
+        undoTestId: 'strategy-apply-undo',
+        message: t('applied', { rule: labels(`${rule}.label`) }),
+      },
+      () => updateParams({ withdrawalStrategy: rule })
+    )
+  }
   const adopt = (amount: number) => {
     runWithUndo(
       {
@@ -325,17 +346,7 @@ function ComparisonTable({
                     type="button"
                     aria-pressed={selected}
                     aria-disabled={selected || !ready}
-                    onClick={() => {
-                      if (selected || !ready) return
-                      runWithUndo(
-                        {
-                          testId: 'strategy-apply-toast',
-                          undoTestId: 'strategy-apply-undo',
-                          message: t('applied', { rule: label }),
-                        },
-                        () => updateParams({ withdrawalStrategy: rule })
-                      )
-                    }}
+                    onClick={() => apply(rule)}
                     data-testid={`strategy-compare-apply-${rule}`}
                   >
                     {label}
@@ -355,6 +366,22 @@ function ComparisonTable({
                   </button>
                 </th>
                 <StrategyFigures
+                  inspect={
+                    !selected && ready && reference && row
+                      ? {
+                          rule,
+                          label: t('inspect.open', { rule: label }),
+                          open: (trigger) =>
+                            inspect({
+                              rule,
+                              trigger,
+                              fallback: trigger
+                                .closest('tr')
+                                ?.querySelector<HTMLButtonElement>('th button'),
+                            }),
+                        }
+                      : undefined
+                  }
                   columns={columns}
                   age={age}
                   row={row}
@@ -380,6 +407,26 @@ function ComparisonTable({
           })}
         </tbody>
       </table>
+      {inspecting && ready && outcomes[active] && inspecting.rule !== active && (
+        <StrategyInspector
+          request={inspecting}
+          outcomes={outcomes}
+          reference={outcomes[active]}
+          active={active}
+          target={target}
+          age={selectedAge}
+          selectAge={selectAge}
+          runs={effectiveRunCount(params)}
+          apply={apply}
+          close={() => inspect(null)}
+        />
+      )}
+      {ready && (
+        <p className="ws-strategies-key ws-rule-hint">
+          <ChartColumn aria-hidden="true" size={16} />
+          {t('inspect.hint')}
+        </p>
+      )}
       {showHistory ? (
         <p className="ws-strategies-key">{t('historyHint')}</p>
       ) : target === null ? (

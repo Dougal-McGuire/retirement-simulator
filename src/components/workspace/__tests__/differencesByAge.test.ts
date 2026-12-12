@@ -1,8 +1,8 @@
-import { assetDifferences } from '../assetDifferences'
+import { differencesByAge } from '@/components/workspace/differencesByAge'
 
 describe('asset differences for the visible years', () => {
   it('aligns the saved amounts by age, even with a gap in either series', () => {
-    const changes = assetDifferences(
+    const changes = differencesByAge(
       [53, 54, 57, 58, 59, 60],
       [12, 45, 865, 11, 0, 0],
       [54, 55, 56, 57, 59],
@@ -17,7 +17,7 @@ describe('asset differences for the visible years', () => {
 
   it('subtracts the same whole euros as the two table cells', () => {
     expect(
-      assetDifferences(
+      differencesByAge(
         [68, 69, 70],
         [114.51, 114.49, 114.48],
         [68, 69, 70],
@@ -27,7 +27,7 @@ describe('asset differences for the visible years', () => {
   })
 
   it('links to the first largest magnitude across increases and decreases', () => {
-    const changes = assetDifferences(
+    const changes = differencesByAge(
       [60, 61, 62, 63],
       [19, 0, 45, 46],
       [60, 61, 62, 63],
@@ -39,10 +39,10 @@ describe('asset differences for the visible years', () => {
   })
 
   it('distinguishes no difference from no matching age, with no spurious peak', () => {
-    const same = assetDifferences([68], [0], [68], [0])
+    const same = differencesByAge([68], [0], [68], [0])
     expect(same.amounts).toEqual([0])
     expect(same.peak).toBeNull()
-    const outside = assetDifferences([75, 76], [100, 200], [59, 60], [0, 20])
+    const outside = differencesByAge([75, 76], [100, 200], [59, 60], [0, 20])
     expect(outside.amounts).toEqual([null, null])
     expect(outside.peak).toBeNull()
     expect(outside.above).toBe(0)

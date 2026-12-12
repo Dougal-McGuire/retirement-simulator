@@ -1370,6 +1370,7 @@
       },
       "scenario": {
         "title": "Als neuen Plan speichern",
+        "pendingItem": "„{source}“ bleibt aktiv. Der neue Plan enthält die Änderungen unten. Deine offenen Eingaben am Budgetposten sind noch nicht enthalten.",
         "description": "Die Variante enthält auch deine bisherigen Änderungen. „{source}“ bleibt aktiv.",
         "label": "Planname",
         "placeholder": "z. B. 10% mehr sparen",
@@ -1699,6 +1700,46 @@
       "history": "Verlauf",
       "historyAxis": "Ausgaben von {start} bis {end} Jahren",
       "historySlider": "Monatsausgaben aller fünf Strategien nach Alter",
+      "inspect": {
+        "open": "{rule} im Detail vergleichen",
+        "hint": "Über die Erfolgsquote kannst du Monatswerte vergleichen und eine Variante speichern.",
+        "title": "Entnahmeregeln vergleichen",
+        "against": "Aktive Regel · {rule}",
+        "outcomes": "Ausgaben und Erfolgsquoten",
+        "candidate": "Alternative",
+        "base": "Aktiv",
+        "change": "Differenz",
+        "until": "Bis Alter {age}",
+        "success": "Erfolgsquote",
+        "held": "Budget gedeckt",
+        "trial": "Budgettest mit {amount} im Monat. Beim Regelwechsel bleibt das Minimum im Plan unverändert.",
+        "monthly": "Monatsausgaben",
+        "real": "Heutige €",
+        "levels": "Perzentil der Monatsausgaben",
+        "measure": {
+          "p10": "Unten · P10",
+          "median": "Median",
+          "p90": "Oben · P90"
+        },
+        "meaning": {
+          "p10": "P10 zeigt den unteren Rand der mittleren 80 % der Ausgaben im jeweiligen Jahr.",
+          "median": "Der Median ist der mittlere Wert aller Verläufe im jeweiligen Jahr.",
+          "p90": "P90 zeigt den oberen Rand der mittleren 80 % der Ausgaben im jeweiligen Jahr."
+        },
+        "mean": "Die Beträge zeigen den Durchschnitt der Jahreswerte im Ruhestand.",
+        "chart": "Monatliche Differenz nach Alter",
+        "peak": "Größter Abstand mit {age}",
+        "same": "Kein Unterschied",
+        "reading": "Alter {age}. Aktiv {base}, Alternative {candidate}, Differenz {amount} im Monat.",
+        "variant": "Als Plan speichern",
+        "rules": {
+          "fixedReal": "Die geplanten Ausgaben behalten ihre Kaufkraft. Bei schwachen Märkten kann das Depot früher aufgebraucht sein.",
+          "vanguardDynamic": "Die Ausgaben folgen dem Depotwert. Leitplanken begrenzen, wie stark sie pro Jahr steigen oder sinken.",
+          "guytonKlinger": "Überschreitet die Entnahmequote die obere Leitplanke, sinken die Ausgaben um 10 %. Unter der unteren Leitplanke steigen sie um 10 %.",
+          "percentOfPortfolio": "Ein fester Anteil des Depots ergänzt die übrigen Einnahmen. Sinkt der Depotwert, kann auch der Monatsbetrag sinken.",
+          "lifecycleDynamic": "Der jährliche Anteil hängt von den verbleibenden Jahren und künftigen Renten ab. Die Ausgaben können mit dem Depotwert schwanken."
+        }
+      },
       "historyMonthly": "Monatlich mit {age}",
       "historyMedian": "Median",
       "historyBand": "P10 bis P90",

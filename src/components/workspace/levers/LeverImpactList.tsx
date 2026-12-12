@@ -1,10 +1,10 @@
 'use client'
 
 import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { usePlanSwitch } from '../PlanSwitchProvider'
 import { ArrowRight } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { MAX_PLANS, type SimulationParams } from '@/types'
+import type { SimulationParams } from '@/types'
+import { useScenarioPlan } from '@/components/plans/useScenarioPlan'
 import {
   buildScenarioParams,
   buildScenarioPatch,
@@ -13,23 +13,13 @@ import {
 } from '@/lib/simulation/planInsights'
 import { isLifetimeExpenseFlow } from '@/lib/simulation/cashFlows'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
-import { planDisplayName } from '@/lib/plans/planName'
-import { useSetComparisonSelection } from '@/lib/stores/comparisonStore'
-import {
-  useActivePlanId,
-  useCreatePlan,
-  usePlans,
-  useSimulationStore,
-  useUpdateParams,
-} from '@/lib/stores/simulationStore'
+import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { simulationContextOf } from '@/lib/stores/useSimulationContext'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
-import { showActionToast } from '@/components/ui/action-toast'
 import { ScenarioPlanDialog } from '@/components/plans/ScenarioPlanDialog'
 import { useNearViewport } from '../useNearViewport'
 import { SaturatedCallout, WorstDecileUnit } from './SaturatedCallout'
-import { useWorkspace } from '../WorkspaceProvider'
 import {
   useLeverMeasurements,
   type LeverMeasurement,
@@ -85,22 +75,11 @@ const LeverImpactView = memo(function LeverImpactView({
 }: LeverImpactViewProps) {
   const t = useTranslations('planDashboard.scenarios')
   const tl = useTranslations('workspace.levers')
-  const tPlans = useTranslations('plans')
-  const tToast = useTranslations('plans.toasts')
   const format = useFormatter()
   const money = useMoney()
   const updateParams = useUpdateParams()
-  const createPlan = useCreatePlan()
-  const switchPlan = usePlanSwitch()
-  const setComparisonSelection = useSetComparisonSelection()
-  const plans = usePlans()
-  const activePlanId = useActivePlanId()
   const results = useUsableResults()
-  const { enterCompare } = useWorkspace()
-
-  const atPlanLimit = plans.length >= MAX_PLANS
-  const activePlan = plans.find((plan) => plan.id === activePlanId)
-  const sourceName = activePlan ? planDisplayName(activePlan, tPlans) : tPlans('label')
+  const { activePlan, atPlanLimit, limitMessage, sourceName, saveScenario } = useScenarioPlan()
 
   // ---- Formatting -------------------------------------------------------------
 
@@ -221,62 +200,6 @@ const LeverImpactView = memo(function LeverImpactView({
       pending ? { ...pending.base, ...buildScenarioPatch(pending.id, pending.base) } : undefined,
     [pending]
   )
-
-  /**
-   * Turns a stress lever into a real plan: the same tweak, at the plan's full
-   * run count. The new plan is created in the background — switching to it or
-   * comparing is offered, never imposed — and lined up against its source.
-   */
-  const saveScenarioAsPlan = (name: string): string | undefined => {
-    if (!proposal) return undefined
-    const sourceId = activePlanId
-    const newPlanId = createPlan(name, proposal, { activate: false })
-    // Nothing was created (the plan limit): the dialog says so and stays open.
-    if (!newPlanId) return tPlans('switcher.limit', { max: MAX_PLANS })
-
-    setComparisonSelection([sourceId, newPlanId].filter(Boolean))
-
-    // Read the stored name back: duplicates get a suffix on the way in.
-    const createdName =
-      useSimulationStore.getState().plans.find((plan) => plan.id === newPlanId)?.name ?? name
-    const invoker = saveInvokerRef.current
-    showActionToast({
-      testId: 'plan-created-toast',
-      replaceId: 'plan-created',
-      message: tToast('planCreatedFrom', { name: createdName, source: sourceName }),
-      actions: [
-        {
-          label: tToast('switchToPlan'),
-          tone: 'primary',
-          testId: 'plan-created-toast-switch',
-          onClick: (dismiss) => {
-            switchPlan(newPlanId)
-            dismiss()
-          },
-        },
-        {
-          label: tToast('compare'),
-          testId: 'plan-created-toast-compare',
-          onClick: (dismiss) => {
-            dismiss()
-            const state = useSimulationStore.getState()
-            if (!state.plans.some((plan) => plan.id === newPlanId)) return
-            const other = state.activePlanId === newPlanId ? sourceId : newPlanId
-            setComparisonSelection(
-              [state.activePlanId, other].filter(
-                (id, index, list) =>
-                  Boolean(id) &&
-                  list.indexOf(id) === index &&
-                  state.plans.some((plan) => plan.id === id)
-              )
-            )
-            enterCompare(invoker?.isConnected ? invoker : null)
-          },
-        },
-      ],
-    })
-    return undefined
-  }
 
   // ---- Rows -----------------------------------------------------------------------
 
@@ -437,8 +360,10 @@ const LeverImpactView = memo(function LeverImpactView({
         saved={activePlan?.params ?? pending?.base}
         proposal={proposal}
         returnFocusRef={saveInvokerRef}
-        onConfirm={saveScenarioAsPlan}
-        blockedReason={atPlanLimit ? tPlans('switcher.limit', { max: MAX_PLANS }) : undefined}
+        onConfirm={(name) =>
+          proposal ? saveScenario(name, proposal, saveInvokerRef.current) : undefined
+        }
+        blockedReason={atPlanLimit ? limitMessage : undefined}
       />
     </section>
   )

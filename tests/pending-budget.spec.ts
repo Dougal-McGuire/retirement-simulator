@@ -340,3 +340,32 @@ test('tapping Save with an invalid quick amount keeps the field and the other ch
   else await save.click()
   await savedFood(page, 741, 61)
 })
+
+test('a saved rule explains which changes it includes and keeps the open item intact', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page, '/en/simulation#withdrawal')
+  await page.getByTestId('withdrawal-tab-compare').click()
+  const table = page.getByTestId('strategy-compare-table')
+  await expect(table).toHaveAttribute('aria-busy', 'false', { timeout: 60000 })
+  await editFood(page, '736')
+  const trigger = table.getByTestId('strategy-inspect-fixedReal')
+  await trigger.click()
+  await page.getByTestId('strategy-save-variant').click()
+  const variant = page.getByTestId('scenario-plan-dialog')
+  await expect(variant).toContainText('open budget item')
+  await variant.getByTestId('scenario-plan-confirm').click()
+  await expect(page.getByTestId('strategy-inspector')).toHaveCount(0)
+  await expect(detail(page)).toHaveValue('736')
+  await expect(trigger).toBeFocused()
+  await savedFood(page, 1200)
+  const copy = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('retirement-simulator-store')!).state.plans[1].params
+  )
+  expect(copy).toMatchObject({
+    withdrawalStrategy: 'fixedReal',
+    cashFlows: expect.arrayContaining([expect.objectContaining({ id: 'food', amount: 1200 })]),
+  })
+})

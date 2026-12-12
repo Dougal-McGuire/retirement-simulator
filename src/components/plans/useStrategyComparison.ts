@@ -11,7 +11,7 @@ import {
   type WithdrawalStrategy,
 } from '@/types'
 
-type Outcomes = Partial<Record<WithdrawalStrategy, ComparisonResult>>
+export type StrategyOutcomes = Partial<Record<WithdrawalStrategy, ComparisonResult>>
 
 /** One free worker slot at a time. A budget test is local to the comparison:
  * each run supplies both the spending series and, if requested, the number
@@ -22,7 +22,7 @@ export function useStrategyComparison(
   target: number | null
 ) {
   const { gateOpen, gateRef, settled } = useSettledBase({ near })
-  const [outcomes, setOutcomes] = useState<Outcomes>({})
+  const [outcomes, setOutcomes] = useState<StrategyOutcomes>({})
   const [failure, setFailure] = useState<{ target: number | null } | null>(null)
   const failed = failure?.target === target
   const active = params.withdrawalStrategy

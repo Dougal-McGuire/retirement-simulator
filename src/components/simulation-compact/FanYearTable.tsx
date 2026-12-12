@@ -3,7 +3,7 @@
 import { memo, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { useMoney } from '@/lib/hooks/useMoney'
-import type { AssetDifferences } from './assetDifferences'
+import type { YearDifferences } from '@/components/workspace/differencesByAge'
 
 const percentiles = ['p10', 'p20', 'p50', 'p80', 'p90'] as const
 export type FanPercentiles = Record<(typeof percentiles)[number], readonly number[]>
@@ -18,7 +18,7 @@ interface TableState {
 
 interface FanYearTableProps extends TableState {
   values: FanPercentiles
-  changes: AssetDifferences | null
+  changes: YearDifferences | null
 }
 
 /** The plot's text equivalent stays in the document even with the table

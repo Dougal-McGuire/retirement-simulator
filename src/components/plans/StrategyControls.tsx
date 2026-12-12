@@ -5,13 +5,20 @@ import { useGroupedNumber } from '@/components/forms/fields/useGroupedNumber'
 import { useMoney } from '@/lib/hooks/useMoney'
 
 interface AgeControlProps {
+  testId?: string
   start: number
   end: number
   age: number | null
   onChange: (age: number | null) => void
 }
 
-export function StrategyAge({ start, end, age, onChange }: AgeControlProps) {
+export function StrategyAge({
+  start,
+  end,
+  age,
+  onChange,
+  testId = 'strategy-compare-age',
+}: AgeControlProps) {
   const t = useTranslations('withdrawalPlanner.compare')
   const ages = Array.from({ length: end - start + 1 }, (_, index) => start + index)
   return (
@@ -26,7 +33,7 @@ export function StrategyAge({ start, end, age, onChange }: AgeControlProps) {
       </button>
       <label>
         <select
-          data-testid="strategy-compare-age"
+          data-testid={testId}
           aria-label={t('period')}
           value={age ?? 'average'}
           onChange={(event) =>

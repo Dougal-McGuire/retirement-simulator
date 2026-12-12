@@ -1,13 +1,12 @@
-/** The draft may cover different ages from the saved plan. A missing year
- * is not a zero balance. Subtract the whole euros shown in the table so
- * the signed amount agrees with the comparison down to the last euro. */
-export function assetDifferences(
+/** Compare the displayed whole euros at matching ages. Outside the
+ * reference period there is no value, which is distinct from zero. */
+export function differencesByAge(
   ages: readonly number[],
   current: readonly number[],
   savedAges: readonly number[],
-  savedMedians: readonly number[]
+  referenceValues: readonly number[]
 ) {
-  const savedByAge = new Map(savedAges.map((age, i) => [age, savedMedians[i]]))
+  const savedByAge = new Map(savedAges.map((age, i) => [age, referenceValues[i]]))
   const saved = ages.map((age) => savedByAge.get(age) ?? null)
   let above = 0
   let below = 0
@@ -23,4 +22,4 @@ export function assetDifferences(
   return { saved, amounts, peak, above, below }
 }
 
-export type AssetDifferences = ReturnType<typeof assetDifferences>
+export type YearDifferences = ReturnType<typeof differencesByAge>

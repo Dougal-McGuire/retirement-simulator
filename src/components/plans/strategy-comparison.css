@@ -229,7 +229,7 @@
 .ws-strategies-table button[aria-disabled='true'] {
   cursor: default;
 }
-.ws-strategies-table button span {
+.ws-strategies-table th button span {
   display: inline-flex;
   align-items: center;
   gap: 4px;

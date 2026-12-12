@@ -1370,6 +1370,7 @@
       },
       "scenario": {
         "title": "Save as new plan",
+        "pendingItem": "“{source}” stays active. The new plan includes the changes below. Edits to the open budget item are still pending and stay out of this copy.",
         "description": "The new plan includes any earlier edits. “{source}” stays active.",
         "label": "Plan name",
         "placeholder": "e.g. Save 10% more",
@@ -1699,6 +1700,46 @@
       "history": "Trends",
       "historyAxis": "Spending from age {start} to {end}",
       "historySlider": "Monthly spending for all five rules by age",
+      "inspect": {
+        "open": "Compare {rule} in detail",
+        "hint": "Select another rule’s success rate to see the monthly differences or save a variant.",
+        "title": "Compare withdrawal rules",
+        "against": "Active rule · {rule}",
+        "outcomes": "Spending and success rates",
+        "candidate": "Alternative",
+        "base": "Active",
+        "change": "Difference",
+        "until": "To age {age}",
+        "success": "Success rate",
+        "held": "Budget met",
+        "trial": "Budget test at {amount} a month. Switching rules leaves the plan’s minimum unchanged.",
+        "monthly": "Monthly spending",
+        "real": "Today’s €",
+        "levels": "Monthly spending percentile",
+        "measure": {
+          "p10": "Lower · P10",
+          "median": "Median",
+          "p90": "Upper · P90"
+        },
+        "meaning": {
+          "p10": "P10 marks the lower edge of the middle 80% of spending amounts in each year.",
+          "median": "The median is the middle spending amount when the paths are ranked for each year.",
+          "p90": "P90 marks the upper edge of the middle 80% of spending amounts in each year."
+        },
+        "mean": "The figures average the yearly amounts over retirement.",
+        "chart": "Monthly difference by age",
+        "peak": "Largest gap at {age}",
+        "same": "No difference",
+        "reading": "Age {age}. Active {base}, alternative {candidate}, difference {amount} per month.",
+        "variant": "Save as variant",
+        "rules": {
+          "fixedReal": "Planned spending keeps the same purchasing power. A weaker market can shorten how long the portfolio lasts.",
+          "vanguardDynamic": "Spending follows the portfolio. Guardrails limit the annual increase or cut.",
+          "guytonKlinger": "The rule trims or raises spending by 10% when the withdrawal rate crosses its guardrails.",
+          "percentOfPortfolio": "A fixed share of the portfolio supplements other income. When assets fall, the monthly amount can fall too.",
+          "lifecycleDynamic": "The annual share depends on remaining years and future pension income. Monthly spending can vary with the portfolio."
+        }
+      },
       "historyMonthly": "Monthly at {age}",
       "historyMedian": "Median",
       "historyBand": "P10 to P90",

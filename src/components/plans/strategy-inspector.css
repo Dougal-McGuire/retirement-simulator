@@ -1,0 +1,537 @@
+/* The rate opens a comparison. The adjacent rule name still applies it. */
+.ws-strategies-table .ws-rule-open {
+  display: block;
+  text-align: inherit;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+}
+.ws-rule-open strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ui-accent);
+  white-space: nowrap;
+}
+.ws-rule-open strong svg {
+  flex: none;
+}
+.ws-rule-hint svg {
+  flex: none;
+  margin-inline: 8px;
+  color: var(--ui-accent);
+}
+.ws-strategies-key.ws-rule-hint {
+  margin-bottom: 4px;
+}
+.ws-rule-hint + .ws-strategies-key {
+  margin-top: 0;
+}
+.ws-rule-open:hover strong,
+.ws-rule-open:focus-visible strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ws-rule-open:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+@container ws-withdrawal (width<355px) {
+  .ws-rule-open strong {
+    gap: 1px;
+  }
+  .ws-rule-open strong svg {
+    width: 12px;
+  }
+}
+@container ws-withdrawal (max-width:639px) {
+  .ws-strategies-table[data-history] .ws-rule-open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+  }
+}
+
+/* The dialog lives outside the canvas. Keep the two actions in reach
+   and scroll only the results when the screen is short. */
+html .rule-inspector[data-slot='dialog-content'] {
+  --pad: clamp(12px, 3vw, 24px);
+  --ui-control-height: 44px;
+  padding: 0;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-width: min(42rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.rule-inspector > [data-slot='dialog-header'] {
+  padding: 14px 56px 12px var(--pad);
+  gap: 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--ui-border);
+}
+.rule-inspector > [data-slot='dialog-header'] > * {
+  line-height: 1.35;
+}
+.rule-inspector > [data-slot='dialog-header'] [data-slot='dialog-description'] {
+  color: var(--ui-muted);
+}
+.rule-inspector > [data-slot='dialog-close'] {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ui-muted);
+  opacity: 1;
+}
+.rule-inspector > [data-slot='dialog-close']:hover {
+  background: var(--ui-subtle);
+  color: var(--ui-text);
+}
+.rule-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px var(--pad) var(--ui-space-4);
+  line-height: 1.4;
+}
+.rule-content:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+.rule-choice {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 34px 6px var(--ui-space-3);
+  margin-top: var(--ui-space-2);
+  margin-right: calc(var(--pad) - 56px);
+  font-weight: 600;
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+  border: 1px solid var(--ui-accent);
+  border-radius: var(--ui-radius);
+}
+.rule-choice:focus-within {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+/* Native option picker, with a wrapping selected value for long rule names. */
+.rule-choice select {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  opacity: 0;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.rule-choice svg {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--ui-accent);
+}
+.rule-explainer {
+  font-size: var(--ui-font-body);
+  margin-top: var(--ui-space-2);
+  color: var(--ui-muted);
+}
+.rule-content > .rule-explainer:first-child {
+  margin-top: 0;
+}
+.rule-mobile-label {
+  display: none;
+}
+.rule-rates {
+  margin-top: var(--ui-space-3);
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border-collapse: collapse;
+  border: 1px solid var(--ui-border);
+}
+.rule-rates :is(th, td) {
+  padding: 8px 12px;
+  font-weight: 500;
+  vertical-align: top;
+}
+.rule-rates th:first-child {
+  text-align: left;
+}
+.rule-rates thead th {
+  color: var(--ui-table-header-text);
+  background: var(--ui-table-header);
+  font-size: var(--ui-font-small);
+  font-weight: 600;
+}
+.rule-rates tbody tr + tr {
+  border-top: 1px solid var(--ui-border);
+}
+.rule-rates tbody th {
+  vertical-align: middle;
+}
+.rule-rates strong,
+.rule-rates small {
+  display: block;
+}
+.rule-rates strong {
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: var(--ui-font-lead);
+}
+.rule-rates small {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.rule-rates td:last-child {
+  vertical-align: middle;
+  font-weight: 600;
+}
+.rule-inspector [data-sign='1'] {
+  color: var(--ok);
+}
+.rule-inspector [data-sign='-1'] {
+  color: var(--danger);
+}
+
+.rule-spending {
+  margin-top: var(--ui-space-4);
+}
+.rule-spending .ws-strategy-toolbar {
+  margin-bottom: var(--ui-space-3);
+}
+.rule-spending .ws-strategy-age {
+  max-width: 100%;
+}
+.rule-spending h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.rule-spending h3 span {
+  margin-left: 4px;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  font-weight: 400;
+}
+.rule-levels,
+.rule-amounts {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rule-levels {
+  border-radius: var(--ui-radius);
+  background: var(--ui-subtle);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+.rule-levels button {
+  min-height: 44px;
+  padding-inline: 4px;
+  color: var(--ui-muted);
+  cursor: pointer;
+  font-size: var(--ui-font-body);
+  font-weight: 500;
+}
+.rule-levels button:hover {
+  color: var(--ui-accent);
+}
+.rule-levels button[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--ui-accent);
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius);
+  box-shadow:
+    inset 0 0 0 1px var(--ui-accent),
+    inset 0 -3px var(--ui-accent);
+}
+.rule-amounts {
+  padding-block: 14px 10px;
+  text-align: right;
+}
+.rule-amounts div {
+  padding-inline: var(--ui-space-4);
+  min-width: 0;
+}
+.rule-amounts div + div {
+  border-left: 1px solid var(--ui-border);
+}
+.rule-amounts dt {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.rule-amounts dd {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rule-history-title {
+  border-top: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-height: 44px;
+}
+.rule-history-title h4 {
+  font-size: inherit;
+  font-weight: 600;
+}
+.rule-history-title button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--ui-accent);
+}
+.rule-history-title button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rule-history-title span {
+  color: var(--ui-muted);
+}
+.rule-spending .ws-difference-chart {
+  height: clamp(84px, 14dvh, 138px);
+  margin: 6px 6px 32px 0;
+}
+.rule-spending[data-overview]
+  .ws-difference-plot:not(:focus-visible)
+  [data-current]
+  .cf-axis-label {
+  background: var(--ui-surface);
+  color: var(--ui-muted);
+  font-weight: 400;
+}
+.rule-spending[data-overview] .ws-difference-plot:not(:focus-visible) .ws-bar-column[data-current] {
+  outline: 0;
+  background: none;
+}
+.rule-spending[data-overview]
+  .ws-difference-plot:not(:focus-visible)
+  [data-current]
+  .ws-difference-bar {
+  opacity: 0.78;
+  background: currentColor;
+}
+.rule-spending .rule-explainer {
+  font-size: var(--ui-font-small);
+}
+.rule-inspector > [data-slot='dialog-footer'] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+  padding: var(--ui-space-3) var(--pad);
+}
+.rule-inspector > [data-slot='dialog-footer'] button {
+  min-height: 44px;
+}
+@media (max-width: 560px) {
+  .rule-rates :is(th, td) {
+    padding: 7px 6px;
+  }
+  .rule-amounts div {
+    padding-inline: 8px;
+  }
+  .rule-amounts dd {
+    font-size: 1.08rem;
+  }
+  .rule-levels button,
+  .rule-history-title,
+  .rule-explainer {
+    font-size: var(--ui-font-small);
+  }
+  .rule-history-title {
+    line-height: 1.25;
+    flex-wrap: nowrap;
+  }
+  .rule-history-title h4,
+  .rule-history-title button {
+    max-width: 50%;
+  }
+  .rule-history-title button {
+    text-align: right;
+    justify-content: flex-end;
+  }
+  .rule-history-title button svg {
+    flex: none;
+  }
+  .rule-content {
+    padding-block: var(--ui-space-3);
+  }
+  .rule-spending .ws-strategy-age {
+    width: 100%;
+  }
+  .rule-spending .ws-strategy-age label {
+    flex: 1;
+  }
+  .rule-spending .ws-strategy-age select {
+    width: 100%;
+  }
+  .rule-inspector > [data-slot='dialog-footer'] button {
+    flex: 1;
+  }
+}
+@media (max-width: 420px) {
+  .rule-inspector > [data-slot='dialog-header'] {
+    padding: 12px 48px 10px var(--pad);
+  }
+  .rule-inspector > [data-slot='dialog-header'] [data-slot='dialog-description'] {
+    font-size: var(--ui-font-small);
+  }
+
+  .rule-rates :is(th, td) {
+    padding: 6px 3px;
+  }
+  .rule-rates strong {
+    font-size: var(--ui-font-body);
+  }
+  .rule-amounts dd {
+    font-size: 1rem;
+  }
+  .rule-amounts div {
+    padding-inline: 4px;
+  }
+  .rule-inspector > [data-slot='dialog-footer'] button {
+    font-size: var(--ui-font-small);
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .rule-inspector > [data-slot='dialog-footer'] button svg {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  html .rule-inspector[data-slot='dialog-content'] {
+    max-height: calc(100dvh - 12px);
+  }
+  .rule-inspector > [data-slot='dialog-header'] {
+    padding-block: 6px;
+    min-height: 44px;
+  }
+  .rule-inspector > [data-slot='dialog-header'] [data-slot='dialog-description'] {
+    font-size: var(--ui-font-small);
+  }
+  .rule-inspector > [data-slot='dialog-close'] {
+    top: 0;
+  }
+  .rule-inspector > [data-slot='dialog-footer'] {
+    padding-block: 6px;
+  }
+  .rule-content {
+    padding-block: 8px;
+  }
+}
+@media (forced-colors: active) {
+  .rule-levels button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (max-width: 480px) {
+  html .rule-inspector[data-slot='dialog-content'] {
+    max-width: calc(100vw - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+  .rule-rates,
+  .rule-rates tbody {
+    display: block;
+  }
+  .rule-rates {
+    font-size: var(--ui-font-small);
+  }
+  .rule-rates thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rule-rates tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rule-rates tbody th {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: var(--ui-table-header);
+    color: var(--ui-table-header-text);
+  }
+  .rule-mobile-label {
+    display: block;
+  }
+  .rule-rates td {
+    padding: 4px 2px;
+    text-align: center;
+  }
+  .rule-rates td .rule-mobile-label {
+    color: var(--ui-muted);
+    font-weight: 400;
+  }
+  .rule-rates td:last-child span:last-child {
+    font-size: var(--ui-font-body);
+  }
+  .rule-spending {
+    margin-top: var(--ui-space-3);
+  }
+  .rule-spending .ws-strategy-toolbar {
+    margin-bottom: var(--ui-space-2);
+  }
+  .rule-amounts {
+    padding-block: 8px;
+  }
+  .rule-spending .ws-difference-chart {
+    height: clamp(84px, 12dvh, 118px);
+  }
+  .rule-inspector > [data-slot='dialog-footer'] {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 480px), (max-height: 480px) {
+  .rule-inspector > [data-slot='dialog-header'] [data-slot='dialog-title'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rule-inspector > [data-slot='dialog-header'] {
+    padding: 8px 52px 8px var(--pad);
+    gap: 4px;
+  }
+  .rule-inspector > [data-slot='dialog-header'] [data-slot='dialog-description'] {
+    order: 2;
+    margin-right: calc(var(--pad) - 52px);
+    font-size: var(--ui-font-small);
+  }
+  .rule-choice {
+    margin: 0;
+    font-size: var(--ui-font-body);
+  }
+}

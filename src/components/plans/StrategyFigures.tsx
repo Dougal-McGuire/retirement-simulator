@@ -1,3 +1,5 @@
+import { ChartColumn } from 'lucide-react'
+import type { WithdrawalStrategy } from '@/types'
 import type { ReactNode } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/simulationRate'
@@ -15,20 +17,52 @@ export const spendingColumns = [
 export const budgetColumns = ['success', 'held', 'gap', 'firstGap', 'duration'] as const
 type Column = (typeof spendingColumns)[number] | (typeof budgetColumns)[number]
 
-function Rate({ value, children }: { value: number; children: ReactNode }) {
+interface InspectRule {
+  rule: WithdrawalStrategy
+  label: string
+  open: (button: HTMLButtonElement) => void
+}
+
+function Rate({
+  value,
+  children,
+  inspect,
+}: {
+  value: number
+  children: ReactNode
+  inspect?: InspectRule
+}) {
   const locale = useLocale()
-  return (
+  const contents = (
     <>
-      <strong>{formatSimulationRate(value, locale)}</strong>
+      {inspect && <span className="sr-only">{inspect.label} </span>}
+      <strong>
+        {inspect && <ChartColumn aria-hidden="true" size={14} />}
+        {formatSimulationRate(value, locale)}
+      </strong>
       <span className="ws-strategy-track" aria-hidden="true">
         <span style={{ width: value + '%' }} />
       </span>
       {children && <small>{children}</small>}
     </>
   )
+  if (!inspect) return contents
+  return (
+    <button
+      type="button"
+      className="ws-rule-open"
+      aria-haspopup="dialog"
+      title={inspect.label}
+      data-testid={`strategy-inspect-${inspect.rule}`}
+      onClick={(event) => inspect.open(event.currentTarget)}
+    >
+      {contents}
+    </button>
+  )
 }
 
 interface FigureProps {
+  inspect?: InspectRule
   columns: readonly Column[]
   age: number
   row?: StrategyOutcomeMetrics
@@ -41,6 +75,7 @@ interface FigureProps {
 
 export function StrategyFigures({
   columns,
+  inspect,
   age,
   row,
   reference,
@@ -60,7 +95,7 @@ export function StrategyFigures({
     switch (column) {
       case 'success':
         return (
-          <Rate value={row.successRate}>
+          <Rate value={row.successRate} inspect={inspect}>
             {reference &&
               formatSimulationRateDelta(
                 row.successRate - reference.successRate,

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { LedgerSelection } from '@/components/charts/cashflowSankeyModel'
@@ -89,6 +89,36 @@ export function YearCashflowLink({
   )
 }
 
+/** Keep the cursor first, then the end labels, then five- or ten-year ticks.
+ * A label pinned to the edge needs more clearance on its inside than a
+ * centered label. Allow nine pixels per tabular digit plus the padding. */
+function yearLabels(ages: readonly number[], cursor: number, width: number) {
+  const column = width / ages.length
+  const last = ages.length - 1
+  const step = Math.max(5, Math.ceil(35 / column / 5) * 5)
+  const labels = new Map<number, 'start' | 'center' | 'end'>()
+  const used: { left: number; right: number }[] = []
+  function place(i: number) {
+    if (i < 0 || i > last || labels.has(i)) return
+    const size = String(ages[i]).length * 9 + 4
+    const center = (i + 0.5) * column
+    const align = center < size / 2 ? 'start' : center + size / 2 > width ? 'end' : 'center'
+    const left =
+      align === 'start' ? i * column : align === 'end' ? (i + 1) * column - size : center - size / 2
+    const right = left + size
+    if (used.some((tick) => tick.right + 3 > left && tick.left < right + 3)) return
+    labels.set(i, align)
+    used.push({ left, right })
+  }
+  place(cursor)
+  place(0)
+  place(last)
+  ages.forEach((age, i) => {
+    if (age % step === 0) place(i)
+  })
+  return labels
+}
+
 /** One column per year. Both the budget schedule and booked cash flows
  * keep the selected year visible when the pointer previews another. */
 export function YearColumns({
@@ -98,31 +128,33 @@ export function YearColumns({
   reader: YearCursor
   children: (index: number) => ReactNode
 }) {
-  const { ages, cursor, index, last } = reader
-  // A label at each end, a few evenly spaced reference ages, and the
-  // cursor. Leave the cursor room even at the 320px breakpoint.
-  const clearance = Math.ceil(ages.length * 0.12)
-  const step = Math.max(5, Math.ceil(clearance / 5) * 5)
-  function showLabel(i: number) {
-    if (i === cursor) return true
-    if (Math.abs(i - cursor) < clearance) return false
-    return (
-      i === 0 || i === last || (i >= clearance && last - i >= clearance && ages[i] % step === 0)
-    )
-  }
+  const { ages, cursor, index } = reader
+  const [width, setWidth] = useState(180)
+  const measure = useCallback((first: HTMLSpanElement | null) => {
+    if (!first?.parentElement || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(entry.contentRect.width)
+    })
+    observer.observe(first.parentElement)
+    return () => observer.disconnect()
+  }, [])
+  const labels = yearLabels(ages, cursor, width)
   return ages.map((year, i) => (
     <span
       className="ws-bar-column"
       key={year}
+      ref={i === 0 ? measure : undefined}
       aria-hidden="true"
       data-current={i === cursor || undefined}
       data-pinned={(i === index && cursor !== index) || undefined}
-      data-edge={
-        i < ages.length * 0.04 ? 'start' : i > last - ages.length * 0.04 ? 'end' : undefined
-      }
+      data-edge={labels.get(i)}
     >
       {children(i)}
-      {showLabel(i) && <span className="cf-axis-label">{year}</span>}
+      {labels.has(i) && (
+        <span className="cf-axis-label" data-target-age={year}>
+          {year}
+        </span>
+      )}
     </span>
   ))
 }

@@ -1,8 +1,9 @@
 'use client'
 
-import { useRef, useState, type RefObject } from 'react'
+import { useContext, useRef, useState, type RefObject } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { FlowPendingContext } from '@/components/forms/fields/flowEditorGuard'
 import { usePlanName } from './usePlanName'
 import type { SimulationParams } from '@/types'
 import { fitPlanName, MAX_PLAN_NAME_LENGTH } from '@/lib/plans/planName'
@@ -96,6 +97,7 @@ function PlanForm({
   const td = useTranslations('plans.dialogs.saveDraft')
   const ts = useTranslations('plans.dialogs.scenario')
   const tc = useTranslations('workspace.changes')
+  const pendingItem = useContext(FlowPendingContext)?.field
   const [name, setName] = useState(() => fitPlanName(suggestedName))
   const preview = usePlanName(name)
   const [failure, setFailure] = useState<string | null>(null)
@@ -144,7 +146,7 @@ function PlanForm({
         <DialogDescription>
           {draft
             ? td('description', { source: sourceName })
-            : ts('description', { source: sourceName })}
+            : ts(pendingItem ? 'pendingItem' : 'description', { source: sourceName })}
         </DialogDescription>
         {saved && proposal && <PlanChanges saved={saved} proposal={proposal} />}
       </div>

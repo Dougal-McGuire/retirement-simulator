@@ -95,8 +95,11 @@ corridor looks like, and which levers move the result.
   same market paths. Select a retirement age to compare spending that year.
   Choose “Verlauf” to see all five monthly spending ranges on the same
   scale. The dashed line follows the active rule. Tap or drag on any chart
-  to read the same year across all five. Selecting a rule applies it to
-  the draft and offers Undo.
+  to read the same year across all five. Select a success rate to see the
+  path counts and compare that rule with the active one. Explore the monthly
+  difference by age at P10, the median or P90. “Als Plan speichern” copies
+  the draft with the chosen rule, preserving the original run count and
+  monthly minimum. “Übernehmen” applies the rule to the draft with Undo.
   “Budget prüfen” shows how many paths cover a monthly amount in today's
   euros every year in retirement after scheduled expenses. It starts with
   the plan's monthly minimum or, if unset, the unrounded retirement budget.

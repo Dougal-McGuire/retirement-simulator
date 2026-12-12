@@ -67,6 +67,10 @@ test('the draft change at an age is the exact difference between the two display
   }
   await assertAge(90)
   await expect(delta).toHaveText(/^\+/)
+  const scale = chart.getByTestId('year-differences-scale')
+  await expect(scale).toContainText('0 €')
+  await expect(scale).toContainText('+')
+  await expect(scale).toHaveAttribute('aria-hidden', 'true')
   await bars.press('Home')
   await assertAge(55)
   await expect(delta).toHaveText('±0 €')

@@ -66,6 +66,7 @@ body:has(
     .ws-bar-save-menu[data-open],
     .workspace-plan-menu,
     .proposal-dialog,
+    .rule-inspector,
     .recover-dialog,
     .draft-review,
     .plan-manager,

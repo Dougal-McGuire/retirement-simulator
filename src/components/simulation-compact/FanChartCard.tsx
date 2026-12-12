@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { FanYearReader } from './FanYearReader'
-import { assetDifferences } from './assetDifferences'
+import { differencesByAge } from '@/components/workspace/differencesByAge'
 import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
 import type { SimulationResults } from '@/types'
@@ -152,7 +152,7 @@ export function FanChartCard({
     // Wait for the draft result instead of reporting a false zero change.
     () =>
       ghost && ghostPercentiles && ghost !== results
-        ? assetDifferences(visibleAges, visible.p50, ghost.ages, ghostPercentiles.p50)
+        ? differencesByAge(visibleAges, visible.p50, ghost.ages, ghostPercentiles.p50)
         : null,
     [visibleAges, visible, ghost, ghostPercentiles, results]
   )

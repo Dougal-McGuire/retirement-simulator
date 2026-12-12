@@ -1,0 +1,79 @@
+.ws-difference-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--ui-space-2);
+  margin: 14px 0 24px;
+  height: 92px;
+}
+.ws-difference-scale {
+  display: grid;
+  grid-template-rows: 100%;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: end;
+  white-space: nowrap;
+}
+.ws-difference-scale span {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: relative;
+  transform: translateY(-50%);
+}
+.ws-difference-plot {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-difference-plot:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.ws-difference-zero {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--ui-muted);
+}
+.ws-difference-preview {
+  position: absolute;
+  top: 4px;
+  pointer-events: none;
+  font-size: var(--ui-font-small);
+  color: var(--ui-text);
+  padding: 3px 6px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--shadow-sm);
+}
+.ws-difference-bar {
+  position: absolute;
+  width: min(80%, 48px);
+  color: var(--ui-muted);
+  background: currentColor;
+  opacity: 0.78;
+}
+.ws-difference-plot .ws-bar-column:is([data-current], [data-pinned]) {
+  background: var(--ui-subtle);
+  outline: 1px solid var(--ui-muted);
+}
+.ws-difference-plot [data-current] .ws-difference-bar {
+  opacity: 1;
+  background: var(--ui-text);
+}
+
+@media (forced-colors: active) {
+  .ws-difference-bar,
+  .ws-difference-zero {
+    background: CanvasText;
+  }
+  .ws-difference-plot [data-current] .ws-difference-bar {
+    background: Highlight;
+  }
+}

@@ -250,6 +250,7 @@
   position: relative;
 }
 .cf-axis-label {
+  white-space: nowrap;
   position: absolute;
   top: calc(100% + 3px);
   font-size: var(--ui-font-small);

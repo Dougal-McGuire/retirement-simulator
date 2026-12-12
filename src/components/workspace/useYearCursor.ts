@@ -78,6 +78,7 @@ export function useYearCursor(
     picked,
     canFollow,
     cursor,
+    dragging: drag !== null,
     preview,
     cancel,
     setSelection,

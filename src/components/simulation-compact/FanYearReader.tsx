@@ -10,7 +10,7 @@ import type { FanGeometry } from './fanGeometry'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { FanAgePicker, FanPlot } from './FanTimeline'
 import { FanYearTable, type FanPercentiles } from './FanYearTable'
-import type { AssetDifferences } from './assetDifferences'
+import type { YearDifferences } from '@/components/workspace/differencesByAge'
 import { YearChanges } from './YearChanges'
 
 interface FanYearReaderProps {
@@ -21,7 +21,7 @@ interface FanYearReaderProps {
   pensionAge?: number
   values: FanPercentiles
   tableOpen: boolean
-  changes: AssetDifferences | null
+  changes: YearDifferences | null
   geometry: FanGeometry
   height?: number
   children: ReactNode
