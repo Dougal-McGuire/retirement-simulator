@@ -690,6 +690,15 @@ test.describe('cash-flow ergonomics', () => {
     // Two pensions in the plan; at 67 only the statutory one pays out yet.
     await expect(card).toContainText('2 pensions')
     await expect(card).toContainText('€5,000')
+    const totals = card.locator('.ws-stats')
+    await expect(totals).toContainText('1 of 2 pensions · gross per month')
+    await openPanel(page, 'person')
+    await page.locator('#editor-legalRetirementAge').fill('70')
+    await page.locator('#editor-legalRetirementAge').blur()
+    await expect(totals).toContainText('Pensions at 70')
+    await expect(totals).toContainText('€5,400')
+    await expect(totals).toContainText('2 pensions · gross per month')
+    await expect(totals).not.toContainText('1 of 2')
   })
 
   test('taxes a lump sum under the one-fifth rule and shows the net amount', async ({ page }) => {

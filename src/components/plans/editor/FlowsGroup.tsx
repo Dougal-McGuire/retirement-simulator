@@ -40,6 +40,15 @@ export function FlowsGroup() {
   const annualOff = offCount((flow) => hasLifetimeExpenseShape(flow) && flow.frequency === 'annual')
   const pensionsOff = offCount((flow) => flow.kind === 'pension')
   const pension = pensionAtStart(params)
+  // Distinguish how many entries the reader enabled from how many actually
+  // contribute to the amount for this year.
+  const pensionsOn = cashFlows.filter(
+    (flow) => flow.kind === 'pension' && isCashFlowEnabled(flow)
+  ).length
+  const pensionHint =
+    pension && pension.count < pensionsOn
+      ? t('summary.partialPensionsHint', { count: pension.count, total: pensionsOn })
+      : t('summary.pensionsHint', { count: pension?.count ?? 0 })
 
   const cashFlowTemplates = useMemo(
     () =>
@@ -79,7 +88,7 @@ export function FlowsGroup() {
         {
           label: pension ? t('summary.pensions', { age: pension.age }) : t('summary.pensionLabel'),
           value: pension ? formatCurrency(pension.monthly) : '–',
-          hint: withOff(t('summary.pensionsHint', { count: pension?.count ?? 0 }), pensionsOff),
+          hint: withOff(pensionHint, pensionsOff),
         },
       ]}
     >
