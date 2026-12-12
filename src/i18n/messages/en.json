@@ -2009,7 +2009,7 @@
         "description": "Your plan's starting values. Changes recalculate instantly and stay a draft until you save."
       },
       "cashflow": {
-        "title": "Money flow",
+        "title": "Cash flow",
         "short": "Flows",
         "description": "Where your money comes from and where it goes – year by year, after tax."
       },
@@ -2185,8 +2185,6 @@
       "toHead": "Go to the chart"
     },
     "modes": {
-      "label": "Switch view",
-      "view": "Results",
       "edit": "Inputs"
     },
     "withdrawal": {

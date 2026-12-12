@@ -65,7 +65,7 @@ export function useWorkspaceHash(api: WorkspaceHashApi) {
 
     /** Canvas first, then the column: on the phone a named group ends on "Eingaben". */
     const apply = (parsed: SectionHash, behavior?: ScrollBehavior) => {
-      if (parsed.section !== 'assumptions') landOn(parsed.section, { behavior, keepColumn: true })
+      if (parsed.section !== 'assumptions') landOn(parsed.section, { behavior, fromHash: true })
       apiRef.current.applyGroup(parsed.group, groupForTarget(parsed.section))
       if (parsed.section === 'assumptions' && !parsed.group) apiRef.current.focusColumn()
     }

@@ -1,5 +1,27 @@
 const FOCUSABLE_INSIDE = '[role="slider"], input, select, button, textarea'
 
+/** In landscape the section heading scrolls away with the fields. */
+export function stickyHeadingHeight(control: Element): number {
+  const heading = control.closest('.ws-group')?.querySelector('.ws-group-heading')
+  return heading && getComputedStyle(heading).position === 'sticky'
+    ? heading.getBoundingClientRect().height
+    : 0
+}
+
+/** A rotation, the appearance of Save, or a narrower column may hide a
+ * focused field. Move only the column, leaving focus and selection intact. */
+export function revealFocusedField(body: HTMLElement) {
+  const target = document.activeElement
+  if (!target || !body.contains(target) || !target.closest('.ws-group-body')) return
+  const panel = body.getBoundingClientRect()
+  if (!panel.height) return
+  const field = target.getBoundingClientRect()
+  const top = panel.top + stickyHeadingHeight(target) + 6
+  const bottom = panel.bottom - 6
+  if (field.top >= top && field.bottom <= bottom) return
+  body.scrollTop += field.top - top - Math.max(0, (bottom - top - field.height) / 2)
+}
+
 function isFocusable(el: HTMLElement): boolean {
   if (el.matches('input, select, textarea, button, a[href], [role="slider"]')) return true
   const tabIndex = el.getAttribute('tabindex')

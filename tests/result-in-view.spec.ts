@@ -409,8 +409,13 @@ test.describe('every hash resolves', () => {
           await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'true')
       }
       const canvasShown = async () => {
-        if (phone)
-          await expect(page.getByTestId('mode-view')).toHaveAttribute('aria-pressed', 'true')
+        if (phone) {
+          await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'false')
+          await expect(
+            page.getByTestId('mode-bar').locator('a[aria-current=location]')
+          ).toHaveCount(1)
+          await expect(page.getByTestId('edit-panel')).toBeHidden()
+        }
       }
 
       // #result (and its alias): the head, at the top.

@@ -53,7 +53,10 @@
 }
 .ws-section {
   min-width: 0;
-  scroll-margin-top: calc(var(--ws-sticky-top) + 16px);
+  /* Native fragment navigation can run after hydration. The section starts
+     below the canvas padding, the tabs and their gap. Keep all three on
+     screen whether the browser or a workspace link makes the jump. */
+  scroll-margin-top: calc(var(--ws-sticky-top) + var(--ws-canvas-start) + var(--ws-section-nav));
 }
 /* "Ruled ledger": every section but the first starts with a hairline; the
    heading sits 24px below it, 32px of air above it. */

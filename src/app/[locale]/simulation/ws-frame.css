@@ -33,6 +33,8 @@
   --ws-column-w: 480px;
   --ws-rail-w: 48px;
   --ws-canvas-pad: var(--ui-space-6);
+  --ws-canvas-start: 20px;
+  --ws-section-nav: calc(var(--ui-control-height) + var(--ui-space-4));
   --ws-column-pad: 20px;
   --ws-fan-plot-h: 280px;
   --ws-section-gap: var(--ui-space-12);
@@ -452,7 +454,7 @@
   width: 100%;
   min-width: 0;
   max-width: 1240px;
-  padding: 20px var(--ws-canvas-pad) var(--ui-space-12);
+  padding: var(--ws-canvas-start) var(--ws-canvas-pad) var(--ui-space-12);
   scroll-margin-top: var(--ws-sticky-top);
 }
 /* Compare and non-overview tabs: the dock is pinned over the top of the canvas; make room for it. */
@@ -1221,22 +1223,24 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--ui-border);
+  box-shadow: inset 0 -1px var(--ui-border);
 }
 .ws-anchors a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--ui-control-height);
   font-size: var(--ui-font-body);
   font-weight: 500;
   color: var(--ui-muted);
   text-decoration: none;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
   transition:
     color var(--motion-fast) var(--motion-ease),
     border-color var(--motion-fast) var(--motion-ease);
+}
+.ws-anchors a:focus-visible {
+  outline-offset: -2px;
 }
 .ws-anchors a:hover {
   color: var(--ui-accent);
@@ -2084,8 +2088,11 @@
   .ws-bar .ws-bar-report-button {
     min-width: 44px;
   }
-  .ws-bar .workspace-plan-trigger {
+  .ws-bar-plan {
     max-width: 22vw;
+  }
+  .ws-bar .workspace-plan-trigger {
+    min-width: 0;
   }
   .ws-bar-save svg {
     display: none;
@@ -2093,7 +2100,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* ≤760: two modes, "Ergebnisse │ Eingaben"                                */
+/* Compact canvas and fixed phone navigation                           */
 /* ------------------------------------------------------------------ */
 
 /* Compact results apply equally to a phone and the space beside an
@@ -2165,6 +2172,8 @@
     --ws-bar-h: 44px;
     --ws-dock-h: 88px;
     --ws-canvas-pad: var(--ui-space-4);
+    --ws-canvas-start: var(--ui-space-4);
+    --ws-section-nav: 0px;
     --ws-column-pad: var(--ui-space-4);
     --ws-fan-plot-h: clamp(180px, 100svh - 520px, 260px);
     --ws-section-gap: var(--ui-space-8);
@@ -2229,7 +2238,7 @@
   }
 
   .ws-main {
-    padding: var(--ui-space-4) var(--ws-canvas-pad)
+    padding: var(--ws-canvas-start) var(--ws-canvas-pad)
       calc(var(--ui-space-6) + var(--ws-bottom-inset, var(--ws-modes-h)));
   }
   .ws-head-sentence {
@@ -2408,40 +2417,62 @@
     display: none;
   }
 
+  /* The server initially renders the wide layout. Reserve the phone's
+     chart position even before the links mount in the bottom bar. */
+  .ws-anchors {
+    display: none;
+  }
   .ws-modes {
     position: fixed;
     right: 0;
     bottom: 0;
     left: 0;
     z-index: 42;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: block;
     height: var(--ws-modes-h);
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background: var(--ui-surface);
-    border-top: 1px solid var(--ui-border);
+    box-shadow: inset 0 1px var(--ui-border);
   }
-  .ws-modes button {
+  .ws-destinations ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(max-content, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ws-destinations :is(a, button) {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
+    width: 100%;
     min-height: 56px;
+    padding-inline: 2px;
     font: inherit;
     font-size: var(--ui-font-small);
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
     color: var(--ui-muted);
     background: none;
     border: 0;
     border-top: 2px solid transparent;
     cursor: pointer;
   }
-  .ws-modes button[aria-pressed='true'] {
+  .ws-destinations button {
+    border-inline-start: 1px solid var(--ui-border);
+  }
+  .ws-destinations :is(a[aria-current], button[aria-pressed='true']) {
     font-weight: 600;
     color: var(--ui-accent);
     border-top-color: var(--ui-accent);
   }
-  .ws-modes button:focus-visible {
+  .ws-destinations :is(a, button):active {
+    background: var(--ui-subtle);
+  }
+  .ws-destinations :is(a, button):focus-visible {
     outline: 2px solid var(--ui-accent);
     outline-offset: -2px;
   }
@@ -2484,6 +2515,18 @@
   }
   .ws-dock-label {
     display: none;
+  }
+}
+/* Keep the base plan's name and the draft indicator legible at the
+   narrow end of each layout. A longer custom name can still truncate. */
+@container ws-viewport (width < 375px) or (761px <= width < 840px) {
+  .ws-bar {
+    padding-inline: var(--ui-space-2);
+    gap: var(--ui-space-2);
+  }
+  .ws-bar .workspace-plan-trigger {
+    padding-inline: var(--ui-space-2);
+    gap: var(--ui-space-1);
   }
 }
 @container ws-viewport (width < 375px) {
@@ -2576,5 +2619,83 @@
     animation: none;
     border-radius: 0;
     box-shadow: -2px 0 var(--ui-accent);
+  }
+}
+/* In landscape the ordinary phone bars can leave less height for inputs
+   than one group header takes. Keep both figures in a single row, let the
+   headings scroll away and reserve at least 44 px for each control. */
+@media (max-height: 520px) {
+  .ws-group-heading {
+    position: relative;
+  }
+  .ws-panel-body * {
+    scroll-margin-top: 8px;
+  }
+  @container ws-viewport (width < 761px) {
+    .ws-page {
+      --ws-modes-h: calc(44px + env(safe-area-inset-bottom));
+      --ws-dock-h: 44px;
+    }
+    .ws-bar[data-dirty] .ws-bar-draft,
+    .ws-panel-top {
+      height: 44px;
+    }
+    .ws-destinations :is(a, button) {
+      min-height: 44px;
+      flex-direction: row;
+      gap: var(--ui-space-1);
+    }
+    .ws-dock-inner {
+      grid-template-areas: 'rate end chart changes';
+      grid-template-columns:
+        minmax(max-content, 1fr) minmax(max-content, 1.15fr) minmax(0, 1fr)
+        auto;
+      grid-template-rows: 44px;
+      column-gap: var(--ui-space-2);
+      padding-block: 0;
+    }
+    .ws-dock-rate,
+    .ws-dock-end {
+      grid-template-columns: auto 1fr;
+      grid-template-rows: 17px 25px;
+      column-gap: var(--ui-space-2);
+    }
+    .ws-dock-heading {
+      grid-column: 1 / -1;
+    }
+    .ws-dock .ws-figure-rate {
+      font-size: var(--ui-font-lead);
+      line-height: 24px;
+    }
+    .ws-dock-context {
+      grid-area: changes;
+    }
+    .ws-dock-inner:has(.ws-dock-context) :is(.ws-dock-lasts, .ws-figure-slot) {
+      display: none;
+    }
+    .ws-dock .ws-dock-chart {
+      min-width: 0;
+    }
+  }
+  @container ws-viewport (width < 530px) {
+    .ws-destinations svg {
+      display: none;
+    }
+    .ws-dock-inner {
+      grid-template-areas: 'rate end changes';
+      grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1.1fr) auto;
+    }
+    .ws-dock .ws-dock-chart,
+    .ws-dock .ws-figure-slot {
+      display: none;
+    }
+    .ws-dock-context {
+      max-width: 9em;
+    }
+    .ws-dock:has(.ws-figure-run[data-needs-run]) .ws-dock-run {
+      grid-area: changes;
+      background: var(--ui-surface);
+      z-index: 2;
+    }
   }
 }

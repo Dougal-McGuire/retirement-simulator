@@ -232,17 +232,19 @@ export async function expectViewportPanelMode(page: Page) {
 }
 
 /**
- * Brings the whole result canvas on screen: on phones the mode "Ergebnisse" (the
- * column takes its place under "Eingaben"); at 761–1179 it folds the drawer,
+ * Returns to the active section from Inputs on phones. At 761–1179 it folds the drawer,
  * which lies over the canvas's right side. A no-op from 1180 px, where the
  * canvas has its own pane.
  */
 export async function showCanvas(page: Page) {
   await expectViewportPanelMode(page)
-  const view = page.getByTestId('mode-view')
-  if (await view.isVisible()) {
-    if ((await view.getAttribute('aria-pressed')) !== 'true') await view.click()
-    await expect(view).toHaveAttribute('aria-pressed', 'true')
+  const inputs = page.getByTestId('mode-edit')
+  if (await inputs.isVisible()) {
+    if ((await inputs.getAttribute('aria-pressed')) === 'true') {
+      await page.getByTestId('mode-bar').locator('a[data-resume]').click()
+    }
+    await expect(inputs).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.getByTestId('edit-panel')).toBeHidden()
     return
   }
   const toggle = page.getByTestId('edit-panel-toggle')

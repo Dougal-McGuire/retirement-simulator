@@ -15,7 +15,7 @@ import { useBudgetEditor } from '../useBudgetEditor'
 import { useDraftChanges } from '../useDraftChanges'
 import { useColumnOpen, useOpenGroups } from '../useWorkspaceUiStore'
 import { useWorkspace, useWorkspaceInternals } from '../WorkspaceProvider'
-import { focusField } from './focusField'
+import { focusField, revealFocusedField } from './focusField'
 import { PANEL_CONTENT } from './panelContent'
 import { ResetToDefaults } from './ResetToDefaults'
 import { useGroupSummaries } from './useGroupSummaries'
@@ -178,6 +178,14 @@ export function EditPanel() {
   const { focusRequest, forgetInvoker } = useWorkspaceInternals()
   const columnOpen = useColumnOpen()
   const bodyRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!body || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => revealFocusedField(body))
+    observer.observe(body)
+    return () => observer.disconnect()
+  }, [])
 
   // Every request to show a group: its field (scrolled to a third of the
   // column and flashed) or, with none, its header at the top of the column.

@@ -149,7 +149,7 @@ test('one-tap edits fit their row and the basic form fits the tablet column', as
     const rect = (await save.boundingBox())!
     // The phone's fixed mode switch is inside the viewport too. Make sure
     // the entire button can actually be tapped above it.
-    const modes = (await page.getByTestId('mode-view').boundingBox())!
+    const modes = (await page.getByTestId('mode-bar').boundingBox())!
     expect(rect.y + rect.height).toBeLessThanOrEqual(modes.y)
     await expect(list.locator('.budget-kinds')).toBeInViewport({ ratio: 1 })
     await expectNoHorizontalOverflow(page)

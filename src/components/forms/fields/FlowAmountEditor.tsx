@@ -4,6 +4,7 @@ import { useContext, useId, useImperativeHandle, useLayoutEffect, useRef, useSta
 import { flushSync } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import { toast } from '@/components/ui/toast'
+import { stickyHeadingHeight } from '@/components/workspace/edit/focusField'
 import { isValidFlowAmount } from './cashFlowDraftValidation'
 import { useGroupedNumber } from './useGroupedNumber'
 import { FlowPendingContext } from './flowEditorGuard'
@@ -68,8 +69,7 @@ export function FlowAmountEditor({
       const fieldBox = editor.getBoundingClientRect()
       const preview = setup?.querySelector('.setup-live')?.getBoundingClientRect()
       const top = panel
-        ? (row.closest('.ws-group')?.querySelector('.ws-group-heading')?.getBoundingClientRect()
-            .bottom ?? 0)
+        ? panel.getBoundingClientRect().top + stickyHeadingHeight(editor)
         : preview && preview.left < fieldBox.right
           ? preview.bottom
           : 0

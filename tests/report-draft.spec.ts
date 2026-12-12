@@ -102,7 +102,7 @@ test('an invalid item stops phone export and shows the field outside the menu', 
   await page.setViewportSize({ width: 320, height: 740 })
   await gotoWorkspace(page)
   await openFood(page, '0')
-  await page.getByTestId('mode-view').click()
+  await page.getByTestId('section-link-result').click()
   await page.getByTestId('dashboard-tools').click()
   await page.getByRole('dialog').getByTestId('generate-report').click()
   await expect(decision(page)).toBeVisible()

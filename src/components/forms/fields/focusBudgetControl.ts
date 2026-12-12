@@ -1,12 +1,11 @@
-import { focusField } from '@/components/workspace/edit/focusField'
+import { focusField, stickyHeadingHeight } from '@/components/workspace/edit/focusField'
 
 /** Give the whole form the space between the sticky heading and the mode
  * bar. If even the focused field would be out of view, centre that field. */
 function editorOffset(control: HTMLElement, panel: HTMLElement) {
   const form = control.closest('.budget-form')
   if (!form) return
-  const header = form.closest('.ws-group')?.querySelector('.ws-group-heading')
-  const inset = (header?.getBoundingClientRect().height ?? 0) + 8
+  const inset = stickyHeadingHeight(control) + 8
   const available = panel.clientHeight - inset - 8
   const rect = form.getBoundingClientRect()
   const field = control.getBoundingClientRect()

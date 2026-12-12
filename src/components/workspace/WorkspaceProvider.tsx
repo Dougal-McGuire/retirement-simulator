@@ -42,11 +42,9 @@ export interface ScrollToSectionOptions {
   /** Focus the section heading (for keyboard and screen-reader users). */
   focus?: boolean
   behavior?: ScrollBehavior
-  /**
-   * Leave the phone's mode as it is. Without it a section jump returns the
-   * phone to "Ergebnisse", since the canvas is behind "Eingaben".
-   */
-  keepColumn?: boolean
+  /** The URL already names the section and any editor group. Let the
+   * hash handler apply them together without replacing that URL. */
+  fromHash?: boolean
 }
 
 export interface ExitCompareOptions {
@@ -241,13 +239,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const linkedGroupRef = useRef<ColumnGroup | undefined>(undefined)
   const focusSeqRef = useRef(0)
 
-  // The column's fold state follows the width until the reader decides: the
-  // drawer starts unfolded from 1000 px, the phone on "Ergebnisse". Set once the
-  // width is known and again whenever the presentation changes.
+  // The drawer normally starts unfolded from 1000 px. Rotating a phone
+  // while editing must not hide the control or blur an unfinished value.
   useEffect(() => {
+    const ui = useWorkspaceUiStore.getState()
+    const active = document.activeElement
+    const editing =
+      (panelModeRef.current === 'sheet' && ui.columnOpen) ||
+      Boolean(active?.closest('#edit-panel-body') && active.matches('input, textarea, select'))
     panelModeRef.current = panelMode
     const open = panelMode === 'drawer' && workspaceWidth() >= DRAWER_OPEN_MIN_WIDTH
-    useWorkspaceUiStore.getState().setColumnOpen(panelMode === 'docked' ? true : open)
+    ui.setColumnOpen(panelMode === 'docked' || open || editing)
   }, [panelMode])
 
   const writeHash = useCallback((hash: string) => {
@@ -273,39 +275,52 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     return active
   }, [])
 
-  const setColumnOpen = useCallback((open: boolean, opts: { focus?: boolean } = {}) => {
-    const ui = useWorkspaceUiStore.getState()
-    if (panelModeRef.current === 'docked') return
-    const changed = ui.columnOpen !== open
-    ui.setColumnOpen(open)
-    if (!opts.focus || !changed) return
-    afterPaint(() => {
-      if (open) {
-        document.getElementById('edit-panel-title')?.focus({ preventScroll: true })
-        return
+  const setColumnOpen = useCallback(
+    (open: boolean, opts: { focus?: boolean } = {}) => {
+      const ui = useWorkspaceUiStore.getState()
+      if (panelModeRef.current === 'docked') return
+      const changed = ui.columnOpen !== open
+      ui.setColumnOpen(open)
+      if (changed && !open && panelModeRef.current === 'sheet') {
+        // A linked group would reopen Inputs on reload even after returning
+        // to the chart. The column keeps the open groups in memory.
+        linkedGroupRef.current = undefined
+        writeHash(sectionHash(ui.activeSection))
       }
-      // Back to what opened the column, else the fold control, else the head.
-      const candidates = [
-        invokerRef.current,
-        document.querySelector<HTMLElement>('[data-column-toggle]'),
-        document.getElementById('result-title'),
-      ]
-      invokerRef.current = null
-      candidates
-        .find((node) => node?.isConnected && node.getClientRects().length > 0)
-        ?.focus({ preventScroll: true })
-    })
-  }, [])
+      if (!opts.focus || !changed) return
+      afterPaint(() => {
+        if (open) {
+          document.getElementById('edit-panel-title')?.focus({ preventScroll: true })
+          return
+        }
+        // On phones the heading may be several screens above the reader.
+        // The active link is always visible without moving the canvas.
+        const candidates = [
+          invokerRef.current,
+          document.querySelector<HTMLElement>('[data-column-toggle]'),
+          document.querySelector<HTMLElement>('.ws-destinations [aria-current]'),
+          document.getElementById(`${ui.activeSection}-title`),
+        ]
+        invokerRef.current = null
+        candidates
+          .find((node) => node?.isConnected && node.getClientRects().length > 0)
+          ?.focus({ preventScroll: true })
+      })
+    },
+    [sectionHash, writeHash]
+  )
 
   const scrollToSection = useCallback(
     (id: WorkspaceSectionId, opts: ScrollToSectionOptions = {}) => {
       // On the phone the canvas is behind "Eingaben": a section jump goes back.
-      if (panelModeRef.current === 'sheet' && !opts.keepColumn) {
+      if (panelModeRef.current === 'sheet' && !opts.fromHash) {
+        linkedGroupRef.current = undefined
+        invokerRef.current = null
         useWorkspaceUiStore.getState().setColumnOpen(false)
       }
       beginProgrammaticScroll()
       useWorkspaceUiStore.getState().setActiveSection(id)
-      writeHash(sectionHash(id))
+      if (!opts.fromHash) writeHash(sectionHash(id))
       window.scrollTo({ top: 0, behavior: 'instant' })
       if (opts.focus) {
         whenPresent(

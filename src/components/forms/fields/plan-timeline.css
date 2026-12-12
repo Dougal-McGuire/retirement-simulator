@@ -54,6 +54,7 @@
 .plan-timing-note > span {
   flex: 1 1 130px;
   padding-block: var(--ui-space-2);
+  text-wrap: balance;
 }
 .plan-timing-note button {
   display: inline-flex;

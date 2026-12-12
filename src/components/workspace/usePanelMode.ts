@@ -36,9 +36,24 @@ function subscribe(onChange: () => void) {
     window.addEventListener('resize', onChange)
     return () => window.removeEventListener('resize', onChange)
   }
-  const observer = new ResizeObserver(onChange)
+  // Moving the section links can change the document height. Rendering in
+  // the root observer's delivery cycle would resize the observed element
+  // again before WebKit has finished measuring it.
+  let frame = 0
+  let mode = read()
+  const observer = new ResizeObserver(() => {
+    if (frame || read() === mode) return
+    frame = window.requestAnimationFrame(() => {
+      frame = 0
+      mode = read()
+      onChange()
+    })
+  })
   observer.observe(document.documentElement)
-  return () => observer.disconnect()
+  return () => {
+    observer.disconnect()
+    if (frame) window.cancelAnimationFrame(frame)
+  }
 }
 
 /**

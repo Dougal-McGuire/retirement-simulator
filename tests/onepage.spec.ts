@@ -174,7 +174,8 @@ test('3 · phone: "Eingaben" shows the column between the pinned dock and the mo
 
   const column = page.getByTestId('edit-panel')
   await expect(column).toBeHidden()
-  await expect(page.getByTestId('mode-view')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('section-link-result')).toHaveAttribute('aria-current', 'location')
+  await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'false')
 
   await page.getByTestId('mode-edit').click()
   await expect(column).toBeVisible()
@@ -207,7 +208,8 @@ test('3 · phone: "Eingaben" shows the column between the pinned dock and the mo
     modes.y + 1
   )
 
-  await page.getByTestId('mode-view').click()
+  await page.getByTestId('section-link-result').click()
+  await expect(page.getByTestId('section-link-result')).toHaveAttribute('aria-current', 'location')
   await expect(column).toBeHidden()
   await expect(page.locator('.ws-main')).not.toHaveAttribute('inert', /.*/)
   await expect(save).toBeInViewport({ ratio: 1 })

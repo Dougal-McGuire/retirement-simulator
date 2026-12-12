@@ -23,7 +23,11 @@ import { ResultBar } from '@/components/workspace/ResultBar'
 import { ResultDock } from '@/components/workspace/ResultDock'
 import { ModeBar, SectionAnchors } from '@/components/workspace/SectionIndex'
 import { useRunStatus } from '@/components/workspace/useRunStatus'
-import { useActiveSection, useColumnOpen } from '@/components/workspace/useWorkspaceUiStore'
+import {
+  useActiveSection,
+  useColumnOpen,
+  useWorkspaceUiStore,
+} from '@/components/workspace/useWorkspaceUiStore'
 import type { WorkspaceSectionId } from '@/components/workspace/workspaceNav'
 import {
   WorkspaceProvider,
@@ -188,7 +192,7 @@ function WorkspacePage() {
   const error = useSimulationStore((state) => state.error)
   const run = useSimulationStore((state) => state.runSimulation)
   const activePlan = useActivePlan()
-  const { mode, exitCompare } = useWorkspace()
+  const { mode, exitCompare, panelMode, scrollToSection, setColumnOpen } = useWorkspace()
 
   useEffect(() => {
     const initialize = () => {
@@ -215,27 +219,29 @@ function WorkspacePage() {
   // canvas, column — F6 is the shortcut across).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
+      if (target?.closest('[role="dialog"], [role="alertdialog"], dialog[open]')) return
       if (event.key === 'F6') {
-        const column = document.getElementById('edit-panel')
-        const inColumn = Boolean(target && column?.contains(target))
-        const next = inColumn
-          ? document.getElementById('result-title')
-          : document.getElementById('edit-panel-title')
-        if (!next || next.getClientRects().length === 0) return
+        if (mode === 'compare') return
         event.preventDefault()
-        next.focus({ preventScroll: inColumn ? false : true })
+        const { activeSection, columnOpen } = useWorkspaceUiStore.getState()
+        if (target?.closest('#edit-panel') || (panelMode === 'sheet' && columnOpen)) {
+          scrollToSection(activeSection, { focus: true })
+        } else if (panelMode !== 'docked' && !columnOpen) {
+          setColumnOpen(true, { focus: true })
+        } else {
+          document.getElementById('edit-panel-title')?.focus({ preventScroll: true })
+        }
         return
       }
       if (!['r', 'R'].includes(event.key)) return
-      if (target?.closest('input, select, textarea, [role="dialog"]') || target?.isContentEditable)
-        return
+      if (target?.closest('input, select, textarea') || target?.isContentEditable) return
       run()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [run])
+  }, [run, mode, panelMode, scrollToSection, setColumnOpen])
 
   const plan = activePlan ? planDisplayName(activePlan, tp) : t('brand')
   return (

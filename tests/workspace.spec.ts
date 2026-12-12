@@ -366,7 +366,7 @@ test('setup wizard sits in the workspace shell on phones and desktops', async ({
 })
 
 test.describe('result bar', () => {
-  test('phone first screen shows the result, its chart and the two modes', async ({ page }) => {
+  test('phone first screen shows the result, chart and all five destinations', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await gotoWorkspace(page, '/de/simulation')
     // The dock is pinned under the bar; the full chart is the first block.
@@ -375,17 +375,25 @@ test.describe('result bar', () => {
     await expect(page.getByTestId('result-dock')).toBeInViewport()
     await expect(page.getByTestId('fan-chart')).toBeInViewport()
 
-    // "Ergebnisse │ Eingaben" is a fixed bottom bar; the result sits above it.
-    const modes = page.getByRole('navigation', { name: 'Ansicht wechseln' })
-    await expect(modes).toHaveAttribute('data-testid', 'mode-bar')
+    // The fixed bottom bar keeps each section and Inputs under the chart.
+    const modes = page.getByTestId('mode-bar')
+    await expect(modes.getByRole('navigation', { name: 'Abschnitte' })).toBeVisible()
     await expect(modes).toHaveCSS('position', 'fixed')
     const modesBox = (await modes.boundingBox())!
     expect(modesBox.y + modesBox.height).toBeCloseTo(844, 0)
     const kpiBox = (await kpi.boundingBox())!
     expect(kpiBox.y + kpiBox.height).toBeLessThan(modesBox.y)
-    await expect(page.getByTestId('mode-view')).toHaveText('Ergebnisse')
-    await expect(page.getByTestId('mode-edit')).toHaveText('Eingaben')
-    await expect(page.getByTestId('section-link-cashflow')).toContainText('Geldfluss')
+    await expect(modes.getByRole('link')).toHaveText([
+      'Ergebnis',
+      'Geldfluss',
+      'Entnahme',
+      'Wirkung',
+    ])
+    await expect(modes.getByRole('button')).toHaveText('Eingaben')
+    await expect(modes.getByTestId('section-link-result')).toHaveAttribute(
+      'aria-current',
+      'location'
+    )
 
     // The anchors jump; the head is the top of the page.
     await openSection(page, 'levers')
@@ -646,7 +654,7 @@ test('the bar is one 48 px row from 761 px, and nothing moves when the plan turn
     )
   expect(nameClipped, 'plan name not truncated at 390px').toBe(false)
   const modes = (await page.getByTestId('mode-bar').boundingBox())!
-  for (const mode of ['mode-view', 'mode-edit']) {
+  for (const mode of ['section-link-result', 'mode-edit']) {
     await page.getByTestId(mode).click()
     const save = (await page.getByTestId('command-save').boundingBox())!
     expect(save.y + save.height, `Save above the mode bar under ${mode}`).toBeLessThanOrEqual(

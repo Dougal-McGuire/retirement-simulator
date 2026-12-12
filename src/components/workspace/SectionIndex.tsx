@@ -2,90 +2,98 @@
 
 import { memo, type MouseEvent } from 'react'
 import { useTranslations } from 'next-intl'
-import { ChartNoAxesCombined, SlidersHorizontal } from 'lucide-react'
+import { ArrowRightLeft, ChartNoAxesCombined, Gauge, SlidersHorizontal, Wallet } from 'lucide-react'
 import { useActiveSection, useColumnOpen } from './useWorkspaceUiStore'
 import { useWorkspace } from './WorkspaceProvider'
 import { WORKSPACE_SECTIONS, type WorkspaceSectionId } from './workspaceNav'
 
-/**
- * Top canvas tab bar: Übersicht · Geldfluss · Entnahme · Wirkung. Always
- * visible at the top of the canvas so switching views never requires endless
- * scrolling, while middle-click and "open in new tab" still follow `href`.
- */
-export const SectionAnchors = memo(function SectionAnchors() {
+const sectionIcons = {
+  result: ChartNoAxesCombined,
+  cashflow: ArrowRightLeft,
+  withdrawal: Wallet,
+  levers: Gauge,
+}
+
+/** The same four links above the canvas or in the phone's fixed navigation.
+ * Only one set mounts. The phone links stay outside the inert canvas while
+ * Inputs is open, including when a budget form has unfinished edits. */
+export const SectionAnchors = memo(function SectionAnchors({ phone = false }: { phone?: boolean }) {
   const t = useTranslations('workspace')
   const active = useActiveSection()
-  const { scrollToSection } = useWorkspace()
+  const columnOpen = useColumnOpen()
+  const { mode, panelMode, scrollToSection, closeEditor, setColumnOpen, exitCompare } =
+    useWorkspace()
+  if (phone !== (panelMode === 'sheet')) return null
+  const editing = phone && columnOpen === true && mode === 'plan'
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>, id: WorkspaceSectionId) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return
     }
     event.preventDefault()
-    scrollToSection(id, { focus: true })
+    if (mode === 'compare') exitCompare({ section: id })
+    // Returning to the view underneath the editor keeps the reading position.
+    // Once there, tapping the current section again goes to the top.
+    else if (editing && active === id) closeEditor()
+    else scrollToSection(id, { focus: true })
+  }
+
+  const toggleInputs = () => {
+    if (mode === 'compare') exitCompare({ column: true })
+    else if (editing) closeEditor()
+    else setColumnOpen(true, { focus: true })
   }
 
   return (
     <nav
       id="navigation"
-      className="ws-anchors"
+      className={phone ? 'ws-destinations' : 'ws-anchors'}
       aria-label={t('navigation')}
       data-testid="section-index"
     >
       <ol>
-        {WORKSPACE_SECTIONS.map((id) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              data-testid={`section-link-${id}`}
-              data-section-link={id}
-              aria-current={active === id ? 'location' : undefined}
-              onClick={(event) => onClick(event, id)}
+        {WORKSPACE_SECTIONS.map((id) => {
+          const Icon = sectionIcons[id]
+          return (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                data-testid={`section-link-${id}`}
+                data-section-link={id}
+                data-resume={(editing && active === id) || undefined}
+                aria-current={mode === 'plan' && !editing && active === id ? 'location' : undefined}
+                onClick={(event) => onClick(event, id)}
+              >
+                {phone && <Icon size={20} aria-hidden="true" />}
+                {t(`sections.${id}.title`)}
+              </a>
+            </li>
+          )
+        })}
+        {phone && (
+          <li>
+            <button
+              type="button"
+              data-testid="mode-edit"
+              aria-pressed={editing}
+              onClick={toggleInputs}
             >
-              {t(`sections.${id}.title`)}
-            </a>
+              <SlidersHorizontal size={20} aria-hidden="true" />
+              {t('modes.edit')}
+            </button>
           </li>
-        ))}
+        )}
       </ol>
     </nav>
   )
 })
 
-/**
- * The phone's two modes, switched by a bar fixed at the bottom: "Ergebnisse"
- * (the canvas) and "Eingaben" (the control column). The dock stays pinned in
- * both, so the result is in view whichever one is showing. Hidden above
- * 760 px by CSS, where both are on screen (or one tap of the drawer away).
- */
+/** Keep the observed wrapper mounted across rotations so useStickyOffset
+ * can reserve the right space before the first focus or scroll. */
 export const ModeBar = memo(function ModeBar() {
-  const t = useTranslations('workspace.modes')
-  const { mode, setColumnOpen, exitCompare } = useWorkspace()
-  const editing = useColumnOpen() === true
-  const select = (edit: boolean) => {
-    // Out of the comparison first: "Eingaben" edits the active plan.
-    if (edit && mode === 'compare') exitCompare()
-    setColumnOpen(edit, { focus: true })
-  }
   return (
-    <nav className="ws-modes" aria-label={t('label')} data-testid="mode-bar" data-bottom-chrome>
-      <button
-        type="button"
-        data-testid="mode-view"
-        aria-pressed={!editing}
-        onClick={() => select(false)}
-      >
-        <ChartNoAxesCombined size={20} aria-hidden="true" />
-        {t('view')}
-      </button>
-      <button
-        type="button"
-        data-testid="mode-edit"
-        aria-pressed={editing}
-        onClick={() => select(true)}
-      >
-        <SlidersHorizontal size={20} aria-hidden="true" />
-        {t('edit')}
-      </button>
-    </nav>
+    <div className="ws-modes" data-testid="mode-bar" data-bottom-chrome>
+      <SectionAnchors phone />
+    </div>
   )
 })

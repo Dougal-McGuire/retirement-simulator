@@ -153,7 +153,7 @@ test('a switch can be discarded or stopped by validation without saving incorrec
   await gotoWorkspace(page)
   await duplicateActivePlan(page)
   await editFood(page, '0')
-  await page.getByTestId('mode-view').click()
+  await page.getByTestId('section-link-result').click()
   const switchBack = async () => {
     await openPlanMenu(page)
     await page.getByTestId('plan-menu-option-plan-base').click()

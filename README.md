@@ -20,9 +20,12 @@ corridor looks like, and which levers move the result.
   before the main pension is part of that period. If the pension has its
   own start age, “Beginn ändern” takes you straight to the item.
 - **The workspace** (`/de/simulation`) keeps the result visible while you edit
-  your plan. Use the inputs beside the results on tablets and desktops, or
-  switch between Ergebnisse and Eingaben on a phone. Edits update a draft that
-  you can save or discard.
+  your plan. Use the inputs beside the results on tablets and desktops.
+  On phones, the bottom bar goes directly to Ergebnis, Geldfluss,
+  Entnahme, Wirkung and Eingaben. Open Eingaben and return to the same
+  section to keep your place. Tap the active section again to go to its
+  start. F6 moves between the active section and the inputs. Edits update
+  a draft that you can save or discard.
 - **Review changes** by tapping the change count next to the plan name.
   Compare saved and draft values, jump to the exact field with its pencil
   or select several changes to take back together. The amount and the
