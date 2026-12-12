@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Target } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChartLine, Check, ChevronDown, Target } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
@@ -13,8 +13,10 @@ import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStor
 import { WITHDRAWAL_STRATEGIES, type SimulationParams } from '@/types'
 import { budgetColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
 import { StrategyAge, StrategyBudget } from './StrategyControls'
+import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
 import { useStrategyComparison } from './useStrategyComparison'
 import './strategy-comparison.css'
+import './strategy-history.css'
 
 type Props = { params: SimulationParams; visible: boolean }
 
@@ -28,10 +30,21 @@ function CompareRules({ params, visible }: Props) {
   const money = useMoney()
   const [pickedAge, setPickedAge] = useState<number | null>(null)
   const [budgetView, setBudgetView] = useState(false)
+  const [historyView, setHistoryView] = useState(false)
   const [custom, setCustom] = useState<number | null>(null)
   const [expanded, setExpanded] = useState(false)
   const start = Math.max(params.currentAge, params.retirementAge)
-  const age = pickedAge === null ? null : Math.max(start, Math.min(pickedAge, params.endAge))
+  const showHistory = historyView && !budgetView && start < params.endAge
+  const age =
+    pickedAge === null
+      ? showHistory
+        ? start
+        : null
+      : Math.max(start, Math.min(pickedAge, params.endAge))
+  const selectAge = (value: number | null) => {
+    setPickedAge(value)
+    if (value === null) setHistoryView(false)
+  }
   const target = budgetView ? (custom ?? comparisonBudget(params)) : null
   const base = useMemo(
     () => ({ ...params, simulationRuns: Math.min(params.simulationRuns, 1200) }),
@@ -53,14 +66,28 @@ function CompareRules({ params, visible }: Props) {
     <div className="ws-strategies">
       <div className="ws-strategy-toolbar">
         {target === null ? (
-          <StrategyAge start={start} end={params.endAge} age={age} onChange={setPickedAge} />
+          <StrategyAge start={start} end={params.endAge} age={age} onChange={selectAge} />
         ) : (
           <StrategyBudget target={target} custom={custom !== null} onChange={setCustom} />
+        )}
+        {!budgetView && start < params.endAge && (
+          <button
+            className="ws-strategy-history"
+            type="button"
+            aria-pressed={showHistory}
+            aria-controls="strategy-values"
+            data-testid="strategy-compare-history"
+            onClick={() => setHistoryView(!historyView)}
+          >
+            <ChartLine size={16} aria-hidden="true" />
+            {t('history')}
+          </button>
         )}
         <button
           className="ws-strategy-switch"
           type="button"
           data-testid="strategy-compare-budget"
+          aria-label={t(budgetView ? 'back' : 'compareBudget')}
           onClick={() => setBudgetView(!budgetView)}
         >
           {budgetView ? (
@@ -68,7 +95,14 @@ function CompareRules({ params, visible }: Props) {
           ) : (
             <Target size={16} aria-hidden="true" />
           )}
-          {t(budgetView ? 'back' : 'compareBudget')}
+          {budgetView ? (
+            t('back')
+          ) : (
+            <>
+              <span className="ws-strategy-test-long">{t('compareBudget')}</span>
+              <span className="ws-strategy-test-short">{t('budgetShort')}</span>
+            </>
+          )}
         </button>
       </div>
       {target !== null && target > 0 && (
@@ -94,6 +128,8 @@ function CompareRules({ params, visible }: Props) {
           params={base}
           visible={visible}
           selectedAge={age}
+          showHistory={showHistory}
+          selectAge={selectAge}
           target={target}
           expanded={expanded}
           onExpand={() => setExpanded(!expanded)}
@@ -110,6 +146,8 @@ function CompareRules({ params, visible }: Props) {
 
 interface TableProps extends Props {
   selectedAge: number | null
+  showHistory: boolean
+  selectAge: (age: number | null) => void
   target: number | null
   expanded: boolean
   onExpand: () => void
@@ -120,6 +158,8 @@ function ComparisonTable({
   params,
   visible,
   selectedAge,
+  showHistory,
+  selectAge,
   target,
   expanded,
   onExpand,
@@ -142,17 +182,28 @@ function ComparisonTable({
     target
   )
   const active = params.withdrawalStrategy
-  const reference = outcomes[active] && spendingAt(outcomes[active], selectedAge)
   const rows = Object.values(outcomes)
   const total = WITHDRAWAL_STRATEGIES.length
   const ready = pending.length === 0
-  const age = selectedAge ?? corridorReferenceAge(params)
+  const history = useStrategyHistory(
+    showHistory && ready ? outcomes : null,
+    active,
+    selectedAge,
+    selectAge
+  )
+  const displayedAge = history?.age ?? selectedAge
+  const reference = outcomes[active] && spendingAt(outcomes[active], displayedAge)
+  const age = displayedAge ?? corridorReferenceAge(params)
   const best = ready ? Math.max(...rows.map((row) => row.summary.successRate)) : null
   const bestBudget =
     ready && target !== null ? Math.max(...rows.map((row) => row.budget?.rate ?? 0)) : null
-  const scale = Math.max(1, ...rows.map((row) => spendingAt(row, selectedAge).typicalRangeP90))
+  const scale = Math.max(1, ...rows.map((row) => spendingAt(row, displayedAge).typicalRangeP90))
   const runs = format.number(effectiveRunCount(params))
-  const columns = target === null ? spendingColumns : budgetColumns
+  const columns = showHistory
+    ? (['success', 'monthly'] as const)
+    : target === null
+      ? spendingColumns
+      : budgetColumns
   const adopt = (amount: number) => {
     runWithUndo(
       {
@@ -168,7 +219,7 @@ function ComparisonTable({
 
   return (
     <div ref={ref}>
-      <div className="ws-strategies-context">
+      <div className="ws-strategies-context" data-history={showHistory || undefined}>
         <p role="status">
           {failed ? (
             t('error')
@@ -188,21 +239,32 @@ function ComparisonTable({
             {t('rerun')}
           </button>
         )}
-        <span className="ws-strategy-full">{t('basis')}</span>
-        <button
-          className="ws-strategy-more"
-          type="button"
-          data-testid="strategy-compare-details"
-          aria-expanded={expanded}
-          aria-controls="strategy-values"
-          onClick={onExpand}
-        >
-          {t(expanded ? 'less' : 'more')} <ChevronDown size={16} aria-hidden="true" />
-        </button>
+        {showHistory ? (
+          <div className="ws-strategy-history-key">
+            <span>{t('historyMedian')}</span>
+            <span>{t('historyBand')}</span>
+            <span>{t('historyReference')}</span>
+          </div>
+        ) : (
+          <>
+            <span className="ws-strategy-full">{t('basis')}</span>
+            <button
+              className="ws-strategy-more"
+              type="button"
+              data-testid="strategy-compare-details"
+              aria-expanded={expanded}
+              aria-controls="strategy-values"
+              onClick={onExpand}
+            >
+              {t(expanded ? 'less' : 'more')} <ChevronDown size={16} aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
       <table
         id="strategy-values"
-        data-expanded={expanded}
+        data-expanded={!showHistory && expanded}
+        data-history={showHistory || undefined}
         data-budget={target !== null}
         className="ws-strategies-table"
         role="table"
@@ -216,16 +278,23 @@ function ComparisonTable({
               {t('columns.strategy')}
             </th>
             {columns.map((column) => (
-              <th key={column} scope="col" role="columnheader">
-                {t(`columns.${column}`, { age })}
+              <th key={column} scope="col" role="columnheader" data-column={column}>
+                {showHistory && column === 'monthly'
+                  ? t('historyMonthly', { age })
+                  : t(`columns.${column}`, { age })}
               </th>
             ))}
+            {showHistory && (
+              <th scope="col" role="columnheader" data-column="history">
+                {history ? <StrategyAxis history={history} /> : t('history')}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody role="rowgroup">
           {WITHDRAWAL_STRATEGIES.map((rule) => {
             const result = outcomes[rule]
-            const row = result && spendingAt(result, selectedAge)
+            const row = result && spendingAt(result, displayedAge)
             const budget = result?.budget?.target === target ? result.budget : null
             const selected = rule === active
             const label = labels(`${rule}.label`)
@@ -243,7 +312,15 @@ function ComparisonTable({
                     aria-pressed={selected}
                     aria-disabled={selected || !ready}
                     onClick={() => {
-                      if (!selected && ready) updateParams({ withdrawalStrategy: rule })
+                      if (selected || !ready) return
+                      runWithUndo(
+                        {
+                          testId: 'strategy-apply-toast',
+                          undoTestId: 'strategy-apply-undo',
+                          message: t('applied', { rule: label }),
+                        },
+                        () => updateParams({ withdrawalStrategy: rule })
+                      )
                     }}
                     data-testid={`strategy-compare-apply-${rule}`}
                   >
@@ -273,12 +350,25 @@ function ComparisonTable({
                   scale={scale}
                   failed={failed}
                 />
+                {showHistory && (
+                  <td role="cell" data-column="history">
+                    {history ? (
+                      <StrategySeries history={history} rule={rule} active={selected} />
+                    ) : failed ? (
+                      t('none')
+                    ) : (
+                      <span className="ws-skeleton" aria-hidden="true" />
+                    )}
+                  </td>
+                )}
               </tr>
             )
           })}
         </tbody>
       </table>
-      {target === null ? (
+      {showHistory ? (
+        <p className="ws-strategies-key">{t('historyHint')}</p>
+      ) : target === null ? (
         <p className="ws-strategies-key">
           <span aria-hidden="true" />
           {selectedAge === null ? t('range') : t('ageRange', { age })}
@@ -302,7 +392,11 @@ function ComparisonTable({
       <details className="ws-withdrawal-disclosure">
         <summary>{t('details')}</summary>
         <p className="ws-withdrawal-muted">
-          {target === null ? t('runsNote', { age }) : t('budgetNote')}
+          {showHistory
+            ? t('historyNote')
+            : target === null
+              ? t('runsNote', { age })
+              : t('budgetNote')}
         </p>
       </details>
     </div>

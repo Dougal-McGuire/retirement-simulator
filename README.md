@@ -67,6 +67,10 @@ corridor looks like, and which levers move the result.
   the Geldfluss link to inspect the simulated payments at that age.
 - **Withdrawal comparisons** in Entnahme show how five rules perform on the
   same market paths. Select a retirement age to compare spending that year.
+  Choose “Verlauf” to see all five monthly spending ranges on the same
+  scale. The dashed line follows the active rule. Tap or drag on any chart
+  to read the same year across all five. Selecting a rule applies it to
+  the draft and offers Undo.
   “Budget prüfen” shows how many paths cover a monthly amount in today's
   euros every year in retirement after scheduled expenses. It starts with
   the plan's monthly minimum or, if unset, the unrounded retirement budget.

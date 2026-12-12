@@ -6,6 +6,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 
 - **Skip links** (`src/components/navigation/SkipLinks.tsx`) and a correct `<html lang>` per locale.
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
+- **Withdrawal comparisons** share one keyboard slider across five spending charts. Arrow keys move one year, Page Up and Page Down move five, and Home and End go to the first and last year. The slider announces the selected age and all five monthly medians.
 - **Edit panel** (`src/components/workspace/edit/EditPanel.tsx`) opens beside the canvas on wide screens. On phones, the canvas is inert while Inputs is open. The four section links and the Inputs toggle stay available in the bottom bar. Escape closes the current layer.
 - **Cash-flow Sankey**: one tab stop, arrow keys between nodes, Enter opens and closes a group; nodes carry accessible names with their amounts.
 - **Keyboard**: Cmd/Ctrl+S saves the working copy from anywhere; dialogs and menus unwind one Escape at a time.
@@ -20,6 +21,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Contrast of the text and graphic token pairs in both schemes | `src/lib/__tests__/contrast.test.ts` (Jest) |
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |
 | Section links, keyboard navigation, phone touch targets and focus on short screens | `tests/section-navigation.spec.ts` |
+| Spending comparisons, shared age slider and small-screen chart positions | `tests/strategy-budget.spec.ts` |
 | Sankey keyboard model | `tests/cashflow-drilldown.spec.ts` |
 | Accessible names of key controls (run button, section index, sliders), `<html lang>`, setup help text and progress | `tests/i18n.spec.ts`, `tests/workspace.spec.ts` |
 
