@@ -306,7 +306,7 @@
   width: 8px;
   height: 8px;
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: var(--ui-radius);
   background: var(--warn);
 }
 .workspace-plan-menu {
@@ -654,7 +654,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--ui-radius);
 }
 .compare-add {
   min-height: 36px;

@@ -201,7 +201,7 @@ export function InfoTip({
         type="button"
         data-slot="info-tip"
         className={cn(
-          'inline-flex shrink-0 cursor-help items-center rounded-full align-middle text-muted-foreground/70 transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2',
+          'inline-flex shrink-0 cursor-help items-center rounded-sm align-middle text-muted-foreground/70 transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2',
           className
         )}
         aria-label={ariaLabel ?? t('fieldHelp', { label })}

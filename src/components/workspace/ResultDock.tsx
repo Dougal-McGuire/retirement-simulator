@@ -90,16 +90,23 @@ const DockFigures = memo(function DockFigures() {
   return (
     <>
       <div className="ws-dock-rate" data-running={status === 'running' ? 'true' : undefined}>
-        <span className="sr-only">{t('rate')}</span>
+        <span className="ws-dock-heading">{t('rate')}</span>
         <RateFigure surface="dock" rate={rate} />
         <RateDelta surface="dock" />
       </div>
       <div className="ws-dock-end" data-running={status === 'running' ? 'true' : undefined}>
-        <span className="ws-dock-label">{t('end')}</span>
+        <span className="ws-dock-heading">{t('assets')}</span>
+        <span className="ws-dock-label" aria-hidden="true">
+          {t('end')}
+        </span>
         <EndFigure surface="dock" end={end} />
         <EndDelta surface="dock" end={end} />
       </div>
-      <div className="ws-dock-lasts">{t('lastsTo', { age: lastsTo })}</div>
+      <div className="ws-dock-lasts">
+        <span className="ws-dock-heading">{t('duration')}</span>
+        <span className="ws-dock-age">{lastsTo}</span>
+        <span className="ws-dock-until">{t('lastsTo', { age: lastsTo })}</span>
+      </div>
       <div className="ws-dock-run">
         <RunStatusFigure surface="dock" status={status} needsRun={needsRun} />
       </div>

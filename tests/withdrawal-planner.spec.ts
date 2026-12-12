@@ -13,11 +13,11 @@ import {
 /**
  * Entnahme, split along its seam: the rule and its sliders are a group of the
  * control column (`#plan-editor-withdrawal`, group `rule`); what the rule does
- * — four readouts, the spending corridor and the comparison of all four rules
+ * — four readouts, the spending corridor and the comparison of all five rules
  * — is the canvas section `#withdrawal` (`withdrawal-planner`).
  *
  * Every test lands on the section through its URL hash, which also opens the
- * rule's group beside it. Strategy comparison runs four full simulations and
+ * rule's group beside it. Strategy comparison reuses the plan run when possible and
  * is given a generous timeout for the same reason the plan comparison is.
  */
 test.describe('withdrawal planner', () => {
@@ -216,32 +216,101 @@ test.describe('withdrawal planner', () => {
   })
 
   test('compares all five strategies over the same market paths', async ({ page }) => {
+    // Two batches of simulations plus the intervening edit on the shared worker.
+    test.slow()
     await gotoWorkspace(page, '/en/simulation#withdrawal')
 
     const planner = page.getByTestId('withdrawal-planner')
     const rule = page.locator('#plan-editor-withdrawal')
     await planner.getByTestId('withdrawal-tab-compare').click()
-    await planner.getByTestId('strategy-compare-run').click()
+    const comparison = planner.getByTestId('strategy-compare-table')
+    const strategies = comparison.getByTestId('strategy-compare-row')
+    await expect(strategies).toHaveCount(5)
+    await expect(comparison).toHaveAttribute('aria-busy', 'false', { timeout: 60000 })
+    await expect(comparison.getByRole('columnheader', { name: 'Success rate' })).toBeVisible()
 
-    const strategies = planner
-      .getByTestId(/^strategy-compare-(row|card)$/)
-      .filter({ visible: true })
-    await expect(strategies).toHaveCount(5, { timeout: 60000 })
-    const comparison = planner
-      .getByTestId(/^strategy-compare-(table|card)$/)
-      .filter({ visible: true })
-    await expect(comparison.getByText('Success rate', { exact: true }).first()).toBeVisible()
-    await expect(comparison.getByText('Best', { exact: true }).first()).toBeVisible()
+    const current = comparison.locator('tr[data-active]')
+    const alternatives = comparison.locator('tr[data-strategy="guytonKlinger"]')
+    const monthly = (row: typeof current) =>
+      row.getByTestId('strategy-compare-monthly').locator('strong')
+    const success = (row: typeof current) => row.getByTestId('strategy-compare-success')
+    await expect(current).toHaveAttribute('data-strategy', 'vanguardDynamic')
+    const before = await monthly(current).innerText()
+    const alternative = await monthly(alternatives).innerText()
+    expect(alternative).not.toBe(before)
+    await expect(success(alternatives)).toContainText('pts')
 
-    // Both the wide table and the narrow cards can change the plan.
-    await comparison
-      .getByRole('button', { name: 'Use this strategy: Guyton-Klinger guardrails' })
-      .click()
+    // Changing only the active rule retains all five results and rebases deltas.
+    await comparison.getByRole('button', { name: 'Guyton-Klinger guardrails Use rule' }).click()
     await expect(rule.getByTestId('withdrawal-strategy-guytonKlinger')).toHaveAttribute(
       'aria-pressed',
       'true'
     )
-    await expect(planner.getByTestId('strategy-compare-stale')).toBeVisible()
+    await expect(current).toHaveAttribute('data-strategy', 'guytonKlinger')
+    await expect(comparison).toHaveAttribute('aria-busy', 'false')
+    await expect(monthly(current)).toHaveText(alternative)
+    await expect(success(current)).not.toContainText('pts')
+    const vanguard = comparison.locator('tr[data-strategy="vanguardDynamic"]')
+    await expect(monthly(vanguard)).toHaveText(before)
+    await expect(success(vanguard)).toContainText('pts')
+
+    // A changed input recalculates the rows without a manual refresh.
+    const slider = rule.locator('#planner-dsWithdrawalRate [role="slider"]')
+    await slider.press('End')
+    await expect(monthly(vanguard)).toBeVisible({ timeout: 60000 })
+    await expect(comparison).toHaveAttribute('aria-busy', 'false', { timeout: 60000 })
+    await expect(monthly(vanguard)).not.toHaveText(before)
+  })
+
+  test('German strategy comparison fits the tablet and phone with square controls', async ({
+    page,
+  }) => {
+    test.slow()
+    await page.setViewportSize({ width: 1366, height: 900 })
+    await gotoWorkspace(page, '/de/simulation')
+    await page.getByTestId('section-link-withdrawal').click()
+    await page.getByTestId('withdrawal-tab-compare').click()
+    const table = page.getByTestId('strategy-compare-table')
+    await expect(table).toHaveAttribute('aria-busy', 'false', { timeout: 60000 })
+    await page.getByTestId('display-toggle').getByRole('radio', { name: 'Heutige €' }).click()
+    await table.getByRole('button', { name: 'Lebenszyklus-Dynamik (B1) Übernehmen' }).click()
+    await expect(table.locator('tr[data-active]')).toHaveAttribute(
+      'data-strategy',
+      'lifecycleDynamic'
+    )
+    for (const width of [1366, 1194, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expect(table).toBeVisible()
+      if (width >= 1194)
+        await expect(table.locator('tbody tr').first()).toHaveCSS('display', 'table-row')
+      await expect(table.getByTestId('strategy-compare-row')).toHaveCount(5)
+      const problems = await page.evaluate(() => {
+        const issues: string[] = []
+        for (const node of document.querySelectorAll<HTMLElement>('.ws-page *')) {
+          if (!node.getClientRects().length) continue
+          const style = getComputedStyle(node)
+          if (
+            [
+              style.borderTopLeftRadius,
+              style.borderTopRightRadius,
+              style.borderBottomLeftRadius,
+              style.borderBottomRightRadius,
+            ].some((radius) => radius.split(' ').some((axis) => parseFloat(axis) > 2))
+          )
+            issues.push(node.className || node.tagName)
+        }
+        const grid = document.querySelector('[data-testid=strategy-compare-table]')!
+        if (
+          grid.getBoundingClientRect().right > innerWidth ||
+          grid.scrollWidth > grid.clientWidth + 1
+        )
+          issues.push('table')
+        return issues
+      })
+      expect(problems).toEqual([])
+    }
+    await table.getByRole('button', { name: 'Feste Kaufkraft Übernehmen' }).click()
+    await expect(table.locator('tr[data-active]')).toHaveAttribute('data-strategy', 'fixedReal')
   })
 
   test('renders the planner in German', async ({ page }) => {

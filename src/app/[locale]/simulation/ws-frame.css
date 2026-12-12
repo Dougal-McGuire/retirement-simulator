@@ -144,7 +144,7 @@
   white-space: nowrap;
   border: solid transparent;
   border-width: 4px 0;
-  border-radius: var(--ui-radius) / calc(var(--ui-radius) + 4px);
+  border-radius: var(--ui-radius);
   background-clip: padding-box;
   box-shadow: inset 0 0 0 1px var(--ui-border);
   transition:
@@ -324,14 +324,12 @@
 .ws-bar .ws-bar-save {
   padding-inline: var(--ui-space-4) var(--ui-space-3);
   font-weight: 600;
-  border-radius: var(--ui-radius) 0 0 var(--ui-radius) / calc(var(--ui-radius) + 4px) 0 0
-    calc(var(--ui-radius) + 4px);
+  border-radius: var(--ui-radius) 0 0 var(--ui-radius);
 }
 .ws-bar .ws-bar-save-more {
   width: 44px;
   padding-inline: 0;
-  border-radius: 0 var(--ui-radius) var(--ui-radius) 0 / 0 calc(var(--ui-radius) + 4px)
-    calc(var(--ui-radius) + 4px) 0;
+  border-radius: 0 var(--ui-radius) var(--ui-radius) 0;
   box-shadow:
     inset 0 0 0 1px var(--action),
     inset 1px 0 0 0 color-mix(in srgb, var(--on-action) 35%, var(--action));
@@ -1227,7 +1225,7 @@
   content: '';
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--ui-radius);
   background: var(--warn);
 }
 .ws-dock-changes:hover,
@@ -1249,6 +1247,34 @@
    Recalculate (which comes back, in the mini chart's place, when results are
    out of date). The figures and their deltas always stay. */
 @media (min-width: 761px) {
+  .ws-dock-rate,
+  .ws-dock-end,
+  .ws-dock-lasts {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    row-gap: 2px;
+  }
+  .ws-dock-heading {
+    grid-column: 1 / -1;
+    color: var(--ui-muted);
+    font-size: var(--ui-font-small);
+    line-height: 18px;
+  }
+  .ws-dock .ws-figure-rate {
+    color: var(--ui-accent);
+  }
+  .ws-dock-age,
+  .ws-dock .ws-figure-end {
+    color: var(--ui-text);
+    font-size: var(--ui-font-section);
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .ws-dock-label,
+  .ws-dock-until {
+    display: none;
+  }
   @container ws-dock (max-width: 899px) {
     .ws-dock .ws-dock-changes-slot {
       min-width: 5.75rem;
@@ -1443,7 +1469,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--ui-radius);
   background: var(--warn);
 }
 .ws-group-summary {
@@ -1916,6 +1942,18 @@
     align-items: center;
     gap: 0 var(--ui-space-3);
     padding: 4px var(--ui-space-3);
+  }
+  .ws-dock-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ws-dock-lasts .ws-dock-heading,
+  .ws-dock-age {
+    display: none;
   }
   .ws-dock-rate {
     grid-area: rate;

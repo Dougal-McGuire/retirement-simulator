@@ -1513,27 +1513,26 @@
       "keyboardAria": "Werte je Alter – mit den Pfeiltasten durch die Jahre gehen"
     },
     "compare": {
-      "subtitle": "Gleicher Plan, gleiche Marktpfade, fünf Entnahmeregeln. Das ist der Zielkonflikt, in Zahlen.",
-      "run": "Strategien vergleichen",
-      "rerun": "Erneut rechnen",
-      "running": "Läuft…",
+      "paths": "{runs} gemeinsame Marktpfade",
+      "basis": "Heutige € · Differenz zur aktiven Regel",
+      "waiting": "Warte auf das aktuelle Planergebnis …",
+      "progress": "{done} von {total} Regeln berechnet",
       "error": "Der Strategievergleich ist fehlgeschlagen. Bitte erneut versuchen.",
-      "stale": "Der Plan hat sich seit diesem Vergleich geändert.",
+      "rerun": "Erneut rechnen",
       "columns": {
         "strategy": "Strategie",
         "success": "Erfolgsquote",
-        "lifetimeSpending": "Mediane Lebensausgaben",
-        "floor": "Geplante Untergrenze",
-        "volatility": "Ausgabenspanne"
+        "monthly": "Ausgaben pro Monat",
+        "lifetimeSpending": "Ausgaben gesamt",
+        "floor": "Untergrenze mit {age}",
+        "volatility": "Spanne mit {age}"
       },
-      "best": "Beste",
       "active": "Aktiv",
-      "apply": "Diese Strategie übernehmen",
+      "apply": "Übernehmen",
       "none": "—",
-      "waiting": "Pausiert, solange dein Plan neu rechnet oder bearbeitet wird.",
-      "progress": "{done} von {total} Regeln berechnet",
-      "runsNote": "Jede Strategie läuft über dieselben {runs} Marktpfade, die Unterschiede kommen also allein aus den Regeln. Die Lebensausgaben sind der aufsummierte Medianpfad der tatsächlich bezahlten Ausgaben in heutigen Euro; die Spanne ist P90 ÷ P10 mit {age}.",
-      "applyAria": "Diese Strategie übernehmen: {strategy}"
+      "range": "Monatsausgaben im Ruhestand · Der Strich zeigt den Median, der Balken die Spanne von P10 bis P90.",
+      "details": "Wie lese ich den Vergleich?",
+      "runsNote": "Für jede Regel gelten dieselben Marktverläufe. Wir mitteln das 10., 50. und 90. Perzentil der tatsächlich bezahlten Monatsausgaben über die Rentenjahre. Die Gesamtausgaben sind die Summe der jährlichen Medianwerte. Die geplante monatliche Untergrenze mit {age} gilt nur, solange das Geld reicht. Die Spanne in diesem Alter ist das Verhältnis von P90 zu P10. Je kleiner der Wert, desto ähnlicher sind die Ausgaben in den verschiedenen Verläufen."
     }
   },
   "cashflowSankey": {
@@ -1875,6 +1874,8 @@
     "dock": {
       "label": "Ergebnis im Blick",
       "navLabel": "Bereiche",
+      "assets": "Endvermögen",
+      "duration": "Reicht bis",
       "rate": "Erfolgsquote",
       "end": "Ende",
       "lastsTo": "bis {age}",

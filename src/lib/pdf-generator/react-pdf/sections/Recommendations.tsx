@@ -2,12 +2,7 @@ import { View, Text } from '@react-pdf/renderer'
 import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import type { ReportContent, ReportLeverEffects } from '@/lib/pdf-generator/reportTypes'
-import {
-  fmtCurrency,
-  fmtNumber,
-  fmtPercent,
-  fmtRatioPercent,
-} from '@/lib/pdf-generator/formatters'
+import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
 import { allPensionsSwitchedOff } from '@/lib/pdf-generator/pensionSwitch'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 
@@ -102,9 +97,7 @@ export function Recommendations({ content, sectionNumber = '05' }: Recommendatio
           ...lever,
           worstDecileDelta: lever.worstDecileEndEUR - measured.baseWorstDecileEndEUR,
         }))
-        .sort(
-          (a, b) => b.deltaPoints - a.deltaPoints || b.worstDecileDelta - a.worstDecileDelta
-        )
+        .sort((a, b) => b.deltaPoints - a.deltaPoints || b.worstDecileDelta - a.worstDecileDelta)
     : []
   const isHistorical = simulation.marketModel === 'historical'
   const pathsPhrase = isHistorical
@@ -251,7 +244,7 @@ export function Recommendations({ content, sectionNumber = '05' }: Recommendatio
                   style={{
                     width: 18,
                     height: 18,
-                    borderRadius: 9,
+                    borderRadius: tokens.radius.md,
                     backgroundColor: tokens.colors.ink[900],
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -287,7 +280,7 @@ export function Recommendations({ content, sectionNumber = '05' }: Recommendatio
                     <View
                       style={{
                         backgroundColor: tag.bg,
-                        borderRadius: 2.5,
+                        borderRadius: tokens.radius.md,
                         paddingHorizontal: 6,
                         paddingVertical: 2,
                       }}
@@ -330,7 +323,9 @@ export function Recommendations({ content, sectionNumber = '05' }: Recommendatio
           <Text style={[styles.cardTitle, { marginBottom: 3 }]}>
             {isGerman ? 'Simulierte Wirkung der Hebel' : 'Simulated Effect of the Levers'}
           </Text>
-          <Text style={{ fontSize: 7, color: tokens.colors.ink[500], marginBottom: 4, lineHeight: 1.4 }}>
+          <Text
+            style={{ fontSize: 7, color: tokens.colors.ink[500], marginBottom: 4, lineHeight: 1.4 }}
+          >
             {isGerman
               ? `Simuliert, nicht geschätzt: je Hebel ein vollständiger Lauf auf ${pathsPhrase} wie das Ergebnis dieses Berichts (${fmtRatioPercent(measured.baseSuccessRatePct / 100, 1, locale)}). Wirkung in Prozentpunkten (pp) der Erfolgsquote; P10-Endvermögen ${unitCopy.tag}.`
               : `Simulated, not estimated: one full run per lever on ${pathsPhrase} as this report's own result (${fmtRatioPercent(measured.baseSuccessRatePct / 100, 1, locale)}). Effect in percentage points (pp) of the success rate; P10 end assets ${unitCopy.tag}.`}
@@ -368,7 +363,9 @@ export function Recommendations({ content, sectionNumber = '05' }: Recommendatio
                   </Text>
                 </TableCell>
                 <TableCell width="24%" align="right">
-                  <Text style={{ fontSize: 7.5 }}>{signedMoney(lever.worstDecileDelta, locale)}</Text>
+                  <Text style={{ fontSize: 7.5 }}>
+                    {signedMoney(lever.worstDecileDelta, locale)}
+                  </Text>
                 </TableCell>
               </TableRow>
             ))}

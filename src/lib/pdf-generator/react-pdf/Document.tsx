@@ -272,7 +272,7 @@ export function CoverPage({
               alignItems: 'center',
               borderWidth: 1,
               borderColor: 'rgba(255, 255, 255, 0.35)',
-              borderRadius: 3,
+              borderRadius: tokens.radius.md,
               paddingVertical: 4,
               paddingHorizontal: 9,
             }}
@@ -281,7 +281,7 @@ export function CoverPage({
               style={{
                 width: 6,
                 height: 6,
-                borderRadius: 3,
+                borderRadius: tokens.radius.md,
                 backgroundColor: BADGE_TONES[badgeTone],
                 marginRight: 6,
               }}

@@ -615,7 +615,7 @@ function SankeyDiagram({
               y={group.top}
               width={measureCaption(group.text, measure) + 22}
               height={20}
-              rx={3}
+              rx={2}
             />
             <path
               d={`M${chevronX},${group.y - 7} l4,4 l4,-4`}
@@ -685,7 +685,7 @@ function SankeyDiagram({
               y={hit.y}
               width={hit.right - hit.x}
               height={hit.bottom - hit.y}
-              rx={3}
+              rx={2}
             />
             <rect
               x={laid.x}

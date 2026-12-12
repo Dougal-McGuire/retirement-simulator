@@ -1,17 +1,8 @@
 'use client'
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
-import { Button } from '@/components/ui/button'
+import { WITHDRAWAL_STRATEGIES } from '@/types'
 import { InfoTip } from '@/components/ui/info-tip'
 import { Slider } from '@/components/ui/slider'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
@@ -22,23 +13,16 @@ import { useChartFormatters } from '@/components/charts/useChartFormatters'
 import { AnimatedNumber } from '@/components/workspace/AnimatedNumber'
 import { LazyMount } from '@/components/workspace/LazyMount'
 import { Skeleton } from '@/components/workspace/Skeleton'
-import { useNearViewport } from '@/components/workspace/useNearViewport'
-import { useRunStatus } from '@/components/workspace/useRunStatus'
 import {
-  bestStrategyValues,
   buildSpendingCorridor,
   corridorReferenceAge,
-  isBestValue,
   summarizeStrategyOutcome,
-  type StrategyOutcomeMetrics,
 } from '@/lib/simulation/spendingCorridor'
 import { ledgerRows } from '@/lib/insights/ledger'
-import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
-import { areSimulationParamsEqual } from '@/lib/simulation/planInsights'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
+import { StrategyComparison } from './StrategyComparison'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
-import { cn } from '@/lib/utils'
 
 /**
  * The corridor chart, code-split: it is the only Recharts chart on the page's
@@ -69,23 +53,6 @@ function CorridorChartSkeleton({ title }: SpendingCorridorChartProps) {
   )
 }
 
-function strategyComparisonParams(params: SimulationParams): SimulationParams {
-  return { ...params, simulationRuns: Math.min(params.simulationRuns, 1200) }
-}
-
-/**
- * The comparison shares the one simulation worker with the result bar. After
- * anything closed the gate (an edit, a run), the next strategy
- * run waits until the plan has been quiet this long — the same settle the
- * lever measurements use.
- */
-const COMPARE_SETTLE_MS = 800
-const GATE_POLL_MS = 120
-
-interface StrategySnapshot extends StrategyOutcomeMetrics {
-  strategy: WithdrawalStrategy
-}
-
 interface StatItem {
   key: string
   label: string
@@ -98,14 +65,11 @@ interface StatItem {
   tip?: string
 }
 
-/** Scroll-into-view distance at which the comparison may use the worker. */
-const COMPARE_NEAR_MARGIN = '200px 0px'
-
 /**
  * Entnahme is split along its seam. The cause — which rule, and how it is
  * tuned — is a group of the control column (`WithdrawalRuleGroup`), next to
  * every other input. The effect — the readouts, the spending corridor and the
- * comparison of all four rules over the same market paths — stays on the
+ * comparison of all five rules over the same market paths — stays on the
  * result canvas (`WithdrawalOutcome`), where it answers live.
  *
  * The corridor is the section's only spending chart. It carries what the old
@@ -306,22 +270,19 @@ export function WithdrawalRuleGroup() {
 
 /**
  * Entnahme on the canvas (`#withdrawal`): what the rule does — four readouts,
- * the spending corridor, and the same plan under all four rules.
+ * the spending corridor, and the same plan under all five rules.
  */
 type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
 export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {}) {
   const [activeTab, setActiveTab] = useState<WithdrawalTab>('corridor')
   const t = useTranslations('withdrawalPlanner')
-  const tControls = useTranslations('parameterControls')
   const tSpending = useTranslations('spendingChart')
 
   const params = useSimulationParams()
   const results = useUsableResults()
-  const updateParams = useUpdateParams()
   const displayReal = useDisplayReal()
   const { formatCurrency, formatCurrencyShort } = useChartFormatters()
-  const rootRef = useRef<HTMLDivElement>(null)
   const { formatPercent, formatRatio } = useWithdrawalFormat()
 
   const referenceAge = corridorReferenceAge(params)
@@ -395,11 +356,6 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
     referenceAge,
   ])
 
-  const strategyLabel = useCallback(
-    (value: WithdrawalStrategy) => tControls(`fields.withdrawalStrategy.options.${value}.label`),
-    [tControls]
-  )
-
   // Stable, so the memoized chart does not redraw on every planner render.
   const corridorHeading = useMemo(
     () => (
@@ -431,7 +387,7 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
     : ['corridor', 'compare']
 
   return (
-    <div ref={rootRef} className="ws-withdrawal" data-testid="withdrawal-planner">
+    <div className="ws-withdrawal" data-testid="withdrawal-planner">
       <div
         className="ws-withdrawal-tabs"
         role="tablist"
@@ -560,17 +516,9 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
         aria-labelledby="withdrawal-tab-compare"
         hidden={activeTab !== 'compare'}
       >
-        <StrategyCompare
-          areaRef={rootRef}
-          params={params}
-          referenceAge={referenceAge}
-          strategyLabel={strategyLabel}
-          onApply={(next) => updateParams({ withdrawalStrategy: next })}
-          formatPercent={formatPercent}
-          formatRatio={formatRatio}
-          formatCurrency={formatCurrency}
-          formatCurrencyShort={formatCurrencyShort}
-        />
+        <LazyMount minHeight={480} rootMargin="200px 0px">
+          <StrategyComparison params={params} visible={activeTab === 'compare'} />
+        </LazyMount>
       </div>
 
       {agePlanner && (
@@ -642,350 +590,6 @@ function RuleSlider({
         <span>{minLabel}</span>
         <span>{maxLabel}</span>
       </div>
-    </div>
-  )
-}
-
-type CompareStatus = 'idle' | 'running' | 'ready' | 'error'
-
-interface StrategyCompareProps {
-  areaRef: RefObject<HTMLDivElement | null>
-  params: SimulationParams
-  referenceAge: number
-  strategyLabel: (strategy: WithdrawalStrategy) => string
-  onApply: (strategy: WithdrawalStrategy) => void
-  formatPercent: (value: number, maximumFractionDigits?: number) => string
-  formatRatio: (value: number) => string
-  formatCurrency: (value: number) => string
-  formatCurrencyShort: (value: number) => string
-}
-
-/**
- * "Compare all four rules": the same plan under every strategy, over the same
- * market paths. On demand only, and polite about the shared worker: each of
- * the four runs waits until the section is near the viewport, nothing is running
- * and the plan's own result is current and settled, so the result head is
- * never queued behind a comparison. A plan edited mid-way restarts the
- * comparison on the new plan instead of finishing one that would be stale.
- */
-function StrategyCompare({
-  areaRef,
-  params,
-  referenceAge,
-  strategyLabel,
-  onApply,
-  formatPercent,
-  formatRatio,
-  formatCurrency,
-  formatCurrencyShort,
-}: StrategyCompareProps) {
-  const t = useTranslations('withdrawalPlanner')
-  const format = useFormatter()
-  const results = useUsableResults()
-  const { busy } = useRunStatus()
-  const near = useNearViewport(areaRef, COMPARE_NEAR_MARGIN, { once: false })
-
-  const [snapshots, setSnapshots] = useState<StrategySnapshot[]>([])
-  const [comparedFingerprint, setComparedFingerprint] = useState<string | null>(null)
-  const [comparedRuns, setComparedRuns] = useState(0)
-  const [status, setStatus] = useState<CompareStatus>('idle')
-  const [progress, setProgress] = useState(0)
-  const [waiting, setWaiting] = useState(false)
-  const runIdRef = useRef(0)
-
-  const current = results !== null && areSimulationParamsEqual(params, results.params)
-  const gateOpen = near && !busy && current
-
-  // The async loop reads the latest plan and gate through refs.
-  const paramsRef = useRef(params)
-  const gateRef = useRef<{ open: boolean; since: number | null }>({ open: false, since: null })
-  useEffect(() => {
-    paramsRef.current = params
-  }, [params])
-  useEffect(() => {
-    const gate = gateRef.current
-    if (gateOpen && gate.since === null) gate.since = performance.now()
-    if (!gateOpen) gate.since = null
-    gate.open = gateOpen
-  }, [gateOpen])
-  useEffect(
-    () => () => {
-      // Unmounting abandons a running comparison.
-      runIdRef.current += 1
-    },
-    []
-  )
-
-  /** Resolves true once the worker is ours to use, false if this run was superseded. */
-  const waitForGate = useCallback(
-    (runId: number, startNow: boolean) =>
-      new Promise<boolean>((resolve) => {
-        let first = true
-        const check = () => {
-          if (runIdRef.current !== runId) return resolve(false)
-          const { open, since } = gateRef.current
-          const quietFor = since === null ? 0 : performance.now() - since
-          if (open && ((startNow && first) || quietFor >= COMPARE_SETTLE_MS)) {
-            setWaiting(false)
-            return resolve(true)
-          }
-          first = false
-          setWaiting(!open)
-          window.setTimeout(check, GATE_POLL_MS)
-        }
-        check()
-      }),
-    []
-  )
-
-  const runComparison = async () => {
-    const runId = runIdRef.current + 1
-    runIdRef.current = runId
-    setStatus('running')
-    setProgress(0)
-    setWaiting(false)
-
-    try {
-      const { runSimulationInClient } = await import('@/lib/simulation/workerClient')
-      let base = strategyComparisonParams(paramsRef.current)
-      let baseFingerprint = simulationFingerprint(base)
-      let next: StrategySnapshot[] = []
-      let first = true
-
-      while (next.length < WITHDRAWAL_STRATEGIES.length) {
-        if (!(await waitForGate(runId, first))) return
-        first = false
-        const latest = strategyComparisonParams(paramsRef.current)
-        const latestFingerprint = simulationFingerprint(latest)
-        if (latestFingerprint !== baseFingerprint) {
-          base = latest
-          baseFingerprint = latestFingerprint
-          next = []
-          setProgress(0)
-        }
-        const strategy = WITHDRAWAL_STRATEGIES[next.length]
-        const strategyResults = await runSimulationInClient({
-          ...base,
-          withdrawalStrategy: strategy,
-        })
-        if (runIdRef.current !== runId) return
-        next = [
-          ...next,
-          { strategy, ...summarizeStrategyOutcome(strategyResults.params, strategyResults) },
-        ]
-        setProgress(next.length)
-      }
-
-      setSnapshots(next)
-      setComparedFingerprint(baseFingerprint)
-      setComparedRuns(effectiveRunCount(base))
-      setStatus('ready')
-    } catch (error) {
-      console.error('Strategy comparison failed:', error)
-      if (runIdRef.current !== runId) return
-      setSnapshots([])
-      setStatus('error')
-    } finally {
-      if (runIdRef.current === runId) setWaiting(false)
-    }
-  }
-
-  const running = status === 'running'
-  const fingerprint = useMemo(
-    () => simulationFingerprint(strategyComparisonParams(params)),
-    [params]
-  )
-  const isStale = comparedFingerprint !== null && comparedFingerprint !== fingerprint
-  const best = useMemo(() => bestStrategyValues(snapshots), [snapshots])
-  const total = WITHDRAWAL_STRATEGIES.length
-
-  const cells = (snapshot: StrategySnapshot) => [
-    {
-      key: 'success',
-      value: formatPercent(snapshot.successRate / 100, 1),
-      best: isBestValue(snapshot.successRate, best?.successRate),
-    },
-    {
-      key: 'lifetimeSpending',
-      value: formatCurrencyShort(Math.round(snapshot.medianLifetimeSpending)),
-      best: isBestValue(snapshot.medianLifetimeSpending, best?.medianLifetimeSpending),
-    },
-    {
-      key: 'floor',
-      value:
-        snapshot.guaranteedFloor && snapshot.guaranteedFloor > 0
-          ? `${formatCurrency(Math.round(snapshot.guaranteedFloor))}${t('stats.unit')}`
-          : t('compare.none'),
-      best: isBestValue(snapshot.guaranteedFloor, best?.guaranteedFloor),
-    },
-    {
-      key: 'volatility',
-      value: snapshot.volatilityRatio ? formatRatio(snapshot.volatilityRatio) : t('compare.none'),
-      best: isBestValue(snapshot.volatilityRatio, best?.volatilityRatio),
-    },
-  ]
-
-  const bestTag = (show: boolean) =>
-    show ? <span className="ws-withdrawal-best">{t('compare.best')}</span> : null
-
-  const rowAction = (snapshot: StrategySnapshot, withTestId: boolean) =>
-    snapshot.strategy === params.withdrawalStrategy ? (
-      <span className="ws-withdrawal-active">{t('compare.active')}</span>
-    ) : (
-      <button
-        type="button"
-        className="ws-withdrawal-apply"
-        onClick={() => onApply(snapshot.strategy)}
-        aria-label={t('compare.applyAria', { strategy: strategyLabel(snapshot.strategy) })}
-        data-testid={withTestId ? `strategy-compare-apply-${snapshot.strategy}` : undefined}
-      >
-        {t('compare.apply')}
-      </button>
-    )
-
-  const statusText = running
-    ? waiting
-      ? t('compare.waiting')
-      : `${t('compare.running')} ${t('compare.progress', { done: progress, total })}`
-    : ''
-
-  return (
-    <div className="ws-withdrawal-compare">
-      <div className="ws-withdrawal-compare-head">
-        <div>
-          <h3 className="ws-withdrawal-h3">{t('steps.compare')}</h3>
-          <p className="ws-withdrawal-muted">{t('compare.subtitle')}</p>
-        </div>
-        <Button
-          variant="outline"
-          className="ws-withdrawal-compare-run"
-          onClick={() => void runComparison()}
-          disabled={running}
-          data-testid="strategy-compare-run"
-        >
-          {running
-            ? t('compare.running')
-            : snapshots.length > 0
-              ? t('compare.rerun')
-              : t('compare.run')}
-        </Button>
-      </div>
-
-      <p className="ws-withdrawal-status" role="status" aria-live="polite">
-        {statusText}
-      </p>
-
-      {status === 'error' && (
-        <p className="ws-withdrawal-callout" data-tone="danger">
-          {t('compare.error')}
-        </p>
-      )}
-
-      {running && snapshots.length === 0 && (
-        <div className="ws-withdrawal-compare-skeleton" aria-hidden="true">
-          {WITHDRAWAL_STRATEGIES.map((key, index) => (
-            <div key={key} className="ws-skeleton" data-done={index < progress || undefined} />
-          ))}
-        </div>
-      )}
-
-      {snapshots.length > 0 && (
-        <>
-          {isStale && !running && (
-            <p
-              className="ws-withdrawal-callout"
-              data-tone="warn"
-              data-testid="strategy-compare-stale"
-            >
-              {t('compare.stale')}
-            </p>
-          )}
-
-          <div className="ws-withdrawal-compare-body" data-dim={isStale || running || undefined}>
-            {/* Wide: one row per strategy. */}
-            <div className="ws-withdrawal-table-frame">
-              <table className="ws-withdrawal-compare-table" data-testid="strategy-compare-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t('compare.columns.strategy')}</th>
-                    {(['success', 'lifetimeSpending', 'floor', 'volatility'] as const).map(
-                      (column) => (
-                        <th key={column} scope="col" className="ws-withdrawal-num">
-                          {t(`compare.columns.${column}`)}
-                        </th>
-                      )
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {snapshots.map((snapshot) => (
-                    <tr
-                      key={snapshot.strategy}
-                      data-testid="strategy-compare-row"
-                      data-strategy={snapshot.strategy}
-                      data-active={snapshot.strategy === params.withdrawalStrategy || undefined}
-                    >
-                      <th scope="row">
-                        <span className="ws-withdrawal-row-name">
-                          {strategyLabel(snapshot.strategy)}
-                        </span>
-                        {rowAction(snapshot, true)}
-                      </th>
-                      {cells(snapshot).map((cell) => (
-                        <td
-                          key={cell.key}
-                          className={cn('ws-withdrawal-num', cell.best && 'ws-withdrawal-strong')}
-                          data-testid={`strategy-compare-${cell.key}`}
-                        >
-                          {cell.value}
-                          {bestTag(cell.best)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Narrow: the same four numbers per strategy, nothing clipped. */}
-            <ul className="ws-withdrawal-compare-list">
-              {snapshots.map((snapshot) => (
-                <li
-                  key={snapshot.strategy}
-                  data-testid="strategy-compare-card"
-                  data-strategy={snapshot.strategy}
-                  data-active={snapshot.strategy === params.withdrawalStrategy || undefined}
-                >
-                  <div className="ws-withdrawal-compare-list-head">
-                    <span className="ws-withdrawal-row-name">
-                      {strategyLabel(snapshot.strategy)}
-                    </span>
-                    {rowAction(snapshot, false)}
-                  </div>
-                  <dl>
-                    {cells(snapshot).map((cell) => (
-                      <div key={cell.key}>
-                        <dt>{t(`compare.columns.${cell.key}`)}</dt>
-                        <dd className={cn(cell.best && 'ws-withdrawal-strong')}>
-                          {cell.value}
-                          {bestTag(cell.best)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <p className="ws-withdrawal-caption">
-            {t('compare.runsNote', {
-              runs: format.number(comparedRuns),
-              age: referenceAge,
-            })}
-          </p>
-        </>
-      )}
     </div>
   )
 }

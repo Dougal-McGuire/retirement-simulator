@@ -168,8 +168,10 @@
   --ui-muted: #52676c;
   --ui-border: #d7e2e0;
   --ui-subtle: #edf3f2;
+  --ui-table-header: var(--ui-text);
+  --ui-table-header-text: var(--ui-surface);
   --ui-accent: #006a62;
-  --ui-radius: 8px;
+  --ui-radius: 2px;
   --ui-control-height: 40px;
   --ui-space-1: 4px;
   --ui-space-2: 8px;
@@ -228,6 +230,8 @@
     --ui-bg: #0e141b;
     --ui-surface: #151c24;
     --ui-subtle: #1d2631;
+    --ui-table-header: var(--ui-subtle);
+    --ui-table-header-text: var(--ui-text);
     --surface-raised: #19212b;
     --ui-border: #29333f;
     --line-strong: #3a4654;
@@ -341,6 +345,8 @@
   --ui-bg: #0e141b;
   --ui-surface: #151c24;
   --ui-subtle: #1d2631;
+  --ui-table-header: var(--ui-subtle);
+  --ui-table-header-text: var(--ui-text);
   --surface-raised: #19212b;
   --ui-border: #29333f;
   --line-strong: #3a4654;
@@ -676,5 +682,29 @@ html :is(button, a, input, select, textarea):focus-visible {
   [data-slot='tooltip-content']:is([data-state='delayed-open'], [data-state='instant-open']),
   [data-slot='info-tip-content'] {
     animation: ui-fade-in var(--motion-fast) var(--motion-ease);
+  }
+}
+
+/* Chart sliders keep the native range interaction and the same handle as the form sliders. */
+@media (forced-colors: none) {
+  input[type='range'] {
+    appearance: none;
+    background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 4px no-repeat;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 20px;
+    border-radius: var(--ui-radius);
+    border: 2px solid var(--ui-accent);
+    background: var(--ui-surface);
+  }
+  input[type='range']::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 20px;
+    border-radius: var(--ui-radius);
+    border: 2px solid var(--ui-accent);
+    background: var(--ui-surface);
   }
 }

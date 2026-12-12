@@ -3,12 +3,7 @@ import { styles, tokens } from '../styles'
 import { SectionHeader } from '../primitives'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { deriveKeyFindings, type FindingTone } from '@/lib/pdf-generator/insights/keyFindings'
-import {
-  fmtCurrency,
-  fmtNumber,
-  fmtPercent,
-  fmtRatioPercent,
-} from '@/lib/pdf-generator/formatters'
+import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
 import { allPensionsSwitchedOff } from '@/lib/pdf-generator/pensionSwitch'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 import { planBandOfRate, type PlanBand } from '@/lib/pdf-generator/planScoreCopy'
@@ -212,7 +207,10 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
 
       {/* KPI row */}
       <View style={{ flexDirection: 'row', marginBottom: 10 }}>
-        <View style={[styles.cardAccent, { flex: 1, marginRight: 10, marginBottom: 0 }]} wrap={false}>
+        <View
+          style={[styles.cardAccent, { flex: 1, marginRight: 10, marginBottom: 0 }]}
+          wrap={false}
+        >
           <Text style={styles.kpiLabel}>{isGerman ? 'Erfolgsquote' : 'Success Rate'}</Text>
           <Text style={[styles.kpiValue, { color: confidenceColor }]}>
             {fmtPercent(confidence, 1, locale)}
@@ -257,7 +255,10 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
           </Text>
         </View>
 
-        <View style={[styles.cardAccent, { flex: 1, marginRight: 10, marginBottom: 0 }]} wrap={false}>
+        <View
+          style={[styles.cardAccent, { flex: 1, marginRight: 10, marginBottom: 0 }]}
+          wrap={false}
+        >
           <Text style={styles.kpiLabel}>{isGerman ? 'Planungs-Score' : 'Plan Score'}</Text>
           <Text style={styles.kpiValue}>
             {profile.success.score !== null
@@ -409,14 +410,18 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
                   </Text>
                 </View>
                 <View
-                  style={{ height: 5, backgroundColor: tokens.colors.ink[100], borderRadius: 2.5 }}
+                  style={{
+                    height: 5,
+                    backgroundColor: tokens.colors.ink[100],
+                    borderRadius: tokens.radius.md,
+                  }}
                 >
                   <View
                     style={{
                       width: `${Math.max(2, Math.min(100, component.value))}%`,
                       height: 5,
                       backgroundColor: tokens.colors.accent[600],
-                      borderRadius: 2.5,
+                      borderRadius: tokens.radius.md,
                     }}
                   />
                 </View>

@@ -154,7 +154,7 @@
   box-shadow: 0 12px 40px -20px rgb(12 60 57 / 0.25);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: 20px;
+  border-radius: var(--ui-radius);
 }
 .lp-fan-head {
   display: flex;
@@ -280,7 +280,7 @@
   width: 13px;
   height: 13px;
   transform: translate(-55%, -50%);
-  border-radius: 50%;
+  border-radius: var(--ui-radius);
   background: var(--ui-accent);
   border: 2px solid var(--ui-surface);
   box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.16);

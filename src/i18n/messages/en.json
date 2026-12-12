@@ -1513,27 +1513,26 @@
       "keyboardAria": "Values by age – use the arrow keys to step through the years"
     },
     "compare": {
-      "subtitle": "Same plan, same market paths, five withdrawal rules. This is the trade-off, in numbers.",
-      "run": "Compare strategies",
-      "rerun": "Run again",
-      "running": "Running…",
+      "paths": "{runs} shared market paths",
+      "basis": "Today’s euros · Differences from the active rule",
+      "waiting": "Waiting for the current plan results…",
+      "progress": "{done} of {total} rules calculated",
       "error": "The strategy comparison failed. Please try again.",
-      "stale": "The plan changed since this comparison ran.",
+      "rerun": "Run again",
       "columns": {
         "strategy": "Strategy",
         "success": "Success rate",
-        "lifetimeSpending": "Median lifetime spending",
-        "floor": "Planned floor",
-        "volatility": "Spending spread"
+        "monthly": "Monthly spending",
+        "lifetimeSpending": "Total spending",
+        "floor": "Monthly floor at {age}",
+        "volatility": "Spread at {age}"
       },
-      "best": "Best",
       "active": "Active",
-      "apply": "Use this strategy",
+      "apply": "Use rule",
       "none": "—",
-      "waiting": "Paused while your plan recalculates or is being edited.",
-      "progress": "{done} of {total} rules calculated",
-      "runsNote": "Each strategy is run over the same {runs} market paths, so the differences are the rules and nothing else. Lifetime spending is the median path of what was actually paid, summed in today’s euros; the spread is P90 ÷ P10 at age {age}.",
-      "applyAria": "Use this strategy: {strategy}"
+      "range": "Monthly spending in retirement · The marker shows the median and the bar spans P10 to P90.",
+      "details": "How to read the comparison",
+      "runsNote": "Each rule uses the same market paths. We average each year’s 10th, 50th and 90th percentiles of actual monthly spending across retirement. Total spending adds up the yearly median amounts. At age {age}, the planned monthly floor depends on available funds. The spread divides the 90th percentile by the 10th. A smaller ratio means more similar spending across paths."
     }
   },
   "cashflowSankey": {
@@ -1875,6 +1874,8 @@
     "dock": {
       "label": "Result in view",
       "navLabel": "Workspace sections",
+      "assets": "End assets",
+      "duration": "Lasts to",
       "rate": "Success rate",
       "end": "End",
       "lastsTo": "to {age}",

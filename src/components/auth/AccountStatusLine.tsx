@@ -94,7 +94,7 @@ export function AccountStatusLine() {
           tabIndex={0}
           aria-label={label ?? t('signedIn')}
         >
-          <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${dotClass}`} />
+          <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-sm ${dotClass}`} />
           {/* Screen readers get told when a background sync finishes, but never
               interrupted: this is ambient status, not an action result. */}
           <span className="sr-only" aria-live="polite">

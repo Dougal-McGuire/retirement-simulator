@@ -56,7 +56,7 @@ export function ErrorScreen({
           maxWidth: '32rem',
           width: '100%',
           border: '1px solid var(--line-strong, GrayText)',
-          borderRadius: 'var(--ui-radius, 4px)',
+          borderRadius: 'var(--ui-radius, 2px)',
           background: 'var(--surface-raised, Canvas)',
           padding: '24px',
         }}
@@ -112,7 +112,7 @@ function buttonStyle(primary: boolean) {
   return {
     minHeight: 40,
     padding: '0 14px',
-    borderRadius: 'var(--ui-radius, 4px)',
+    borderRadius: 'var(--ui-radius, 2px)',
     border: `1px solid ${primary ? 'var(--action, #1f4fd1)' : 'var(--line-strong, GrayText)'}`,
     background: primary ? 'var(--action, #1f4fd1)' : 'transparent',
     color: primary ? 'var(--on-action, #fff)' : 'inherit',

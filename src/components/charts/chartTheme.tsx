@@ -152,7 +152,7 @@ export function LegendSwatch({ kind, color }: { kind: SwatchKind; color: string 
   return (
     <span
       aria-hidden="true"
-      className="inline-block h-[3px] w-4 shrink-0 rounded-full"
+      className="inline-block h-[3px] w-4 shrink-0 rounded-sm"
       style={{ backgroundColor: color }}
     />
   )

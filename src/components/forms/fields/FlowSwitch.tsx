@@ -37,13 +37,13 @@ export function FlowSwitch({ id, name, on, onToggle }: FlowSwitchProps) {
           <span
             aria-hidden="true"
             className={cn(
-              'relative h-[18px] w-8 rounded-full border transition-colors motion-reduce:transition-none',
+              'relative h-[18px] w-8 rounded-sm border transition-colors motion-reduce:transition-none',
               on ? 'border-action bg-action' : 'border-ink/50 bg-muted'
             )}
           >
             <span
               className={cn(
-                'absolute left-[2px] top-[2px] h-3 w-3 rounded-full transition-transform motion-reduce:transition-none',
+                'absolute left-[2px] top-[2px] h-3 w-3 rounded-sm transition-transform motion-reduce:transition-none',
                 on ? 'translate-x-[14px] bg-action-foreground' : 'bg-ink/60'
               )}
             />

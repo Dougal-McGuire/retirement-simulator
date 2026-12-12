@@ -38,8 +38,7 @@ const TOAST_OPTIONS: ToastOptions & {
 } = {
   duration: TOAST_DURATION,
   className: 'max-w-[calc(100vw-1.5rem)] sm:max-w-[24rem]',
-  // Design-system surface (1px line, 4px radius) rather than the old 3px ink
-  // frame, which read as a glaring outline in the dark scheme.
+  // Match the shared surface and corner radius in both colour schemes.
   style: {
     background: 'var(--surface-raised)',
     color: 'var(--ui-text)',

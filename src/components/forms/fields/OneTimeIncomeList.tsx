@@ -370,7 +370,7 @@ export function OneTimeIncomeList({
       >
         {isEmpty && (
           <div className="mb-5 flex items-start gap-3 border-b border-dashed border-border pb-4">
-            <span className="rounded-full border border-border bg-amber p-2 shadow-sm">
+            <span className="rounded-sm border border-border bg-amber p-2 shadow-sm">
               <Plus className="h-4 w-4 text-ink" strokeWidth={3} aria-hidden="true" />
             </span>
             <div className="space-y-1">

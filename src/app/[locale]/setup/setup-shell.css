@@ -94,7 +94,7 @@
   width: 24px;
   height: 24px;
   border: 1px solid var(--ui-border);
-  border-radius: 999px;
+  border-radius: var(--ui-radius);
   background: var(--ui-surface);
   font-size: var(--ui-font-small);
   font-weight: 600;
@@ -240,7 +240,7 @@
     height: 8px;
     padding: 0;
     overflow: hidden;
-    border-radius: 50%;
+    border-radius: var(--ui-radius);
     background: var(--warn);
     color: transparent;
   }

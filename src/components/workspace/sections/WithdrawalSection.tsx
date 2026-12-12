@@ -39,7 +39,7 @@ function RulePointer() {
 
 /**
  * Entnahme (`#withdrawal`): what the withdrawal rule does to the income —
- * four readouts, the spending corridor, and the same plan under all four
+ * four readouts, the spending corridor, and the same plan under all five
  * rules. The rule itself is chosen and tuned in the control column (group
  * "Entnahme"), so cause and effect are on screen together. The body keeps
  * the `withdrawal-planner` test id.
@@ -50,7 +50,6 @@ export const WithdrawalSection = memo(function WithdrawalSection() {
     <WorkspaceSection
       id="withdrawal"
       title={t('sections.withdrawal.title')}
-      description={t('sections.withdrawal.description')}
       actions={<RulePointer />}
     >
       <WithdrawalOutcome agePlanner={<RetirementAgePlanner />} />

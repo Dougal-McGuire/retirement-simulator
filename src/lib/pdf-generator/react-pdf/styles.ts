@@ -99,8 +99,8 @@ export const tokens = {
     20: 40,
   },
   radius: {
-    sm: 3,
-    md: 5,
+    sm: 1,
+    md: 2,
   },
 } as const
 
