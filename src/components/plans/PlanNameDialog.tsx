@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
 import { MAX_PLAN_NAME_LENGTH } from '@/lib/plans/planName'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import './plan-prompt.css'
 
 interface PlanNameDialogProps {
   open: boolean
@@ -56,6 +57,7 @@ export function PlanNameDialog({
 }: PlanNameDialogProps) {
   const t = useTranslations('plans')
   const [name, setName] = useState(initialName)
+  const inputRef = useRef<HTMLInputElement>(null)
   const openedFrom = useRef<HTMLElement | null>(null)
 
   // Layout effect: runs before Radix moves focus into the dialog.
@@ -65,7 +67,7 @@ export function PlanNameDialog({
     openedFrom.current = active instanceof HTMLElement && active !== document.body ? active : null
   }, [open])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open) setName(initialName)
   }, [open, initialName])
 
@@ -79,7 +81,12 @@ export function PlanNameDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="bg-card sm:max-w-[30rem]"
+        className="plan-prompt bg-card"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          inputRef.current?.focus({ preventScroll: true })
+          inputRef.current?.select()
+        }}
         onCloseAutoFocus={(event) => {
           const target = returnFocusRef?.current ?? openedFrom.current
           if (!target?.isConnected) return
@@ -91,21 +98,21 @@ export function PlanNameDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="py-2">
+        <div className="plan-prompt-field">
           <Label htmlFor={inputId} className="text-sm font-medium">
             {label}
           </Label>
           <Input
             id={inputId}
-            autoFocus
+            ref={inputRef}
             value={name}
             maxLength={MAX_PLAN_NAME_LENGTH}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') confirm()
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) confirm()
             }}
             placeholder={placeholder}
-            className="rounded-sm mt-2 h-11 border border-border bg-card px-3 py-2 text-[0.78rem] font-semibold"
+            className="border border-border bg-card px-3 py-2 font-semibold"
           />
         </div>
         <DialogFooter className="sm:flex-wrap">

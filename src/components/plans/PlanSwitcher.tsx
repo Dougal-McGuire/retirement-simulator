@@ -16,8 +16,7 @@ import {
 import { PlanDeleteDialog } from '@/components/plans/PlanDeleteDialog'
 import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
 import { PlanSwitchGuard } from '@/components/plans/PlanSwitchGuard'
-import { deletePlanWithUndo } from '@/components/plans/planDeleteUndo'
-import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
+import { useDeletePlanWithUndo } from '@/components/workspace/PlanUndo'
 import { MAX_PLAN_NAME_LENGTH, planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
 import { showPlanStatus } from '@/components/plans/planFeedback'
@@ -48,7 +47,7 @@ interface PlanSwitcherProps {
  * before throwing unsaved work away.
  */
 export function PlanSwitcher({ className }: PlanSwitcherProps) {
-  const hasPendingItem = useHasPendingItem()
+  const removePlan = useDeletePlanWithUndo()
   const t = useTranslations('plans')
   const format = useFormatter()
   const plans = usePlans()
@@ -567,7 +566,12 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
         inputId="plan-duplicate-name"
         initialName={duplicateSuggestion}
         title={t('dialogs.duplicate.title')}
-        description={t('dialogs.duplicate.description', { name: duplicateTargetName })}
+        description={t(
+          duplicateTarget?.id === activePlan.id
+            ? 'dialogs.duplicate.description'
+            : 'dialogs.duplicate.background',
+          { name: duplicateTargetName }
+        )}
         label={t('dialogs.duplicate.label')}
         placeholder={t('dialogs.duplicate.placeholder')}
         confirmLabel={t('actions.confirmDuplicate')}
@@ -583,12 +587,13 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
 
       <PlanDeleteDialog
         open={deleteTarget !== null}
+        active={deleteTarget?.id === activePlan.id}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         planName={deleteTarget ? planDisplayName(deleteTarget, t) : activeName}
         onConfirm={() => {
           if (!deleteTarget) return
           if (editingRowId === deleteTarget.id) setEditingRowId(null)
-          deletePlanWithUndo(deleteTarget, t, hasPendingItem)
+          removePlan(deleteTarget)
         }}
       />
 

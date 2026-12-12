@@ -1338,9 +1338,10 @@
       },
       "duplicate": {
         "title": "Duplicate plan",
-        "description": "Copies “{name}” — including any unsaved edits — into a new plan and switches to it.",
+        "description": "You’ll switch to a copy of “{name}” that includes any unsaved changes.",
         "label": "Name for the copy",
-        "placeholder": "e.g. Retire two years later"
+        "placeholder": "e.g. Retire two years later",
+        "background": "This makes a copy of “{name}”. Your current plan stays open."
       },
       "rename": {
         "title": "Rename plan",
@@ -1350,7 +1351,8 @@
       },
       "delete": {
         "title": "Delete this plan?",
-        "description": "“{name}” and its parameters will be removed. This cannot be undone."
+        "description": "“{name}” will be deleted. Choose Undo in the confirmation to bring it back.",
+        "draft": "{count, plural, one {This also deletes # unsaved change.} other {This also deletes # unsaved changes.}}"
       },
       "wizard": {
         "title": "Save this plan",
@@ -1379,6 +1381,11 @@
         "without": "Without {name}",
         "with": "With {name}",
         "failed": "The plan could not be created. Your changes are still here."
+      },
+      "restore": {
+        "title": "Save changes first?",
+        "description": "Both plans have a draft. Save your changes to “{active}” to reopen “{name}” with its earlier draft.",
+        "confirm": "Save and restore"
       }
     },
     "comparison": {
@@ -1523,10 +1530,11 @@
       "toast": "Created “{name}” from a copy"
     },
     "deleted": {
-      "toast": "Deleted “{name}”",
+      "toast": "Plan deleted",
       "restored": "Restored “{name}”",
       "restoredInBackground": "Restored “{name}”. Your unsaved changes to “{active}” stay open.",
-      "restoreFailed": "Could not restore the plan — the plan limit is reached."
+      "restoredDraft": "Restored “{name}” with its draft",
+      "retry": "No room for “{name}”. Delete another plan, then choose Undo here again."
     },
     "localSave": {
       "failed": "Could not save on this device — the browser's storage is full or blocked. Your changes stay open in this tab, but they are gone once you close it.",

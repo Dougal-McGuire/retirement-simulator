@@ -11,8 +11,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useDraftChangeCount } from '@/components/workspace/useDraftChanges'
+import './plan-prompt.css'
+
+function DraftWarning() {
+  const t = useTranslations('plans.dialogs.delete')
+  const count = useDraftChangeCount()
+  return count ? <span className="plan-prompt-warning">{t('draft', { count })}</span> : null
+}
 
 interface PlanDeleteDialogProps {
+  active?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
   planName: string
@@ -25,6 +34,7 @@ export function PlanDeleteDialog({
   open,
   onOpenChange,
   planName,
+  active = true,
   onConfirm,
   returnFocusRef,
 }: PlanDeleteDialogProps) {
@@ -40,7 +50,7 @@ export function PlanDeleteDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="bg-card sm:max-w-[28rem]"
+        className="plan-prompt bg-card"
         onCloseAutoFocus={(event) => {
           const target = returnFocusRef?.current ?? openedFrom.current
           if (!target?.isConnected) return
@@ -52,6 +62,7 @@ export function PlanDeleteDialog({
           <DialogTitle>{t('dialogs.delete.title')}</DialogTitle>
           <DialogDescription>
             {t('dialogs.delete.description', { name: planName })}
+            {active && <DraftWarning />}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

@@ -44,6 +44,10 @@ corridor looks like, and which levers move the result.
   Ctrl/Cmd+Z outside a text field. Newer edits stay in place. If you have
   changed the same setting again, choose which value to keep. This updates
   the draft and leaves the saved plan alone.
+- **Recover a deleted plan** with Undo in the confirmation. The saved
+  values and any draft come back separately. If two plans have drafts,
+  you can save the current one first or cancel and use Undo again later
+  while the notice is open. An inactive plan stays inactive on recovery.
 - **Explore a year** in Ergebnis by tapping the asset chart, selecting a
   milestone label or using the arrow keys. The table and Geldfluss follow
   the selected age. Choose “Ruhestart folgen” to track the planned

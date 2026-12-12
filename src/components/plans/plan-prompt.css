@@ -1,0 +1,90 @@
+/* A 60-character name can be a single word. Reserve the close target on
+   the title line only, leaving the full width for the plan description. */
+html .plan-prompt[data-slot='dialog-content'] {
+  --ui-control-height: 44px;
+  --pad: clamp(16px, 4vw, 24px);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: min(30rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  gap: var(--ui-space-4);
+  padding: var(--pad);
+  overflow-wrap: anywhere;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ui-text);
+}
+.plan-prompt [data-slot='dialog-header'] {
+  text-align: left;
+  gap: var(--ui-space-3);
+}
+.plan-prompt [data-slot='dialog-title'] {
+  padding-inline-end: 40px;
+  line-height: 1.3;
+}
+.plan-prompt [data-slot='dialog-close'] {
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  opacity: 1;
+  color: var(--ui-muted);
+}
+.plan-prompt [data-slot='dialog-close']:hover {
+  background: var(--ui-subtle);
+  color: var(--ui-text);
+}
+.plan-prompt [data-slot='dialog-description'] {
+  color: var(--ui-muted);
+  line-height: 1.45;
+}
+.plan-prompt-warning {
+  display: block;
+  margin-top: var(--ui-space-2);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.plan-prompt-field {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-2);
+}
+.plan-prompt-field input {
+  min-width: 0;
+  height: 44px;
+  font-size: 1rem;
+}
+.plan-prompt [data-slot='dialog-footer'] {
+  flex-flow: row wrap;
+  justify-content: flex-end;
+}
+.plan-prompt [data-slot='dialog-footer'] button {
+  min-width: 44px;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  padding: 8px 12px;
+}
+@media (max-width: 420px) {
+  .plan-prompt [data-slot='dialog-footer'] button {
+    flex-grow: 1;
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 480px) {
+  html .plan-prompt[data-slot='dialog-content'] {
+    padding-block: 14px;
+    gap: var(--ui-space-3);
+  }
+  .plan-prompt [data-slot='dialog-header'] {
+    gap: var(--ui-space-2);
+  }
+}
+@media (max-height: 480px) and (min-width: 480px) {
+  .plan-prompt-field {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--ui-space-4);
+  }
+}

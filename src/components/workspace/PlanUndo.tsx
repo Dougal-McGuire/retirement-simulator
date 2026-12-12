@@ -5,12 +5,16 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { useTranslations } from 'next-intl'
-import type { SimulationParams } from '@/types'
+import type { Plan, SimulationParams } from '@/types'
+import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
+import { deletePlanWithUndo, type RestoreRequest } from '@/components/plans/planDeleteUndo'
+import { RestorePlanDialog } from '@/components/plans/RestorePlanDialog'
 import { useSimulationStore, useActivePlanId } from '@/lib/stores/simulationStore'
 import { recoverDraft, type RecoveryConflict } from '@/lib/simulation/draftRecovery'
 import { useBudgetEditor } from './useBudgetEditor'
@@ -32,12 +36,21 @@ type Notice = {
 }
 
 type Undoable = (notice: Notice, action: () => void) => void
-const UndoContext = createContext<Undoable | null>(null)
+type PlanActions = { run: Undoable; remove: (plan: Plan) => void }
+const UndoContext = createContext<PlanActions | null>(null)
+
+function usePlanActions() {
+  const actions = useContext(UndoContext)
+  if (!actions) throw new Error('Plan actions require PlanUndoProvider')
+  return actions
+}
 
 export function usePlanUndo(): Undoable {
-  const run = useContext(UndoContext)
-  if (!run) throw new Error('usePlanUndo requires PlanUndoProvider')
-  return run
+  return usePlanActions().run
+}
+
+export function useDeletePlanWithUndo() {
+  return usePlanActions().remove
 }
 
 type Decision = {
@@ -71,6 +84,9 @@ export function PlanUndoProvider({ children }: { children: ReactNode }) {
   const { commit } = useBudgetEditor()
   const t = useTranslations('plans.actions')
   const notices = useRef(new Map<string, string>())
+  const tp = useTranslations('plans')
+  const hasPendingItem = useHasPendingItem()
+  const [restore, setRestore] = useState<RestoreRequest | null>(null)
   const [decision, setDecision] = useState<Decision | null>(null)
   if (decision && decision.planId !== activePlanId) setDecision(null)
 
@@ -149,9 +165,22 @@ export function PlanUndoProvider({ children }: { children: ReactNode }) {
     [t, commit]
   )
 
+  // The delete notice outlives the menu and the plan manager. It can also
+  // be used after the reader has begun a second draft in another plan.
+  const actions = useMemo<PlanActions>(
+    () => ({
+      run,
+      remove: (plan) => {
+        deletePlanWithUndo(plan, tp, hasPendingItem, setRestore)
+      },
+    }),
+    [run, tp, hasPendingItem]
+  )
+
   return (
-    <UndoContext.Provider value={run}>
+    <UndoContext.Provider value={actions}>
       {children}
+      {restore && <RestorePlanDialog request={restore} close={() => setRestore(null)} />}
       {decision && decision.planId === activePlanId && (
         <SectionBoundary name="recover-draft" variant="floating" onDismiss={decision.cancel}>
           <RecoverDraftDialog {...decision} />

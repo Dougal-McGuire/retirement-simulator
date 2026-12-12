@@ -1338,9 +1338,10 @@
       },
       "duplicate": {
         "title": "Plan duplizieren",
-        "description": "Kopiert „{name}“ — samt ungespeicherter Änderungen — in einen neuen Plan und wechselt dorthin.",
+        "description": "Du wechselst zur Kopie von „{name}“. Sie übernimmt auch ungespeicherte Änderungen.",
         "label": "Name der Kopie",
-        "placeholder": "z. B. Zwei Jahre später in Rente"
+        "placeholder": "z. B. Zwei Jahre später in Rente",
+        "background": "Du erstellst eine Kopie von „{name}“. Dein aktueller Plan bleibt geöffnet."
       },
       "rename": {
         "title": "Plan umbenennen",
@@ -1350,7 +1351,8 @@
       },
       "delete": {
         "title": "Diesen Plan löschen?",
-        "description": "„{name}“ und seine Parameter werden entfernt. Das lässt sich nicht rückgängig machen."
+        "description": "„{name}“ wird gelöscht. Mit „Rückgängig“ kannst du den Plan wiederherstellen.",
+        "draft": "{count, plural, one {Auch deine ungespeicherte Änderung wird gelöscht.} other {Auch deine # ungespeicherten Änderungen werden gelöscht.}}"
       },
       "wizard": {
         "title": "Plan speichern",
@@ -1379,6 +1381,11 @@
         "without": "Ohne {name}",
         "with": "Mit {name}",
         "failed": "Der Plan konnte nicht angelegt werden. Deine Änderungen sind noch da."
+      },
+      "restore": {
+        "title": "Änderungen zuerst speichern?",
+        "description": "Beide Pläne haben einen Entwurf. Speichere deine Änderungen an „{active}“, um „{name}“ mit dem früheren Entwurf zu öffnen.",
+        "confirm": "Speichern und wiederherstellen"
       }
     },
     "comparison": {
@@ -1523,10 +1530,11 @@
       "toast": "„{name}“ als Kopie erstellt"
     },
     "deleted": {
-      "toast": "„{name}“ gelöscht",
+      "toast": "Plan gelöscht",
       "restored": "„{name}“ wiederhergestellt",
       "restoredInBackground": "„{name}“ wiederhergestellt. Deine ungespeicherten Änderungen an „{active}“ bleiben geöffnet.",
-      "restoreFailed": "Plan konnte nicht wiederhergestellt werden — das Planlimit ist erreicht."
+      "restoredDraft": "„{name}“ mit Entwurf wiederhergestellt",
+      "retry": "Kein Platz für „{name}“. Lösche einen anderen Plan und wähle dann erneut „Rückgängig“."
     },
     "localSave": {
       "failed": "Konnte nicht lokal gespeichert werden — der Speicher des Browsers ist voll oder gesperrt. Deine Änderungen bleiben in diesem Tab geöffnet, sind aber weg, sobald du ihn schließt.",

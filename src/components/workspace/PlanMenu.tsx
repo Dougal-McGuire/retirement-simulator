@@ -26,8 +26,7 @@ import { MAX_PLANS } from '@/types'
 import { PlanDeleteDialog } from '@/components/plans/PlanDeleteDialog'
 import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
 import { usePlanSwitch } from './PlanSwitchProvider'
-import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
-import { deletePlanWithUndo } from '@/components/plans/planDeleteUndo'
+import { useDeletePlanWithUndo } from '@/components/workspace/PlanUndo'
 import { showPlanStatus } from '@/components/plans/planFeedback'
 import { MAX_PLAN_NAME_LENGTH, planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
@@ -77,7 +76,7 @@ export function PlanMenu({
   const plans = usePlans()
   const activePlanId = useActivePlanId()
   const switchPlan = usePlanSwitch()
-  const hasPendingItem = useHasPendingItem()
+  const removePlan = useDeletePlanWithUndo()
   const createPlan = useCreatePlan()
   const duplicatePlan = useDuplicatePlan()
   const renamePlan = useRenamePlan()
@@ -510,7 +509,7 @@ export function PlanMenu({
         onOpenChange={(next) => !next && setDialog(null)}
         planName={activeName}
         returnFocusRef={triggerRef}
-        onConfirm={() => deletePlanWithUndo(activePlan, tp, hasPendingItem)}
+        onConfirm={() => removePlan(activePlan)}
       />
     </div>
   )

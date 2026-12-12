@@ -1,4 +1,4 @@
-import { DEFAULT_PARAMS } from '@/types'
+import { DEFAULT_PARAMS, MAX_PLANS } from '@/types'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { deletePlanWithUndo } from '@/components/plans/planDeleteUndo'
 
@@ -93,5 +93,87 @@ describe('deletePlanWithUndo', () => {
     expect(toastSuccessMock).toHaveBeenCalledWith(
       expect.stringContaining('deleted.restoredInBackground:')
     )
+  })
+
+  it('restores a deleted working copy as an unsaved draft, separate from the saved plan', () => {
+    const id = useSimulationStore.getState().createPlan('Early', DEFAULT_PARAMS)
+    const source = useSimulationStore.getState().plans.find((p) => p.id === id)!
+    useSimulationStore.getState().updateParams({ retirementAge: 61, endAge: 98 })
+    const edited = useSimulationStore.getState().params
+    deletePlanWithUndo(source, t)
+    showActionToastMock.mock.calls[0][0].undo.run()
+    const { plans, activePlanId, params, draftParams, isDirty } = useSimulationStore.getState()
+    expect(plans.find((plan) => plan.id === activePlanId)?.params).toEqual(source.params)
+    expect(params).toEqual(edited)
+    expect(draftParams).toEqual(edited)
+    expect(isDirty).toBe(true)
+  })
+
+  it('uses the latest stored values and never activates a restored background plan', () => {
+    const source = useSimulationStore.getState().plans[0]
+    useSimulationStore.getState().updateParams({ retirementAge: 65 })
+    useSimulationStore.getState().savePlanDraft()
+    const next = useSimulationStore.getState().createPlan('Second', DEFAULT_PARAMS)
+    deletePlanWithUndo(source, t)
+    showActionToastMock.mock.calls[0][0].undo.run()
+    const state = useSimulationStore.getState()
+    expect(state.activePlanId).toBe(next)
+    const restored = state.plans.find((plan) => plan.id !== next)
+    expect(restored?.params.retirementAge).toBe(65)
+    expect(restored?.nameKey).toBe(source.nameKey)
+  })
+
+  it('lets the reader retry an Undo without overwriting a second draft', () => {
+    const id = useSimulationStore.getState().createPlan('Early', DEFAULT_PARAMS)
+    const source = useSimulationStore.getState().plans.find((p) => p.id === id)!
+    useSimulationStore.getState().updateParams({ retirementAge: 61 })
+    const guard = jest.fn()
+    deletePlanWithUndo(source, t, undefined, guard)
+    useSimulationStore.getState().updateParams({ retirementAge: 62 })
+    showActionToastMock.mock.calls[0][0].undo.run()
+    expect(guard).toHaveBeenCalledTimes(1)
+    expect(useSimulationStore.getState().params.retirementAge).toBe(62)
+    expect(useSimulationStore.getState().plans).toHaveLength(1)
+    guard.mock.calls[0][0].cancel()
+    showActionToastMock.mock.calls[1][0].undo.run()
+    expect(guard).toHaveBeenCalledTimes(2)
+    useSimulationStore.getState().savePlanDraft()
+    guard.mock.calls[1][0].resume()
+    const { plans, activePlanId, params, isDirty } = useSimulationStore.getState()
+    expect(plans.find((plan) => plan.id !== activePlanId)?.params.retirementAge).toBe(62)
+    expect(plans.find((plan) => plan.id === activePlanId)?.params.retirementAge).toBe(60)
+    expect(params.retirementAge).toBe(61)
+    expect(isDirty).toBe(true)
+  })
+
+  it('does not re-prompt for an item committed synchronously in the confirmation', () => {
+    const id = useSimulationStore.getState().createPlan('Early', DEFAULT_PARAMS)
+    const source = useSimulationStore.getState().plans.find((p) => p.id === id)!
+    useSimulationStore.getState().updateParams({ retirementAge: 61 })
+    const guard = jest.fn()
+    // The form ref remains mounted until React has rendered the save.
+    deletePlanWithUndo(source, t, () => true, guard)
+    showActionToastMock.mock.calls[0][0].undo.run()
+    expect(guard).toHaveBeenCalledTimes(1)
+    useSimulationStore.getState().updateParams({ retirementAge: 62 })
+    useSimulationStore.getState().savePlanDraft()
+    guard.mock.calls[0][0].resume()
+    expect(guard).toHaveBeenCalledTimes(1)
+    expect(useSimulationStore.getState().params.retirementAge).toBe(61)
+  })
+
+  it('keeps recovery available if the plan list has filled up after a deletion', () => {
+    const id = useSimulationStore.getState().createPlan('Early', DEFAULT_PARAMS)
+    const source = useSimulationStore.getState().plans.find((p) => p.id === id)!
+    deletePlanWithUndo(source, t)
+    for (let i = 1; i < MAX_PLANS; i++) {
+      useSimulationStore.getState().createPlan('Next ' + i, DEFAULT_PARAMS, { activate: false })
+    }
+    showActionToastMock.mock.calls[0][0].undo.run()
+    expect(showActionToastMock).toHaveBeenCalledTimes(2)
+    expect(useSimulationStore.getState().plans).toHaveLength(MAX_PLANS)
+    useSimulationStore.getState().deletePlan(useSimulationStore.getState().plans[1].id)
+    showActionToastMock.mock.calls[1][0].undo.run()
+    expect(useSimulationStore.getState().plans.some((plan) => plan.name === 'Early')).toBe(true)
   })
 })

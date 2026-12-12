@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { DEFAULT_PARAMS } from '@/types'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import '@/components/plans/plan-prompt.css'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { useBudgetEditor } from '../useBudgetEditor'
 import { planDisplayName } from '@/lib/plans/planName'
@@ -28,11 +29,16 @@ export function ResetToDefaults() {
   const { commit } = useBudgetEditor()
   const activePlan = useActivePlan()
   const [resetOpen, setResetOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const invalid = useRef(false)
   const planName = activePlan ? planDisplayName(activePlan, tPlans) : ''
 
   const handleReset = () => {
     setResetOpen(false)
-    if (!commit()) return
+    if (!commit()) {
+      invalid.current = true
+      return
+    }
     // Read at click time: subscribing to the params would re-render this
     // button on every keystroke anywhere on the page.
     const { oneOffIncomeTiming } = useSimulationStore.getState().params
@@ -50,6 +56,7 @@ export function ResetToDefaults() {
     <>
       <button
         type="button"
+        ref={trigger}
         className="ws-reset-button"
         data-testid="plan-editor-reset"
         onClick={() => setResetOpen(true)}
@@ -57,7 +64,15 @@ export function ResetToDefaults() {
         {t('reset.trigger')}
       </button>
       <Dialog open={resetOpen} onOpenChange={setResetOpen}>
-        <DialogContent className="bg-card sm:max-w-[30rem]" data-testid="plan-reset-dialog">
+        <DialogContent
+          className="plan-prompt bg-card"
+          data-testid="plan-reset-dialog"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            if (!invalid.current) trigger.current?.focus({ preventScroll: true })
+            invalid.current = false
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t('reset.title')}</DialogTitle>
             <DialogDescription>{t('reset.description', { name: planName })}</DialogDescription>
