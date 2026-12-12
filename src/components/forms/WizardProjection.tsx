@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { SimulationResults } from '@/types'
 import { useMoney } from '@/lib/hooks/useMoney'
+import { mainPension } from '@/lib/insights/ledger'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { FanAgePicker, FanPlot } from '@/components/simulation-compact/FanTimeline'
 import { buildFanGeometry, FAN_H, FAN_W } from '@/components/simulation-compact/fanGeometry'
@@ -92,7 +93,7 @@ export function WizardProjection({ results }: { results: SimulationResults }) {
         ))}
       </FanPlot>
       <div className="setup-year-reader">
-        <FanAgePicker reader={reader} />
+        <FanAgePicker reader={reader} pensionAge={mainPension(params)?.startAge} />
         <div aria-live="polite">
           <span>{year('median')}</span>
           <strong>{median}</strong>

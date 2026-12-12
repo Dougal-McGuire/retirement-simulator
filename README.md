@@ -15,6 +15,10 @@ corridor looks like, and which levers move the result.
   you finished. Inspect the preview by age as you edit. It uses up to 300
   simulated paths or all historical start years. The results page runs
   the plan with your selected settings.
+- **Read the timeline** in setup or under Zeit. Each age counts as a full
+  budget year, so retirement from 60 through 90 covers 31 budgets. The gap
+  before the main pension is part of that period. If the pension has its
+  own start age, “Beginn ändern” takes you straight to the item.
 - **The workspace** (`/de/simulation`) keeps the result visible while you edit
   your plan. Use the inputs beside the results on tablets and desktops, or
   switch between Ergebnisse and Eingaben on a phone. Edits update a draft that
@@ -27,8 +31,9 @@ corridor looks like, and which levers move the result.
   Ctrl/Cmd+Z outside a text field. Newer edits stay in place. If you have
   changed the same setting again, choose which value to keep. This updates
   the draft and leaves the saved plan alone.
-- **Explore a year** in Ergebnis by tapping the asset chart or using the arrow
-  keys. The table and Geldfluss follow the selected age. Choose “Ruhestart
+- **Explore a year** in Ergebnis by tapping the asset chart, selecting a
+  milestone label or using the arrow keys. The table and Geldfluss follow
+  the selected age. Choose “Ruhestart
   folgen” to track the planned retirement age again. The chart options let
   you focus on working years, retirement or a range of ages you choose.
 - **Geldfluss** shows the average amounts booked across the simulated paths.

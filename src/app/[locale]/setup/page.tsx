@@ -13,6 +13,7 @@ import {
 } from '@/lib/simulation/data/historicalMarket'
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
+import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
 import { WizardLiveResult } from '@/components/forms/WizardLiveResult'
 import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
@@ -81,6 +82,7 @@ export default function SetupPage() {
   const isDirty = useSimulationStore((state) => state.isDirty)
   const [savePlanOpen, setSavePlanOpen] = useState(false)
   const nextButton = useRef<HTMLButtonElement>(null)
+  const [pensionField, setPensionField] = useState<string>()
   const budgetGuard = useRef<FlowEditorGuard['current']>(null)
 
   const activePlan = plans.find((plan) => plan.id === activePlanId) ?? plans[0]
@@ -180,11 +182,16 @@ export default function SetupPage() {
     }
     if (lastFocusedStepRef.current === currentStep) return
     lastFocusedStepRef.current = currentStep
+    // A direct jump to a pension has already focused its start input.
+    if (pensionField) {
+      setPensionField(undefined)
+      if (document.activeElement?.id === pensionField) return
+    }
     stepHeadingRef.current?.focus({ preventScroll: true })
     // The old step can be several screens high. Restart at the navigation
     // and preview, including on a phone coming from the bottom of the list.
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [currentStep, progressLoaded])
+  }, [currentStep, progressLoaded, pensionField])
 
   const finishSetup = () => {
     // Data is already in simulation store, just clear progress and navigate
@@ -262,8 +269,6 @@ export default function SetupPage() {
     updateParams({ cashFlows: toggleFlow(params.cashFlows, id) })
   }
 
-  const workingYears = Math.max(0, params.retirementAge - params.currentAge)
-  const retirementYears = Math.max(0, params.endAge - params.retirementAge)
   const realReturn = (1 + params.averageROI) / (1 + params.averageInflation) - 1
 
   // Same helper the plan editor uses, so the wizard and the editor can never
@@ -376,29 +381,16 @@ export default function SetupPage() {
               maxLabel={formatInteger(ageRange.max)}
               helpText={t('personal.fields.retirementAge.help')}
               meta={
-                <div
-                  data-testid="wizard-timeline-chip"
-                  data-stale={timelineStale || undefined}
-                  className="setup-timeline"
-                >
-                  {[
-                    [timing('workingYears'), workingYears],
-                    [timing('retirementYears'), retirementYears],
-                    [
-                      timing('pensionGap'),
-                      Math.max(0, params.legalRetirementAge - params.retirementAge),
-                    ],
-                  ].map(([label, count]) => (
-                    <div key={label}>
-                      <span>{label}</span>
-                      <strong>
-                        {hasAgeError || timelineStale
-                          ? '—'
-                          : t('personal.years', { count: Number(count) })}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
+                <PlanTimeline
+                  params={params}
+                  setup
+                  stale={timelineStale || hasAgeError}
+                  onEditPension={(id) => {
+                    if (!canLeaveStep()) return
+                    setPensionField(`cashflow-start-${id}`)
+                    setCurrentStep(STEP_KEYS.indexOf('expenses'))
+                  }}
+                />
               }
             />
 
@@ -544,6 +536,7 @@ export default function SetupPage() {
         return (
           <div className="space-y-5">
             <CashFlowList
+              reveal={pensionField ? { seq: 1, fieldId: pensionField } : undefined}
               flows={params.cashFlows ?? []}
               currentAge={params.currentAge}
               retirementAge={params.retirementAge}

@@ -1,15 +1,15 @@
 import type { CashFlow, CustomExpense, SimulationParams, SimulationResults } from '@/types'
 import {
-  firstPensionAge,
+  cashFlowsEqual,
+  isCashFlowEnabled,
   netPensionAnnualAtAge,
-  pensionMonthlyAtAge,
 } from '@/lib/simulation/cashFlows'
 import {
   calculateCombinedExpenses,
-  netAnnualPension,
+  taxContext,
   normalizeSimulationParams,
 } from '@/lib/simulation/engine'
-import { cashFlowsEqual, isCashFlowEnabled } from '@/lib/simulation/cashFlows'
+import { planTiming } from '@/lib/insights/planTiming'
 import { firstYearWithdrawalRate as ledgerWithdrawalRate } from '@/lib/insights/ledger'
 
 export type PlanHealth = 'strong' | 'watch' | 'strained'
@@ -22,8 +22,8 @@ export type PlanInsightMetrics = {
   /** Same pension after the Besteuerungsanteil × income-tax rate haircut. */
   pensionAnnualNet: number
   bridgeYears: number
-  /** Age the first pension starts paying — the far end of the bridge. */
-  firstPensionAge: number
+  /** The main pension ends the bridge. A smaller pension can start earlier. */
+  mainPensionAge: number | null
   retirementMedianAssets: number
   horizonMedianAssets: number
   firstYearPortfolioNeed: number
@@ -179,6 +179,16 @@ export function getPlanHealth(successRate: number): PlanHealth {
   return 'strained'
 }
 
+/** Both sides of the tax preview use the same payment year, including
+ * growth on any smaller pension that started before the main one. */
+export function pensionYearAmounts(params: SimulationParams, age: number) {
+  const context = taxContext(params)
+  return {
+    gross: netPensionAnnualAtAge(params.cashFlows, age, { ...context, pensionTaxRate: 0 }),
+    net: netPensionAnnualAtAge(params.cashFlows, age, context),
+  }
+}
+
 export function buildPlanInsightMetrics(
   params: SimulationParams,
   results: SimulationResults | null,
@@ -196,15 +206,8 @@ export function buildPlanInsightMetrics(
     pensionTaxablePortion: params.pensionTaxablePortion,
     pensionTaxRate: params.pensionTaxRate,
   }
-  const pensionAnnual =
-    pensionMonthlyAtAge(
-      params.cashFlows ?? [],
-      params.legalRetirementAge,
-      params.legalRetirementAge
-    ).total * 12
-  // What the pension is actually worth to the plan: the engine funds spending
-  // out of the after-tax pension, so the withdrawal need shown here must too.
-  const pensionAnnualNet = netAnnualPension(params)
+  const { pension, bridge } = planTiming(params)
+  const amounts = pension ? pensionYearAmounts(params, pension.age) : null
   const retirementIndex = results
     ? Math.max(
         0,
@@ -227,16 +230,15 @@ export function buildPlanInsightMetrics(
   // booked, not a rate re-derived from the budget and the median portfolio.
   const firstYearWithdrawalRate = results ? ledgerWithdrawalRate(params, results) : null
   const realReturn = (1 + params.averageROI) / (1 + params.averageInflation) - 1
-  const pensionStart = firstPensionAge(params.cashFlows ?? [], params.legalRetirementAge)
 
   return {
     health: getPlanHealth(results?.successRate ?? 0),
     annualSpending: combinedExpenses.combinedAnnual,
     monthlySpending: combinedExpenses.combinedMonthly,
-    pensionAnnual,
-    pensionAnnualNet,
-    bridgeYears: Math.max(0, pensionStart - params.retirementAge),
-    firstPensionAge: pensionStart,
+    pensionAnnual: amounts?.gross ?? 0,
+    pensionAnnualNet: amounts?.net ?? 0,
+    bridgeYears: bridge?.years ?? 0,
+    mainPensionAge: pension?.age ?? null,
     retirementMedianAssets,
     horizonMedianAssets,
     firstYearPortfolioNeed,

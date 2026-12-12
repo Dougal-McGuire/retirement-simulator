@@ -222,13 +222,26 @@ export function CashFlowList({
   const [kindFilter, setKindFilter] = useState<'all' | CashFlowKind>('all')
   // Only uncover the target on a new jump. The reader can immediately
   // choose another filter, even if the same item stays selected.
-  const [revealed, setRevealed] = useState(request?.seq)
+  const [revealed, setRevealed] = useState<number>()
   if (request?.seq !== revealed) {
     setRevealed(request?.seq)
     const field = request?.fieldId
+    if (field?.startsWith('cashflow-start-')) {
+      // The time panel jumps directly to the pension's own date. An
+      // already open form for this item keeps all of its local edits.
+      const target = safeFlows.find(
+        (flow) => flow.kind === 'pension' && field === `cashflow-start-${flow.id}`
+      )
+      if (target && editingId !== target.id) openForm(target, 'start')
+    }
     if (field && kindFilter !== 'all') {
       const target = safeFlows.find((flow) =>
-        [editId(flow.id), switchId(flow.id), priceId(flow.id)].includes(field)
+        [
+          editId(flow.id),
+          switchId(flow.id),
+          priceId(flow.id),
+          `cashflow-start-${flow.id}`,
+        ].includes(field)
       )
       if (target && target.kind !== kindFilter) setKindFilter('all')
     }

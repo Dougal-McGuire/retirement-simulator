@@ -228,6 +228,13 @@ export function firstPensionAge(flows: readonly CashFlow[], legalRetirementAge: 
 const pensionMonthlyAmount = (flow: CashFlow) =>
   flow.frequency === 'annual' ? flow.amount / 12 : flow.amount
 
+/** Use the same set of pensions for the displayed count and amount. */
+export function pensionPaysAtAge(flow: CashFlow, age: number, legalRetirementAge: number) {
+  if (!isPensionFlow(flow) || !isCashFlowEnabled(flow) || flow.amount <= 0) return false
+  if (age < pensionStartAge(flow, legalRetirementAge)) return false
+  return flow.endAge === undefined || age <= flow.endAge
+}
+
 /**
  * Gross pension income per month at `age`, in the euros each pension is quoted
  * in, split by how inflation treats it. A pension that has not started, or has
@@ -241,9 +248,7 @@ export function pensionMonthlyAtAge(
   let fixed = 0
   let linked = 0
   for (const flow of flows) {
-    if (!isPensionFlow(flow) || !isCashFlowEnabled(flow) || flow.amount <= 0) continue
-    if (age < pensionStartAge(flow, legalRetirementAge)) continue
-    if (flow.endAge !== undefined && age > flow.endAge) continue
+    if (!pensionPaysAtAge(flow, age, legalRetirementAge)) continue
     if (flow.inflationLinked === true) linked += pensionMonthlyAmount(flow)
     else fixed += pensionMonthlyAmount(flow)
   }

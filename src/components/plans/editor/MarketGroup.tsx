@@ -7,13 +7,9 @@ import { InfoTip } from '@/components/ui/info-tip'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { EquityGlideSparkline } from '@/components/charts/EquityGlideSparkline'
-import { pensionMonthlyAtAge } from '@/lib/simulation/cashFlows'
-import {
-  annualTaxAllowance,
-  geometricMeanFromArithmetic,
-  netAnnualPension,
-  netPensionFactor,
-} from '@/lib/simulation/engine'
+import { mainPension } from '@/lib/insights/ledger'
+import { pensionYearAmounts } from '@/lib/simulation/planInsights'
+import { annualTaxAllowance, geometricMeanFromArithmetic } from '@/lib/simulation/engine'
 import {
   HISTORICAL_FIRST_YEAR,
   HISTORICAL_LAST_YEAR,
@@ -74,15 +70,8 @@ export function MarketGroup() {
   // future rather than re-derived here, so the number the editor promises is
   // the number the projection actually paid.
   const effectiveAllowance = annualTaxAllowance(params)
-  const pensionFactor = netPensionFactor(params)
-  // Every pension paying out at the statutory age — gross, and after the tax
-  // on each one's taxable share.
-  const pensionGrossMonthly = pensionMonthlyAtAge(
-    params.cashFlows ?? [],
-    params.legalRetirementAge,
-    params.legalRetirementAge
-  ).total
-  const pensionNetMonthly = netAnnualPension(params) / 12
+  const pension = mainPension(params)
+  const amounts = pension && pensionYearAmounts(params, pension.startAge)
   const taxDrag = results?.withdrawalTaxDrag
 
   return (
@@ -531,16 +520,14 @@ export function MarketGroup() {
                 style={{ paddingBottom: 16 }}
                 data-testid="pension-net-readout"
               >
-                {tTax('pension.net', {
-                  gross: formatCurrency(pensionGrossMonthly),
-                  net: formatCurrency(pensionNetMonthly),
-                  rate: formatPercent(
-                    pensionGrossMonthly > 0
-                      ? pensionNetMonthly / pensionGrossMonthly
-                      : pensionFactor,
-                    1
-                  ),
-                })}
+                {pension && amounts && amounts.gross > 0
+                  ? tTax('pension.net', {
+                      age: pension.startAge,
+                      gross: formatCurrency(amounts.gross / 12),
+                      net: formatCurrency(amounts.net / 12),
+                      rate: formatPercent(amounts.net / amounts.gross, 1),
+                    })
+                  : tTax('pension.inactive')}
               </p>
             </details>
 

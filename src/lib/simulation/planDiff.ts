@@ -12,8 +12,10 @@ import {
   isCashFlowEnabled,
   withCashFlowEnabled,
   isPensionFlow,
-  pensionMonthlyAtAge,
 } from '@/lib/simulation/cashFlows'
+import { mainPension } from '@/lib/insights/ledger'
+import { computeBridgeAnalysis } from '@/lib/insights/bridge'
+import { pensionAtStart } from '@/lib/insights/planTiming'
 import { localizeCashFlowName } from '@/lib/plans/cashFlowName'
 import { flowWindowKey } from '@/lib/plans/flowWindow'
 
@@ -430,7 +432,7 @@ const rowSpecs: RowSpec[] = [
     key: 'bridgeYears',
     group: 'timeline',
     kind: 'years',
-    read: (p) => Math.max(0, p.legalRetirementAge - p.retirementAge),
+    read: (p) => computeBridgeAnalysis(p, { unit: 'nominal' }).yearsInBridge,
     optional: true,
     derived: true,
   },
@@ -455,10 +457,7 @@ const rowSpecs: RowSpec[] = [
     key: 'monthlyPension',
     group: 'income',
     kind: 'currency',
-    // Every pension paying out at the statutory age, so a second pension in
-    // one plan shows up as the difference it is.
-    read: (p) =>
-      pensionMonthlyAtAge(p.cashFlows ?? [], p.legalRetirementAge, p.legalRetirementAge).total,
+    read: (p) => pensionAtStart(p)?.monthly ?? 0,
   },
   {
     key: 'oneTimeIncomes',
@@ -698,14 +697,7 @@ export function buildAssumptionRows(paramsList: SimulationParams[]): AssumptionR
   // left the default Monte Carlo behind.
   const usesHistory = paramsList.some((params) => params.marketModel === 'historical')
   // Pension taxation is only a fact about plans that have a pension.
-  const hasPension = paramsList.some(
-    (params) =>
-      pensionMonthlyAtAge(
-        params.cashFlows ?? [],
-        params.legalRetirementAge,
-        params.legalRetirementAge
-      ).total > 0
-  )
+  const hasPension = paramsList.some((params) => mainPension(params) !== null)
 
   const hasOneOffIncome = paramsList.some((params) => params.oneTimeIncomes?.length > 0)
 

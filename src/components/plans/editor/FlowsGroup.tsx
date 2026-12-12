@@ -7,11 +7,8 @@ import { useYearSelection } from '@/components/workspace/YearStepper'
 import { useWorkspace, useWorkspaceInternals } from '@/components/workspace/WorkspaceProvider'
 import { buildCashFlowTemplates } from '@/components/forms/fields/cashFlowTemplates'
 import type { CashFlow } from '@/types'
-import {
-  hasLifetimeExpenseShape,
-  isCashFlowEnabled,
-  pensionMonthlyAtAge,
-} from '@/lib/simulation/cashFlows'
+import { hasLifetimeExpenseShape, isCashFlowEnabled } from '@/lib/simulation/cashFlows'
+import { pensionAtStart } from '@/lib/insights/planTiming'
 import { calculateCombinedExpenses, taxContext } from '@/lib/simulation/engine'
 import { useActivePlanId, useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { PanelGroupBody, useEditorFormat } from './shared'
@@ -33,9 +30,6 @@ export function FlowsGroup() {
   const cashFlows = params.cashFlows ?? []
   // Every figure counts switched-on flows only; what is switched off is named
   // next to the figure it would otherwise be part of.
-  const pensionFlowCount = cashFlows.filter(
-    (flow) => flow.kind === 'pension' && isCashFlowEnabled(flow)
-  ).length
   const offCount = (matches: (flow: CashFlow) => boolean) =>
     cashFlows.filter((flow) => !isCashFlowEnabled(flow) && matches(flow)).length
   const withOff = (hint: string, count: number) =>
@@ -45,12 +39,7 @@ export function FlowsGroup() {
   )
   const annualOff = offCount((flow) => hasLifetimeExpenseShape(flow) && flow.frequency === 'annual')
   const pensionsOff = offCount((flow) => flow.kind === 'pension')
-  // Every pension paying out at the statutory age, gross.
-  const pensionGrossMonthly = pensionMonthlyAtAge(
-    cashFlows,
-    params.legalRetirementAge,
-    params.legalRetirementAge
-  ).total
+  const pension = pensionAtStart(params)
 
   const cashFlowTemplates = useMemo(
     () =>
@@ -88,9 +77,9 @@ export function FlowsGroup() {
           ),
         },
         {
-          label: t('summary.pensions', { age: params.legalRetirementAge }),
-          value: formatCurrency(pensionGrossMonthly),
-          hint: withOff(t('summary.pensionsHint', { count: pensionFlowCount }), pensionsOff),
+          label: pension ? t('summary.pensions', { age: pension.age }) : t('summary.pensionLabel'),
+          value: pension ? formatCurrency(pension.monthly) : '–',
+          hint: withOff(t('summary.pensionsHint', { count: pension?.count ?? 0 }), pensionsOff),
         },
       ]}
     >

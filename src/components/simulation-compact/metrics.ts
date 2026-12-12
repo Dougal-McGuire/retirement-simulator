@@ -22,7 +22,7 @@ export interface CompactKpis {
   p10EndWealth: number
   /** Bridge geometry for the bottom strip. */
   bridgeYears: number
-  firstPensionAge: number
+  mainPensionAge: number | null
 }
 
 /**
@@ -66,6 +66,6 @@ export function buildCompactKpis(
     medianEndWealthAfterTax: afterTaxMedian,
     p10EndWealth: percentiles.p10[horizon] ?? 0,
     bridgeYears: insight.bridgeYears,
-    firstPensionAge: insight.firstPensionAge,
+    mainPensionAge: insight.mainPensionAge,
   }
 }

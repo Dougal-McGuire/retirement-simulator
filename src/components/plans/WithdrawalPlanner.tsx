@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { WITHDRAWAL_STRATEGIES } from '@/types'
+import { mainPension } from '@/lib/insights/ledger'
 import { InfoTip } from '@/components/ui/info-tip'
 import { Slider } from '@/components/ui/slider'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
@@ -464,7 +465,7 @@ export function WithdrawalOutcome({ agePlanner }: { agePlanner?: ReactNode } = {
                   title={corridorHeading}
                   points={corridor.points}
                   retirementAge={retirementAge}
-                  legalRetirementAge={results?.params.legalRetirementAge ?? 0}
+                  pensionAge={mainPension(results?.params ?? params)?.startAge}
                   hasFloor={corridor.paths.hasFloor}
                   hasCeiling={corridor.paths.hasCeiling}
                   formatCurrency={formatCurrency}

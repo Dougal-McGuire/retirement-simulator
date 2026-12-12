@@ -287,7 +287,6 @@
 .setup-slider .ws-slider-steps output {
   min-width: 6ch;
 }
-.setup-timeline,
 .setup-real-return,
 .setup-info {
   border: 1px solid var(--ui-border);
@@ -295,27 +294,9 @@
   padding: var(--ui-space-4);
   border-radius: var(--ui-radius);
 }
-.setup-slider .setup-timeline {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.setup-slider .plan-timeline {
   margin-top: var(--ui-space-4);
 }
-.setup-timeline > div {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 2px;
-}
-.setup-timeline > div:not(:first-child) {
-  padding-left: var(--ui-space-4);
-  border-left: 1px solid var(--ui-border);
-}
-.setup-timeline span {
-  color: var(--ui-muted);
-  font-size: var(--ui-font-small);
-}
-.setup-timeline strong,
 .setup-real-return strong {
   font-size: var(--ui-font-lead);
   font-variant-numeric: tabular-nums;
@@ -378,23 +359,6 @@
   }
   .setup-ages > div > :first-child {
     gap: 2px;
-  }
-  .setup-slider .setup-timeline {
-    padding: var(--ui-space-3);
-  }
-  .setup-timeline > div:not(:first-child) {
-    padding-left: var(--ui-space-2);
-  }
-  .setup-timeline > div:not(:last-child) {
-    padding-right: var(--ui-space-1);
-  }
-  .setup-timeline span {
-    line-height: 1.35;
-    hyphens: auto;
-    overflow-wrap: anywhere;
-  }
-  .setup-timeline strong {
-    font-size: var(--ui-font-body);
   }
   .setup-main .theme-wizard-actions span {
     display: none;

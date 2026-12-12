@@ -87,8 +87,9 @@ export function FanPlot({
   )
 }
 
-export function FanAgePicker({ reader }: { reader: YearCursor }) {
+export function FanAgePicker({ reader, pensionAge }: { reader: YearCursor; pensionAge?: number }) {
   const t = useTranslations('workspace.year')
+  const chart = useTranslations('simulationCompact.chart')
   const { ages, age, index, retirementAge, picked, canFollow, setSelection, cancel } = reader
   return (
     <YearStepper ages={ages} index={index} onSelect={setSelection}>
@@ -106,7 +107,9 @@ export function FanAgePicker({ reader }: { reader: YearCursor }) {
           {canFollow && <option value="follow">{t('follow', { age: retirementAge })}</option>}
           {ages.map((year) => (
             <option key={year} value={year}>
-              {t('age', { age: year })}
+              {year === pensionAge
+                ? chart('pensionMarker', { age: year })
+                : t('age', { age: year })}
             </option>
           ))}
         </select>

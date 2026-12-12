@@ -13,6 +13,7 @@ import {
   simulationFingerprint,
 } from '@/lib/simulation/context'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
+import { pensionAtStart } from '@/lib/insights/planTiming'
 import { hasTimelineErrors } from '@/lib/validation/fieldValidation'
 import {
   enabledCashFlows,
@@ -53,14 +54,15 @@ function planIncome(params: SimulationParams, horizonEnd: number) {
     const end = flow.endAge ?? horizonEnd
     return start <= horizonEnd && end >= params.currentAge
   })
-  const pensions = flows.filter(isPensionFlow)
+  const pension = pensionAtStart({
+    cashFlows: flows,
+    legalRetirementAge: params.legalRetirementAge,
+  })
   const oneOffs = flows.filter(isOnceIncomeFlow)
   const recurring = flows.filter((flow) => !isPensionFlow(flow) && !isOnceIncomeFlow(flow))
   return {
-    pensionMonthly: pensions.reduce((sum, flow) => sum + monthlyAmount(flow), 0),
-    pensionFrom: pensions.length
-      ? Math.min(...pensions.map((flow) => pensionStartAge(flow, params.legalRetirementAge)))
-      : null,
+    pensionMonthly: pension?.monthly ?? 0,
+    pensionFrom: pension?.age ?? null,
     otherMonthly: recurring.reduce((sum, flow) => sum + monthlyAmount(flow), 0),
     oneOffCount: oneOffs.length,
     oneOffTotal: oneOffs.reduce((sum, flow) => sum + flow.amount, 0),

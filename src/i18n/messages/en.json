@@ -256,13 +256,13 @@
         },
         "legalRetirementAge": {
           "label": "Legal Retirement Age",
-          "tooltip": "Official retirement age when pension benefits begin. In Germany this is typically 67 years old.",
-          "help": "Determines when statutory pension income starts in the plan."
+          "tooltip": "This age applies to pensions without a start age of their own. You can set a different start in each pension item.",
+          "help": "Default start for a pension without its own start age."
         },
         "endAge": {
           "label": "Planning Horizon (End Age)",
-          "tooltip": "Plan until what age? (typically 85-95)",
-          "help": "How long your retirement plan should run. Use life expectancy plus a safety margin."
+          "tooltip": "The plan includes a full budget for the final age. Ages 60 through 90 cover 31 annual budgets.",
+          "help": "The last age counts as a full year."
         }
       },
       "timeline": "{workingYears, plural, one {# working year} other {# working years}} until retirement · {retirementYears, plural, one {# year} other {# years}} of retirement to fund",
@@ -1118,7 +1118,8 @@
             "label": "Income tax rate on the pension",
             "help": "Your effective income-tax rate on the taxable part of the pension."
           },
-          "net": "{gross} gross → {net} net per month ({rate} of the pension)"
+          "net": "At {age} · {gross} gross → {net} net per month ({rate} of the pension)",
+          "inactive": "No active pension. These settings apply when you add or enable a pension."
         },
         "drag": {
           "label": "Effective tax drag",
@@ -1565,7 +1566,8 @@
       "expenseCount": "{count, plural, =0 {No entries} =1 {# entry} other {# entries}}",
       "pensions": "Pensions at {age}",
       "pensionsHint": "{count, plural, =0 {no pension} =1 {# pension} other {# pensions}} · gross per month",
-      "switchedOff": "{count} switched off"
+      "switchedOff": "{count} switched off",
+      "pensionLabel": "Pensions"
     },
     "reset": {
       "trigger": "Reset to defaults",
@@ -1902,7 +1904,7 @@
       "current": "Current",
       "appliedToast": "Retirement age set to {age}.",
       "includeIncome": "Include pensions & income",
-      "incomePension": "Pensions {amount}/mo gross from {age}",
+      "incomePension": "Pensions at {age} · {amount}/mo gross",
       "incomeOther": "other income {amount}/mo",
       "incomeOneOff": "{count, plural, one {# one-off payment} other {# one-off payments}} ({amount})",
       "incomeOff": "Without pensions and income: what can the portfolio and savings carry alone?"
@@ -2035,14 +2037,28 @@
     },
     "timing": {
       "currentAge": "Age now",
-      "legalRetirementAge": "Pension at",
+      "legalRetirementAge": "Pension age",
       "endAge": "Plan to",
       "retirementAge": "Retire at",
       "earlier": "Retire one year earlier",
       "later": "Retire one year later",
       "workingYears": "Until retirement",
       "retirementYears": "In retirement",
-      "pensionGap": "Pension gap"
+      "pensionGap": "Pension gap",
+      "years": "{count, plural, one {# year} other {# years}}",
+      "range": "Ages {first}–{last}",
+      "inclusive": "{first}–{last} incl.",
+      "singleAge": "Age {age}",
+      "pension": "Pension",
+      "off": "Switched off",
+      "none": "None",
+      "ended": "Ended",
+      "fromAge": "From {age}",
+      "untilAge": "Until {age}",
+      "afterPlan": "The pension starts at {age}, after the plan ends.",
+      "ownStart": "This pension has a fixed start at {age}.",
+      "override": "This pension starts at {age} instead of {defaultAge}.",
+      "editStart": "Edit start age"
     },
     "year": {
       "previous": "Previous year",

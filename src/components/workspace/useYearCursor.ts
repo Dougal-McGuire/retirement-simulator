@@ -11,7 +11,7 @@ export function useYearCursor(
   setSelection: (age: number | null) => void,
   alignment: 'points' | 'bars' = 'points'
 ) {
-  const pointer = useRef<number | null>(null)
+  const pointer = useRef<{ id: number; x: number; marker: number | null } | null>(null)
   const [drag, setDrag] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
 
@@ -21,7 +21,21 @@ export function useYearCursor(
   const index = clamp(drag ?? (picked >= 0 ? picked : retirementAge - ages[0]))
   const age = ages[index]
   const canFollow = ages.includes(retirementAge)
+  // Labels sit to one side of their line and may span a decade on a
+  // phone. Keep the labelled age through pointer capture for a tap, then
+  // hand control back to the axis as soon as the user starts scrubbing.
+  const markerAt = (event: PointerEvent<HTMLDivElement>) => {
+    const target = event.target
+    if (!(target instanceof HTMLElement) || !target.dataset.targetAge) return null
+    const i = ages.indexOf(Number(target.dataset.targetAge))
+    return i < 0 ? null : i
+  }
   const position = (event: PointerEvent<HTMLDivElement>) => {
+    const gesture = pointer.current
+    if (gesture?.id === event.pointerId && gesture.marker !== null) {
+      if (Math.abs(event.clientX - gesture.x) < 6) return clamp(gesture.marker)
+      gesture.marker = null
+    }
     const rect = event.currentTarget.getBoundingClientRect()
     const fraction = (event.clientX - rect.left) / Math.max(1, rect.width)
     return clamp(
@@ -72,17 +86,17 @@ export function useYearCursor(
       onKeyDown: move,
       onPointerDown(event: PointerEvent<HTMLDivElement>) {
         if (!event.isPrimary || event.button !== 0) return
-        pointer.current = event.pointerId
+        pointer.current = { id: event.pointerId, x: event.clientX, marker: markerAt(event) }
         event.currentTarget.setPointerCapture(event.pointerId)
         setHover(null)
         setDrag(position(event))
       },
       onPointerMove(event: PointerEvent<HTMLDivElement>) {
-        if (pointer.current === event.pointerId) setDrag(position(event))
-        else if (event.pointerType === 'mouse') setHover(position(event))
+        if (pointer.current?.id === event.pointerId) setDrag(position(event))
+        else if (event.pointerType === 'mouse') setHover(markerAt(event) ?? position(event))
       },
       onPointerUp(event: PointerEvent<HTMLDivElement>) {
-        if (pointer.current !== event.pointerId) return
+        if (pointer.current?.id !== event.pointerId) return
         // Vertical page pans cancel the pointer. Commit only a tap or
         // horizontal scrub and keep it when the finger leaves the screen.
         setSelection(ages[position(event)])

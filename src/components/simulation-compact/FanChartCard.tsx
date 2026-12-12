@@ -8,6 +8,7 @@ import { FanToolbar, type ScaleMode } from './FanToolbar'
 import type { SimulationResults } from '@/types'
 import { useYearSelection } from '@/components/workspace/YearStepper'
 import { useMoney } from '@/lib/hooks/useMoney'
+import { mainPension } from '@/lib/insights/ledger'
 import {
   buildFanGeometry,
   FAN_H,
@@ -80,7 +81,8 @@ export function FanChartCard({
   const percentiles = percentilesOf(results, displayReal)
   const ghostPercentiles = ghost ? percentilesOf(ghost, displayReal) : null
 
-  const { retirementAge, legalRetirementAge } = results.params
+  const { retirementAge } = results.params
+  const pensionAge = mainPension(results.params)?.startAge
   const { selection, setSelection } = useYearSelection()
   const range = useFanRange(
     results.ages,
@@ -130,12 +132,13 @@ export function FanChartCard({
     [visibleAges, peak]
   )
 
-  const inRange = (age: number) => age > firstAge && age < lastAge
+  const inRange = (age: number) => age >= firstAge && age <= lastAge
   // Keep the space occupied by the value labels clear, even if a marker
   // sits in the first few pixels of a phone chart.
   const markerPosition = (age: number) => {
     const before = geometry.ageX(age) > FAN_W * 0.63
     return {
+      'data-target-age': age,
       'data-side': before ? 'before' : 'after',
       style: { left: before ? geometry.agePct(age) : `max(68px, ${geometry.agePct(age)})` },
     }
@@ -222,6 +225,7 @@ export function FanChartCard({
         height={height}
         geometry={geometry}
         retirementAge={retirementAge}
+        pensionAge={pensionAge}
       >
         <svg viewBox={`0 0 ${FAN_W} ${FAN_H}`} preserveAspectRatio="none" aria-hidden="true">
           {geometry.gridLines.map((grid) => (
@@ -238,10 +242,10 @@ export function FanChartCard({
           ))}
           <path d={geometry.band(visible.p10, visible.p90)} fill="var(--viz-seq-1)" />
           <path d={geometry.band(visible.p20, visible.p80)} fill="var(--viz-seq-2)" />
-          {inRange(legalRetirementAge) && (
+          {pensionAge !== undefined && inRange(pensionAge) && pensionAge !== retirementAge && (
             <line
-              x1={geometry.ageX(legalRetirementAge)}
-              x2={geometry.ageX(legalRetirementAge)}
+              x1={geometry.ageX(pensionAge)}
+              x2={geometry.ageX(pensionAge)}
               y1={0}
               y2={FAN_H}
               stroke="var(--line-strong)"
@@ -335,13 +339,9 @@ export function FanChartCard({
             {t('savedMarker', { age: savedRetirementAge })}
           </span>
         )}
-        {inRange(legalRetirementAge) && legalRetirementAge !== retirementAge && (
-          <span
-            className="ws-fan-marker"
-            data-marker="pension"
-            {...markerPosition(legalRetirementAge)}
-          >
-            {t('pensionMarker', { age: legalRetirementAge })}
+        {pensionAge !== undefined && inRange(pensionAge) && (
+          <span className="ws-fan-marker" data-marker="pension" {...markerPosition(pensionAge)}>
+            {t('pensionMarker', { age: pensionAge })}
           </span>
         )}
       </FanYearReader>

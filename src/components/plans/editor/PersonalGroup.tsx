@@ -3,6 +3,9 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle } from 'lucide-react'
+import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
+import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
+import { useBudgetEditor } from '@/components/workspace/useBudgetEditor'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
@@ -19,8 +22,14 @@ export function PersonalGroup() {
   const { invalidFields, markInvalid } = useInvalidFields()
   const { formatInteger, ageRange } = useEditorFormat()
 
-  const workingYears = Math.max(0, params.retirementAge - params.currentAge)
-  const retirementYears = Math.max(0, params.endAge - params.retirementAge)
+  const { openEditor } = useWorkspace()
+  const { field, leave } = useBudgetEditor()
+  function editPension(id: string) {
+    const show = () => openEditor({ panel: 'flows', fieldId: `cashflow-start-${id}` })
+    if (field === `cashflow-name-${id}`) show()
+    else leave(show)
+  }
+
   const range = retirementSliderRange(params)
 
   // Cross-field checks. The wizard has had this callout since the first
@@ -47,23 +56,12 @@ export function PersonalGroup() {
       id="plan-editor-personal"
       statsStale={personalFieldsInvalid}
       statsStaleNote={t('sections.staleStats')}
-      stats={[
-        {
-          label: timing('workingYears'),
-          value: t('summary.years', { count: workingYears }),
-        },
-        {
-          label: timing('retirementYears'),
-          value: t('summary.years', { count: retirementYears }),
-        },
-        {
-          label: timing('pensionGap'),
-          value: t('summary.years', {
-            count: Math.max(0, params.legalRetirementAge - params.retirementAge),
-          }),
-        },
-      ]}
     >
+      <PlanTimeline
+        params={params}
+        stale={personalFieldsInvalid || ageIssues.some((issue) => issue.severity === 'error')}
+        onEditPension={editPension}
+      />
       <div className="ws-time-fields">
         <LabeledNumberInput
           id="editor-currentAge"
@@ -100,6 +98,7 @@ export function PersonalGroup() {
           value={params.endAge}
           onChange={(value) => updateParams({ endAge: value })}
           helpText={tSetup('personal.fields.endAge.help')}
+          tooltip={tSetup('personal.fields.endAge.tooltip')}
           className="w-full"
           min={65}
           max={110}

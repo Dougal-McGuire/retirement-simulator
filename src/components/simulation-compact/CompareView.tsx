@@ -264,7 +264,9 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
       {
         key: 'bridgeYears',
         label: t('rows.bridgeYears'),
-        values: ready.map((run) => format.number(run.kpis.bridgeYears)),
+        values: ready.map((run) =>
+          run.kpis.mainPensionAge === null ? '–' : format.number(run.kpis.bridgeYears)
+        ),
       },
       {
         key: 'savingsYears',

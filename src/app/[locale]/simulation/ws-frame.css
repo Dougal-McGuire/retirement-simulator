@@ -939,8 +939,8 @@
 .ws-fan-marker {
   position: absolute;
   z-index: 1;
-  top: 4px;
-  padding: 0 3px;
+  top: 0;
+  padding: 4px 3px;
   font-size: var(--ui-font-small);
   line-height: 16px;
   color: var(--ui-muted);
@@ -948,7 +948,12 @@
   background: color-mix(in srgb, var(--ui-surface) 82%, transparent);
   border-radius: 2px;
   transform: translateX(4px);
-  pointer-events: none;
+  cursor: pointer;
+}
+.ws-fan-marker:is(:hover, :active) {
+  color: var(--ui-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .ws-fan-marker[data-marker='retirement'] {
   font-weight: 600;
@@ -961,7 +966,7 @@
   transform: translateX(calc(-100% - 4px));
 }
 .ws-fan-marker[data-marker='saved'] {
-  top: 44px;
+  top: 48px;
 }
 .ws-chart-tooltip-saved {
   margin-top: 2px;

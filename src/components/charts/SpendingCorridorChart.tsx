@@ -32,7 +32,7 @@ import { clampChartRange, sliceChartRange, type ChartIndexRange } from './chartR
 export interface SpendingCorridorChartProps {
   points: SpendingCorridorPoint[]
   retirementAge: number
-  legalRetirementAge: number
+  pensionAge?: number
   hasFloor: boolean
   hasCeiling: boolean
   formatCurrency: (value: number) => string
@@ -70,7 +70,7 @@ const plottedRate = (point: SpendingCorridorPoint) =>
 export const SpendingCorridorChart = memo(function SpendingCorridorChart({
   points,
   retirementAge,
-  legalRetirementAge,
+  pensionAge,
   hasFloor,
   hasCeiling,
   formatCurrency,
@@ -320,7 +320,9 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
     size.width >= MIN_PLOT_WIDTH && size.height >= MIN_PLOT_HEIGHT && points.length > 0
 
   const showPensionMarker =
-    legalRetirementAge > retirementAge && points.some((point) => point.age >= legalRetirementAge)
+    pensionAge !== undefined &&
+    pensionAge > retirementAge &&
+    points.some((point) => point.age >= pensionAge)
 
   const resetZoom = () => setIndexRange({ startIndex: 0, endIndex: Math.max(0, points.length - 1) })
 
@@ -458,7 +460,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
             />
             {showPensionMarker && (
               <ReferenceLine
-                x={legalRetirementAge}
+                x={pensionAge}
                 stroke={chartInk.marker}
                 strokeDasharray="4 4"
                 label={

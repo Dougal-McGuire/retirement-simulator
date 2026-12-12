@@ -256,13 +256,13 @@
         },
         "legalRetirementAge": {
           "label": "Gesetzliches Rentenalter",
-          "tooltip": "Gesetzliches Renteneintrittsalter, ab dem Rentenleistungen beginnen. In Deutschland typischerweise 67 Jahre.",
-          "help": "Legt fest, wann die gesetzliche Rente in der Planung beginnt."
+          "tooltip": "Dieses Alter gilt für Renten ohne eigenen Start. Im Posten kannst du einen anderen Beginn festlegen.",
+          "help": "Standardbeginn für Renten ohne eigenes Startalter."
         },
         "endAge": {
           "label": "Planungshorizont (Endalter)",
-          "tooltip": "Bis zu welchem Alter soll geplant werden? (meist 85–95)",
-          "help": "Zeitraum, den der Plan abdecken soll. Wähle Lebenserwartung plus Sicherheitsreserve."
+          "tooltip": "Auch für dieses Alter rechnet der Plan ein volles Jahr. Von 60 bis einschließlich 90 sind es 31 Jahresbudgets.",
+          "help": "Das letzte Alter zählt als volles Jahr."
         }
       },
       "timeline": "{workingYears, plural, one {# Arbeitsjahr} other {# Arbeitsjahre}} bis zur Rente · {retirementYears, plural, one {# Jahr} other {# Jahre}} Ruhestand zu finanzieren",
@@ -1118,7 +1118,8 @@
             "label": "Einkommensteuersatz auf die Rente",
             "help": "Dein effektiver Einkommensteuersatz auf den steuerpflichtigen Rententeil."
           },
-          "net": "{gross} brutto → {net} netto pro Monat ({rate} der Rente)"
+          "net": "Mit {age} · {gross} brutto → {net} netto pro Monat ({rate} der Rente)",
+          "inactive": "Keine aktive Rente. Diese Einstellungen gelten, sobald du eine Rente hinzufügst oder einschaltest."
         },
         "drag": {
           "label": "Effektive Steuerlast",
@@ -1565,7 +1566,8 @@
       "expenseCount": "{count, plural, =0 {Keine Einträge} =1 {# Eintrag} other {# Einträge}}",
       "pensions": "Renten mit {age}",
       "pensionsHint": "{count, plural, =0 {keine Rente} =1 {# Rente} other {# Renten}} · brutto pro Monat",
-      "switchedOff": "{count} ausgeschaltet"
+      "switchedOff": "{count} ausgeschaltet",
+      "pensionLabel": "Renten"
     },
     "reset": {
       "trigger": "Auf Standard zurücksetzen",
@@ -1902,7 +1904,7 @@
       "current": "Aktuell",
       "appliedToast": "Ruhestart auf {age} gesetzt.",
       "includeIncome": "Renten & Einnahmen einbeziehen",
-      "incomePension": "Renten {amount}/Mon. brutto ab {age}",
+      "incomePension": "Renten mit {age} · {amount}/Mon. brutto",
       "incomeOther": "weitere Einnahmen {amount}/Mon.",
       "incomeOneOff": "{count, plural, one {# Einmalzahlung} other {# Einmalzahlungen}} ({amount})",
       "incomeOff": "Ohne Renten und Einnahmen: Was tragen Depot und Sparraten allein?"
@@ -2035,14 +2037,28 @@
     },
     "timing": {
       "currentAge": "Alter heute",
-      "legalRetirementAge": "Rente ab",
+      "legalRetirementAge": "Rentenalter",
       "endAge": "Plan bis",
       "retirementAge": "Ruhestand mit",
       "earlier": "Ein Jahr früher in den Ruhestand",
       "later": "Ein Jahr später in den Ruhestand",
       "workingYears": "Bis Ruhestand",
       "retirementYears": "Im Ruhestand",
-      "pensionGap": "Zu überbrücken"
+      "pensionGap": "Zu überbrücken",
+      "years": "{count, plural, one {# Jahr} other {# Jahre}}",
+      "range": "Alter {first}–{last}",
+      "inclusive": "{first}–{last} inkl.",
+      "singleAge": "Alter {age}",
+      "pension": "Rente",
+      "off": "Ausgeschaltet",
+      "none": "Keine",
+      "ended": "Beendet",
+      "fromAge": "Ab {age}",
+      "untilAge": "Bis {age}",
+      "afterPlan": "Die Rente beginnt mit {age}, nach dem Planende.",
+      "ownStart": "Fester Rentenbeginn mit {age}.",
+      "override": "Laut Posten beginnt die Rente mit {age} statt mit {defaultAge}.",
+      "editStart": "Beginn ändern"
     },
     "year": {
       "previous": "Ein Jahr zurück",
