@@ -33,6 +33,8 @@ import {
   type RetirementAgeComparison,
 } from '@/lib/simulation/retirementFrontier'
 import type { CashFlow, SimulationParams } from '@/types'
+import { BASE_STORE_KEY, storageKey } from '@/lib/stores/persistenceKey'
+import { useAgeTrial } from './useAgeTrial'
 import { AgeComparison } from './AgeComparison'
 import { RetirementAgeTable } from './RetirementAgeTable'
 import './retirement-age.css'
@@ -72,40 +74,30 @@ function planIncome(params: SimulationParams, horizonEnd: number) {
   }
 }
 
-interface Run {
-  inputs: string
-  status: 'running' | 'error' | 'done'
-  progress?: { done: number; total: number }
-  result?: RetirementAgeComparison
-}
-
-function AgeComparisonForm() {
+function AgeComparisonForm({ scope }: { scope: string }) {
   const params = useSimulationParams()
   const updateParams = useUpdateParams()
   const t = useTranslations('workspace.agePlanner')
   const runWithUndo = usePlanUndo()
   const format = useFormatter()
   const locale = useLocale()
-  const [budgetOverride, setBudget] = useState<string | null>(null)
-  const [probability, setProbability] = useState('90')
-  const [endOverride, setEnd] = useState<string | null>(null)
-  const [maxOverride, setMaxAge] = useState<string | null>(null)
-  const [final, setFinal] = useState(false)
-  const [includeIncome, setIncludeIncome] = useState(true)
-  const [run, setRun] = useState<Run | null>(null)
-  const [inspected, setInspected] = useState<number | null>(null)
+  const {
+    settings,
+    edit,
+    changed,
+    resetSettings,
+    inspected,
+    setInspected,
+    run,
+    setRun,
+    autoStart,
+  } = useAgeTrial(scope)
+  const { budgetOverride, probability, endOverride, maxOverride, final, includeIncome } = settings
   const [restart, setRestart] = useState(0)
   const answer = useRef<HTMLElement>(null)
   const selection = useRef<HTMLSelectElement>(null)
   const revealAnswer = useRef(false)
   const fieldAnchor = useRef<{ field: HTMLElement; top: number } | null>(null)
-  const changed =
-    budgetOverride !== null ||
-    probability !== '90' ||
-    endOverride !== null ||
-    maxOverride !== null ||
-    final ||
-    !includeIncome
   const worker = useRef<Worker | null>(null)
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const runToken = useRef(0)
@@ -192,7 +184,7 @@ function AgeComparisonForm() {
   // start a speculative run on the UI thread.
   const form = useRef<HTMLFormElement>(null)
   const near = useNearViewport(answer, '0px')
-  const untouched = useRef(true)
+  const untouched = useRef(autoStart)
   const initialRequest = useRef(false)
   useEffect(() => {
     if (!near || !untouched.current || typeof Worker === 'undefined') return
@@ -312,12 +304,7 @@ function AgeComparisonForm() {
   function reset() {
     fieldAnchor.current = null
     cancelPending()
-    setBudget(null)
-    setProbability('90')
-    setMaxAge(null)
-    setEnd(null)
-    setIncludeIncome(true)
-    setFinal(false)
+    resetSettings()
     setRestart((version) => version + 1)
   }
   function showSettings() {
@@ -468,7 +455,7 @@ function AgeComparisonForm() {
               onClick={(event) => {
                 rememberField(event.currentTarget)
                 untouched.current = false
-                setIncludeIncome((on) => !on)
+                edit({ includeIncome: !includeIncome })
               }}
             >
               <span aria-hidden="true" className="ws-switch-track" />
@@ -506,7 +493,7 @@ function AgeComparisonForm() {
               step={1}
               required
               value={budget}
-              onChange={(e) => setBudget(e.target.value)}
+              onChange={(e) => edit({ budgetOverride: e.target.value })}
             />
           </label>
           <label>
@@ -519,7 +506,7 @@ function AgeComparisonForm() {
               step={1}
               required
               value={probability}
-              onChange={(e) => setProbability(e.target.value)}
+              onChange={(e) => edit({ probability: e.target.value })}
             />
           </label>
           <label>
@@ -532,7 +519,7 @@ function AgeComparisonForm() {
               step={1}
               required
               value={end}
-              onChange={(e) => setEnd(e.target.value)}
+              onChange={(e) => edit({ endOverride: e.target.value })}
             />
           </label>
           <label>
@@ -545,7 +532,7 @@ function AgeComparisonForm() {
               step={1}
               required
               value={maxAge}
-              onChange={(e) => setMaxAge(e.target.value)}
+              onChange={(e) => edit({ maxOverride: e.target.value })}
             />
           </label>
         </div>
@@ -555,7 +542,7 @@ function AgeComparisonForm() {
               {t('precision')}
               <select
                 value={final ? 'final' : 'quick'}
-                onChange={(e) => setFinal(e.target.value === 'final')}
+                onChange={(e) => edit({ final: e.target.value === 'final' })}
               >
                 <option value="quick">
                   {t('quick', { paths: comparisonRunCount([params], false) })}
@@ -640,5 +627,6 @@ function AgeComparisonForm() {
 
 export function RetirementAgePlanner() {
   const activePlanId = useSimulationStore((state) => state.activePlanId)
-  return <AgeComparisonForm key={activePlanId} />
+  const scope = `${storageKey(BASE_STORE_KEY)}:${activePlanId}`
+  return <AgeComparisonForm key={scope} scope={scope} />
 }

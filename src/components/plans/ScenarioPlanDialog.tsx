@@ -27,6 +27,8 @@ interface ScenarioPlanDialogProps {
   onOpenChange: (open: boolean) => void
   sourceName: string
   suggestedName: string
+  /** Explain which inputs from a separate test carry into the copy. */
+  note?: string
   /** The saved source and the actual new plan, including prior edits to the draft. */
   saved?: SimulationParams
   proposal?: SimulationParams
@@ -84,6 +86,7 @@ function PlanChanges({ saved, proposal }: { saved: SimulationParams; proposal: S
 /** Mounted afresh for each opening so that the prefilled name is ready before focus lands. */
 function PlanForm({
   suggestedName,
+  note,
   sourceName,
   saved,
   proposal,
@@ -147,6 +150,7 @@ function PlanForm({
           {draft
             ? td('description', { source: sourceName })
             : ts(pendingItem ? 'pendingItem' : 'description', { source: sourceName })}
+          {note && <> {note}</>}
         </DialogDescription>
         {saved && proposal && <PlanChanges saved={saved} proposal={proposal} />}
       </div>

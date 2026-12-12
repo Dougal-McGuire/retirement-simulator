@@ -1,3 +1,4 @@
+import type { AgeTrial } from './sections/useAgeTrial'
 import { create } from 'zustand'
 import type { LedgerSelection } from '@/components/charts/cashflowSankeyModel'
 import { DEFAULT_OPEN_GROUPS, type ColumnGroup } from '@/components/plans/planSections'
@@ -29,6 +30,7 @@ export interface WorkspaceUiState {
   /** Shared by the asset chart and ledger. A different plan starts at retirement. */
   inspection: { planId: string; year: LedgerSelection } | null
   withdrawalTab: WithdrawalTab
+  ageTrial: AgeTrial | null
   /** A language change remounts the workspace. Keep only the controls,
    * scoped to the current plan. The numbers are computed in the new view. */
   strategyView: (StrategyView & { planId: string }) | null
@@ -62,6 +64,7 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>()((set) => ({
   activeSection: 'result',
   inspection: null,
   withdrawalTab: 'corridor',
+  ageTrial: null,
   strategyView: null,
   setActiveSection: (id) =>
     set((state) => (state.activeSection === id ? state : { activeSection: id })),

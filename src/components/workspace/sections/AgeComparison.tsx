@@ -1,10 +1,10 @@
 import type { ReactNode, RefObject } from 'react'
-import { ArrowRight, ChevronDown, Table2 } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/simulationRate'
 import { useMoney } from '@/lib/hooks/useMoney'
 import type { RetirementAgeComparison, RetirementAgeRow } from '@/lib/simulation/retirementFrontier'
-import { Button } from '@/components/ui/button'
+import { AgeActions } from './AgeActions'
 import { YearColumns, YearStepper } from '../YearStepper'
 import { useYearCursor } from '../useYearCursor'
 import './age-comparison.css'
@@ -142,7 +142,10 @@ export function AgeComparison({
       </div>
       {current && (
         <div className="age-difference" data-testid="age-difference">
-          <span>{t('explore.difference', { age: planned })}</span>
+          <span>
+            <span className="ws-age-wide">{t('explore.difference', { age: planned })}</span>
+            <span className="ws-age-compact">{t('short.difference', { age: planned })}</span>
+          </span>
           <span>
             <span className="sr-only">{t('explore.success')} </span>
             <strong data-testid="age-rate-change">
@@ -229,43 +232,20 @@ export function AgeComparison({
           </div>
         </>
       )}
-      {multi && (
-        <div className="age-compare-actions">
-          {earliestAge !== null && (
-            <button
-              type="button"
-              className="ws-text-link"
-              data-testid="age-jump-earliest"
-              onClick={() => select(earliestAge)}
-            >
-              {t('explore.earliest', { age: earliestAge })}
-            </button>
-          )}
-          <button
-            type="button"
-            className="ws-text-link"
-            data-testid="age-to-table"
-            onClick={() => onShowTable(selected)}
-          >
-            <Table2 aria-hidden="true" size={16} />
-            {t('explore.table')}
-          </button>
-          {!unavailable && (
-            <Button
-              type="button"
-              data-testid={
-                selected === earliestAge ? 'age-planner-apply-earliest' : 'age-use-selection'
-              }
-              aria-disabled={selected === planned}
-              onClick={() => onApply(selected)}
-            >
-              {t(selected === planned ? 'chosen' : 'applyEarliest', { age: selected })}
-              {selected !== planned && <ArrowRight size={16} aria-hidden="true" />}
-            </Button>
-          )}
-        </div>
+      {multi ? (
+        <AgeActions
+          planned={planned}
+          selected={selected}
+          earliest={earliestAge}
+          meetsGoal={row.successRate >= goal}
+          unavailable={unavailable}
+          onSelect={select}
+          onShowTable={onShowTable}
+          onApply={onApply}
+        />
+      ) : (
+        unavailable && <p className="ws-withdrawal-muted">{unavailable}</p>
       )}
-      {unavailable && <p className="ws-withdrawal-muted">{unavailable}</p>}
     </div>
   )
 }

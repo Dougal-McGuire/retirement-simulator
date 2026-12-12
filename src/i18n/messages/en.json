@@ -1931,6 +1931,9 @@
   "workspace": {
     "agePlanner": {
       "explore": {
+        "variant": "Save variant",
+        "suggested": "Retire at {age}",
+        "testOnly": "The copy uses age {age}. Other test settings stay in this comparison.",
         "singleHit": "Target met at {age}",
         "singleMiss": "Target missed at {age}.",
         "zero": "{rate} at every age tested",
@@ -1971,6 +1974,7 @@
       "none": "No age from {from} to {to} meets your target.",
       "table": "Retirement ages and monthly spending",
       "short": {
+        "difference": "vs {age}",
         "age": "Age",
         "rate": "Success",
         "limit": "Limit/month"

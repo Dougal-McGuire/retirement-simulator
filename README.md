@@ -27,10 +27,11 @@ corridor looks like, and which levers move the result.
   start. F6 moves between the active section and the inputs. Edits update
   a draft that you can save or discard.
 - **Switch languages** in Menü. Choose English or Deutsch to stay on the
-  same setup step or workspace section. Your selected year in Geldfluss
-  and the five-rule comparison stays selected. For an unfinished budget
-  item you can keep editing, apply it to the draft or discard just that
-  edit before switching.
+  same setup step or workspace section. Geldfluss and the five-rule
+  comparison remember the year you selected. The retirement age test
+  keeps its settings, inspected age and results for that plan, even if
+  you are still typing. For an unfinished budget item you can keep editing,
+  apply it to the draft or discard just that edit before switching.
 - **Review changes** by tapping the change count next to the plan name.
   Compare saved and draft values, jump to the exact field with its pencil
   or select several changes to take back together. The amount and the
@@ -113,7 +114,10 @@ corridor looks like, and which levers move the result.
   to your plan's age. The table shows the gain for one extra working year.
   “Test ändern” lets you try other assumptions. “Zurück zu Planwerten”
   resets the test. Applying an age changes only the draft’s retirement
-  age and offers Undo.
+  age and offers Undo. “Als Plan speichern” makes a copy of the draft
+  with that age, including earlier edits. The test budget, income choice,
+  probability, date range and calculation settings stay in the test. The
+  original remains open and you can compare the two plans immediately.
 - **Wirkung** shows the inputs each proposed change would affect alongside
   its measured effect. Apply a change to the draft or save a separate plan.
 - **Risk details** below the asset chart separate unfunded expenses, missed

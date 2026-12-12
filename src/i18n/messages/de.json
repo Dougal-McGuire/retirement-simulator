@@ -1931,6 +1931,9 @@
   "workspace": {
     "agePlanner": {
       "explore": {
+        "variant": "Als Plan speichern",
+        "suggested": "Ruhestand mit {age}",
+        "testOnly": "Aus dem Test wird nur der Ruhestart mit {age} übernommen.",
         "singleHit": "Ziel mit {age} erreicht",
         "singleMiss": "Ziel mit {age} verfehlt.",
         "zero": "{rate} in jedem geprüften Alter",
@@ -1971,6 +1974,7 @@
       "none": "Ziel von {from} bis {to} verfehlt.",
       "table": "Ruhestandsalter und Monatsbudget",
       "short": {
+        "difference": "vs. {age}",
         "age": "Alter",
         "rate": "Erfolg",
         "limit": "Tragbar/Monat"

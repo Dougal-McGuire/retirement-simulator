@@ -318,3 +318,19 @@ test('spoken names contain the words printed on each table action', async ({ pag
     await expect(button).toHaveAccessibleName(new RegExp(printed, 'i'))
   }
 })
+
+test('scrubbing through ages keeps the chart still when the deltas change length', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  const { pick, chart } = await openAges(page)
+  await page.evaluate(() => document.fonts.ready)
+  const tops: number[] = []
+  for (const age of [65, 64, 90, 60, 55, 67]) {
+    await pick.selectOption(String(age))
+    await expect(chart).toHaveAttribute('aria-valuenow', String(age))
+    tops.push(await chart.evaluate((el) => el.getBoundingClientRect().top + window.scrollY))
+  }
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
+  await expectNoHorizontalOverflow(page)
+})
