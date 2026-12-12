@@ -19,6 +19,10 @@ corridor looks like, and which levers move the result.
   your plan. Use the inputs beside the results on tablets and desktops, or
   switch between Ergebnisse and Eingaben on a phone. Edits update a draft that
   you can save or discard.
+- **Undo** a discard, reset or applied scenario from its notice or with
+  Ctrl/Cmd+Z outside a text field. Newer edits stay in place. If you have
+  changed the same setting again, choose which value to keep. This updates
+  the draft and leaves the saved plan alone.
 - **Explore a year** in Ergebnis by tapping the asset chart or using the arrow
   keys. The table and Geldfluss follow the selected age. Choose “Ruhestart
   folgen” to track the planned retirement age again. The chart options let

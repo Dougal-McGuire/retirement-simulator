@@ -17,6 +17,7 @@ import { hardenPersistence } from '@/lib/storage/hardenPersistence'
 import { ResultAnnouncer } from '@/components/workspace/ResultAnnouncer'
 import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
 import { EditPanel } from '@/components/workspace/edit/EditPanel'
+import { PlanUndoProvider } from '@/components/workspace/PlanUndo'
 import { ResultBar } from '@/components/workspace/ResultBar'
 import { ResultDock } from '@/components/workspace/ResultDock'
 import { ModeBar, SectionAnchors } from '@/components/workspace/SectionIndex'
@@ -267,7 +268,9 @@ export default function SimulationPage() {
   return (
     <div className="ws-viewport">
       <WorkspaceProvider>
-        <WorkspacePage />
+        <PlanUndoProvider>
+          <WorkspacePage />
+        </PlanUndoProvider>
       </WorkspaceProvider>
     </div>
   )

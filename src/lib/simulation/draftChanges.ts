@@ -166,9 +166,11 @@ const termsOf = (flow: CashFlow): string => {
   )
 }
 
+export const sameFlowTerms = (a: CashFlow, b: CashFlow): boolean => termsOf(a) === termsOf(b)
+
 /** True when the two flows differ in their amount and in nothing else. */
 const onlyAmountDiffers = (saved: CashFlow, draft: CashFlow): boolean =>
-  saved.amount !== draft.amount && termsOf({ ...saved, amount: draft.amount }) === termsOf(draft)
+  saved.amount !== draft.amount && sameFlowTerms({ ...saved, amount: draft.amount }, draft)
 
 const flowsOf = (params: SimulationParams): CashFlow[] => params.cashFlows ?? []
 
@@ -180,19 +182,12 @@ const replaceFlow = (
   cashFlows: flowsOf(draft).map((flow) => (flow.id === id ? next(flow) : flow)),
 })
 
-/**
- * The changes of `draft` against `saved`: plan fields in the column's order,
- * then the flows in the saved plan's list order (added ones last). Empty
- * exactly when the two describe the same plan.
- */
-export function buildDraftChanges(saved: SimulationParams, draft: SimulationParams): DraftChange[] {
-  const changes: DraftChange[] = []
+/** Scalar settings, shared by draft review and Undo. */
+export function buildFieldChanges(saved: SimulationParams, draft: SimulationParams): FieldChange[] {
+  const changes: FieldChange[] = []
 
   for (const spec of FIELD_SPECS) {
     const openingReturn = spec.key === 'initialUnrealizedGain'
-    // At zero assets, unrealized gain is forced to 0 and cannot be edited or
-    // reverted independently; reverting `currentAssets` restores both together.
-    if (openingReturn && draft.currentAssets <= 0) continue
     const from = openingReturn ? (openingReturnPercent(saved) ?? '—') : saved[spec.key]
     const to = openingReturn ? (openingReturnPercent(draft) ?? '—') : draft[spec.key]
     if (sameValue(from, to)) continue
@@ -221,7 +216,20 @@ export function buildDraftChanges(saved: SimulationParams, draft: SimulationPara
       },
     })
   }
+  return changes
+}
 
+/**
+ * The changes of `draft` against `saved`: plan fields in the column's order,
+ * then the flows in the saved plan's list order (added ones last). Empty
+ * exactly when the two describe the same plan.
+ */
+export function buildDraftChanges(saved: SimulationParams, draft: SimulationParams): DraftChange[] {
+  // At zero assets, unrealized gain cannot be edited or reverted independently.
+  // Restoring the portfolio restores its return as well.
+  const changes: DraftChange[] = buildFieldChanges(saved, draft).filter(
+    (change) => change.key !== 'initialUnrealizedGain' || draft.currentAssets > 0
+  )
   const savedFlows = flowsOf(saved)
   for (const [savedFlow, draftFlow] of matchFlowsAcrossPlans([saved, draft])) {
     if (savedFlow && !draftFlow) {
@@ -272,7 +280,7 @@ export function buildDraftChanges(saved: SimulationParams, draft: SimulationPara
           ),
       })
     }
-    if (termsOf(savedFlow) !== termsOf(draftFlow)) {
+    if (!sameFlowTerms(savedFlow, draftFlow)) {
       changes.push({
         type: 'flowTerms',
         id: `flow:${draftFlow.id}:terms`,

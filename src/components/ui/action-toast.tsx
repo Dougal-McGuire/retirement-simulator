@@ -6,6 +6,7 @@ import { X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { cn } from '@/lib/utils'
 import { registerUndo, unregisterUndo } from './undoRegistry'
+import './action-toast.css'
 
 interface ActionToastAction {
   label: string
@@ -42,7 +43,7 @@ export function ActionToast({ message, actions, testId, onClose }: ActionToastPr
   const t = useTranslations('ui.toast')
   const shortcut = isApple() ? t('shortcutMeta') : t('shortcutCtrl')
   return (
-    <div className="flex min-w-0 items-start gap-2" data-testid={testId}>
+    <div className="ui-action-toast flex min-w-0 items-start gap-2" data-testid={testId}>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="m-0 text-sm font-medium leading-snug text-[color:var(--ui-text)]">
           {message}
@@ -129,7 +130,14 @@ export function showActionToast({ message, testId, undo, actions = [] }: ShowAct
   ]
   id = toast(
     () => <ActionToast testId={testId} message={message} actions={list} onClose={dismiss} />,
-    { duration: Infinity }
+    {
+      duration: Infinity,
+      ...(undo &&
+        actions.length === 0 && {
+          className: 'ui-undo-notice',
+          style: { padding: '6px 6px 6px 12px', maxWidth: 'min(30rem, 100%)' },
+        }),
+    }
   )
   if (undo) registerUndo(id, runUndo)
   open = [...open.filter((entry) => entry !== id), id]

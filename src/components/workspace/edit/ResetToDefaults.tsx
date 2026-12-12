@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { DEFAULT_PARAMS, type SimulationParams } from '@/types'
+import { DEFAULT_PARAMS } from '@/types'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -12,20 +12,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { showActionToast } from '@/components/ui/action-toast'
-import { toast } from '@/components/ui/toast'
+import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { planDisplayName } from '@/lib/plans/planName'
 import { useActivePlan, useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 
 /**
- * "Auf Standard zurücksetzen", in the column's footer: dialog and undo toast
- * moved verbatim from the Annahmen section (and the old PlanEditor before
- * it). The reset writes the working copy only — still a draft.
+ * The reset in the column footer writes the working copy only.
  */
 export function ResetToDefaults() {
   const t = useTranslations('planEditor')
   const tPlans = useTranslations('plans')
   const updateParams = useUpdateParams()
+  const runWithUndo = usePlanUndo()
   const activePlan = useActivePlan()
   const [resetOpen, setResetOpen] = useState(false)
   const planName = activePlan ? planDisplayName(activePlan, tPlans) : ''
@@ -33,21 +31,16 @@ export function ResetToDefaults() {
   const handleReset = () => {
     // Read at click time: subscribing to the params would re-render this
     // button on every keystroke anywhere on the page.
-    const previous: SimulationParams = { ...useSimulationStore.getState().params }
-    updateParams({ ...DEFAULT_PARAMS, oneOffIncomeTiming: previous.oneOffIncomeTiming })
-    setResetOpen(false)
-    showActionToast({
-      testId: 'plan-reset-toast',
-      message: t('reset.done', { name: planName }),
-      undo: {
-        label: tPlans('actions.undo'),
-        testId: 'plan-reset-toast-undo',
-        run: () => {
-          updateParams(previous)
-          toast.success(t('reset.undone'))
-        },
+    const { oneOffIncomeTiming } = useSimulationStore.getState().params
+    runWithUndo(
+      {
+        testId: 'plan-reset-toast',
+        message: t('reset.done', { name: planName }),
+        confirmation: t('reset.undone'),
       },
-    })
+      () => updateParams({ ...DEFAULT_PARAMS, oneOffIncomeTiming })
+    )
+    setResetOpen(false)
   }
 
   return (

@@ -6,13 +6,11 @@ import { ArrowLeftRight, Check, ChevronDown, CopyPlus, Download, Save, Undo2 } f
 import { MAX_PLANS, type Plan } from '@/types'
 import {
   useActivePlan,
-  useActivePlanId,
   usePlanIsDirty,
   useRevertPlanDraft,
   useSavePlanDraft,
   useSimulationLoading,
   useSimulationStore,
-  useUpdateParams,
 } from '@/lib/stores/simulationStore'
 import { useComparisonStore, useSetComparisonSelection } from '@/lib/stores/comparisonStore'
 import { planDisplayName } from '@/lib/plans/planName'
@@ -20,7 +18,7 @@ import { GenerateReportButton } from '@/components/GenerateReportButton'
 import { DashboardTools } from '@/components/simulation-compact/DashboardTools'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { lazyComponent } from '@/components/lazy/lazyComponent'
-import { showActionToast } from '@/components/ui/action-toast'
+import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { toast } from '@/components/ui/toast'
 import { EuroDisplay } from './EuroDisplay'
 import { PlanMenu } from './PlanMenu'
@@ -88,10 +86,9 @@ const BarDraft = memo(function BarDraft({
   const t = useTranslations('workspace')
   const tp = useTranslations('plans')
   const tc = useTranslations('simulationCompact.commandBar')
-  const activePlanId = useActivePlanId()
+  const runWithUndo = usePlanUndo()
   const save = useSavePlanDraft()
   const revert = useRevertPlanDraft()
-  const updateParams = useUpdateParams()
   // At the plan limit there is no room for a variant: the item stays in its
   // place but says why it does nothing, like the plan menu's item.
   const atPlanLimit = useSimulationStore((state) => state.plans.length >= MAX_PLANS)
@@ -123,39 +120,20 @@ const BarDraft = memo(function BarDraft({
 
   // ---- Discard with undo ---------------------------------------------------
 
-  // The "discarded" toast belongs to the plan it names: once another plan is
-  // active its Undo could no longer apply, so the toast goes with the switch.
-  const discardToastRef = useRef<{ id: string; planId: string | null } | null>(null)
-  useEffect(() => {
-    const pending = discardToastRef.current
-    if (pending && pending.planId !== activePlanId) {
-      toast.dismiss(pending.id)
-      discardToastRef.current = null
-    }
-  }, [activePlanId])
-
-  // Discard needs no confirmation because it can be undone: the working copy
-  // is snapshotted first and written back (still unsaved) on undo — as long as
-  // the same plan is still active, so an undo can never land on another plan.
   const discard = () => {
     noteFocus()
-    const { params: snapshot, activePlanId: planId } = useSimulationStore.getState()
-    revert()
-    if (discardToastRef.current) toast.dismiss(discardToastRef.current.id)
-    const id = showActionToast({
-      testId: 'plan-discarded-toast',
-      message: t('discardedToast', { name: activeName }),
-      undo: {
-        label: tp('actions.undo'),
-        testId: 'plan-discarded-toast-undo',
-        run: () => {
-          discardToastRef.current = null
-          if (useSimulationStore.getState().activePlanId !== planId) return
-          updateParams(snapshot)
-        },
+    runWithUndo(
+      {
+        testId: 'plan-discarded-toast',
+        message: (
+          <>
+            <span className="max-sm:hidden">{t('discardedToast', { name: activeName })}</span>
+            <span className="sm:hidden">{t('discardedShort')}</span>
+          </>
+        ),
       },
-    })
-    discardToastRef.current = { id, planId }
+      revert
+    )
   }
 
   const saveNow = () => {
@@ -335,7 +313,9 @@ export function ResultBar() {
       if (event.key.toLowerCase() !== 's' || !(event.metaKey || event.ctrlKey)) return
       if (event.altKey || event.shiftKey) return
       // The browser's "save page" dialog is never what the workspace means.
+      if (event.defaultPrevented) return
       event.preventDefault()
+      if (document.querySelector('[aria-modal="true"][data-state="open"]')) return
       const state = useSimulationStore.getState()
       if (!state.isDirty) return
       state.savePlanDraft()

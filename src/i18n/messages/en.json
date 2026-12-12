@@ -1926,6 +1926,22 @@
     "footer": "All results depend on your assumptions. Taxes and capital markets are simplified models. A model, not a guarantee.",
     "discard": "Discard",
     "discardedToast": "Discarded unsaved changes to “{name}”",
+    "discardedShort": "Draft discarded",
+    "recover": {
+      "title": "Choose which values to keep",
+      "description": "You edited this plan again. Undo will use your choices in the draft and leave the saved plan unchanged.",
+      "current": "Now",
+      "earlier": "Before",
+      "more": "Other changes to the draft",
+      "apply": "Apply choices",
+      "cancel": "Cancel",
+      "timeline": "Ages that work together",
+      "portfolio": "Opening portfolio",
+      "default": "plan default",
+      "growth": "Annual growth {rate}",
+      "taxable": "Taxable share {rate}",
+      "noNote": "No note"
+    },
     "calculateHint": "Results update automatically. Recalculate only if they are out of date.",
     "status": {
       "running": "Recalculating …",

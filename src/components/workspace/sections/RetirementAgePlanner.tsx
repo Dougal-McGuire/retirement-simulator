@@ -6,7 +6,7 @@ import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { useNearViewport } from '../useNearViewport'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { showActionToast } from '@/components/ui/action-toast'
+import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import {
   comparisonRunCount,
   formatSamplingInterval95,
@@ -78,7 +78,7 @@ function AgeComparisonForm() {
   const params = useSimulationParams()
   const updateParams = useUpdateParams()
   const t = useTranslations('workspace.agePlanner')
-  const tp = useTranslations('plans')
+  const runWithUndo = usePlanUndo()
   const format = useFormatter()
   const locale = useLocale()
   const [budgetOverride, setBudget] = useState<string | null>(null)
@@ -258,26 +258,15 @@ function AgeComparisonForm() {
   }
   const applicable = (age: number) => !hasTimelineErrors({ ...params, retirementAge: age })
   const applyAge = (age: number) => {
-    const {
-      activePlanId,
-      params: { retirementAge: previousAge },
-    } = useSimulationStore.getState()
-    if (age === previousAge || !applicable(age)) return
-    updateParams({ retirementAge: age })
-    showActionToast({
-      testId: 'age-applied-toast',
-      message: t('appliedToast', { age }),
-      undo: {
-        label: tp('actions.undo'),
-        testId: 'age-applied-undo',
-        run: () => {
-          const state = useSimulationStore.getState()
-          if (state.activePlanId === activePlanId && state.params.retirementAge === age) {
-            state.updateParams({ retirementAge: previousAge })
-          }
-        },
+    if (age === params.retirementAge || !applicable(age)) return
+    runWithUndo(
+      {
+        testId: 'age-applied-toast',
+        undoTestId: 'age-applied-undo',
+        message: t('appliedToast', { age }),
       },
-    })
+      () => updateParams({ retirementAge: age })
+    )
   }
   const headline =
     data &&

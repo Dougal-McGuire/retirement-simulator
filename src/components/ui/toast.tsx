@@ -105,7 +105,11 @@ export function ToastProvider() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== 'z' || !(event.ctrlKey || event.metaKey)) return
       if (event.altKey || event.shiftKey || event.defaultPrevented) return
-      if (isTextEntry(event.target)) return
+      if (
+        isTextEntry(event.target) ||
+        document.querySelector('[aria-modal="true"][data-state="open"]')
+      )
+        return
       if (runLatestUndo()) event.preventDefault()
     }
     window.addEventListener('keydown', onKey)
@@ -190,8 +194,10 @@ function ToastSlot({
       if (!element) return
       const measure = () => onHeight(id, element.getBoundingClientRect().height)
       measure()
-      const observer = new MutationObserver(measure)
-      observer.observe(element, { subtree: true, childList: true, characterData: true })
+      // Rotation and font changes can wrap a message without changing its
+      // text. Keep stacked actions clear of one another in that case too.
+      const observer = new ResizeObserver(measure)
+      observer.observe(element)
       return () => observer.disconnect()
     },
     [id, onHeight]

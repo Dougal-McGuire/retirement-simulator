@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Target } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
-import { showActionToast } from '@/components/ui/action-toast'
+import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
 import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
@@ -126,7 +126,7 @@ function ComparisonTable({
   onAdopt,
 }: TableProps) {
   const t = useTranslations('withdrawalPlanner.compare')
-  const actions = useTranslations('plans.actions')
+  const runWithUndo = usePlanUndo()
   const steps = useTranslations('withdrawalPlanner.steps')
   const labels = useTranslations('parameterControls.fields.withdrawalStrategy.options')
   const format = useFormatter()
@@ -154,30 +154,16 @@ function ComparisonTable({
   const runs = format.number(effectiveRunCount(params))
   const columns = target === null ? spendingColumns : budgetColumns
   const adopt = (amount: number) => {
-    const {
-      activePlanId,
-      params: { lifestyleFloorMonthlyReal: previous },
-    } = useSimulationStore.getState()
-    updateParams({ lifestyleFloorMonthlyReal: amount })
+    runWithUndo(
+      {
+        testId: 'strategy-minimum-toast',
+        undoTestId: 'strategy-minimum-undo',
+        message: t('adopted', { amount: money.full(amount, { cents: !Number.isInteger(amount) }) }),
+      },
+      () => updateParams({ lifestyleFloorMonthlyReal: amount })
+    )
     onAdopt?.()
     legend.current?.focus({ preventScroll: true })
-    showActionToast({
-      testId: 'strategy-minimum-toast',
-      message: t('adopted', { amount: money.full(amount, { cents: !Number.isInteger(amount) }) }),
-      undo: {
-        label: actions('undo'),
-        testId: 'strategy-minimum-undo',
-        run: () => {
-          const state = useSimulationStore.getState()
-          if (
-            state.activePlanId === activePlanId &&
-            state.params.lifestyleFloorMonthlyReal === amount
-          ) {
-            state.updateParams({ lifestyleFloorMonthlyReal: previous })
-          }
-        },
-      },
-    })
   }
 
   return (

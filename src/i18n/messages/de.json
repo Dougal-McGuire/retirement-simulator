@@ -1926,6 +1926,22 @@
     "footer": "Alle Ergebnisse hängen von deinen Annahmen ab. Steuern und Kapitalmärkte werden vereinfacht modelliert. Eine Modellrechnung, keine Garantie.",
     "discard": "Verwerfen",
     "discardedToast": "Ungespeicherte Änderungen an „{name}“ verworfen",
+    "discardedShort": "Entwurf verworfen",
+    "recover": {
+      "title": "Welche Werte sollen bleiben?",
+      "description": "Du hast weiter am Plan gearbeitet. Deine Auswahl gilt für den Entwurf. Der gespeicherte Plan bleibt unverändert.",
+      "current": "Jetzt",
+      "earlier": "Vorher",
+      "more": "Weitere Änderungen im Entwurf",
+      "apply": "Auswahl übernehmen",
+      "cancel": "Abbrechen",
+      "timeline": "Zusammenhängende Altersangaben",
+      "portfolio": "Depot zu Beginn",
+      "default": "laut Plan",
+      "growth": "Wachstum pro Jahr {rate}",
+      "taxable": "Steuerpflichtiger Anteil {rate}",
+      "noNote": "Keine Notiz"
+    },
     "calculateHint": "Ergebnisse aktualisieren sich automatisch. Neu berechnen brauchst du nur, wenn sie veraltet sind.",
     "status": {
       "running": "Berechne …",

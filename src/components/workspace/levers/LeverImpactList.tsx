@@ -7,7 +7,6 @@ import { MAX_PLANS, type SimulationParams } from '@/types'
 import {
   buildScenarioParams,
   buildScenarioPatch,
-  pickScenarioKeys,
   SCENARIO_APPLY_KEYS,
   type ScenarioId,
 } from '@/lib/simulation/planInsights'
@@ -26,7 +25,7 @@ import {
 } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { simulationContextOf } from '@/lib/stores/useSimulationContext'
-import { toast } from '@/components/ui/toast'
+import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { showActionToast } from '@/components/ui/action-toast'
 import { ScenarioPlanDialog } from '@/components/plans/ScenarioPlanDialog'
 import { useNearViewport } from '../useNearViewport'
@@ -186,16 +185,7 @@ const LeverImpactView = memo(function LeverImpactView({
 
   // ---- Übernehmen (with undo) ----------------------------------------------------
 
-  // The undo belongs to the plan it changed: once another plan is active it
-  // could no longer apply, so the toast goes with the switch (as Discard's).
-  const appliedToastRef = useRef<{ id: string; planId: string } | null>(null)
-  useEffect(() => {
-    const pending = appliedToastRef.current
-    if (pending && pending.planId !== activePlanId) {
-      toast.dismiss(pending.id)
-      appliedToastRef.current = null
-    }
-  }, [activePlanId])
+  const runWithUndo = usePlanUndo()
 
   // Applying a lever re-measures the list, which goes `inert` meanwhile: the
   // focused "Übernehmen" would drop focus to <body>. Focus waits on the
@@ -209,26 +199,16 @@ const LeverImpactView = memo(function LeverImpactView({
       headingRef.current?.focus({ preventScroll: true })
       setRefocusLever(id)
     }
-    const { params, activePlanId: planId } = useSimulationStore.getState()
+    const { params } = useSimulationStore.getState()
     const patch = buildScenarioPatch(id, params)
     const name = nameOf(id, params.retirementAge, patch.retirementAge)
-    const snapshot = pickScenarioKeys(id, params)
-    updateParams(patch)
-    if (appliedToastRef.current) toast.dismiss(appliedToastRef.current.id)
-    const toastId = showActionToast({
-      testId: 'lever-applied-toast',
-      message: tl('appliedToast', { name }),
-      undo: {
-        label: tPlans('actions.undo'),
-        testId: 'lever-applied-toast-undo',
-        run: () => {
-          appliedToastRef.current = null
-          if (useSimulationStore.getState().activePlanId !== planId) return
-          updateParams(snapshot)
-        },
+    runWithUndo(
+      {
+        testId: 'lever-applied-toast',
+        message: tl('appliedToast', { name }),
       },
-    })
-    appliedToastRef.current = { id: toastId, planId }
+      () => updateParams(patch)
+    )
   }
 
   // ---- Als neuen Plan speichern ----------------------------------------------------

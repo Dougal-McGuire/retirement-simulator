@@ -3,7 +3,7 @@
 import { memo, useMemo } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { generateRecommendations } from '@/lib/insights/recommendations'
-import { showActionToast } from '@/components/ui/action-toast'
+import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { useDisplayReal } from '@/lib/stores/displayStore'
@@ -24,6 +24,7 @@ export const RecommendationList = memo(function RecommendationList() {
   const t = useTranslations('recommendations')
   const locale = useLocale()
   const updateParams = useUpdateParams()
+  const runWithUndo = usePlanUndo()
   const results = useUsableResults()
   const displayReal = useDisplayReal()
   const glidePathEnabled = useSimulationStore((state) => state.params.glidePathEnabled)
@@ -35,17 +36,14 @@ export const RecommendationList = memo(function RecommendationList() {
    * only glide-path action on the page.
    */
   const enableGlidePath = () => {
-    const previous = useSimulationStore.getState().params.glidePathEnabled
-    updateParams({ glidePathEnabled: true })
-    showActionToast({
-      testId: 'glide-path-toast',
-      message: t('items.reduceVolatility.applied'),
-      undo: {
-        label: t('items.reduceVolatility.undo'),
-        testId: 'glide-path-toast-undo',
-        run: () => updateParams({ glidePathEnabled: previous }),
+    runWithUndo(
+      {
+        testId: 'glide-path-toast',
+        message: t('items.reduceVolatility.applied'),
+        undoLabel: t('items.reduceVolatility.undo'),
       },
-    })
+      () => updateParams({ glidePathEnabled: true })
+    )
   }
 
   // Bodies quote this plan's own figures, so they are produced in the reader's
