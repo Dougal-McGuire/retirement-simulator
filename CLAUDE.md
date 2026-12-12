@@ -65,7 +65,7 @@ This is a Next.js 16.4 retirement planning simulator using React 19, TypeScript,
 
 ### Key Routes
 
-- `/[locale]/` - Landing page: one screen in the workspace's look (`src/components/landing/`, styles in `landing.css` from the `--ui-*` tokens); its asset chart uses the workspace's `buildFanGeometry` on baked engine output (`preview-data.ts`)
+- `/[locale]/` - The landing page (`src/components/landing/`) shares the workspace's chart controls, geometry and colour tokens. During static generation `preview-data.ts` runs the engine for the base and example plans. Only their summaries and chart curves go to the preview.
 - `/[locale]/setup` - Multi-step wizard for parameter input
 - `/[locale]/simulation` - One-page workspace built so the result stays in view while everything is edited (`docs/specs/2026-11-10-result-in-view.md`): a 48 px bar (plan menu, draft state, save; € switch, PDF, Menü); the result canvas — the head `#result` (figures, fan chart with the saved plan as a ghost, change chips), `#cashflow` (Geldfluss), `#withdrawal` (Entnahme, the outcome), `#levers` (Wirkung); the dock (the head's collapsed form, pinned under the bar); and the control column with every input once, in five groups (`person`, `savings`, `flows`, `rule`, `market`). The column is a permanent pane from 1180 px, a drawer that shares the available width with the result at 761–1179 and the mode "Eingaben" on phones. Hashes are `#<target>[:<group>]`: `#assumptions` focuses the column, `#assumptions:market` opens a group, `#withdrawal` also opens `rule`; `#compare` is plan comparison as a page mode
 - `/api/plans` - Account-scoped plan storage (GET/PUT, needs sign-in and a configured store)
@@ -114,7 +114,7 @@ This is a Next.js 16.4 retirement planning simulator using React 19, TypeScript,
 - **Plan**: Named `SimulationParams` snapshot with id and timestamps (`MAX_PLANS = 12`)
 - **One-off income timing**: new plans deposit income at the opening of its booking age. Plans and pre-plan setups without `oneOffIncomeTiming` keep the previous `yearEnd` convention: the next age's opening, or the final year's close after spending for a booking at `endAge`. Both conventions assess tax at the booked age. Duplicates and variants retain the source timing.
 - **CashFlow**: one list of incomes, expenses and pensions (`params.cashFlows`); `enabled: false` keeps a flow in the plan but out of every calculation (`isCashFlowEnabled`, see `docs/specs/2026-09-28-flow-switches.md`)
-- **DEFAULT_PARAMS**: Realistic German retirement scenario (see `src/types/index.ts`). The withdrawal rate (`dsWithdrawalRate`, default 4 %) is what the portfolio pays *on top of* pensions and other income (`docs/specs/2026-11-09-withdrawal-rules-with-income.md`). A change to the defaults needs the landing preview re-baked (`src/components/landing/preview-data.ts`, guarded by its test); the engine master in `engine-golden.test.ts` is frozen at its own parameter set
+- **DEFAULT_PARAMS**: Realistic German retirement scenario (see `src/types/index.ts`). The withdrawal rate (`dsWithdrawalRate`, default 4 %) is what the portfolio pays *on top of* pensions and other income (`docs/specs/2026-11-09-withdrawal-rules-with-income.md`). The landing preview is rebuilt automatically. Its tests check the terminal balances and starting success rates. The engine master in `engine-golden.test.ts` is frozen at its own parameter set.
 
 ### Component Structure
 

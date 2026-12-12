@@ -12,6 +12,8 @@ interface FanPlotProps {
   tableOpen: boolean
   label: string
   valueText: string
+  descriptionId?: string
+  disabled?: boolean
   height?: number
   geometry: FanGeometry
   dots: { value: number; color?: string }[]
@@ -24,6 +26,8 @@ export function FanPlot({
   tableOpen,
   label,
   valueText,
+  descriptionId,
+  disabled,
   height,
   geometry,
   dots,
@@ -38,7 +42,9 @@ export function FanPlot({
         hidden={tableOpen}
         style={height ? { height } : undefined}
         role="slider"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
+        aria-describedby={descriptionId}
         aria-label={label}
         aria-valuemin={ages[0]}
         aria-valuemax={ages[last]}

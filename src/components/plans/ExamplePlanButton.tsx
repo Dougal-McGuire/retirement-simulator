@@ -129,8 +129,11 @@ export function ExamplePlanButton({
         )}
         {isPending ? t('opening') : existing ? t('resume') : t('cta')}
       </Button>
-      <span className="text-xs leading-relaxed text-muted-foreground">
-        {failed ? t('limit', { max: MAX_PLANS }) : t('hint')}
+      <span
+        className="text-xs leading-relaxed text-muted-foreground"
+        role={failed ? 'alert' : undefined}
+      >
+        {failed ? t('limit', { max: MAX_PLANS }) : existing ? t('resumeHint') : t('hint')}
       </span>
       {guardMounted && (
         <PlanSwitchGuard

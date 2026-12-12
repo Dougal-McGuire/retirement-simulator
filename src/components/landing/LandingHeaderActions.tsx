@@ -76,7 +76,7 @@ function PrimaryCta({ signedIn }: { signedIn: boolean }) {
 
   return (
     <Button size="sm" asChild className="shrink-0" data-testid="landing-cta-launch">
-      <Link href="/setup">
+      <Link href={DASHBOARD_PATH}>
         <span className="sm:hidden">{t('launchShort')}</span>
         <span className="hidden sm:inline">{t('launch')}</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

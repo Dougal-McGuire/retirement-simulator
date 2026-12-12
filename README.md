@@ -5,6 +5,11 @@ Monte Carlo simulation (500 runs by default, lognormal market returns) from toda
 through retirement and shows how likely the money lasts, what the spending
 corridor looks like, and which levers move the result.
 
+- **Explore the examples** on the home page without changing a plan. The
+  preview uses 5,000 simulated paths for both the starting assumptions
+  and the example with part-time work, an inheritance and a bequest goal.
+  Each shows the rate at the simulator's starting run count as well. Choose
+  an age on the chart or compare nominal balances with today's euros.
 - **Guided setup** (`/de/setup`) walks through your timeline, savings,
   budget and market assumptions. It remembers your place and the steps
   you finished. Inspect the preview by age as you edit. It uses up to 300

@@ -7,12 +7,7 @@ import { ExamplePlanButton } from '@/components/plans/ExamplePlanButton'
 import { AppearanceSwitch } from '@/components/navigation/AppearanceSwitch'
 import { FanChartPreview } from './FanChartPreview'
 import { LandingHeaderActions } from './LandingHeaderActions'
-import {
-  APP_DEFAULT_RUNS,
-  PREVIEW_DEFAULT_RUNS_SUCCESS_RATE,
-  PREVIEW_RUNS,
-  PREVIEW_SUCCESS_RATE,
-} from './preview-data'
+import { getLandingPreviews } from './preview-data'
 import './landing.css'
 
 /**
@@ -26,9 +21,8 @@ export function LandingPage() {
   const format = useFormatter()
   const year = String(new Date().getFullYear())
 
-  const runsLabel = format.number(PREVIEW_RUNS)
-  const percentLabel = (rate: number) =>
-    format.number(rate / 100, { style: 'percent', maximumFractionDigits: 1 })
+  const examples = getLandingPreviews()
+  const runsLabel = format.number(examples.default.runs)
 
   return (
     <div className="lp">
@@ -60,37 +54,24 @@ export function LandingPage() {
             </h1>
             <p className="lp-lede">{t('hero.lede')}</p>
             <p className="lp-text">{t('hero.subtitle')}</p>
-
-            <div className="lp-ctas">
-              <Button asChild className="lp-cta">
-                <Link href="/setup">
-                  {t('hero.ctaPrimary')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-              {/* A stranger can poke a furnished plan before typing their own
-                  salary into anything. */}
-              <ExamplePlanButton variant="outline" />
-            </div>
-
-            <p className="lp-note">
-              <ShieldCheck size={18} aria-hidden="true" />
-              {t('hero.note')}
-            </p>
+          </div>
+          <div className="lp-ctas">
+            <Button asChild className="lp-cta">
+              <Link href="/setup">
+                {t('hero.ctaPrimary')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            <ExamplePlanButton variant="outline" />
           </div>
 
           <div className="lp-preview">
-            <FanChartPreview />
-            {/* After the chart in document order: it explains the chart. */}
-            <p className="lp-caption">
-              {t('hero.runsNote', {
-                previewRuns: runsLabel,
-                previewRate: percentLabel(PREVIEW_SUCCESS_RATE),
-                defaultRuns: format.number(APP_DEFAULT_RUNS),
-                defaultRate: percentLabel(PREVIEW_DEFAULT_RUNS_SUCCESS_RATE),
-              })}
-            </p>
+            <FanChartPreview examples={examples} />
           </div>
+          <p className="lp-note">
+            <ShieldCheck size={18} aria-hidden="true" />
+            {t('hero.note')}
+          </p>
         </div>
       </main>
 

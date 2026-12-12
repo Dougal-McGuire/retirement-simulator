@@ -1,48 +1,98 @@
 'use client'
 
-import { useState } from 'react'
-import { useHydrated } from '@/lib/hooks/useHydrated'
+import { useMemo, useState } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useHydrated } from '@/lib/hooks/useHydrated'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { formatSimulationRate } from '@/lib/format/simulationRate'
+import { FanAgePicker, FanPlot } from '@/components/simulation-compact/FanTimeline'
 import { buildFanGeometry, FAN_H, FAN_W } from '@/components/simulation-compact/fanGeometry'
-import { formatAxisEuro, formatBarEuro } from '@/components/simulation-compact/format'
-import { PREVIEW_AGES, PREVIEW_PLAN, PREVIEW_RUNS, PREVIEW_SERIES } from './preview-data'
+import { useYearCursor } from '@/components/workspace/useYearCursor'
+import type { LandingExamples, LandingPreview } from './preview-data'
 
-/**
- * Landing-page product preview: the workspace's asset chart ("Vermögen"),
- * drawn with the same geometry (`buildFanGeometry`), colours, legend and
- * markers as `FanChartCard`, so the first thing a visitor sees is what the
- * app will show them — not a lookalike in other colours.
- *
- * Every curve and number is real output of the app's own Monte Carlo engine
- * (`preview-data.ts`): the default plan, run {PREVIEW_RUNS} times.
- */
-
-const AGES = [...PREVIEW_AGES]
-const SERIES = {
-  p10: [...PREVIEW_SERIES.p10],
-  p20: [...PREVIEW_SERIES.p20],
-  p50: [...PREVIEW_SERIES.p50],
-  p80: [...PREVIEW_SERIES.p80],
-  p90: [...PREVIEW_SERIES.p90],
-}
-const GEOMETRY = buildFanGeometry(AGES, [SERIES.p90])
-const START_AGE = AGES[0]
-const END_AGE = AGES[AGES.length - 1]
-
-export function FanChartPreview() {
+function PlanFacts({ plan }: { plan: LandingPreview }) {
   const t = useTranslations('landing.preview')
-  const tChart = useTranslations('simulationCompact.chart')
-  const locale = useLocale()
   const format = useFormatter()
-  const runsLabel = format.number(PREVIEW_RUNS)
-  const { retirementAge, legalRetirementAge } = PREVIEW_PLAN
-  const hydrated = useHydrated()
-  const [age, setAge] = useState<number>(END_AGE)
-  const index = age - START_AGE
-  const low = SERIES.p10[index]
-  const median = SERIES.p50[index]
-  const high = SERIES.p90[index]
+  const locale = useLocale()
+  const money = useMoney()
+  const {
+    currentAge,
+    currentAssets,
+    annualSavings,
+    legacyTargetReal,
+    rate,
+    dashboardRuns,
+    dashboardRate,
+  } = plan
+  const criteria = {
+    age: plan.endAge,
+    coverage: format.number(plan.requiredFunding, { style: 'percent' }),
+  }
+  return (
+    <div data-testid="landing-sample" aria-live="polite">
+      <dl className="lp-facts">
+        <div>
+          <dt>{t('start', { age: currentAge })}</dt>
+          <dd>{money.full(currentAssets)}</dd>
+        </div>
+        <div>
+          <dt>{t('savings')}</dt>
+          <dd>{money.full(annualSavings)}</dd>
+        </div>
+        <div>
+          <dt>{t('success')}</dt>
+          <dd>{formatSimulationRate(rate, locale)}</dd>
+        </div>
+      </dl>
+      <p className="lp-sample">
+        {legacyTargetReal > 0
+          ? t('bequest', { ...criteria, target: money.full(legacyTargetReal) })
+          : t('funded', criteria)}{' '}
+        {t('runs', {
+          preview: format.number(plan.runs),
+          runs: format.number(dashboardRuns),
+          rate: formatSimulationRate(dashboardRate, locale),
+        })}
+      </p>
+    </div>
+  )
+}
 
+/** These example controls never edit the visitor's plan or display preference.
+ * Keep a chosen age across households. Following retirement or the horizon
+ * instead tracks the corresponding milestone in the newly selected plan. */
+export function FanChartPreview({ examples }: { examples: LandingExamples }) {
+  const t = useTranslations('landing.preview')
+  const display = useTranslations('simulation.display')
+  const chart = useTranslations('simulationCompact.chart')
+  const money = useMoney()
+  const format = useFormatter()
+  const hydrated = useHydrated()
+  const [profile, setProfile] = useState<keyof LandingExamples>('default')
+  const [basis, setBasis] = useState<'nominal' | 'real'>('nominal')
+  const [selection, setSelection] = useState<number | 'end' | null>('end')
+  const plan = examples[profile]
+  const { ages, retirementAge, legalRetirementAge, currentAge, endAge } = plan
+  const series = plan[basis]
+  const selected =
+    selection === 'end'
+      ? endAge
+      : selection === null
+        ? null
+        : Math.max(currentAge, Math.min(endAge, selection))
+  const reader = useYearCursor(ages, selected, retirementAge, (year) =>
+    setSelection(year === endAge ? 'end' : year)
+  )
+  const geometry = useMemo(() => buildFanGeometry(ages, [series.p90]), [ages, series])
+  const { age, index } = reader
+  const low = series.p10[index]
+  const median = series.p50[index]
+  const high = series.p90[index]
+  const milestones = [
+    { key: 'retire', age: retirementAge, select: null },
+    { key: 'pension', age: legalRetirementAge, select: legalRetirementAge },
+    { key: 'end', age: endAge, select: 'end' },
+  ] as const
   const outcomes = [
     { key: 'low', value: low },
     { key: 'median', value: median },
@@ -50,118 +100,165 @@ export function FanChartPreview() {
   ] as const
 
   return (
-    <figure className="lp-figure">
+    <figure className="lp-figure" aria-label={t('title')}>
       <div className="lp-fan" data-testid="landing-fan">
+        <div className="lp-preview-controls">
+          <div className="lp-profiles" role="group" aria-label={t('choose')}>
+            {(['default', 'demo'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                disabled={!hydrated}
+                data-testid={`landing-${id}`}
+                aria-pressed={profile === id}
+                onClick={() => {
+                  reader.cancel()
+                  setProfile(id)
+                }}
+              >
+                {t(`profile.${id}`)}
+              </button>
+            ))}
+          </div>
+          <div className="lp-basis" role="group" aria-label={display('label')}>
+            {(['nominal', 'real'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                disabled={!hydrated}
+                data-testid={`landing-${id}`}
+                aria-pressed={basis === id}
+                onClick={() => {
+                  reader.cancel()
+                  setBasis(id)
+                }}
+              >
+                <span className="lp-unit-name">{display(id)}</span>
+                <span className="lp-unit-short" title={display(id)}>
+                  {display(`${id}Short`)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <PlanFacts plan={plan} />
         <div className="lp-fan-head">
-          <p className="lp-fan-title">{t('title')}</p>
+          <p className="lp-fan-title">{t('yearEnd')}</p>
           <ul className="lp-fan-legend" aria-hidden="true">
             <li>
               <span className="lp-fan-key" data-key="median" />
-              {tChart('median')}
+              {t('outcomes.median.label')}
             </li>
             <li>
               <span className="lp-fan-key" data-key="outer" />
-              {tChart('bandOuter')}
+              {chart('bandOuter')}
             </li>
-            <li className="lp-fan-legend-inner">
+            <li>
               <span className="lp-fan-key" data-key="inner" />
-              {tChart('bandInner')}
+              {chart('bandInner')}
             </li>
           </ul>
         </div>
-
-        <div
-          className="lp-fan-plot"
-          role="img"
-          aria-label={t('chartAlt', { runs: runsLabel, startAge: START_AGE, endAge: END_AGE })}
+        <p id="lp-chart-description" className="sr-only">
+          {t('chartAlt', { runs: format.number(plan.runs), startAge: currentAge, endAge })}{' '}
+          {display(basis)}
+        </p>
+        <FanPlot
+          reader={reader}
+          tableOpen={false}
+          label={t('ageLabel')}
+          disabled={!hydrated}
+          descriptionId="lp-chart-description lp-balances"
+          valueText={t('reading', { age, median: money.compact(median) })}
+          geometry={geometry}
+          dots={[{ value: series.p50[reader.cursor] }]}
+          details={(i) => (
+            <div className="ws-year-values">
+              <strong>{t('endTitle', { age: ages[i] })}</strong>
+              <div>
+                {t('outcomes.median.label')} · {money.full(series.p50[i])}
+              </div>
+              <div>
+                {money.compact(series.p10[i])} – {money.compact(series.p90[i])}
+              </div>
+            </div>
+          )}
         >
           <svg viewBox={`0 0 ${FAN_W} ${FAN_H}`} preserveAspectRatio="none" aria-hidden="true">
-            {GEOMETRY.gridLines.map((grid) => (
+            {geometry.gridLines.map(({ value, y }) => (
               <line
-                key={grid.value}
+                key={value}
                 x1={0}
                 x2={FAN_W}
-                y1={grid.y}
-                y2={grid.y}
-                stroke="var(--gray-200)"
-                strokeWidth={1}
+                y1={y}
+                y2={y}
+                stroke="var(--ui-border)"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            <path d={GEOMETRY.band(SERIES.p10, SERIES.p90)} fill="var(--viz-seq-1)" />
-            <path d={GEOMETRY.band(SERIES.p20, SERIES.p80)} fill="var(--viz-seq-2)" />
-            <line
-              x1={GEOMETRY.ageX(legalRetirementAge)}
-              x2={GEOMETRY.ageX(legalRetirementAge)}
-              y1={0}
-              y2={FAN_H}
-              stroke="var(--line-strong)"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-            />
-            <line
-              x1={GEOMETRY.ageX(retirementAge)}
-              x2={GEOMETRY.ageX(retirementAge)}
-              y1={0}
-              y2={FAN_H}
-              stroke="var(--viz-seq-5)"
-              strokeWidth={1.5}
-              vectorEffect="non-scaling-stroke"
-            />
+            <path d={geometry.band(series.p10, series.p90)} fill="var(--viz-seq-1)" />
+            <path d={geometry.band(series.p20, series.p80)} fill="var(--viz-seq-2)" />
+            {[retirementAge, legalRetirementAge].map((marker) => (
+              <line
+                key={marker}
+                x1={geometry.ageX(marker)}
+                x2={geometry.ageX(marker)}
+                y1={0}
+                y2={FAN_H}
+                stroke={marker === retirementAge ? 'var(--viz-seq-5)' : 'var(--ui-muted)'}
+                strokeDasharray={marker === retirementAge ? undefined : '4 3'}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
             <path
-              d={GEOMETRY.line(SERIES.p50)}
+              d={geometry.line(series.p50)}
               fill="none"
               stroke="var(--viz-seq-5)"
               strokeWidth={2.5}
-              strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
             />
           </svg>
-          <span className="lp-guide" style={{ left: GEOMETRY.agePct(age) }}>
-            <span style={{ top: (GEOMETRY.y(median) / FAN_H) * 100 + '%' }} />
-          </span>
-          {GEOMETRY.gridLines.map((grid) => (
-            <span key={grid.value} className="lp-fan-ylabel" style={{ top: grid.topPct }}>
-              {formatAxisEuro(grid.value, locale)}
+          {geometry.gridLines.map(({ value, topPct }) => (
+            <span key={value} className="lp-fan-ylabel" style={{ top: topPct }}>
+              {money.axis(value)}
             </span>
           ))}
           <span
             className="lp-fan-marker"
             data-marker="retirement"
-            style={{ left: GEOMETRY.agePct(retirementAge) }}
+            style={{ left: geometry.agePct(retirementAge) }}
           >
-            {tChart('retirementMarker', { age: retirementAge })}
+            {chart('retirementMarker', { age: retirementAge })}
           </span>
           <span
             className="lp-fan-marker"
             data-marker="pension"
-            style={{ left: GEOMETRY.agePct(legalRetirementAge) }}
+            style={{ left: geometry.agePct(legalRetirementAge) }}
           >
-            {tChart('pensionMarker', { age: legalRetirementAge })}
+            {chart('pensionMarker', { age: legalRetirementAge })}
           </span>
-        </div>
-
-        <div className="lp-fan-axis" aria-hidden="true">
-          {GEOMETRY.axisTicks.map((tick) => (
-            <span key={tick.age} style={{ left: tick.leftPct }}>
-              {format.number(tick.age)}
-            </span>
-          ))}
-        </div>
-        <input
-          type="range"
-          disabled={!hydrated}
-          className="lp-age"
-          min={START_AGE}
-          max={END_AGE}
-          value={age}
-          aria-label={t('ageLabel')}
-          aria-valuetext={t('reading', { age, median: formatBarEuro(median, locale) })}
-          aria-describedby="lp-balances"
-          onChange={(event) => setAge(event.currentTarget.valueAsNumber)}
-        />
+        </FanPlot>
+        <fieldset className="lp-jump" disabled={!hydrated} aria-label={t('jump')}>
+          <FanAgePicker reader={reader} />
+          <div className="lp-milestones">
+            {milestones.map(({ key, age: year, select }) => (
+              <button
+                type="button"
+                key={key}
+                disabled={!hydrated}
+                data-testid={`landing-${key}`}
+                aria-pressed={year === age}
+                onClick={() => {
+                  reader.cancel()
+                  setSelection(select)
+                }}
+              >
+                {t(`milestones.${key}`, { age: year })}
+              </button>
+            ))}
+          </div>
+        </fieldset>
       </div>
-
       <section className="lp-outcomes" aria-labelledby="lp-outcomes-title">
         <h2 id="lp-outcomes-title" className="lp-outcomes-title">
           {t('endTitle', { age })}
@@ -170,13 +267,11 @@ export function FanChartPreview() {
           {outcomes.map(({ key, value }) => (
             <li key={key}>
               <span className="lp-outcome-label">{t(`outcomes.${key}.label`)}</span>
-              <strong className="lp-outcome-value">{formatBarEuro(value, locale)}</strong>
+              <strong className="lp-outcome-value">{money.compact(value)}</strong>
               <span className="lp-outcome-body">
-                {key === 'high' && age === END_AGE && low > 0
+                {key === 'high' && age === endAge && low > 0
                   ? t('outcomes.high.ratio', {
-                      ratio: format.number(high / low, {
-                        maximumFractionDigits: 0,
-                      }),
+                      ratio: format.number(high / low, { maximumFractionDigits: 0 }),
                     })
                   : t(`outcomes.${key}.body`)}
               </span>

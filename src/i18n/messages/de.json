@@ -48,8 +48,8 @@
     },
     "nav": {
       "appName": "Ruhestandssimulator",
-      "launch": "App starten",
-      "launchShort": "Starten",
+      "launch": "Zum Simulator",
+      "launchShort": "Simulator",
       "dashboard": "Zu meinem Dashboard",
       "dashboardShort": "Dashboard",
       "forwarding": "Angemeldet — Dashboard wird geöffnet…"
@@ -57,18 +57,17 @@
     "hero": {
       "badge": "Monte-Carlo-Simulation",
       "titleLine1": "Dein Ruhestand,",
-      "titleLine2": "{runs}-mal simuliert.",
-      "subtitle": "Probiere verschiedene Renteneintrittsalter, Sparraten und Ausgaben aus. Sieh, wie sich Rendite und Inflation auf dein Vermögen auswirken.",
-      "ctaPrimary": "Jetzt planen — kostenlos",
+      "titleLine2": "{runs}‑mal simuliert.",
+      "subtitle": "Vergleiche, wie sich Rentenbeginn, Sparrate und Ausgaben auf dein Vermögen auswirken. Der Simulator berücksichtigt Rendite und Inflation.",
+      "ctaPrimary": "Jetzt kostenlos planen",
       "note": "Keine Registrierung nötig. Ohne Anmeldung verlassen deine Plandaten diesen Browser nicht – gezählt werden nur Seitenaufrufe. Meldest du dich an, werden deine Pläne in deinem Konto gespeichert.",
-      "lede": "Wie lange reicht dein Erspartes?",
-      "runsNote": "In {previewRate} von {previewRuns} Simulationen deckt dieser Plan alle Ausgaben. Mit den üblichen {defaultRuns} Läufen im Dashboard erreicht derselbe Plan {defaultRate}."
+      "lede": "Wie lange reicht dein Erspartes?"
     },
     "preview": {
-      "title": "Vermögen · Beispielplan",
+      "title": "Zwei Pläne zum Ausprobieren",
       "ageLabel": "Vermögen nach Alter erkunden",
       "reading": "Alter {age}, Median {median}",
-      "chartAlt": "Fächerdiagramm des simulierten Vermögens von Alter {startAge} bis {endAge}, aus {runs} Monte-Carlo-Läufen. Das Perzentilband weitet sich nach dem Ruhestand deutlich.",
+      "chartAlt": "Simuliertes Vermögen von {startAge} bis {endAge} in {runs} Marktverläufen. Wähle ein Alter mit den Pfeiltasten oder direkt im Diagramm.",
       "endTitle": "Vermögen mit {age} Jahren",
       "outcomes": {
         "low": {
@@ -84,6 +83,24 @@
           "body": "Jeder zehnte Wert liegt hier oder darüber.",
           "ratio": "Etwa das {ratio}-Fache des Vermögens am 10. Perzentil."
         }
+      },
+      "choose": "Vorschau wählen",
+      "profile": {
+        "default": "Basisplan",
+        "demo": "Beispielplan"
+      },
+      "start": "Start mit {age}",
+      "savings": "Sparrate/Jahr",
+      "success": "Erfolgsquote",
+      "yearEnd": "Vermögen am Jahresende",
+      "funded": "Ein Verlauf zählt als Erfolg, wenn er bis {age} jedes Jahr mindestens {coverage} der Ausgaben deckt.",
+      "bequest": "Für einen Erfolg müssen jedes Jahr mindestens {coverage} der Ausgaben gedeckt sein und mit {age} noch {target} in heutiger Kaufkraft bleiben.",
+      "runs": "Die Vorschau nutzt {preview} Verläufe. Der Simulator startet mit {runs} und zeigt {rate}.",
+      "jump": "Alter im Diagramm wählen",
+      "milestones": {
+        "retire": "Ruhestand {age}",
+        "pension": "Rente {age}",
+        "end": "Ende {age}"
       }
     },
     "footer": {
@@ -93,11 +110,12 @@
       "label": "Loslegen"
     },
     "demo": {
-      "cta": "Beispielplan ansehen",
+      "cta": "Beispielplan öffnen",
       "resume": "Zurück zum Beispielplan",
       "opening": "Beispiel wird geladen …",
-      "hint": "Erstellt einen eigenen Beispielplan, den du jederzeit ändern oder löschen kannst.",
-      "limit": "Du hast bereits das Maximum von {max} Plänen erreicht. Lösche einen, um das Beispiel hinzuzufügen."
+      "hint": "Legt einen eigenen Plan mit Teilzeitarbeit, Erbschaft und Pflegekosten an.",
+      "limit": "Du hast bereits das Maximum von {max} Plänen erreicht. Lösche einen, um das Beispiel hinzuzufügen.",
+      "resumeHint": "Öffnet deinen vorhandenen Beispielplan mit deinen Änderungen."
     }
   },
   "layout": {

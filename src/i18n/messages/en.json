@@ -49,7 +49,7 @@
     "nav": {
       "appName": "Retirement Simulator",
       "launch": "Launch app",
-      "launchShort": "Start",
+      "launchShort": "Simulator",
       "dashboard": "Go to my dashboard",
       "dashboardShort": "Dashboard",
       "forwarding": "Signed in — opening your dashboard…"
@@ -58,17 +58,16 @@
       "badge": "Monte Carlo simulation",
       "titleLine1": "Your retirement,",
       "titleLine2": "simulated {runs} times.",
-      "subtitle": "Try different retirement ages, savings rates and spending levels. See how your money holds up as markets and inflation change.",
-      "ctaPrimary": "Start planning — it's free",
+      "subtitle": "Try a different retirement age, savings rate or monthly budget. See how your balance changes with market returns and inflation.",
+      "ctaPrimary": "Start planning for free",
       "note": "No sign-up needed. Without signing in, your plan data never leaves this browser — only page views are counted. If you sign in, your plans are stored in your account.",
-      "lede": "How long could your savings last?",
-      "runsNote": "This plan covers spending in {previewRate} of {previewRuns} simulations. With the dashboard default of {defaultRuns} runs, the same plan reaches {defaultRate}."
+      "lede": "How long could your savings last?"
     },
     "preview": {
-      "title": "Assets · example plan",
+      "title": "Explore two retirement plans",
       "ageLabel": "Explore balances by age",
       "reading": "Age {age}, median {median}",
-      "chartAlt": "Fan chart of simulated retirement assets from age {startAge} to {endAge}, built from {runs} Monte Carlo runs. The percentile band widens sharply after retirement.",
+      "chartAlt": "Simulated assets from age {startAge} to {endAge} across {runs} market paths. Use the arrow keys or touch the chart to pick a year.",
       "endTitle": "Assets at age {age}",
       "outcomes": {
         "low": {
@@ -84,6 +83,24 @@
           "body": "1 in 10 balances is this high or higher.",
           "ratio": "About {ratio} times the balance at the 10th percentile."
         }
+      },
+      "choose": "Choose a preview",
+      "profile": {
+        "default": "Base plan",
+        "demo": "Example plan"
+      },
+      "start": "Start at {age}",
+      "savings": "Annual savings",
+      "success": "Success rate",
+      "yearEnd": "Year-end assets",
+      "funded": "Success means covering at least {coverage} of spending each year through age {age}.",
+      "bequest": "Success means covering at least {coverage} of spending each year and leaving {target} in today’s euros at {age}.",
+      "runs": "This preview uses {preview} paths. The simulator starts with {runs} and shows {rate}.",
+      "jump": "Choose an age on the chart",
+      "milestones": {
+        "retire": "Retire {age}",
+        "pension": "Pension {age}",
+        "end": "End {age}"
       }
     },
     "footer": {
@@ -93,11 +110,12 @@
       "label": "Get started"
     },
     "demo": {
-      "cta": "Explore an example plan",
+      "cta": "Open example plan",
       "resume": "Back to the example plan",
       "opening": "Loading the example…",
-      "hint": "Adds a separate plan you can edit or delete anytime.",
-      "limit": "You already have the maximum of {max} plans. Delete one to add the example."
+      "hint": "Adds a separate plan with part-time work, an inheritance and care costs.",
+      "limit": "You already have the maximum of {max} plans. Delete one to add the example.",
+      "resumeHint": "Opens your existing example plan with your changes."
     }
   },
   "layout": {

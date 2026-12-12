@@ -1,28 +1,16 @@
 import { DEFAULT_PARAMS } from '@/types'
 import { runMonteCarloSimulation } from '@/lib/simulation/engine'
-import {
-  APP_DEFAULT_RUNS,
-  PREVIEW_AGES,
-  PREVIEW_DEFAULT_RUNS_SUCCESS_RATE,
-  PREVIEW_PLAN,
-  PREVIEW_RUNS,
-  PREVIEW_SERIES,
-  PREVIEW_SUCCESS_RATE,
-  PREVIEW_TERMINAL,
-} from '../preview-data'
+import { createLandingPreview, PREVIEW_RUNS } from '../preview-data'
 
-/**
- * The landing page quotes hard numbers ("94.6% stayed funded") that were baked
- * from the engine at build-authoring time. Nothing stops a later change to the
- * defaults or to the engine from turning those into marketing fiction — this
- * suite is that stop.
- *
- * The full bake is 5,000 runs; re-running that on every `pnpm test` is a waste,
- * so the guard runs a cheaper 1,000-run sample of the exact same seeded stream
- * and checks the baked values are within Monte Carlo sampling distance. A
- * genuine drift (new tax defaults, a changed withdrawal rule) moves the success
- * rate by whole points and trips the tolerance immediately.
- */
+// Compare the complete preview with the earlier terminal figures and an
+// independent, smaller sample using the same seeded stream.
+const PREVIEW_PLAN = createLandingPreview(DEFAULT_PARAMS)
+const PREVIEW_AGES = PREVIEW_PLAN.ages
+const PREVIEW_SERIES = PREVIEW_PLAN.nominal
+const PREVIEW_SUCCESS_RATE = PREVIEW_PLAN.rate
+const APP_DEFAULT_RUNS = PREVIEW_PLAN.dashboardRuns
+const PREVIEW_DEFAULT_RUNS_SUCCESS_RATE = PREVIEW_PLAN.dashboardRate
+const PREVIEW_TERMINAL = { p10: 27711, p50: 1124260, p90: 5163060 }
 const GUARD_RUNS = 1000
 
 describe('landing preview data', () => {
