@@ -585,7 +585,7 @@ export const useSimulationStore = create<SimulationStore>()(
 
           const plan = makePlan({
             id: createPlanId(plans),
-            name: uniquePlanName(name, plans),
+            name: uniquePlanName(name, plans, undefined, options?.nameKey),
             // Built-in plans (the demo) carry a key so their name follows the
             // UI language until the user renames them.
             nameKey: options?.nameKey,

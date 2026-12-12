@@ -199,6 +199,7 @@
   box-shadow: inset 0 0 0 1px var(--action-hover);
 }
 .ws-bar .workspace-plan-inline-input {
+  font-size: 1rem;
   box-shadow: inset 0 0 0 1px var(--ui-accent);
 }
 .ws-bar .workspace-button-quiet {
@@ -2203,6 +2204,9 @@
     gap: var(--ui-space-2);
     padding: 0 var(--ui-space-3);
     top: env(safe-area-inset-top, 0px);
+    /* Keep the whole 44px touch target and focus outline in the viewport. */
+    border-bottom: 0;
+    box-shadow: inset 0 -1px var(--ui-border);
   }
   .ws-bar-plan {
     flex: 1 1 auto;

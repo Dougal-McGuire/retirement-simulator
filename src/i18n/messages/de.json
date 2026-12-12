@@ -1315,6 +1315,7 @@
       "compare": "Vergleichen",
       "compareWith": "„{name}“ mit dem aktiven Plan vergleichen"
     },
+    "nameTaken": "Name vergeben. Du speicherst als",
     "defaultNames": {
       "base": "Basisplan",
       "demo": "Beispielplan"

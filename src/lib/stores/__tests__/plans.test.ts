@@ -1,3 +1,6 @@
+import de from '@/i18n/messages/de.json'
+import en from '@/i18n/messages/en.json'
+import { planDisplayName } from '@/lib/plans/planName'
 import { DEFAULT_PARAMS, MAX_PLANS, type SimulationParams } from '@/types'
 import {
   bootstrapPlans,
@@ -59,6 +62,33 @@ describe('plan helpers', () => {
       expect(uniquePlanName('Base plan', plans, 'a')).toBe('Base plan')
     })
 
+    it('reserves the labels a built-in can have in every language, including after a switch', () => {
+      for (const key of ['base', 'demo'] as const) {
+        const original = { ...plan('a', en.plans.defaultNames[key]), nameKey: key }
+        for (const catalog of [en, de]) {
+          const label = catalog.plans.defaultNames[key]
+          expect(uniquePlanName(label, [original])).toBe(`${label} (2)`)
+          expect(uniquePlanName(label, [original], 'a')).toBe(label)
+          const next = `${label} (2)`
+          expect(uniquePlanName(label, [original, plan('b', next)])).toBe(`${label} (3)`)
+        }
+      }
+    })
+
+    it('keeps the counter on a translated example when a custom plan got there first', () => {
+      const existing = [plan('a', 'BEISPIELPLAN'), plan('b', 'Example plan (2)')]
+      const name = uniquePlanName('Example plan', existing, undefined, 'demo')
+      const demo = { ...plan('c', name), nameKey: 'demo' }
+      expect(name).toBe('Example plan (3)')
+      expect(planDisplayName(demo, () => 'Beispielplan')).toBe('Beispielplan (3)')
+      expect(uniquePlanName('Beispielplan (3)', [demo])).toBe('Beispielplan (3) (2)')
+    })
+
+    it('matches rendered spaces and equivalent Unicode spellings without rewriting custom names', () => {
+      const plans = [plan('a', 'Früh in Rente')]
+      expect(uniquePlanName('Fru\u0308h    in Rente', plans)).toBe('Fru\u0308h    in Rente (2)')
+      expect(uniquePlanName('Reise   nach Köln', plans)).toBe('Reise   nach Köln')
+    })
     it('falls back to a default when the name is blank', () => {
       expect(uniquePlanName('   ', [])).toBe('Base plan')
     })
@@ -163,9 +193,7 @@ describe('plan helpers', () => {
         {
           plans: [plan(DEFAULT_PLAN_ID, 'Base plan')],
           params: DEFAULT_PARAMS,
-          savedSetups: [
-            { id: 'setup-1', name: 'Legacy', timestamp: 5, params: DEFAULT_PARAMS },
-          ],
+          savedSetups: [{ id: 'setup-1', name: 'Legacy', timestamp: 5, params: DEFAULT_PARAMS }],
         },
         normalizeParams
       )
@@ -213,7 +241,10 @@ describe('plan helpers', () => {
         params: DEFAULT_PARAMS,
       }))
 
-      const result = bootstrapPlans({ plans: [], params: DEFAULT_PARAMS, savedSetups: setups }, normalizeParams)
+      const result = bootstrapPlans(
+        { plans: [], params: DEFAULT_PARAMS, savedSetups: setups },
+        normalizeParams
+      )
 
       expect(result.plans).toHaveLength(MAX_PLANS)
     })
@@ -238,7 +269,12 @@ describe('plan helpers', () => {
             // The working copy on screen: an unsaved draft, not the plan.
             params: { ...DEFAULT_PARAMS, currentAssets: 654_321 },
             savedSetups: [
-              { id: DEFAULT_PLAN_ID, name: 'Mein Ruhestand', timestamp: 20, params: renamed.params },
+              {
+                id: DEFAULT_PLAN_ID,
+                name: 'Mein Ruhestand',
+                timestamp: 20,
+                params: renamed.params,
+              },
             ],
           },
           normalizeParams

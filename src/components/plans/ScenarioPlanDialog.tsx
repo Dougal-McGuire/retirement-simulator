@@ -3,6 +3,7 @@
 import { useRef, useState, type RefObject } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { usePlanName } from './usePlanName'
 import type { SimulationParams } from '@/types'
 import { fitPlanName, MAX_PLAN_NAME_LENGTH } from '@/lib/plans/planName'
 import { Button } from '@/components/ui/button'
@@ -96,14 +97,14 @@ function PlanForm({
   const ts = useTranslations('plans.dialogs.scenario')
   const tc = useTranslations('workspace.changes')
   const [name, setName] = useState(() => fitPlanName(suggestedName))
+  const preview = usePlanName(name)
   const [failure, setFailure] = useState<string | null>(null)
   const error = blockedReason ?? failure
   const draft = variant === 'draft'
   const count = saved && proposal ? draftChangesFor(saved, proposal).length : 0
   const confirm = () => {
-    const trimmed = name.trim()
-    if (!trimmed || blockedReason || !proposal) return
-    const problem = onConfirm(trimmed)
+    if (!preview.name || blockedReason || !proposal) return
+    const problem = onConfirm(preview.name)
     if (problem) {
       setFailure(problem)
       return
@@ -130,8 +131,9 @@ function PlanForm({
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) confirm()
           }}
           placeholder={draft ? td('placeholder') : ts('placeholder')}
-          aria-describedby={error ? 'scenario-plan-error' : undefined}
+          aria-describedby={error ? 'scenario-plan-error' : preview.describedBy}
         />
+        {!error && preview.notice}
         {error && (
           <p id="scenario-plan-error" role="alert" data-testid="scenario-plan-error">
             {error}

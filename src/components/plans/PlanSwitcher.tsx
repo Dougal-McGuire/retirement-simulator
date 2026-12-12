@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
+import { usePlanName } from './usePlanName'
 import { MAX_PLANS, type Plan } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -60,18 +61,25 @@ function RenamePlan({ plan, active, done }: { plan: Plan; active: boolean; done:
   const rename = useRenamePlan()
   const original = planDisplayName(plan, t)
   const [name, setName] = useState(original)
+  const preview = usePlanName(name, plan)
   const input = useRef<HTMLInputElement>(null)
   useLayoutEffect(() => {
     input.current?.focus()
     input.current?.select()
   }, [])
+  // The last row may already touch the bottom of the scrolling list.
+  // Keep the new label in view without moving focus out of the input.
+  useLayoutEffect(() => {
+    if (preview.describedBy)
+      input.current?.form?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [preview.describedBy, preview.name])
   return (
     <form
       className="manager-rename"
       data-testid={active ? 'plan-switcher-inline-rename' : `plan-row-rename-form-${plan.id}`}
       onSubmit={(event) => {
         event.preventDefault()
-        const next = name.trim()
+        const next = preview.name
         if (!next) return
         if (next !== original) rename(plan.id, next)
         done()
@@ -82,6 +90,7 @@ function RenamePlan({ plan, active, done }: { plan: Plan; active: boolean; done:
         id={active ? 'plan-rename-name' : undefined}
         data-testid={active ? 'plan-rename-input' : `plan-row-rename-input-${plan.id}`}
         value={name}
+        aria-describedby={preview.describedBy}
         onChange={(event) => setName(event.target.value)}
         maxLength={MAX_PLAN_NAME_LENGTH}
         aria-label={t('dialogs.rename.label')}
@@ -109,6 +118,7 @@ function RenamePlan({ plan, active, done }: { plan: Plan; active: boolean; done:
       >
         <X aria-hidden="true" />
       </Button>
+      {preview.notice}
     </form>
   )
 }

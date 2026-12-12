@@ -112,8 +112,10 @@ corridor looks like, and which levers move the result.
   includes the number of successful paths and Monte Carlo sampling uncertainty.
 - **Portfolio inputs** accept opening unrealised gains or losses. New plans
   credit one-off income in the booking year. Existing plans keep their timing.
-- **Plans**: up to 12 named plans, stored in `localStorage` (per Google account
-  when signed in).
+- **Plans** let you keep up to 12 named versions in `localStorage` (per Google
+  account when signed in). If a name is taken, the field shows the exact
+  numbered name before you save. Built-in plans reserve both their German
+  and English names so switching language keeps the choices distinct.
 - **Cloud sync** (optional): with Google sign-in and an Upstash Redis store, plans
   follow the account across devices. A schema guard (`x-plan-schema` header) stops
   an outdated tab or server from overwriting newer plan data and asks for a reload.

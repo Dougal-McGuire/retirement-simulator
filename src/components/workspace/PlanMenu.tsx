@@ -24,6 +24,7 @@ import {
 import { useFormatter, useTranslations } from 'next-intl'
 import { MAX_PLANS } from '@/types'
 import { PlanDeleteDialog } from '@/components/plans/PlanDeleteDialog'
+import { usePlanName } from '@/components/plans/usePlanName'
 import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
 import { usePlanSwitch } from './PlanSwitchProvider'
 import { useDeletePlanWithUndo } from '@/components/workspace/PlanUndo'
@@ -33,6 +34,7 @@ import { MAX_PLAN_NAME_LENGTH, planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
 import { useBudgetEditor } from './useBudgetEditor'
 import {
+  useSimulationStore,
   useActivePlanId,
   useCreatePlan,
   useDuplicatePlan,
@@ -98,6 +100,7 @@ export function PlanMenu({
 
   const activePlan = plans.find((plan) => plan.id === activePlanId) ?? plans[0]
   const activeName = activePlan ? planDisplayName(activePlan, tp) : ''
+  const preview = usePlanName(renaming ? renameDraft : '', activePlan)
   const atLimit = plans.length >= MAX_PLANS
   const canDelete = plans.length > 1
 
@@ -117,14 +120,14 @@ export function PlanMenu({
 
   const commitInlineRename = useCallback(
     (refocus = true) => {
-      const trimmed = renameDraft.trim()
+      const trimmed = preview.name
       if (activePlan && trimmed && trimmed !== activeName) {
         renamePlan(activePlan.id, trimmed)
       }
       refocusTriggerRef.current = refocus
       setRenaming(false)
     },
-    [activePlan, activeName, renameDraft, renamePlan]
+    [activePlan, activeName, preview.name, renamePlan]
   )
 
   const cancelInlineRename = useCallback((refocus = true) => {
@@ -260,6 +263,16 @@ export function PlanMenu({
       : tp('switcher.notSimulated')
   }
 
+  const confirmCreation = (id: string | null, kind: 'create' | 'duplicate') => {
+    if (!id) return
+    const plan = useSimulationStore.getState().plans.find((entry) => entry.id === id)
+    if (!plan) return
+    const name = planDisplayName(plan, tp)
+    showPlanStatus(
+      kind === 'create' ? t('createdToast', { name }) : tp('duplicated.toast', { name })
+    )
+  }
+
   const duplicateSuggestion = suggestDuplicateName(
     activeName,
     plans.map((plan) => planDisplayName(plan, tp))
@@ -288,6 +301,7 @@ export function PlanMenu({
             type="text"
             className="workspace-plan-inline-input"
             value={renameDraft}
+            aria-describedby={preview.describedBy}
             maxLength={MAX_PLAN_NAME_LENGTH}
             aria-label={tp('dialogs.rename.label')}
             placeholder={tp('dialogs.rename.placeholder')}
@@ -313,6 +327,7 @@ export function PlanMenu({
           >
             <X size={16} aria-hidden="true" />
           </button>
+          {preview.notice}
         </form>
       ) : (
         <button
@@ -491,7 +506,7 @@ export function PlanMenu({
         confirmLabel={tp('actions.create')}
         onConfirm={(name) => {
           if (!commit()) return
-          if (createPlan(name)) showPlanStatus(t('createdToast', { name }))
+          confirmCreation(createPlan(name), 'create')
         }}
       />
       <PlanNameDialog
@@ -507,7 +522,7 @@ export function PlanMenu({
         confirmLabel={tp('actions.confirmDuplicate')}
         onConfirm={(name) => {
           if (!commit()) return
-          if (duplicatePlan(activePlan.id, name)) showPlanStatus(tp('duplicated.toast', { name }))
+          confirmCreation(duplicatePlan(activePlan.id, name), 'duplicate')
         }}
       />
       <PlanDeleteDialog

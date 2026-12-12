@@ -6,7 +6,7 @@ import {
   type SimulationParams,
 } from '@/types'
 import { isRecord } from '@/lib/isRecord'
-import { fitPlanName } from '@/lib/plans/planName'
+import { BUILT_IN_NAMES, fitPlanName, planNameAliases } from '@/lib/plans/planName'
 
 /**
  * Stable id for the plan every user starts with (or gets migrated into). Fixed
@@ -18,7 +18,7 @@ export const DEFAULT_PLAN_ID = 'plan-base'
 export const DEFAULT_PLAN_NAME_KEY = 'base'
 
 /** Fallback literal used when no translation is available (tests, PDF). */
-export const DEFAULT_PLAN_NAME = 'Base plan'
+export const DEFAULT_PLAN_NAME = BUILT_IN_NAMES.base.en
 
 /** Params normalizer injected by the store (avoids a circular import). */
 export type ParamsNormalizer = (value: unknown) => SimulationParams
@@ -148,22 +148,37 @@ export function createPlanId(existing: readonly Plan[], seed = Date.now()): stri
   return candidate
 }
 
+// Compare what the menu renders, without rewriting the spelling on save.
+const nameKeyFor = (name: string) => name.trim().replace(/\s+/g, ' ').normalize().toLowerCase()
+
 /** Appends " (2)", " (3)", … until the name is unique among `existing`. */
-export function uniquePlanName(name: string, existing: readonly Plan[], ignoreId?: string): string {
+export function uniquePlanName(
+  name: string,
+  existing: readonly Plan[],
+  ignoreId?: string,
+  nameKey?: string
+): string {
   const trimmed = name.trim() || DEFAULT_PLAN_NAME
   const taken = new Set(
-    existing.filter((plan) => plan.id !== ignoreId).map((plan) => plan.name.toLowerCase())
+    existing
+      .filter((plan) => plan.id !== ignoreId)
+      .flatMap(planNameAliases)
+      .map(nameKeyFor)
   )
-
-  if (!taken.has(trimmed.toLowerCase())) return trimmed
-
-  return numberedName(trimmed, taken, (n) => ` (${n})`)
+  const available = (candidate: string) =>
+    planNameAliases({ name: candidate, nameKey }).every((label) => !taken.has(nameKeyFor(label)))
+  if (available(trimmed)) return trimmed
+  return numberedName(trimmed, available, (n) => ` (${n})`)
 }
 
-function numberedName(stem: string, taken: Set<string>, suffix: (n: number) => string) {
+function numberedName(
+  stem: string,
+  available: (name: string) => boolean,
+  suffix: (n: number) => string
+) {
   for (let n = 2; ; n += 1) {
     const candidate = fitPlanName(stem, suffix(n))
-    if (!taken.has(candidate.toLowerCase())) return candidate
+    if (available(candidate)) return candidate
   }
 }
 
@@ -181,15 +196,19 @@ function numberedName(stem: string, taken: Set<string>, suffix: (n: number) => s
  */
 export function suggestDuplicateName(baseName: string, takenNames: readonly string[]): string {
   const trimmed = baseName.trim() || DEFAULT_PLAN_NAME
-  const taken = new Set(takenNames.map((name) => name.trim().toLowerCase()))
+  const taken = new Set(takenNames.map(nameKeyFor))
 
   // Duplicating "Base plan 2" offers "Base plan 3", not "Base plan 2 2" — but
   // only when the un-numbered name is really there, because a trailing number
   // is usually part of the name ("Retire at 60") rather than a copy counter.
   const numbered = trimmed.match(/^(.*\S)\s+\d+$/)
-  const stem = numbered && taken.has(numbered[1].toLowerCase()) ? numbered[1] : trimmed
+  const stem = numbered && taken.has(nameKeyFor(numbered[1])) ? numbered[1] : trimmed
 
-  return numberedName(stem, taken, (n) => ` ${n}`)
+  return numberedName(
+    stem,
+    (candidate) => !taken.has(nameKeyFor(candidate)),
+    (n) => ` ${n}`
+  )
 }
 
 /** Drops malformed entries and normalizes every plan's params. */

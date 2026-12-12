@@ -152,3 +152,23 @@ test.describe('two tabs of one browser', () => {
     await expect(leverSlider(tabA)).toHaveAttribute('aria-valuenow', edited!)
   })
 })
+
+test('a new suggestion from another tab keeps the name being typed for a copy', async ({
+  context,
+}) => {
+  const first = await openTab(context)
+  const second = await openTab(context)
+  await (await openPlanMenu(first)).getByTestId('plan-menu-duplicate').click()
+  const input = first.locator('#plan-menu-duplicate-name')
+  await expect(input).toHaveValue('Base plan 2')
+  await input.fill('BASE plan 2')
+  await createPlan(second, 'Base plan 2')
+  await first.bringToFront()
+  await expect(first.getByTestId('plan-name-preview')).toContainText('BASE plan 2 (2)')
+  await expect(input).toHaveValue('BASE plan 2')
+  await input.press('Enter')
+  await expect(first.getByTestId('plan-menu-trigger')).toContainText('BASE plan 2 (2)')
+  await expect
+    .poll(() => storedPlanNames(second))
+    .toEqual(['Base plan', 'Base plan 2', 'BASE plan 2 (2)'])
+})

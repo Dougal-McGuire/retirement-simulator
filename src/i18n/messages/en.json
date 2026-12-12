@@ -1315,6 +1315,7 @@
       "compare": "Compare",
       "compareWith": "Compare “{name}” with the active plan"
     },
+    "nameTaken": "Name in use. Saving as",
     "defaultNames": {
       "base": "Base plan",
       "demo": "Example plan"

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
+import { usePlanName } from './usePlanName'
 import { MAX_PLAN_NAME_LENGTH } from '@/lib/plans/planName'
 import { Button } from '@/components/ui/button'
 import {
@@ -56,25 +57,27 @@ export function PlanNameDialog({
   returnFocusRef,
 }: PlanNameDialogProps) {
   const t = useTranslations('plans')
-  const [name, setName] = useState(initialName)
+  // The suggestion can change when another tab saves a copy. Once the
+  // user types, update only the preview until they close this prompt.
+  const [typed, setTyped] = useState<string | null>(null)
+  const name = typed ?? initialName
+  const preview = usePlanName(open ? name : '')
   const inputRef = useRef<HTMLInputElement>(null)
   const openedFrom = useRef<HTMLElement | null>(null)
 
   // Layout effect: runs before Radix moves focus into the dialog.
   useLayoutEffect(() => {
-    if (!open) return
+    if (!open) {
+      setTyped(null)
+      return
+    }
     const active = document.activeElement
     openedFrom.current = active instanceof HTMLElement && active !== document.body ? active : null
   }, [open])
 
-  useLayoutEffect(() => {
-    if (open) setName(initialName)
-  }, [open, initialName])
-
   const confirm = () => {
-    const trimmed = name.trim()
-    if (!trimmed) return
-    onConfirm(trimmed)
+    if (!preview.name) return
+    onConfirm(preview.name)
     onOpenChange(false)
   }
 
@@ -106,14 +109,16 @@ export function PlanNameDialog({
             id={inputId}
             ref={inputRef}
             value={name}
+            aria-describedby={preview.describedBy}
             maxLength={MAX_PLAN_NAME_LENGTH}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => setTyped(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) confirm()
             }}
             placeholder={placeholder}
             className="border border-border bg-card px-3 py-2 font-semibold"
           />
+          {preview.notice}
         </div>
         <DialogFooter className="sm:flex-wrap">
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>

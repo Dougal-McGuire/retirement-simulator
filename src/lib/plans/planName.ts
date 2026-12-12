@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/config'
 import type { Plan } from '@/types'
 
 export const MAX_PLAN_NAME_LENGTH = 60
@@ -16,13 +17,26 @@ export function fitPlanName(stem: string, suffix = ''): string {
   return prefix.trimEnd() + suffix
 }
 
-/** Translation keys that built-in plans may carry in `nameKey`. */
-const BUILT_IN_NAME_KEYS = ['base', 'demo'] as const
+// The store runs outside next-intl. Keep this small list in sync with
+// plans.defaultNames in both catalogs (checked in plans.test.ts).
+export const BUILT_IN_NAMES = {
+  base: { en: 'Base plan', de: 'Basisplan' },
+  demo: { en: 'Example plan', de: 'Beispielplan' },
+} as const satisfies Record<string, Record<Locale, string>>
 
-type BuiltInNameKey = (typeof BUILT_IN_NAME_KEYS)[number]
+type BuiltInNameKey = keyof typeof BUILT_IN_NAMES
 
 const isBuiltInNameKey = (value: string | undefined): value is BuiltInNameKey =>
-  typeof value === 'string' && (BUILT_IN_NAME_KEYS as readonly string[]).includes(value)
+  typeof value === 'string' && Object.hasOwn(BUILT_IN_NAMES, value)
+
+const counter = (name: string) => name.match(/ \(\d+\)$/)?.[0] ?? ''
+
+/** Reserve every label a built-in can have after a language switch. */
+export function planNameAliases({ name, nameKey }: Pick<Plan, 'name' | 'nameKey'>) {
+  if (!isBuiltInNameKey(nameKey)) return [name]
+  const suffix = counter(name)
+  return [name, ...Object.values(BUILT_IN_NAMES[nameKey]).map((label) => label + suffix)]
+}
 
 /**
  * Display name for a plan: built-in plans follow the UI language, user-named
@@ -30,7 +44,7 @@ const isBuiltInNameKey = (value: string | undefined): value is BuiltInNameKey =>
  */
 export function planDisplayName(plan: Plan, translate: (key: string) => string): string {
   if (isBuiltInNameKey(plan.nameKey)) {
-    return translate(`defaultNames.${plan.nameKey}`)
+    return translate(`defaultNames.${plan.nameKey}`) + counter(plan.name)
   }
   return plan.name
 }

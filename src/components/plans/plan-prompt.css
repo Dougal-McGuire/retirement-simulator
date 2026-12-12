@@ -83,9 +83,19 @@ html .plan-prompt[data-slot='dialog-content'] {
   }
 }
 @media (max-height: 480px) and (min-width: 480px) {
+  /* Fit both the original and the proposed name at 320px high. Keep the
+     input width stable as the preview appears and disappears. */
+  html .plan-prompt[data-slot='dialog-content']:has(.plan-prompt-field) {
+    max-width: min(38rem, calc(100vw - 24px));
+    gap: var(--ui-space-2);
+    padding: 12px 16px;
+  }
+  .plan-prompt:has(.plan-prompt-field) [data-slot='dialog-header'] {
+    gap: var(--ui-space-1);
+  }
   .plan-prompt-field {
     grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--ui-space-4);
+    gap: var(--ui-space-1) var(--ui-space-4);
   }
 }
 

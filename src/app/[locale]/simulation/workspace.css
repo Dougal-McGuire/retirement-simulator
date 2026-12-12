@@ -206,6 +206,17 @@
   max-width: 100%;
   min-width: 0;
 }
+.workspace-plan-inline-rename .plan-name-preview {
+  position: absolute;
+  top: calc(100% + var(--ui-space-1));
+  left: 0;
+  width: min(21rem, calc(100vw - 32px));
+  padding: var(--ui-space-2) var(--ui-space-3);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--shadow-lg);
+}
 .workspace-plan-inline-input {
   flex: 1 1 180px;
   width: 180px;
@@ -229,7 +240,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-width: 40px;
+  min-width: 44px;
   min-height: var(--ui-control-height);
   padding: 0 var(--ui-space-2);
   font: inherit;

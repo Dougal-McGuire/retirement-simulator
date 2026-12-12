@@ -1,0 +1,16 @@
+.plan-name-preview {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.plan-name-preview strong {
+  color: var(--ui-text);
+  font-weight: 600;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
