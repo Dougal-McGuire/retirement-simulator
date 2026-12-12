@@ -18,7 +18,7 @@ import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
 import { PlanSwitchGuard } from '@/components/plans/PlanSwitchGuard'
 import { deletePlanWithUndo } from '@/components/plans/planDeleteUndo'
 import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
-import { planDisplayName } from '@/lib/plans/planName'
+import { MAX_PLAN_NAME_LENGTH, planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
 import { showPlanStatus } from '@/components/plans/planFeedback'
 import {
@@ -238,7 +238,7 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
               ref={renameInputRef}
               id="plan-rename-name"
               value={renameDraft}
-              maxLength={60}
+              maxLength={MAX_PLAN_NAME_LENGTH}
               aria-label={t('dialogs.rename.label')}
               placeholder={t('dialogs.rename.placeholder')}
               onChange={(event) => setRenameDraft(event.target.value)}
@@ -406,7 +406,7 @@ export function PlanSwitcher({ className }: PlanSwitcherProps) {
                         id={`plan-row-rename-input-${plan.id}`}
                         data-testid={`plan-row-rename-input-${plan.id}`}
                         value={rowRenameDraft}
-                        maxLength={60}
+                        maxLength={MAX_PLAN_NAME_LENGTH}
                         aria-label={t('dialogs.rename.label')}
                         placeholder={t('dialogs.rename.placeholder')}
                         onChange={(event) => setRowRenameDraft(event.target.value)}

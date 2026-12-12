@@ -11,7 +11,6 @@ import {
   SCENARIO_APPLY_KEYS,
   type ScenarioId,
 } from '@/lib/simulation/planInsights'
-import { diffParams } from '@/lib/simulation/planDiff'
 import { isLifetimeExpenseFlow } from '@/lib/simulation/cashFlows'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
 import { planDisplayName } from '@/lib/plans/planName'
@@ -215,9 +214,13 @@ const LeverImpactView = memo(function LeverImpactView({
 
   const [pending, setPending] = useState<{ id: ScenarioId; base: SimulationParams } | null>(null)
   const saveInvokerRef = useRef<HTMLElement | null>(null)
-  const pendingScenario = pending
-    ? buildScenarioParams(pending.base).find((entry) => entry.id === pending.id)
-    : undefined
+  // Use exactly the settings the new plan will keep, including prior edits
+  // to the draft. A lever's reduced number of preview runs does not belong here.
+  const proposal = useMemo(
+    () =>
+      pending ? { ...pending.base, ...buildScenarioPatch(pending.id, pending.base) } : undefined,
+    [pending]
+  )
 
   /**
    * Turns a stress lever into a real plan: the same tweak, at the plan's full
@@ -225,13 +228,9 @@ const LeverImpactView = memo(function LeverImpactView({
    * comparing is offered, never imposed — and lined up against its source.
    */
   const saveScenarioAsPlan = (name: string): string | undefined => {
-    if (!pending || !pendingScenario) return undefined
+    if (!proposal) return undefined
     const sourceId = activePlanId
-    const newPlanId = createPlan(
-      name,
-      { ...pendingScenario.params, simulationRuns: pending.base.simulationRuns },
-      { activate: false }
-    )
+    const newPlanId = createPlan(name, proposal, { activate: false })
     // Nothing was created (the plan limit): the dialog says so and stays open.
     if (!newPlanId) return tPlans('switcher.limit', { max: MAX_PLANS })
 
@@ -243,6 +242,7 @@ const LeverImpactView = memo(function LeverImpactView({
     const invoker = saveInvokerRef.current
     showActionToast({
       testId: 'plan-created-toast',
+      replaceId: 'plan-created',
       message: tToast('planCreatedFrom', { name: createdName, source: sourceName }),
       actions: [
         {
@@ -273,7 +273,6 @@ const LeverImpactView = memo(function LeverImpactView({
             enterCompare(invoker?.isConnected ? invoker : null)
           },
         },
-        { label: tToast('dismiss'), onClick: (dismiss) => dismiss() },
       ],
     })
     return undefined
@@ -433,11 +432,11 @@ const LeverImpactView = memo(function LeverImpactView({
         }}
         sourceName={sourceName}
         suggestedName={
-          pending
-            ? nameOf(pending.id, pending.base.retirementAge, pendingScenario?.params.retirementAge)
-            : ''
+          pending ? nameOf(pending.id, pending.base.retirementAge, proposal?.retirementAge) : ''
         }
-        changes={pending && pendingScenario ? diffParams(pending.base, pendingScenario.params) : []}
+        saved={activePlan?.params ?? pending?.base}
+        proposal={proposal}
+        returnFocusRef={saveInvokerRef}
         onConfirm={saveScenarioAsPlan}
         blockedReason={atPlanLimit ? tPlans('switcher.limit', { max: MAX_PLANS }) : undefined}
       />

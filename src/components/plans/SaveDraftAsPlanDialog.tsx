@@ -1,13 +1,13 @@
 'use client'
 
-import { useMemo, type RefObject } from 'react'
+import type { RefObject } from 'react'
 import { usePlanSwitch } from '@/components/workspace/PlanSwitchProvider'
 import { useTranslations } from 'next-intl'
 import { ScenarioPlanDialog } from '@/components/plans/ScenarioPlanDialog'
 import { showActionToast } from '@/components/ui/action-toast'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
-import { planDisplayName } from '@/lib/plans/planName'
-import { diffFlowSwitches, diffParams, withSwitchesOf } from '@/lib/simulation/planDiff'
+import { fitPlanName, planDisplayName } from '@/lib/plans/planName'
+import { draftChangesFor } from '@/components/workspace/useDraftChanges'
 import { suggestDuplicateName } from '@/lib/stores/plans'
 import { MAX_PLANS } from '@/types'
 import {
@@ -33,8 +33,7 @@ interface SaveDraftAsPlanDialogProps {
  * try the next variant from the same base. The toast offers the comparison
  * of the two, or switching to the new plan.
  *
- * The dialog names what the new plan changes, switches first
- * ("Erbschaft: berücksichtigt → ausgeschaltet"), then the other differences.
+ * Use the same change list as the draft count and the review dialog.
  */
 export function SaveDraftAsPlanDialog({
   open,
@@ -54,25 +53,20 @@ export function SaveDraftAsPlanDialog({
   const limitMessage = tp('switcher.limit', { max: MAX_PLANS })
   const atLimit = plans.length >= MAX_PLANS
 
-  // Read once per opening: the draft cannot change while the dialog is modal.
-  const { changes, suggestedName } = useMemo(() => {
-    if (!open || !activePlan) return { changes: [], suggestedName: '' }
-    const draft = useSimulationStore.getState().params
-    const switches = diffFlowSwitches(activePlan.params, draft)
-    const others = diffParams(withSwitchesOf(activePlan.params, draft), draft, 4)
-    let suggestion = suggestDuplicateName(
+  const draft = useSimulationStore((state) => (open ? state.params : undefined))
+  const saved = activePlan?.params
+  const changes = saved && draft ? draftChangesFor(saved, draft) : []
+  const only = changes.length === 1 ? changes[0] : null
+  let suggestedName = ''
+  if (only?.type === 'flowSwitch') {
+    const name = cashFlowDisplayName(only.flow, (key) => tFlows(`defaults.${key}`))
+    suggestedName = fitPlanName(td(only.to === 'off' ? 'without' : 'with', { name }))
+  } else if (open) {
+    suggestedName = suggestDuplicateName(
       sourceName,
       plans.map((plan) => planDisplayName(plan, tp))
     )
-    if (switches.length === 1 && others.length === 0 && switches[0].flow) {
-      const flowName = cashFlowDisplayName(switches[0].flow, (key) => tFlows(`defaults.${key}`))
-      suggestion =
-        switches[0].to === 'off'
-          ? td('without', { name: flowName })
-          : td('with', { name: flowName })
-    }
-    return { changes: [...switches, ...others], suggestedName: suggestion }
-  }, [open, activePlan, plans, sourceName, tp, td, tFlows])
+  }
 
   const confirm = (name: string) => {
     const sourceId = useSimulationStore.getState().activePlanId
@@ -86,6 +80,7 @@ export function SaveDraftAsPlanDialog({
       useSimulationStore.getState().plans.find((plan) => plan.id === newPlanId)?.name ?? name
     showActionToast({
       testId: 'plan-created-toast',
+      replaceId: 'plan-created',
       message: tToast('draftSavedAsNew', { name: createdName, source: sourceName }),
       actions: [
         {
@@ -107,7 +102,6 @@ export function SaveDraftAsPlanDialog({
             switchPlan(newPlanId)
           },
         },
-        { label: tToast('dismiss'), onClick: (dismiss) => dismiss() },
       ],
     })
     return undefined
@@ -120,7 +114,8 @@ export function SaveDraftAsPlanDialog({
       onOpenChange={onOpenChange}
       sourceName={sourceName}
       suggestedName={suggestedName}
-      changes={changes}
+      saved={saved}
+      proposal={draft}
       onConfirm={confirm}
       returnFocusRef={returnFocusRef}
       blockedReason={atLimit ? limitMessage : undefined}

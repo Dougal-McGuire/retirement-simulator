@@ -62,6 +62,12 @@ describe('plan helpers', () => {
     it('falls back to a default when the name is blank', () => {
       expect(uniquePlanName('   ', [])).toBe('Base plan')
     })
+
+    it('reserves room for the suffix when a full-length name collides', () => {
+      const name = 'Z'.repeat(60)
+      const plans = [plan('a', name), plan('b', 'z'.repeat(56) + ' (2)')]
+      expect(uniquePlanName(name, plans)).toBe('Z'.repeat(56) + ' (3)')
+    })
   })
 
   describe('suggestDuplicateName', () => {
@@ -77,6 +83,14 @@ describe('plan helpers', () => {
 
     it('re-uses the stem when duplicating an already numbered copy', () => {
       expect(suggestDuplicateName('Base plan 2', ['Base plan', 'Base plan 2'])).toBe('Base plan 3')
+    })
+
+    it('checks the actual suggestion for collisions and keeps complete characters', () => {
+      const stem = 'A'.repeat(57)
+      const name = stem + '🌍!'
+      const taken = [name, stem.toLowerCase() + ' 2']
+      expect(suggestDuplicateName(name, taken)).toBe(stem + ' 3')
+      expect(suggestDuplicateName(stem + ' 2', taken)).toBe(stem + ' 3')
     })
 
     it('keeps a trailing number that is part of the name, not a copy counter', () => {

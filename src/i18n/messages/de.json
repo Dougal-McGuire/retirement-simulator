@@ -1362,19 +1362,17 @@
       },
       "scenario": {
         "title": "Als neuen Plan speichern",
-        "description": "Erstellt einen neuen Plan aus „{source}“ mit dieser Stellschraube. Dein aktueller Plan bleibt aktiv.",
+        "description": "Die Variante enthält auch deine bisherigen Änderungen. „{source}“ bleibt aktiv.",
         "label": "Planname",
         "placeholder": "z. B. 10% mehr sparen",
-        "source": "Basiert auf",
         "changes": "Was sich ändert",
-        "noChanges": "Diese Stellschraube ändert keine Parameter.",
-        "confirm": "Plan erstellen"
+        "noChanges": "Die Werte entsprechen dem gespeicherten Plan.",
+        "confirm": "Plan erstellen",
+        "newPlan": "Neuer Plan"
       },
       "saveDraft": {
-        "title": "Änderungen als neuen Plan speichern",
-        "description": "Deine ungespeicherten Änderungen werden ein eigener Plan. „{source}“ bleibt, wie er gespeichert ist, und bleibt aktiv.",
-        "changes": "Was sich gegenüber „{source}“ ändert",
-        "noChanges": "Keine Änderung, die sich hier zusammenfassen lässt.",
+        "title": "Als Variante speichern",
+        "description": "Der neue Plan übernimmt deine Änderungen. „{source}“ bleibt aktiv und unverändert.",
         "label": "Name des neuen Plans",
         "placeholder": "z. B. Ohne Erbschaft",
         "confirm": "Plan erstellen",
@@ -1499,11 +1497,10 @@
       }
     },
     "toasts": {
-      "planCreatedFrom": "„{name}“ aus „{source}“ erstellt — im Planvergleich ausgewählt.",
-      "switchToPlan": "Dorthin wechseln",
-      "dismiss": "Schließen",
+      "planCreatedFrom": "„{name}“ aus „{source}“ erstellt.",
+      "switchToPlan": "Plan öffnen",
       "compare": "Vergleichen",
-      "draftSavedAsNew": "„{name}“ gespeichert. „{source}“ ist wieder auf dem gespeicherten Stand."
+      "draftSavedAsNew": "„{name}“ gespeichert. „{source}“ bleibt aktiv."
     },
     "dirty": {
       "badge": "Ungespeicherte Änderungen",

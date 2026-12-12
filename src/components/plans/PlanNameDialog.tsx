@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
+import { MAX_PLAN_NAME_LENGTH } from '@/lib/plans/planName'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -98,7 +99,7 @@ export function PlanNameDialog({
             id={inputId}
             autoFocus
             value={name}
-            maxLength={60}
+            maxLength={MAX_PLAN_NAME_LENGTH}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') confirm()

@@ -29,7 +29,7 @@ import { usePlanSwitch } from './PlanSwitchProvider'
 import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
 import { deletePlanWithUndo } from '@/components/plans/planDeleteUndo'
 import { showPlanStatus } from '@/components/plans/planFeedback'
-import { planDisplayName } from '@/lib/plans/planName'
+import { MAX_PLAN_NAME_LENGTH, planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
 import { useBudgetEditor } from './useBudgetEditor'
 import {
@@ -288,7 +288,7 @@ export function PlanMenu({
             type="text"
             className="workspace-plan-inline-input"
             value={renameDraft}
-            maxLength={60}
+            maxLength={MAX_PLAN_NAME_LENGTH}
             aria-label={tp('dialogs.rename.label')}
             placeholder={tp('dialogs.rename.placeholder')}
             onChange={(event) => setRenameDraft(event.target.value)}

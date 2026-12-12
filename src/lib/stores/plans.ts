@@ -6,6 +6,7 @@ import {
   type SimulationParams,
 } from '@/types'
 import { isRecord } from '@/lib/isRecord'
+import { fitPlanName } from '@/lib/plans/planName'
 
 /**
  * Stable id for the plan every user starts with (or gets migrated into). Fixed
@@ -156,12 +157,14 @@ export function uniquePlanName(name: string, existing: readonly Plan[], ignoreId
 
   if (!taken.has(trimmed.toLowerCase())) return trimmed
 
-  let counter = 2
-  while (taken.has(`${trimmed} (${counter})`.toLowerCase())) {
-    counter += 1
-  }
+  return numberedName(trimmed, taken, (n) => ` (${n})`)
+}
 
-  return `${trimmed} (${counter})`
+function numberedName(stem: string, taken: Set<string>, suffix: (n: number) => string) {
+  for (let n = 2; ; n += 1) {
+    const candidate = fitPlanName(stem, suffix(n))
+    if (!taken.has(candidate.toLowerCase())) return candidate
+  }
 }
 
 /**
@@ -186,12 +189,7 @@ export function suggestDuplicateName(baseName: string, takenNames: readonly stri
   const numbered = trimmed.match(/^(.*\S)\s+\d+$/)
   const stem = numbered && taken.has(numbered[1].toLowerCase()) ? numbered[1] : trimmed
 
-  let counter = 2
-  while (taken.has(`${stem} ${counter}`.toLowerCase())) {
-    counter += 1
-  }
-
-  return `${stem} ${counter}`
+  return numberedName(stem, taken, (n) => ` ${n}`)
 }
 
 /** Drops malformed entries and normalizes every plan's params. */

@@ -3,7 +3,8 @@
 .ui-action-toast p {
   overflow-wrap: anywhere;
 }
-.ui-undo-notice > [role='status'] {
+.ui-undo-notice > [role='status'],
+.ui-action-notice > [role='status'] {
   margin: 0;
   min-width: 0;
 }
@@ -20,7 +21,8 @@
   flex: 1;
   min-width: 0;
 }
-.ui-undo-notice .ui-action-toast button {
+.ui-undo-notice .ui-action-toast button,
+.ui-action-notice .ui-action-toast button {
   margin: 0;
   min-height: 44px;
   min-width: 44px;
@@ -34,7 +36,37 @@
     gap: 6px;
   }
 }
-/* Preserve pending actions while a modal decision is in progress. */
-body:has(.recover-dialog, .draft-review, .plan-switch-guard) [data-rht-toaster] {
+/* One persistent pair of shortcuts. The close button takes up space next
+   to the message without taking width away from the actions. */
+.ui-action-notice .ui-action-toast {
+  position: relative;
+  flex: 1;
+}
+.ui-action-notice .ui-action-toast > div {
+  gap: var(--ui-space-2);
+}
+.ui-action-notice .ui-action-toast > button {
+  position: absolute;
+  inset: -4px 0 auto auto;
+}
+.ui-action-notice .ui-action-toast p {
+  min-height: 36px;
+  padding-inline-end: 48px;
+  align-content: center;
+}
+.ui-action-notice .ui-action-toast div button {
+  padding-inline: var(--ui-space-3);
+}
+/* On phones the Save menu and a previous notification occupy the same
+   space. Keep the notification available after the decision. */
+body:has(
+    .ws-bar-save-menu[data-open],
+    .workspace-plan-menu,
+    .proposal-dialog,
+    .recover-dialog,
+    .draft-review,
+    .plan-switch-guard
+  )
+  [data-rht-toaster] {
   visibility: hidden;
 }

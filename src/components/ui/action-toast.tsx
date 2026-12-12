@@ -92,6 +92,8 @@ let open: string[] = []
 export interface ShowActionToastOptions {
   message: ReactNode
   testId?: string
+  /** Reuse one slot for navigation shortcuts superseded by a newer action. */
+  replaceId?: string
   /** The Undo: first, primary, and on Ctrl/Cmd+Z while the toast is up. */
   undo?: { label: string; testId?: string; run: () => void }
   /** Further actions; each receives `dismiss` to close the toast. */
@@ -103,7 +105,13 @@ export interface ShowActionToastOptions {
  * timer (paused only by mouse hover) made the Undo practically unreachable
  * from the keyboard. Returns the toast id (for `toast.dismiss`).
  */
-export function showActionToast({ message, testId, undo, actions = [] }: ShowActionToastOptions) {
+export function showActionToast({
+  message,
+  testId,
+  undo,
+  actions = [],
+  replaceId,
+}: ShowActionToastOptions) {
   let id = ''
   const dismiss = () => {
     unregisterUndo(id)
@@ -132,6 +140,11 @@ export function showActionToast({ message, testId, undo, actions = [] }: ShowAct
     () => <ActionToast testId={testId} message={message} actions={list} onClose={dismiss} />,
     {
       duration: Infinity,
+      ...(!undo && {
+        id: replaceId,
+        className: 'ui-action-notice',
+        style: { padding: '8px 8px 8px 12px', maxWidth: 'min(28rem, 100%)' },
+      }),
       ...(undo &&
         actions.length === 0 && {
           className: 'ui-undo-notice',

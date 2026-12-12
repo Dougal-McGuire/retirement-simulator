@@ -35,6 +35,11 @@ corridor looks like, and which levers move the result.
   Compare saved and draft values, jump to the exact field with its pencil
   or select several changes to take back together. The amount and the
   on/off switch for an item can be restored separately.
+- **Save a variant** from the arrow beside Save. Check each change against
+  the saved plan and name the variant. The original stays active with its
+  saved values. Open the copy or compare both from the confirmation.
+  When you save a lever from Wirkung, the preview includes earlier draft
+  edits too. The draft stays open in that case.
 - **Undo** a discard, reset or applied scenario from its notice or with
   Ctrl/Cmd+Z outside a text field. Newer edits stay in place. If you have
   changed the same setting again, choose which value to keep. This updates

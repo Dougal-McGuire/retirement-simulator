@@ -2233,6 +2233,15 @@
     background: var(--ui-surface);
     border-top: 1px solid var(--ui-border);
   }
+  /* This menu follows the save row from the top of the desktop to the
+     bottom of the phone. Keep every option above the row, even in landscape. */
+  .ws-bar-save-menu .ws-popover-panel {
+    top: auto;
+    bottom: calc(100% + 6px);
+    max-height: calc(100dvh - var(--ws-modes-h) - 68px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
   .ws-bar-marker {
     margin-right: auto;
   }

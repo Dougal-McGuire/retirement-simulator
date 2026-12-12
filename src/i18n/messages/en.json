@@ -1362,19 +1362,17 @@
       },
       "scenario": {
         "title": "Save as new plan",
-        "description": "Creates a new plan from “{source}” with this lever applied. Your current plan stays active.",
+        "description": "The new plan includes any earlier edits. “{source}” stays active.",
         "label": "Plan name",
         "placeholder": "e.g. Save 10% more",
-        "source": "Based on",
         "changes": "What changes",
-        "noChanges": "This lever leaves the parameters unchanged.",
-        "confirm": "Create plan"
+        "noChanges": "All values match the saved plan.",
+        "confirm": "Create plan",
+        "newPlan": "New plan"
       },
       "saveDraft": {
-        "title": "Save changes as a new plan",
-        "description": "Your unsaved changes become a plan of their own. “{source}” stays as it was saved and remains active.",
-        "changes": "What changes compared with “{source}”",
-        "noChanges": "No change that can be summarised here.",
+        "title": "Save as a variant",
+        "description": "Your changes go into the new plan. “{source}” stays active with its saved values.",
         "label": "Name of the new plan",
         "placeholder": "e.g. Without inheritance",
         "confirm": "Create plan",
@@ -1499,11 +1497,10 @@
       }
     },
     "toasts": {
-      "planCreatedFrom": "Created “{name}” from “{source}” — selected in Compare plans.",
-      "switchToPlan": "Switch to it",
-      "dismiss": "Dismiss",
+      "planCreatedFrom": "Created “{name}” from “{source}”.",
+      "switchToPlan": "Open plan",
       "compare": "Compare",
-      "draftSavedAsNew": "“{name}” saved. “{source}” is back to its saved state."
+      "draftSavedAsNew": "“{name}” saved. “{source}” stays active."
     },
     "dirty": {
       "badge": "Unsaved changes",

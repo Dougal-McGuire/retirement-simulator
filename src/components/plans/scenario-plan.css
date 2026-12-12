@@ -1,0 +1,213 @@
+/* The name and the two actions stay in reach while a large change list scrolls. */
+html .proposal-dialog[data-slot='dialog-content'] {
+  --pad: var(--ui-space-6);
+  --proposal-columns: minmax(0, 1.24fr) minmax(0, 1fr) 16px minmax(0, 1fr);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: min(41rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  gap: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  color: var(--ui-text);
+}
+.proposal-dialog [data-slot='dialog-header'] {
+  text-align: left;
+  padding: 20px 56px 16px var(--pad);
+}
+.proposal-dialog [data-slot='dialog-title'] {
+  line-height: 1.25;
+}
+.proposal-dialog [data-slot='dialog-close'] {
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  opacity: 1;
+  color: var(--ui-muted);
+}
+.proposal-dialog [data-slot='dialog-close']:hover {
+  background: var(--ui-subtle);
+  color: var(--ui-text);
+}
+.proposal-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-inline: var(--pad);
+  padding-bottom: var(--ui-space-3);
+}
+.proposal-name input {
+  min-width: 0;
+  height: 44px;
+  font-size: 1rem;
+}
+.proposal-name [role='alert'] {
+  grid-column: 1 / -1;
+  color: var(--danger);
+  font-size: var(--ui-font-body);
+}
+.proposal-scroll {
+  position: relative;
+  min-height: min(82px, 30dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 40px;
+  font-size: var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.proposal-scroll:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+.proposal-scroll [data-slot='dialog-description'],
+.proposal-empty {
+  padding: 0 var(--pad) var(--ui-space-4);
+  color: var(--ui-muted);
+}
+.proposal-head,
+.proposal-rows li {
+  display: grid;
+  grid-template-columns: var(--proposal-columns);
+  column-gap: var(--ui-space-2);
+  align-items: center;
+  padding: 10px var(--pad);
+  line-height: 1.4;
+}
+@media (min-width: 551px) {
+  .proposal-rows li {
+    padding-block: var(--ui-space-2);
+  }
+}
+.proposal-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ui-subtle);
+  color: var(--ui-muted);
+  font-weight: 600;
+  font-size: var(--ui-font-small);
+  border-block: 1px solid var(--ui-border);
+}
+.proposal-head span:last-child {
+  grid-column: -2;
+}
+.proposal-rows li + li {
+  border-top: 1px solid var(--ui-border);
+}
+.proposal-field,
+.proposal-values {
+  min-width: 0;
+  font-weight: 500;
+  hyphens: auto;
+}
+.proposal-field small {
+  margin-inline-start: var(--ui-space-2);
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  font-weight: 400;
+}
+.proposal-rows svg,
+.proposal-head span:last-child {
+  color: var(--ui-accent);
+}
+.proposal-values {
+  color: var(--ui-muted);
+  font-weight: 400;
+}
+.proposal-values span:not(.sr-only) {
+  display: block;
+}
+.proposal-values:last-child {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+.proposal-dialog [data-slot='dialog-footer'] {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-4) var(--pad);
+  border-top: 1px solid var(--ui-border);
+}
+.proposal-count {
+  margin-inline-end: auto;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-body);
+}
+.proposal-dialog [data-slot='dialog-footer'] button {
+  min-height: 44px;
+  white-space: normal;
+  height: auto;
+}
+@media (max-width: 550px) {
+  html .proposal-dialog[data-slot='dialog-content'] {
+    --pad: var(--ui-space-4);
+    --proposal-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+  }
+  .proposal-dialog [data-slot='dialog-header'] {
+    padding-block: 16px;
+  }
+  .proposal-dialog [data-slot='dialog-close'] {
+    right: 4px;
+    top: 4px;
+  }
+  .proposal-field {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .proposal-head span:first-child {
+    display: none;
+  }
+  .proposal-dialog [data-slot='dialog-footer'] {
+    padding-block: var(--ui-space-3);
+    flex-wrap: wrap;
+  }
+  .proposal-dialog [data-slot='dialog-footer'] button {
+    padding-inline: 10px;
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 420px) {
+  .proposal-count {
+    flex-basis: 100%;
+    font-size: var(--ui-font-small);
+  }
+}
+@media (max-height: 480px) {
+  html .proposal-dialog[data-slot='dialog-content'] {
+    --pad: var(--ui-space-3);
+    max-height: calc(100dvh - 12px);
+  }
+  .proposal-dialog [data-slot='dialog-header'] {
+    min-height: 44px;
+    justify-content: center;
+    padding-block: var(--ui-space-2);
+  }
+  .proposal-dialog [data-slot='dialog-close'] {
+    right: 2px;
+    top: 0;
+  }
+  .proposal-name {
+    padding-bottom: var(--ui-space-2);
+  }
+  .proposal-scroll [data-slot='dialog-description'] {
+    padding-bottom: var(--ui-space-2);
+  }
+  .proposal-head,
+  .proposal-rows li,
+  .proposal-dialog [data-slot='dialog-footer'] {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 480px) and (min-width: 450px) {
+  .proposal-name {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}

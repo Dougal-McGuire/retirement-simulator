@@ -14,6 +14,7 @@ import {
   useSavePlanDraft,
 } from '@/lib/stores/simulationStore'
 import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
+import { MAX_PLAN_NAME_LENGTH } from '@/lib/plans/planName'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -105,7 +106,7 @@ export function WizardFinishDialog({
               <Input
                 id="wizard-plan-name"
                 autoFocus
-                maxLength={60}
+                maxLength={MAX_PLAN_NAME_LENGTH}
                 value={draftName}
                 placeholder={name}
                 disabled={pending}
