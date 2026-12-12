@@ -1,6 +1,11 @@
 'use client'
 
-import { memo, useEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+  FlowGuardContext,
+  leaveFlowEditor,
+  type FlowEditorGuard,
+} from '@/components/forms/fields/flowEditorGuard'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronDown, ChevronsLeft, ChevronsRight, X } from 'lucide-react'
 import { COLUMN_GROUPS, type ColumnGroup } from '@/components/plans/planSections'
@@ -95,12 +100,20 @@ const ColumnGroupSection = memo(function ColumnGroupSection({
 function ColumnGroups() {
   const t = useTranslations('workspace.column')
   const { toggleGroup } = useWorkspace()
+  const budgetGuard = useRef<FlowEditorGuard['current']>(null)
+  const toggle = useCallback(
+    (group: ColumnGroup) => {
+      if (group === 'flows') leaveFlowEditor(budgetGuard, () => toggleGroup(group))
+      else toggleGroup(group)
+    },
+    [toggleGroup]
+  )
   const openGroups = useOpenGroups()
   const summaries = useGroupSummaries()
   const changes = useDraftChanges()
   const changed = useMemo(() => changedGroups(changes), [changes])
   return (
-    <>
+    <FlowGuardContext.Provider value={budgetGuard}>
       {COLUMN_GROUPS.map(({ id, titleKey }) => (
         <ColumnGroupSection
           key={id}
@@ -110,10 +123,10 @@ function ColumnGroups() {
           open={openGroups.includes(id)}
           changed={changed.has(id)}
           changedLabel={t('changed')}
-          onToggle={toggleGroup}
+          onToggle={toggle}
         />
       ))}
-    </>
+    </FlowGuardContext.Provider>
   )
 }
 

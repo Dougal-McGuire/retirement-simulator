@@ -25,6 +25,11 @@ corridor looks like, and which levers move the result.
 - **Edit an amount** by selecting it in Einnahmen & Ausgaben. Press Enter or
   leave the field to apply it to the draft. Escape cancels the edit. The
   pencil opens the full item, including dates and tax settings.
+- **Edit a payment period** with the pencil. A blank pension start follows
+  the plan’s statutory pension age. Leaving both ages blank on a recurring
+  expense keeps it in the retirement budget. Setting either age schedules
+  an additional expense for the indicated years. Undoing a removal or
+  template addition keeps later edits to other items.
 - **Withdrawal comparisons** in Entnahme show how five rules perform on the
   same market paths. “Wann in Rente?” checks a fixed monthly budget in today's
   euros against a target success rate. It shows the earliest qualifying age,

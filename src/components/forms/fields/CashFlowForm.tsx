@@ -1,0 +1,564 @@
+'use client'
+
+import { useImperativeHandle, useState } from 'react'
+import { useFormatter, useTranslations } from 'next-intl'
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Landmark } from 'lucide-react'
+import {
+  type CashFlow,
+  type CashFlowKind,
+  CASHFLOW_FREQUENCIES,
+  INCOME_TAX_TREATMENTS,
+  PENSION_TAX_MODES,
+  isCashFlowFrequency,
+  isIncomeTaxTreatment,
+  isPensionTaxMode,
+} from '@/types'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { createFlowId } from '@/lib/plans/flowOps'
+import { oneOffCreditLabel } from '@/lib/plans/flowWindow'
+import {
+  currentBaseYear,
+  MAX_GROWTH_RATE,
+  type PensionContext,
+  yearForAge,
+} from '@/lib/simulation/cashFlows'
+import { flowDraft, saveFlowDraft, type FlowDraft } from './cashFlowEntry'
+import {
+  cashFlowDraftIssues,
+  flowNumber,
+  joinMonth,
+  splitMonth,
+  type CashFlowDraftIssue,
+} from './cashFlowDraftValidation'
+import { useGroupedNumber } from './useGroupedNumber'
+import type { FlowEditorGuard } from './flowEditorGuard'
+import { focusBudgetControl } from './focusBudgetControl'
+
+interface FormProps {
+  flow?: CashFlow
+  name?: string
+  kind: CashFlowKind
+  currentAge: number
+  retirementAge: number
+  endAge: number
+  tax: PensionContext
+  guard: FlowEditorGuard
+  onSave: (item: CashFlow, restoreFocus: boolean) => void
+  onCancel: () => void
+}
+
+const months = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))
+const kinds = { expense: ArrowDownRight, income: ArrowUpRight, pension: Landmark } as const
+
+/** Keep edits local until the whole entry is valid. There is only one form
+ * per list so adding, editing and completing setup cannot race each other. */
+export function CashFlowForm({
+  flow,
+  name = '',
+  kind,
+  currentAge,
+  retirementAge,
+  endAge,
+  tax,
+  guard,
+  onSave,
+  onCancel,
+}: FormProps) {
+  const t = useTranslations('setup.cashFlows')
+  const format = useFormatter()
+  const amountField = useGroupedNumber(0)
+  const [initial] = useState(() => flowDraft(flow, name, amountField.format, kind))
+  const [draft, setDraft] = useState(initial)
+  const [advanced, setAdvanced] = useState(false)
+  const [attempted, setAttempted] = useState(false)
+  const [pending, setPending] = useState<{ proceed: () => void } | null>(null)
+  const patch = (change: Partial<FlowDraft>) => setDraft({ ...draft, ...change })
+  const dirty = (Object.keys(initial) as Array<keyof FlowDraft>).some(
+    (key) => draft[key] !== initial[key]
+  )
+  const key = flow?.id ?? 'new'
+  const fieldId = (field: string) => `cashflow-${field}-${key}`
+  const editing = !!flow
+  const pension = draft.kind === 'pension'
+  const income = draft.kind === 'income'
+  const once = draft.frequency === 'once'
+  const retirementBudget = !pension && !income && !once && !draft.startAge && !draft.endAge
+  const share = pension && draft.pensionTaxMode === 'share'
+  const start = flowNumber(draft.startAge) ?? (pension ? tax.legalRetirementAge : currentAge)
+  const end = once ? start : (flowNumber(draft.endAge) ?? endAge)
+  const baseYear = tax.baseYear ?? currentBaseYear()
+  const amount = amountField.parse(draft.amount)
+  const issues = cashFlowDraftIssues({
+    name: draft.name,
+    amount,
+    once,
+    startDate: draft.startDate,
+    startAge: draft.startAge,
+    endAge: draft.endAge,
+    pensionStart: pension ? tax.legalRetirementAge : undefined,
+    growthRate: draft.growthRate,
+    taxablePortion: share ? draft.taxablePortion : undefined,
+  })
+  const invalid = (issue: CashFlowDraftIssue) => attempted && issues.includes(issue)
+  const issueField = (issue: CashFlowDraftIssue) => (issue === 'order' ? 'end' : issue)
+  const errorId = (issue: CashFlowDraftIssue) => `${fieldId(issueField(issue))}-error`
+  const validation = (issue: CashFlowDraftIssue, hint?: string) => ({
+    'aria-invalid': invalid(issue) || undefined,
+    'aria-describedby': invalid(issue) ? errorId(issue) : hint,
+  })
+  const message = (issue: CashFlowDraftIssue) =>
+    invalid(issue) ? (
+      <p role="alert" id={errorId(issue)} data-testid={errorId(issue)}>
+        {t(`errors.${issue}`, { age: start, limit: MAX_GROWTH_RATE * 100 })}
+      </p>
+    ) : null
+
+  const { year, month } = splitMonth(draft.startDate)
+  const years = Array.from({ length: Math.max(0, endAge - currentAge) + 1 }, (_, index) =>
+    String(baseYear + index)
+  )
+  if (year && !years.includes(year)) years.unshift(year)
+  function changeDate(nextYear: string, nextMonth: string) {
+    // The calendar year sets the age only when the user chooses a new year.
+    patch({
+      startDate: joinMonth(nextYear, nextMonth),
+      ...(nextYear && nextYear !== year
+        ? { startAge: String(currentAge + Number(nextYear) - baseYear) }
+        : {}),
+    })
+  }
+  function changeKind(next: CashFlowKind) {
+    if (draft.kind === next) return
+    patch({
+      kind: next,
+      ...(next === 'pension'
+        ? { inflationLinked: false, frequency: once ? 'monthly' : draft.frequency }
+        : pension
+          ? { inflationLinked: true }
+          : {}),
+    })
+  }
+
+  function save(proceed?: () => void) {
+    setPending(null)
+    if (issues.length) {
+      setAttempted(true)
+      if (issues.includes('growth') || issues.includes('taxable')) setAdvanced(true)
+      focusBudgetControl(fieldId(issueField(issues[0])))
+      return
+    }
+    onSave(saveFlowDraft(draft, amount, flow?.id ?? createFlowId()), !proceed)
+    proceed?.()
+  }
+  function leave(proceed: () => void) {
+    if (dirty) setPending({ proceed })
+    else proceed()
+  }
+  useImperativeHandle(guard, () => leave)
+
+  function periodHint() {
+    if (flow?.enabled === false) return t('switch.offHint')
+    if (issues.some((issue) => ['start', 'end', 'order', 'date'].includes(issue))) return null
+    if (income && once)
+      return oneOffCreditLabel(start, currentAge, endAge, tax.oneOffIncomeTiming, t)
+    if (start > endAge || end < currentAge)
+      return t('editor.outside', { from: currentAge, to: endAge })
+    if (pension && !draft.startAge) return t('editor.follows', { age: start })
+    if (!pension && !income && !once) {
+      return retirementBudget ? t('editor.budget', { age: retirementAge }) : t('editor.scheduled')
+    }
+    return null
+  }
+  const hint = periodHint()
+  const endIssue = invalid('order') ? 'order' : 'end'
+  const action = t(editing ? 'actions.save' : 'actions.add')
+  return (
+    <>
+      <form
+        className="budget-form"
+        noValidate
+        aria-label={editing ? t('editor.edit', { name }) : action}
+        onSubmit={(event) => {
+          event.preventDefault()
+          save()
+        }}
+        onKeyDown={(event) => {
+          if (
+            event.key !== 'Escape' ||
+            event.defaultPrevented ||
+            event.nativeEvent.isComposing ||
+            !(event.target instanceof Node && event.currentTarget.contains(event.target))
+          )
+            return
+          event.preventDefault()
+          leave(onCancel)
+        }}
+      >
+        <div className="budget-kinds" role="group" aria-label={t('editor.kind')}>
+          {(['expense', 'income', 'pension'] as const).map((item) => {
+            const Icon = kinds[item]
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={draft.kind === item}
+                data-testid={editing ? undefined : `cashflow-kind-${item}`}
+                onClick={() => changeKind(item)}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {t(`kind.${item}`)}
+              </button>
+            )
+          })}
+        </div>
+        <div className="budget-field">
+          <Label htmlFor={fieldId('name')}>{t('fields.name')}</Label>
+          <Input
+            id={fieldId('name')}
+            value={draft.name}
+            autoComplete="off"
+            placeholder={t(`editor.example.${draft.kind}`)}
+            {...validation('name')}
+            onChange={(event) => patch({ name: event.target.value })}
+          />
+          {message('name')}
+        </div>
+        <div className="budget-pair">
+          <div className="budget-field">
+            <Label htmlFor={fieldId('amount')}>
+              {pension ? t('editor.gross') : t('fields.amount')}
+            </Label>
+            <Input
+              id={fieldId('amount')}
+              ref={amountField.inputRef}
+              value={draft.amount}
+              inputMode="numeric"
+              autoComplete="off"
+              {...validation('amount')}
+              onChange={(event) => patch({ amount: amountField.handleChange(event).display })}
+            />
+            {message('amount')}
+          </div>
+          <div className="budget-field">
+            <Label htmlFor={fieldId('frequency')}>{t('fields.frequency')}</Label>
+            <Select
+              value={draft.frequency}
+              onValueChange={(value) => {
+                if (isCashFlowFrequency(value)) patch({ frequency: value })
+              }}
+            >
+              <SelectTrigger id={fieldId('frequency')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CASHFLOW_FREQUENCIES.filter((value) => !pension || value !== 'once').map(
+                  (value) => (
+                    <SelectItem key={value} value={value}>
+                      {t(`frequency.${value}`)}
+                    </SelectItem>
+                  )
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="budget-period">
+          <div className="budget-pair" data-once={once || undefined}>
+            <div className="budget-field">
+              <Label htmlFor={fieldId('start')}>
+                {t(once ? 'fields.atAge' : 'fields.startAge')}
+              </Label>
+              <Input
+                id={fieldId('start')}
+                inputMode="numeric"
+                autoComplete="off"
+                value={draft.startAge}
+                {...validation('start', hint ? fieldId('credit') : undefined)}
+                placeholder={String(
+                  retirementBudget ? retirementAge : pension ? tax.legalRetirementAge : currentAge
+                )}
+                onChange={(event) => patch({ startAge: event.target.value, startDate: '' })}
+              />
+              {message('start')}
+            </div>
+            {once ? (
+              <fieldset
+                className="budget-field budget-date"
+                aria-describedby={fieldId('date-hint')}
+              >
+                <legend>{t('fields.startDate')}</legend>
+                <div>
+                  <select
+                    id={fieldId('date')}
+                    aria-label={t('fields.startMonth')}
+                    value={month}
+                    {...validation('date', fieldId('date-hint'))}
+                    onChange={(event) => changeDate(year, event.target.value)}
+                  >
+                    <option value="">{t('fields.noMonth')}</option>
+                    {months.map((value) => (
+                      <option key={value} value={value}>
+                        {format.dateTime(new Date(2000, Number(value) - 1, 1), { month: 'long' })}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    id={fieldId('date-year')}
+                    aria-label={t('fields.startYear')}
+                    value={year}
+                    {...validation('date', fieldId('date-hint'))}
+                    onChange={(event) => changeDate(event.target.value, month)}
+                  >
+                    <option value="">{t('fields.noYear')}</option>
+                    {years.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {message('date')}
+              </fieldset>
+            ) : (
+              <div className="budget-field">
+                <Label htmlFor={fieldId('end')}>{t('fields.endAge')}</Label>
+                <Input
+                  id={fieldId('end')}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={draft.endAge}
+                  placeholder={String(endAge)}
+                  {...validation(endIssue)}
+                  onChange={(event) => patch({ endAge: event.target.value })}
+                />
+                {message(endIssue)}
+              </div>
+            )}
+          </div>
+          {hint && <p id={fieldId('credit')}>{hint}</p>}
+          {once && <p id={fieldId('date-hint')}>{t('fields.startDateHint')}</p>}
+        </div>
+        <div className="budget-options">
+          <button
+            type="button"
+            aria-expanded={advanced}
+            aria-controls={fieldId('options')}
+            onClick={() => setAdvanced(!advanced)}
+          >
+            <ChevronDown size={16} aria-hidden="true" />
+            {t(advanced ? 'advanced.hide' : 'advanced.show')}
+          </button>
+          <div id={fieldId('options')} hidden={!advanced}>
+            {advanced && (
+              <>
+                <div className="budget-field">
+                  <label className="budget-index">
+                    <input
+                      type="checkbox"
+                      checked={draft.inflationLinked}
+                      aria-describedby={fieldId('index-hint')}
+                      onChange={(event) => patch({ inflationLinked: event.target.checked })}
+                    />
+                    {t('fields.inflationLinked')}
+                  </label>
+                  <p id={fieldId('index-hint')}>
+                    {t(
+                      draft.inflationLinked
+                        ? 'fields.inflationLinkedOn'
+                        : pension
+                          ? 'fields.pensionIndexedOff'
+                          : 'fields.inflationLinkedOff'
+                    )}
+                  </p>
+                </div>
+                <div className="budget-field">
+                  <Label htmlFor={fieldId('growth')}>{t('fields.growthRate')}</Label>
+                  <Input
+                    id={fieldId('growth')}
+                    inputMode="decimal"
+                    value={draft.growthRate}
+                    {...validation('growth', fieldId('growth-hint'))}
+                    placeholder="0"
+                    onChange={(event) => patch({ growthRate: event.target.value })}
+                  />
+                  {message('growth')}
+                  <p id={fieldId('growth-hint')}>{t('fields.growthRateHint')}</p>
+                </div>
+                {pension && (
+                  <div className="budget-field">
+                    <Label htmlFor={fieldId('pension-tax')}>{t('fields.pensionTaxMode')}</Label>
+                    <Select
+                      value={draft.pensionTaxMode}
+                      onValueChange={(value) => {
+                        if (isPensionTaxMode(value)) patch({ pensionTaxMode: value })
+                      }}
+                    >
+                      <SelectTrigger
+                        id={fieldId('pension-tax')}
+                        aria-describedby={share ? undefined : fieldId('pension-hint')}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PENSION_TAX_MODES.map((mode) => (
+                          <SelectItem key={mode} value={mode}>
+                            {t(`fields.pensionTaxModeOptions.${mode}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {!share && (
+                      <p id={fieldId('pension-hint')}>
+                        {t('fields.pensionTaxModeHint', {
+                          year: yearForAge(
+                            issues.includes('start') ? tax.legalRetirementAge : start,
+                            currentAge,
+                            tax
+                          ),
+                        })}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {share && (
+                  <div className="budget-field">
+                    <Label htmlFor={fieldId('taxable')}>{t('fields.taxablePortion')}</Label>
+                    <Input
+                      id={fieldId('taxable')}
+                      inputMode="decimal"
+                      value={draft.taxablePortion}
+                      placeholder={String(Math.round((tax.pensionTaxablePortion ?? 0) * 100))}
+                      {...validation('taxable', fieldId('taxable-hint'))}
+                      onChange={(event) => patch({ taxablePortion: event.target.value })}
+                    />
+                    {message('taxable')}
+                    <p id={fieldId('taxable-hint')}>
+                      {t('fields.taxablePortionHint', {
+                        portion: format.number(tax.pensionTaxablePortion ?? 0, {
+                          style: 'percent',
+                          maximumFractionDigits: 2,
+                        }),
+                      })}
+                    </p>
+                  </div>
+                )}
+                {income && (
+                  <div className="budget-field">
+                    <Label htmlFor={fieldId('tax')}>{t('fields.taxTreatment')}</Label>
+                    <Select
+                      value={draft.taxTreatment}
+                      onValueChange={(value) => {
+                        if (isIncomeTaxTreatment(value)) patch({ taxTreatment: value })
+                      }}
+                    >
+                      <SelectTrigger id={fieldId('tax')} aria-describedby={fieldId('tax-hint')}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {INCOME_TAX_TREATMENTS.map((mode) => (
+                          <SelectItem key={mode} value={mode}>
+                            {t(`fields.taxTreatmentOptions.${mode}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p id={fieldId('tax-hint')}>{t('fields.taxTreatmentHint')}</p>
+                  </div>
+                )}
+                <div className="budget-field">
+                  <Label htmlFor={fieldId('note')}>{t('fields.note')}</Label>
+                  <Input
+                    id={fieldId('note')}
+                    maxLength={240}
+                    value={draft.note}
+                    placeholder={t('fields.notePlaceholder')}
+                    onChange={(event) => patch({ note: event.target.value })}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="budget-actions">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {t('actions.cancel')}
+          </Button>
+          <Button type="submit" data-testid={editing ? `cashflow-save-${key}` : 'cashflow-add'}>
+            {action}
+          </Button>
+        </div>
+      </form>
+      {pending && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setPending(null)
+              focusBudgetControl(fieldId('name'))
+            }
+          }}
+        >
+          <DialogContent
+            className="budget-confirm"
+            onCloseAutoFocus={(event) => {
+              // Restore the name if the user cancelled. When they continue,
+              // the next step or row takes over focus.
+              event.preventDefault()
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>{t('editor.pendingTitle')}</DialogTitle>
+              <DialogDescription>
+                {t('editor.pending', {
+                  name: draft.name.trim() || name || t(`kind.${draft.kind}`),
+                })}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => {
+                  setPending(null)
+                  focusBudgetControl(fieldId('name'))
+                }}
+              >
+                {t('editor.keep')}
+              </Button>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => {
+                  setPending(null)
+                  pending.proceed()
+                }}
+              >
+                {t('editor.discard')}
+              </Button>
+              <Button type="button" onClick={() => save(pending.proceed)}>
+                {action}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
+  )
+}

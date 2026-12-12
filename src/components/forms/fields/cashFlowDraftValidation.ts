@@ -1,8 +1,15 @@
-/** A field of the cash-flow form that blocks saving. */
-export type CashFlowDraftIssue = 'name' | 'amount' | 'date'
+import { MAX_GROWTH_RATE } from '@/lib/simulation/cashFlows'
 
-/** Form order: the first issue is the field that gets focus. */
-const ORDER: CashFlowDraftIssue[] = ['name', 'amount', 'date']
+/** A field of the cash-flow form that blocks saving. */
+export type CashFlowDraftIssue =
+  | 'name'
+  | 'amount'
+  | 'start'
+  | 'end'
+  | 'order'
+  | 'date'
+  | 'growth'
+  | 'taxable'
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -24,6 +31,19 @@ export function isValidFlowAmount(amount: number): boolean {
   return Number.isFinite(amount) && Math.round(amount) > 0
 }
 
+/** Unlike a number input, retain an incomplete entry until the user can fix it.
+ * Neither ages nor rate fields use grouping. Mobile keyboards can insert a
+ * decimal comma even with an English UI. A blank is the plan default. */
+export function flowNumber(value?: string): number | undefined {
+  const raw = value?.trim().replace('−', '-').replace(',', '.')
+  if (!raw) return undefined
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw) ? Number(raw) : Number.NaN
+}
+
+function validAge(value?: number) {
+  return value === undefined || (Number.isSafeInteger(value) && value >= 0)
+}
+
 /**
  * Why a draft cannot be saved, in form order (empty when it can). The form
  * used to return silently and reset anyway, so a typo threw the whole entry
@@ -36,11 +56,30 @@ export function cashFlowDraftIssues(draft: {
   /** One-off only: "YYYY-MM", or "" for age-based. */
   startDate: string
   once: boolean
+  startAge?: string
+  endAge?: string
+  /** A blank pension start follows the plan's statutory pension age. */
+  pensionStart?: number
+  growthRate?: string
+  /** Omit when the selected tax treatment does not use a fixed share. */
+  taxablePortion?: string
 }): CashFlowDraftIssue[] {
-  const issues = new Set<CashFlowDraftIssue>()
-  if (draft.name.trim() === '') issues.add('name')
-  if (!isValidFlowAmount(draft.amount)) issues.add('amount')
+  // Form order: the first issue is the field that gets focus. Starts before
+  // today's age are meaningful, particularly for pensions already in payment.
+  const issues: CashFlowDraftIssue[] = []
+  if (draft.name.trim() === '') issues.push('name')
+  if (!isValidFlowAmount(draft.amount)) issues.push('amount')
+  const start = flowNumber(draft.startAge) ?? draft.pensionStart
+  const end = draft.once ? undefined : flowNumber(draft.endAge)
+  if (!validAge(start)) issues.push('start')
+  if (!validAge(end)) issues.push('end')
+  else if (start !== undefined && validAge(start) && end !== undefined && end < start)
+    issues.push('order')
   if (draft.once && draft.startDate.trim() !== '' && !isCompleteMonth(draft.startDate))
-    issues.add('date')
-  return ORDER.filter((issue) => issues.has(issue))
+    issues.push('date')
+  const growth = flowNumber(draft.growthRate)
+  if (growth !== undefined && !(Math.abs(growth) <= MAX_GROWTH_RATE * 100)) issues.push('growth')
+  const taxable = flowNumber(draft.taxablePortion)
+  if (taxable !== undefined && !(taxable >= 0 && taxable <= 100)) issues.push('taxable')
+  return issues
 }

@@ -20,6 +20,11 @@ import { oneOffCreditLabel } from '@/lib/plans/flowWindow'
 import { OneTimeIncomeList } from '@/components/forms/fields/OneTimeIncomeList'
 import { CashFlowList } from '@/components/forms/fields/CashFlowList'
 import {
+  FlowGuardContext,
+  leaveFlowEditor,
+  type FlowEditorGuard,
+} from '@/components/forms/fields/flowEditorGuard'
+import {
   addOneOffIncome,
   oneOffIncomeEntries,
   updateOneOffIncome,
@@ -76,6 +81,7 @@ export default function SetupPage() {
   const isDirty = useSimulationStore((state) => state.isDirty)
   const [savePlanOpen, setSavePlanOpen] = useState(false)
   const nextButton = useRef<HTMLButtonElement>(null)
+  const budgetGuard = useRef<FlowEditorGuard['current']>(null)
 
   const activePlan = plans.find((plan) => plan.id === activePlanId) ?? plans[0]
   const activePlanName = activePlan ? planDisplayName(activePlan, tPlans) : ''
@@ -210,8 +216,10 @@ export default function SetupPage() {
   const handleNext = () => {
     if (!canLeaveStep()) return
     if (currentStep < STEP_KEYS.length - 1) {
-      setCompleted((done) => (done.includes(currentStep) ? done : [...done, currentStep]))
-      setCurrentStep(currentStep + 1)
+      leaveFlowEditor(budgetGuard, () => {
+        setCompleted((done) => (done.includes(currentStep) ? done : [...done, currentStep]))
+        setCurrentStep(currentStep + 1)
+      })
       return
     }
     // A resumed setup can come from an incomplete timeline in the workspace.
@@ -223,7 +231,8 @@ export default function SetupPage() {
   }
 
   function goToStep(index: number) {
-    if (canLeaveStep()) setCurrentStep(index)
+    if (index !== currentStep && canLeaveStep())
+      leaveFlowEditor(budgetGuard, () => setCurrentStep(index))
   }
 
   // The one-off list reads and writes the flow list itself (flows-first, as
@@ -535,8 +544,6 @@ export default function SetupPage() {
         return (
           <div className="space-y-5">
             <CashFlowList
-              compact
-              layout="column"
               flows={params.cashFlows ?? []}
               currentAge={params.currentAge}
               retirementAge={params.retirementAge}
@@ -671,7 +678,16 @@ export default function SetupPage() {
           </span>
         </div>
         <div className="workspace-actions">
-          <Link href="/simulation" className="workspace-button" data-testid="setup-overview-link">
+          <Link
+            href="/simulation"
+            className="workspace-button"
+            data-testid="setup-overview-link"
+            onNavigate={(event) => {
+              if (!budgetGuard.current) return
+              event.preventDefault()
+              leaveFlowEditor(budgetGuard, () => router.push('/simulation'))
+            }}
+          >
             <ArrowLeft size={16} aria-hidden="true" />
             {isFirstRun ? tShell('skipToOverview') : tShell('backToOverview')}
           </Link>
@@ -738,7 +754,9 @@ export default function SetupPage() {
               aria-labelledby="setup-step-heading"
               className="animate-step-in"
             >
-              {renderStepContent()}
+              <FlowGuardContext.Provider value={budgetGuard}>
+                {renderStepContent()}
+              </FlowGuardContext.Provider>
             </fieldset>
           </div>
           <div className="theme-wizard-actions">

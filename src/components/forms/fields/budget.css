@@ -1,0 +1,460 @@
+/* One budget list for both setup and the workspace. Its available width
+   ranges from a phone's 250px fieldset to a 700px desktop form. */
+.budget {
+  container: budget / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  min-width: 0;
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.budget .ws-flows-composer {
+  padding: 10px 0 16px;
+  border-top: 0;
+}
+.budget [data-testid='cashflow-filter'] button {
+  min-height: 40px;
+  padding-inline: 8px;
+  font-size: 13px;
+}
+.budget [data-testid='cashflow-filter'] button[aria-pressed='true'] {
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+}
+.budget-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-block: 1px solid var(--ui-border);
+  text-align: left;
+}
+html .budget-table :is(td, th) {
+  padding: 6px 4px;
+  vertical-align: middle;
+  text-align: start;
+  border-bottom: 1px solid var(--ui-border);
+  line-height: 1.35;
+}
+html .budget-table .budget-group th {
+  padding: 7px 10px;
+  background: var(--ui-subtle);
+  color: var(--ui-text);
+  font-size: 13px;
+}
+html .budget-table .budget-toggle {
+  width: 48px;
+  padding-inline: 0 4px;
+}
+html .budget-table .budget-buttons {
+  width: 92px;
+  padding: 0 0 0 4px;
+  text-align: center;
+}
+.budget-buttons > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.budget-table :is(button[data-row-action], [role='switch']) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ui-muted);
+}
+.budget-table button[data-row-action]:is(:focus-visible, :hover) {
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+}
+.budget-table button[data-row-action='remove']:is(:focus-visible, :hover) {
+  color: var(--danger);
+  background: var(--ui-bg);
+}
+.budget-table [data-enabled]:is(:hover, :focus-within) {
+  background: var(--ui-bg);
+}
+.budget-table tr[data-enabled='false'] {
+  color: var(--ui-muted);
+  background: var(--ui-bg);
+}
+.budget-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(48%);
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.budget-name {
+  display: flex;
+  align-items: flex-start;
+  align-self: end;
+  gap: 5px;
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+  hyphens: auto;
+}
+.budget-name > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ui-muted);
+}
+.budget-period-cell,
+.budget-frequency {
+  display: none;
+}
+.budget-details,
+.budget-note,
+.budget-period-cell {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.budget-details {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  padding-inline-start: 20px;
+}
+.budget-note {
+  grid-column: 1/-1;
+  padding-inline-start: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.budget-price {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  text-align: end;
+}
+td .budget-price {
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+}
+.budget-price:has(.ws-flow-amount-edit) {
+  width: 122px;
+  max-width: 100%;
+}
+.budget-table
+  [data-enabled='true']:not([data-kind='expense'])
+  :is(.budget-price, .budget-name svg) {
+  color: var(--ui-accent);
+}
+.budget-price .ws-flow-amount-edit > [role='alert'] {
+  font-size: var(--ui-font-small);
+}
+html .budget-table td.budget-edit {
+  padding: 12px;
+  background: var(--ui-bg);
+  box-shadow: inset 2px 0 var(--ui-accent);
+}
+
+@container budget (width >= 574px) {
+  .budget-item {
+    grid-template-columns: minmax(0, 1fr) minmax(108px, 26%) minmax(126px, 28%);
+  }
+  .budget-compact-period {
+    display: none;
+  }
+  .budget-frequency {
+    display: inline;
+  }
+  .budget-period-cell {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .budget-price {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+@container budget (width < 574px) {
+  .budget-table thead th {
+    height: 0;
+    padding-block: 0;
+    border-bottom: 0;
+  }
+  .budget-table thead :is(.budget-item, .budget-buttons > span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+@container budget (width < 420px) {
+  .budget-name > svg {
+    display: none;
+  }
+  .budget-note,
+  .budget-details {
+    padding-inline-start: 0;
+  }
+  .budget-buttons > div {
+    flex-direction: column;
+  }
+  html .budget-table .budget-buttons {
+    width: 44px;
+    padding: 0;
+  }
+  .budget-item {
+    column-gap: 6px;
+  }
+  .budget :is(.budget-name, td .budget-price) {
+    font-size: 13px;
+  }
+  html .budget-table td.budget-edit {
+    padding: 10px 8px;
+  }
+}
+@container budget (width < 348px) {
+  .budget-item {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .budget-price,
+  .budget-price:has(.ws-flow-amount-edit) {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: start;
+    width: auto;
+  }
+  .budget-details {
+    grid-row: 3;
+  }
+  .budget-table .budget-toggle {
+    vertical-align: top;
+  }
+  .budget [data-testid='cashflow-filter'] button {
+    font-size: var(--ui-font-small);
+    padding-inline: 6px;
+  }
+}
+
+/* Editor */
+.budget-form {
+  container: flow-form / inline-size;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.budget-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.budget-kinds button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background: var(--ui-surface);
+  font: inherit;
+  font-weight: 500;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+.budget-kinds button + button {
+  border-inline-start: 1px solid var(--ui-border);
+}
+.budget-kinds button:hover {
+  color: var(--ui-text);
+  background: var(--ui-bg);
+}
+.budget-kinds button[aria-pressed='true'] {
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+  box-shadow: inset 0 -2px var(--ui-accent);
+  font-weight: 600;
+}
+.budget-field,
+.budget-period,
+.budget-options > div:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+.budget-field :is(label, legend) {
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.budget-form :is(input:not([type='checkbox']), select, [role='combobox']) {
+  font: inherit;
+  font-size: var(--ui-font-lead);
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--ui-text);
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.budget-form :is(select, [role='combobox']) {
+  padding-inline: 8px;
+}
+.budget-form [role='combobox'] {
+  gap: 4px;
+}
+.budget-form [data-slot='select-value'] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+.budget-options [role='combobox'] {
+  height: auto;
+  white-space: normal;
+  font-size: var(--ui-font-body);
+}
+.budget-form [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.budget-form p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ui-muted);
+  line-height: 1.4;
+}
+.budget-form p[role='alert'] {
+  font-weight: 500;
+  color: var(--danger);
+}
+.budget-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+.budget-date legend {
+  margin-bottom: 6px;
+}
+.budget-date > div {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 40%;
+}
+.budget-pair[data-once] {
+  grid-template-columns: minmax(72px, 1fr) minmax(234px, 2fr);
+}
+.budget-options {
+  border-block: 1px solid var(--ui-border);
+}
+.budget-options > button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  gap: 6px;
+  color: var(--ui-accent);
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+.budget-options > button[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+.budget-options > div:not([hidden]) {
+  gap: var(--ui-space-4);
+  padding: 0 0 var(--ui-space-4);
+}
+.budget-field .budget-index {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.budget .budget-index input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  border: 1px solid var(--ui-muted);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+}
+.budget .budget-index input:checked {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+}
+.budget-index input:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 6px;
+  height: 12px;
+  border: solid var(--ui-surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.budget-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 8px;
+}
+.budget-actions button,
+.budget-confirm button {
+  min-height: 44px;
+  height: auto;
+  padding: 8px;
+  white-space: normal;
+}
+.budget-confirm {
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 800px) {
+  .ws-panel[data-mode='sheet'] .budget-form {
+    gap: 7px;
+  }
+  .ws-panel[data-mode='sheet'] .budget-field,
+  .ws-panel[data-mode='sheet'] .budget-period {
+    gap: 4px;
+  }
+}
+@container flow-form (width < 332px) {
+  .budget-kinds button {
+    font-size: 13px;
+  }
+  .budget-kinds svg {
+    display: none;
+  }
+  .budget-pair[data-once] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .budget-pair {
+    gap: 8px;
+  }
+  .budget-form .budget-field :is(label, legend) {
+    font-size: 13px;
+  }
+  .budget-actions button {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+}
+@container flow-form (width < 275px) {
+  .budget-form [role='combobox'] {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+  .budget-kinds button {
+    font-size: 12px;
+  }
+}

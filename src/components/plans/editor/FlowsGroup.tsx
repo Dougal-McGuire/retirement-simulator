@@ -91,8 +91,6 @@ export function FlowsGroup() {
     >
       <CashFlowList
         key={planId}
-        compact
-        layout="column"
         flows={cashFlows}
         currentAge={params.currentAge}
         retirementAge={params.retirementAge}

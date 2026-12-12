@@ -1276,11 +1276,12 @@ html .compare-choices button:focus-visible {
 .ws-flow-amount {
   display: inline-flex;
   justify-content: flex-end;
-  align-items: flex-start;
+  align-items: center;
   min-width: 44px;
   min-height: 44px;
-  margin-block: -8px -18px;
-  padding: 8px 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
@@ -1290,11 +1291,6 @@ html .compare-choices button:focus-visible {
   text-underline-offset: 3px;
   cursor: text;
 }
-.ws-flow-amount-cell .ws-flow-amount {
-  align-items: center;
-  margin: 0;
-  padding: 0;
-}
 .ws-flow-amount:hover,
 .ws-flow-amount:focus-visible {
   color: var(--ui-accent);
@@ -1303,7 +1299,7 @@ html .compare-choices button:focus-visible {
 .ws-flow-amount-edit {
   position: relative;
   display: inline-grid;
-  width: 110px;
+  width: min(100%, 128px);
   margin-block: 4px;
   text-align: left;
   white-space: normal;

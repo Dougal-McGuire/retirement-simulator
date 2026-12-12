@@ -44,15 +44,37 @@ export function FlowAmountEditor({
   }, [editing, field.inputRef])
 
   useLayoutEffect(() => {
-    const row = field.inputRef.current?.closest('tr')
-    const panel = row?.closest<HTMLElement>('.ws-panel-body')
-    if (!editing || !row || !panel) return
-    // Keep both the message and the edited row above the phone's save
-    // controls. Do not scroll the page or displace the results alongside it.
-    const roomForSave = panel.closest('[data-mode="sheet"]') ? 52 : 0
-    const below =
-      row.getBoundingClientRect().bottom + roomForSave + 8 - panel.getBoundingClientRect().bottom
-    if (below > 0) panel.scrollTop += below
+    const editor = field.inputRef.current?.parentElement
+    const row = editor?.closest('tr')
+    if (!editing || !editor || !row) return
+    const panel = row.closest<HTMLElement>('.ws-panel-body')
+    const setup = row.closest('.setup-main')
+
+    // Both layouts pin controls above and below the rows. Reveal an error
+    // where it occurs without scrolling the results pane alongside the list.
+    const reveal = () => {
+      const fieldBox = editor.getBoundingClientRect()
+      const preview = setup?.querySelector('.setup-live')?.getBoundingClientRect()
+      const top = panel
+        ? (row.closest('.ws-group')?.querySelector('.ws-group-heading')?.getBoundingClientRect()
+            .bottom ?? 0)
+        : preview && preview.left < fieldBox.right
+          ? preview.bottom
+          : 0
+      const bottom =
+        panel?.getBoundingClientRect().bottom ??
+        setup?.querySelector('.theme-wizard-actions')?.getBoundingClientRect().top ??
+        window.innerHeight
+      const rowBox = row.getBoundingClientRect()
+      const box = rowBox.height + 16 <= bottom - top ? rowBox : fieldBox
+      const delta = Math.max(0, box.bottom + 8 - bottom) || Math.min(0, box.top - top - 8)
+      if (!delta) return
+      if (panel) panel.scrollTop += delta
+      else if (setup) window.scrollBy({ top: delta, behavior: 'instant' })
+    }
+    reveal()
+    window.addEventListener('resize', reveal)
+    return () => window.removeEventListener('resize', reveal)
   }, [editing, refused, field.inputRef])
 
   if (!editing) {

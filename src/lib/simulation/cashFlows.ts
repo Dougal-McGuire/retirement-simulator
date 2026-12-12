@@ -35,7 +35,8 @@ import { legacySeededExpenseNameKey } from '@/lib/plans/cashFlowName'
  * gets exactly what it asked for, while windowed flows survive untouched.
  */
 
-const MAX_GROWTH_RATE = 0.5
+/** Also used by the editor to flag a value before normalization would change it. */
+export const MAX_GROWTH_RATE = 0.5
 const MAX_NOTE_LENGTH = 240
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
 

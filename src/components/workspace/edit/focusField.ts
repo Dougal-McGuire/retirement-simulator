@@ -38,7 +38,11 @@ const flashTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
  * Returns false when the field does not exist (e.g. glide-path sliders while
  * the glide path is off); the caller then focuses the panel title.
  */
-export function focusField(fieldId: string, body: HTMLElement): boolean {
+export function focusField(
+  fieldId: string,
+  body: HTMLElement,
+  options: { flash?: boolean; offset?: number } = {}
+): boolean {
   const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(fieldId) : fieldId
   const el = body.querySelector<HTMLElement>(`#${escaped}`)
   if (!el) return false
@@ -58,8 +62,9 @@ export function focusField(fieldId: string, body: HTMLElement): boolean {
       : (body.closest<HTMLElement>('.ws-panel') ?? body)
   const offset =
     el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
-  scroller.scrollTop = Math.max(0, offset - scroller.clientHeight / 3)
+  scroller.scrollTop = Math.max(0, offset - (options.offset ?? scroller.clientHeight / 3))
 
+  if (options.flash === false) return true
   const wrapper = fieldWrapper(el, body)
   const previous = flashTimers.get(wrapper)
   if (previous) clearTimeout(previous)

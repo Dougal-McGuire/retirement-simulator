@@ -387,7 +387,7 @@
       "fields": {
         "name": "Bezeichnung",
         "namePlaceholder": "z. B. Lebensmittel, Mieteinnahmen, Dachsanierung",
-        "amount": "Betrag je Zahlung (€)",
+        "amount": "Betrag (€)",
         "frequency": "Rhythmus",
         "startAge": "Ab Alter",
         "endAge": "Bis Alter",
@@ -402,7 +402,7 @@
         "taxablePortionHint": "Anteil dieser Rente, der mit deinem Einkommensteuersatz besteuert wird. Leer = Plan-Standard von {portion}.",
         "pensionIndexedOff": "Fester Euro-Betrag — aktiviere die Inflationsanpassung, wenn diese Rente jährlich angepasst wird.",
         "startDate": "Monat & Jahr (optional)",
-        "startDateHint": "Legt das Alter über das Jahr fest; der Monat wird angezeigt, nicht simuliert.",
+        "startDateHint": "Das Jahr bestimmt das Alter. Der Monat dient nur der Anzeige.",
         "note": "Notiz",
         "notePlaceholder": "z. B. Quelle: Kapitaloption, brutto 642.460 €",
         "taxTreatment": "Besteuerung",
@@ -516,7 +516,31 @@
       "errors": {
         "name": "Gib einen Namen ein.",
         "amount": "Gib einen Betrag über 0 € ein.",
-        "date": "Wähle Monat und Jahr – oder keins von beiden."
+        "date": "Wähle Monat und Jahr – oder keins von beiden.",
+        "start": "Gib das Startalter in ganzen Jahren ein.",
+        "end": "Gib das Endalter in ganzen Jahren ein.",
+        "order": "Das Endalter muss bei {age} oder später liegen.",
+        "growth": "Gib einen Wert zwischen −{limit} % und {limit} % ein.",
+        "taxable": "Der Anteil muss zwischen 0 % und 100 % liegen."
+      },
+      "editor": {
+        "kind": "Art des Postens",
+        "gross": "Brutto (€)",
+        "edit": "„{name}“ bearbeiten",
+        "example": {
+          "expense": "z. B. Lebensmittel",
+          "income": "z. B. Mieteinnahmen",
+          "pension": "z. B. Betriebsrente"
+        },
+        "follows": "Leer lassen, damit der Beginn dem gesetzlichen Rentenalter folgt (aktuell {age}).",
+        "outside": "Außerhalb des Plans ({from}–{to} Jahre). Dieser Posten fließt nicht in die Rechnung ein.",
+        "budget": "Ohne Altersangaben gehört die Ausgabe ab {age} zum Ruhestandsbudget.",
+        "scheduled": "Mit Altersangaben zählt die Ausgabe zusätzlich zum Budget, auch vor dem Ruhestand.",
+        "pendingTitle": "Posten übernehmen?",
+        "pending": "„{name}“ ist noch nicht im Plan berücksichtigt.",
+        "keep": "Weiter bearbeiten",
+        "discard": "Verwerfen",
+        "removed": "„{name}“ entfernt."
       }
     },
     "liveResult": {

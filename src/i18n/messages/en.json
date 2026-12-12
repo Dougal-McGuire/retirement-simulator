@@ -387,7 +387,7 @@
       "fields": {
         "name": "Name",
         "namePlaceholder": "e.g. Groceries, Rental income, Roof repair",
-        "amount": "Amount per occurrence (€)",
+        "amount": "Amount (€)",
         "frequency": "Frequency",
         "startAge": "From age",
         "endAge": "Until age",
@@ -402,7 +402,7 @@
         "taxablePortionHint": "Share of this pension taxed at your income-tax rate. Blank = the plan’s default of {portion}.",
         "pensionIndexedOff": "Fixed euro amount — set it to grow with inflation if this pension is adjusted yearly.",
         "startDate": "Month & year (optional)",
-        "startDateHint": "Sets the age from the year; the month is shown, not simulated.",
+        "startDateHint": "The year sets the age. The month is for reference only.",
         "note": "Note",
         "notePlaceholder": "e.g. source: Kapitaloption, gross €642,460",
         "taxTreatment": "Tax treatment",
@@ -516,7 +516,31 @@
       "errors": {
         "name": "Enter a name.",
         "amount": "Enter an amount above €0.",
-        "date": "Choose both month and year – or neither."
+        "date": "Choose both month and year – or neither.",
+        "start": "Enter a whole number for the starting age.",
+        "end": "Enter a whole number for the ending age.",
+        "order": "Enter age {age} or later.",
+        "growth": "Enter a value between −{limit}% and {limit}%.",
+        "taxable": "Enter a share between 0% and 100%."
+      },
+      "editor": {
+        "kind": "Item type",
+        "gross": "Gross (€)",
+        "edit": "Edit “{name}”",
+        "example": {
+          "expense": "e.g. Groceries",
+          "income": "e.g. Rental income",
+          "pension": "e.g. Company pension"
+        },
+        "follows": "Leave blank to follow the statutory pension age (currently {age}).",
+        "outside": "Outside your plan (ages {from}–{to}). This item has no effect on the projection.",
+        "budget": "Leave both ages blank to include this expense in your retirement budget from age {age}.",
+        "scheduled": "Setting an age adds this expense on top of your budget, even before retirement.",
+        "pendingTitle": "Apply this item?",
+        "pending": "Your changes to “{name}” have yet to be applied.",
+        "keep": "Keep editing",
+        "discard": "Discard",
+        "removed": "Removed “{name}”."
       }
     },
     "liveResult": {

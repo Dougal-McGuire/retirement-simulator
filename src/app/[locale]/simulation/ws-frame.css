@@ -494,7 +494,7 @@
   font-weight: 600;
   color: var(--ui-text);
   white-space: nowrap;
-  transition: opacity var(--motion-base) var(--motion-ease);
+  transition: color var(--motion-base) var(--motion-ease);
 }
 .ws-figure .ws-skeleton {
   display: inline-block;
@@ -509,7 +509,9 @@
   letter-spacing: -0.01em;
 }
 :is(.ws-head-rate, .ws-head-facts, .ws-dock-rate, .ws-dock-end)[data-running] .ws-figure {
-  opacity: 0.55;
+  /* The previous value is still useful during recalculation. The muted text
+     colour keeps it readable in either theme. */
+  color: var(--ui-muted);
 }
 /* Delta slots keep their width, so nothing shifts when a delta appears. The
    width comes from an invisible copy of the widest reading (`SlotSizer`),
@@ -546,10 +548,9 @@
   font-weight: 600;
   line-height: 20px;
   animation: ws-fade-in var(--motion-fast) var(--motion-ease);
-  transition: opacity var(--motion-fast) var(--motion-ease);
 }
 .ws-figure-delta[data-pending] {
-  opacity: 0.55;
+  border-style: dashed;
 }
 .ws-figure-money-delta {
   font-size: var(--ui-font-body);

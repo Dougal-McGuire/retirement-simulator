@@ -29,6 +29,29 @@ describe('cash-flow draft validation', () => {
     expect(cashFlowDraftIssues({ ...ok, once: false, startDate: '-03' })).toEqual([])
   })
 
+  it('distinguishes missing, fractional, and reversed ages and allows a single year', () => {
+    expect(cashFlowDraftIssues({ ...ok, startAge: '68', endAge: '66' })).toEqual(['order'])
+    expect(cashFlowDraftIssues({ ...ok, pensionStart: 67, endAge: '65' })).toEqual(['order'])
+    expect(cashFlowDraftIssues({ ...ok, startAge: '54', endAge: '54' })).toEqual([])
+    expect(cashFlowDraftIssues({ ...ok, startAge: '65.5', endAge: '-4' })).toEqual(['start', 'end'])
+    expect(cashFlowDraftIssues({ ...ok, once: true, startAge: '', endAge: '-4' })).toEqual([])
+    expect(cashFlowDraftIssues({ ...ok, startAge: '65', endAge: '' })).toEqual([])
+  })
+
+  it('checks the rates before normalization, including decimal commas and boundary values', () => {
+    expect(cashFlowDraftIssues({ ...ok, growthRate: '50.1', taxablePortion: '101' })).toEqual([
+      'growth',
+      'taxable',
+    ])
+    expect(cashFlowDraftIssues({ ...ok, growthRate: '-50', taxablePortion: '0' })).toEqual([])
+    expect(cashFlowDraftIssues({ ...ok, growthRate: '50', taxablePortion: '100' })).toEqual([])
+    expect(cashFlowDraftIssues({ ...ok, growthRate: '1,5', taxablePortion: '82,5' })).toEqual([])
+    expect(cashFlowDraftIssues({ ...ok, growthRate: '-', taxablePortion: '-0,1' })).toEqual([
+      'growth',
+      'taxable',
+    ])
+  })
+
   it('round-trips the two selects through the stored YYYY-MM', () => {
     expect(joinMonth('2031', '03')).toBe('2031-03')
     expect(joinMonth('', '')).toBe('')
