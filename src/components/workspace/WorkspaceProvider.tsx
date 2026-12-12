@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from 'react'
 import type { AssumptionPanel, ColumnGroup } from '@/components/plans/planSections'
+import { FlowGuardContext, type FlowEditorGuard } from '@/components/forms/fields/flowEditorGuard'
 import { DRAWER_OPEN_MIN_WIDTH, usePanelMode, workspaceWidth, type PanelMode } from './usePanelMode'
 import { useStickyOffset } from './useStickyOffset'
 import { useWorkspaceHash, type WorkspaceHashApi } from './useWorkspaceHash'
@@ -184,6 +185,7 @@ interface CompareSession {
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const panelMode = usePanelMode()
+  const budgetGuard = useRef<FlowEditorGuard['current']>(null)
   const [mode, setMode] = useState<WorkspaceMode>('plan')
   const [focusRequest, setFocusRequest] = useState<ColumnFocusRequest | null>(null)
 
@@ -587,7 +589,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   return (
     <WorkspaceContext.Provider value={api}>
       <WorkspaceInternalsContext.Provider value={internals}>
-        {children}
+        <FlowGuardContext.Provider value={budgetGuard}>{children}</FlowGuardContext.Provider>
       </WorkspaceInternalsContext.Provider>
     </WorkspaceContext.Provider>
   )

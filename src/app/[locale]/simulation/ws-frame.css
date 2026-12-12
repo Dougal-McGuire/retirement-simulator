@@ -292,9 +292,20 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-2);
+  min-height: 44px;
+  cursor: pointer;
   font-size: var(--ui-font-body);
   color: var(--ui-text);
   white-space: nowrap;
+}
+.ws-bar-marker span:last-child {
+  text-decoration: underline dotted var(--ui-muted);
+  text-underline-offset: 4px;
+}
+.ws-bar-marker:hover span:last-child,
+.ws-bar-marker[aria-expanded='true'] span:last-child {
+  color: var(--ui-accent);
+  text-decoration: underline;
 }
 .ws-bar-discard {
   justify-content: center;

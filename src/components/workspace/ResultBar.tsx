@@ -1,9 +1,10 @@
 'use client'
 
-import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { memo, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowLeftRight, Check, ChevronDown, CopyPlus, Download, Save, Undo2 } from 'lucide-react'
 import { MAX_PLANS, type Plan } from '@/types'
+import { FlowGuardContext, leaveFlowEditor } from '@/components/forms/fields/flowEditorGuard'
 import {
   useActivePlan,
   usePlanIsDirty,
@@ -37,6 +38,9 @@ const PlanManagerDialog = lazyComponent(() =>
 const SaveDraftAsPlanDialog = lazyComponent(() =>
   import('@/components/plans/SaveDraftAsPlanDialog').then((module) => module.SaveDraftAsPlanDialog)
 )
+const DraftReview = lazyComponent(() =>
+  import('./DraftReview').then((module) => module.DraftReview)
+)
 
 /**
  * The bar's clusters are memoized and read their own narrow slices of the
@@ -65,11 +69,34 @@ function latestOther(plans: Plan[], activeId: string): Plan | null {
 const DraftMarker = memo(function DraftMarker() {
   const t = useTranslations('workspace')
   const count = Math.max(1, useDraftChangeCount())
+  const budget = useContext(FlowGuardContext)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const show = () => setOpen(true)
+  const close = () => setOpen(false)
   return (
-    <span className="ws-bar-marker" data-state="dirty" data-testid="bar-dirty">
-      <span className="workspace-dirty-dot" aria-hidden="true" />
-      {t('changes.count', { count })}
-    </span>
+    <>
+      <button
+        type="button"
+        className="ws-bar-marker"
+        data-state="dirty"
+        data-testid="bar-dirty"
+        ref={trigger}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={t('review.open', { count })}
+        title={t('review.open', { count })}
+        onClick={() => (budget ? leaveFlowEditor(budget, show) : show())}
+      >
+        <span className="workspace-dirty-dot" aria-hidden="true" />
+        <span>{t('changes.count', { count })}</span>
+      </button>
+      {open && (
+        <SectionBoundary name="draft-review" variant="floating" onDismiss={close}>
+          <DraftReview trigger={trigger} close={close} />
+        </SectionBoundary>
+      )}
+    </>
   )
 })
 

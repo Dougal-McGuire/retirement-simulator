@@ -16,19 +16,27 @@ function editorOffset(control: HTMLElement, panel: HTMLElement) {
   return field.top - start + inset
 }
 
-/** Wait for the new row or message to mount. Within the workspace scroll
- * only the controls, never the chart alongside them. The wizard scrolls as
- * one document, between its pinned preview and bottom navigation. */
+/** Focus a mounted control. Only scroll the workspace column, never the
+ * chart alongside it. The wizard scrolls as a single document. */
+export function focusBudgetControlNow(id: string, flash = false) {
+  const control = document.getElementById(id)
+  if (!control) return
+  const panel = control.closest<HTMLElement>('.ws-panel-body')
+  if (panel) {
+    focusField(id, panel, { flash, offset: editorOffset(control, panel) })
+  } else {
+    control.focus({ preventScroll: true })
+    control.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }
+}
+
+/** When returning from a dialog or revealing an error, wait for the control
+ * to mount. Respect a user who has already moved to another field. */
 export function focusBudgetControl(id: string, flash = false) {
+  const before = document.activeElement
   requestAnimationFrame(() => {
-    const control = document.getElementById(id)
-    if (!control) return
-    const panel = control.closest<HTMLElement>('.ws-panel-body')
-    if (panel) {
-      focusField(id, panel, { flash, offset: editorOffset(control, panel) })
-    } else {
-      control.focus({ preventScroll: true })
-      control.scrollIntoView({ block: 'center', behavior: 'instant' })
-    }
+    const active = document.activeElement
+    if (active && active !== before && active.matches('input, textarea, select')) return
+    focusBudgetControlNow(id, flash)
   })
 }

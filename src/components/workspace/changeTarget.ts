@@ -8,6 +8,11 @@ import type { EditTarget } from './WorkspaceProvider'
 export function changeEditTarget(change: DraftChange): EditTarget {
   if (change.type !== 'field') {
     if (change.type === 'flowRemoved') return { panel: 'flows' }
+    if (change.type === 'flowTerms')
+      return {
+        panel: 'flows',
+        fieldId: `cashflow-${change.amount ? 'price' : 'edit'}-${change.flow.id}`,
+      }
     return { panel: 'flows', fieldId: `cashflow-switch-${change.flow.id}` }
   }
 

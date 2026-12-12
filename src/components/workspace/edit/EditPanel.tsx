@@ -1,11 +1,7 @@
 'use client'
 
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
-import {
-  FlowGuardContext,
-  leaveFlowEditor,
-  type FlowEditorGuard,
-} from '@/components/forms/fields/flowEditorGuard'
+import { memo, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
+import { FlowGuardContext, leaveFlowEditor } from '@/components/forms/fields/flowEditorGuard'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronDown, ChevronsLeft, ChevronsRight, X } from 'lucide-react'
 import { COLUMN_GROUPS, type ColumnGroup } from '@/components/plans/planSections'
@@ -100,20 +96,20 @@ const ColumnGroupSection = memo(function ColumnGroupSection({
 function ColumnGroups() {
   const t = useTranslations('workspace.column')
   const { toggleGroup } = useWorkspace()
-  const budgetGuard = useRef<FlowEditorGuard['current']>(null)
+  const budgetGuard = useContext(FlowGuardContext)
   const toggle = useCallback(
     (group: ColumnGroup) => {
-      if (group === 'flows') leaveFlowEditor(budgetGuard, () => toggleGroup(group))
+      if (group === 'flows' && budgetGuard) leaveFlowEditor(budgetGuard, () => toggleGroup(group))
       else toggleGroup(group)
     },
-    [toggleGroup]
+    [toggleGroup, budgetGuard]
   )
   const openGroups = useOpenGroups()
   const summaries = useGroupSummaries()
   const changes = useDraftChanges()
   const changed = useMemo(() => changedGroups(changes), [changes])
   return (
-    <FlowGuardContext.Provider value={budgetGuard}>
+    <>
       {COLUMN_GROUPS.map(({ id, titleKey }) => (
         <ColumnGroupSection
           key={id}
@@ -126,7 +122,7 @@ function ColumnGroups() {
           onToggle={toggle}
         />
       ))}
-    </FlowGuardContext.Provider>
+    </>
   )
 }
 
@@ -197,6 +193,10 @@ export function EditPanel() {
       const section = body.querySelector<HTMLElement>(`[data-group="${group}"]`)
       if (fieldId) {
         if (focusField(fieldId, body)) return
+        // The form takes the place of its row while it is open.
+        const row = group === 'flows' && /^cashflow-(price|switch|edit)-(.+)$/.exec(fieldId)
+        if (row && focusField(`cashflow-${row[1] === 'price' ? 'amount' : 'name'}-${row[2]}`, body))
+          return
         const region = section?.querySelector('.ws-group-body')
         const loading = !region?.firstElementChild || region.querySelector('[data-panel-loading]')
         if (loading && performance.now() - started < 3000) {

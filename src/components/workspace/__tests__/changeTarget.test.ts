@@ -70,4 +70,22 @@ describe('changeEditTarget', () => {
 
     expect(changes.map(changeEditTarget)).toEqual([{ panel: 'market' }])
   })
+  it('takes an amount directly to its price, and other terms to the item editor', () => {
+    const [food] = DEFAULT_PARAMS.cashFlows
+    const change = (patch: Partial<typeof food>) =>
+      buildDraftChanges(DEFAULT_PARAMS, {
+        ...DEFAULT_PARAMS,
+        cashFlows: DEFAULT_PARAMS.cashFlows.map((item) =>
+          item.id === food.id ? { ...item, ...patch } : item
+        ),
+      })[0]
+    expect(changeEditTarget(change({ amount: 32 }))).toEqual({
+      panel: 'flows',
+      fieldId: `cashflow-price-${food.id}`,
+    })
+    expect(changeEditTarget(change({ startAge: 68 }))).toEqual({
+      panel: 'flows',
+      fieldId: `cashflow-edit-${food.id}`,
+    })
+  })
 })

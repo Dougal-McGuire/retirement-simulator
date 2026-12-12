@@ -35,6 +35,6 @@
   }
 }
 /* Preserve pending actions while a modal decision is in progress. */
-body:has(.recover-dialog) [data-rht-toaster] {
+body:has(.recover-dialog, .draft-review) [data-rht-toaster] {
   visibility: hidden;
 }

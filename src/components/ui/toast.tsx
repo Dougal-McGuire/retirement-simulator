@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { ToastBar, resolveValue, useToaster, type ToastOptions } from 'react-hot-toast'
+import { Check, Loader, TriangleAlert } from 'lucide-react'
 import { pruneUndos, runLatestUndo } from './undoRegistry'
 
 /**
@@ -51,14 +52,21 @@ const TOAST_OPTIONS: ToastOptions & {
   },
   success: {
     duration: 4000,
-    iconTheme: { primary: 'var(--ok)', secondary: 'var(--white)' },
+    icon: <Check size={18} color="var(--ok)" aria-hidden="true" />,
   },
   error: {
-    iconTheme: { primary: 'var(--danger)', secondary: 'var(--white)' },
+    icon: <TriangleAlert size={18} color="var(--danger)" aria-hidden="true" />,
     duration: 6000,
   },
   loading: {
-    iconTheme: { primary: 'var(--accent)', secondary: 'var(--white)' },
+    icon: (
+      <Loader
+        size={18}
+        color="var(--accent)"
+        className="motion-safe:animate-spin"
+        aria-hidden="true"
+      />
+    ),
   },
 }
 

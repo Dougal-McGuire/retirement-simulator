@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { CashFlowList } from '@/components/forms/fields/CashFlowList'
 import { useYearSelection } from '@/components/workspace/YearStepper'
-import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
+import { useWorkspace, useWorkspaceInternals } from '@/components/workspace/WorkspaceProvider'
 import { buildCashFlowTemplates } from '@/components/forms/fields/cashFlowTemplates'
 import type { CashFlow } from '@/types'
 import {
@@ -25,6 +25,7 @@ export function FlowsGroup() {
   const updateParams = useUpdateParams()
   const { setSelection } = useYearSelection()
   const { scrollToSection } = useWorkspace()
+  const { focusRequest } = useWorkspaceInternals()
   const { formatCurrency } = useEditorFormat()
 
   const expenses = params.customExpenses ?? []
@@ -95,6 +96,7 @@ export function FlowsGroup() {
     >
       <CashFlowList
         key={planId}
+        reveal={focusRequest?.group === 'flows' ? focusRequest : undefined}
         flows={cashFlows}
         currentAge={params.currentAge}
         retirementAge={params.retirementAge}

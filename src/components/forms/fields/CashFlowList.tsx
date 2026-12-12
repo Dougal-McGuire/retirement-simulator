@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useMemo, useRef, useState } from 'react'
+import { useContext, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ArrowDownRight, ArrowUpRight, Edit2, Landmark, Plus, Trash2 } from 'lucide-react'
 import type { CashFlow, CashFlowKind, CashFlowFrequency } from '@/types'
@@ -10,7 +10,7 @@ import { buildBudgetTimeline } from './budgetTimeline'
 import { showActionToast } from '@/components/ui/action-toast'
 import { CashFlowForm } from './CashFlowForm'
 import { FlowGuardContext, leaveFlowEditor, type FlowEditorGuard } from './flowEditorGuard'
-import { focusBudgetControl } from './focusBudgetControl'
+import { focusBudgetControl, focusBudgetControlNow } from './focusBudgetControl'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { FlowAmountEditor } from './FlowAmountEditor'
 import { FlowOffTag, FlowSwitch } from './FlowSwitch'
@@ -60,6 +60,8 @@ interface CashFlowListProps {
   templates?: CashFlowTemplate[]
   onChange: (flows: CashFlow[]) => void
   onInspectYear?: (age: number) => void
+  /** One request from the workspace to focus a control, possibly filtered out. */
+  reveal?: { seq: number; fieldId?: string }
 }
 
 export function CashFlowList({
@@ -72,6 +74,7 @@ export function CashFlowList({
   templates,
   onChange,
   onInspectYear,
+  reveal: request,
 }: CashFlowListProps) {
   const t = useTranslations('setup.cashFlows')
   const tColumn = useTranslations('workspace.column.flows')
@@ -81,21 +84,39 @@ export function CashFlowList({
   const [editor, setEditor] = useState<{
     id?: string
     kind: CashFlowKind
+    field: string
     returnId?: string
   } | null>(null)
   const editingId = editor?.id
   const composerOpen = editor !== null && !editingId
-  const localGuard = useRef<FlowEditorGuard['current']>(null)
-  const guard = useContext(FlowGuardContext) ?? localGuard
+  const guard = useRef<FlowEditorGuard['current']>(null)
+  const outside = useContext(FlowGuardContext)
+  // Navigation within the list chooses its own next editor. A decision
+  // outside the list (review, collapse, next setup step) closes the form.
+  useImperativeHandle(
+    outside,
+    () => (proceed) =>
+      leaveFlowEditor(guard, () => {
+        setEditor(null)
+        proceed()
+      }),
+    []
+  )
   const opener = 'cashflow-add-open'
   const editId = (id: string) => `cashflow-edit-${id}`
   const switchId = (id: string) => `cashflow-switch-${id}`
+  const priceId = (id: string) => `cashflow-price-${id}`
   const [nextKind, setNextKind] = useState<CashFlowKind>('expense')
 
   function openForm(flow?: CashFlow, field = 'name', returnId?: string) {
-    setEditor({ id: flow?.id, kind: flow?.kind ?? nextKind, returnId })
-    focusBudgetControl(`cashflow-${field}-${flow?.id ?? 'new'}`)
+    setEditor({ id: flow?.id, kind: flow?.kind ?? nextKind, field, returnId })
   }
+
+  // Focus on mount, before the next keystroke. A deferred callback could
+  // steal focus from the amount after the reader had already moved there.
+  useLayoutEffect(() => {
+    if (editor) focusBudgetControlNow(`cashflow-${editor.field}-${editor.id ?? 'new'}`)
+  }, [editor])
 
   function timelineOrigin() {
     // The timeline can be closed while editing. In that case the table
@@ -195,6 +216,19 @@ export function CashFlowList({
   const orderedFlows = useMemo(() => groupedFlows.flatMap((group) => group.flows), [groupedFlows])
 
   const [kindFilter, setKindFilter] = useState<'all' | CashFlowKind>('all')
+  // Only uncover the target on a new jump. The reader can immediately
+  // choose another filter, even if the same item stays selected.
+  const [revealed, setRevealed] = useState(request?.seq)
+  if (request?.seq !== revealed) {
+    setRevealed(request?.seq)
+    const field = request?.fieldId
+    if (field && kindFilter !== 'all') {
+      const target = safeFlows.find((flow) =>
+        [editId(flow.id), switchId(flow.id), priceId(flow.id)].includes(field)
+      )
+      if (target && target.kind !== kindFilter) setKindFilter('all')
+    }
+  }
   const kindCounts = useMemo(() => {
     const counts = { expense: 0, income: 0, pension: 0 }
     for (const flow of safeFlows) counts[flow.kind] += 1
@@ -317,6 +351,7 @@ export function CashFlowList({
   // editing it directly and keep the period and tax settings intact.
   const rowAmount = (flow: CashFlow) => (
     <FlowAmountEditor
+      id={priceId(flow.id)}
       name={displayName(flow)}
       amount={flow.amount}
       formatted={signedAmount(flow)}

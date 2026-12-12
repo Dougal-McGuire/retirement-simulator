@@ -19,6 +19,10 @@ corridor looks like, and which levers move the result.
   your plan. Use the inputs beside the results on tablets and desktops, or
   switch between Ergebnisse and Eingaben on a phone. Edits update a draft that
   you can save or discard.
+- **Review changes** by tapping the change count next to the plan name.
+  Compare saved and draft values, jump to the exact field with its pencil
+  or select several changes to take back together. The amount and the
+  on/off switch for an item can be restored separately.
 - **Undo** a discard, reset or applied scenario from its notice or with
   Ctrl/Cmd+Z outside a text field. Newer edits stay in place. If you have
   changed the same setting again, choose which value to keep. This updates

@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 import type { CashFlow, SimulationParams } from '@/types'
+import type { FlowIdentity } from '@/lib/simulation/draftChanges'
 import { useAssumptionValueFormatter } from '@/components/plans/useAssumptionFormat'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
@@ -20,7 +21,7 @@ export function useSettingValues() {
   const money = useMoney()
   const formatValue = useAssumptionValueFormatter()
   const currency = (n: number) => money.full(n, { cents: !Number.isInteger(n) })
-  const name = (item: CashFlow) => cashFlowDisplayName(item, (key) => tf(`defaults.${key}`))
+  const name = (item: FlowIdentity) => cashFlowDisplayName(item, (key) => tf(`defaults.${key}`))
   const percent = (n: number) => format.number(n, { style: 'percent', maximumFractionDigits: 5 })
   const fieldLabel = (change: FieldChange) => t(`fields.${change.key}`)
 
@@ -36,14 +37,15 @@ export function useSettingValues() {
   function flow(
     item: CashFlow | undefined,
     other: CashFlow | undefined,
-    plan: SimulationParams
+    plan: SimulationParams,
+    includeSwitch = true
   ): string[] {
     if (!item) return [ts('absent')]
     const rows = [tu(item.frequency, { amount: currency(item.amount) })]
     const planDefault = tr('default')
     if (other && name(item) !== name(other)) rows.push(name(item))
     if (!other || item.kind !== other.kind) rows.push(tf(`kind.${item.kind}`))
-    if (!isCashFlowEnabled(item) || (other && !isCashFlowEnabled(other)))
+    if (includeSwitch && (!isCashFlowEnabled(item) || (other && !isCashFlowEnabled(other))))
       rows.push(ts(isCashFlowEnabled(item) ? 'on' : 'off'))
     if (
       !other ||

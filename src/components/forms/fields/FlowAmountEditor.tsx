@@ -7,6 +7,7 @@ import { isValidFlowAmount } from './cashFlowDraftValidation'
 import { useGroupedNumber } from './useGroupedNumber'
 
 interface FlowAmountEditorProps {
+  id: string
   name: string
   amount: number
   formatted: string
@@ -17,6 +18,7 @@ interface FlowAmountEditorProps {
 /** The column's quick edit changes just the amount. Partial numbers stay
  * local, so clearing the field doesn't briefly remove an income or expense. */
 export function FlowAmountEditor({
+  id,
   name,
   amount,
   formatted,
@@ -80,6 +82,7 @@ export function FlowAmountEditor({
   if (!editing) {
     return (
       <button
+        id={id}
         ref={button}
         type="button"
         className="ws-flow-amount"
@@ -114,6 +117,7 @@ export function FlowAmountEditor({
   return (
     <span className="ws-flow-amount-edit">
       <input
+        id={id}
         ref={field.inputRef}
         type="text"
         inputMode="numeric"

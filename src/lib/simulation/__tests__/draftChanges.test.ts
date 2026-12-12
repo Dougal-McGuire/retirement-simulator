@@ -6,6 +6,7 @@ import {
   DRAFT_FIELD_KEYS,
   buildDraftChanges,
   changedGroups,
+  restoreDraftSelection,
   type DraftChange,
 } from '@/lib/simulation/draftChanges'
 
@@ -130,6 +131,40 @@ describe('buildDraftChanges', () => {
   })
 
   describe('flows', () => {
+    it('never pairs a replacement with an unrelated removed item just because their names match', () => {
+      const replacement = { ...food, id: 'other-groceries', amount: 42 }
+      const draft = withFlows(saved, (flows) => [
+        ...flows.filter((f) => f.id !== food.id),
+        replacement,
+      ])
+      const changes = buildDraftChanges(saved, draft)
+      expect(ids(changes)).toEqual(['flow:food:removed', 'flow:other-groceries:added'])
+      const restored = takeBack(draft, changes[0])
+      expect(flowOf(restored, 'food')).toEqual(food)
+      expect(flowOf(restored, 'other-groceries')).toEqual(replacement)
+    })
+    it('tracks two renamed items by id even if the labels have traded places', () => {
+      const draft = editFlow(
+        editFlow(saved, 'health', { name: food.name, nameKey: food.nameKey }),
+        'food',
+        {
+          name: flowOf(saved, 'health').name,
+          nameKey: flowOf(saved, 'health').nameKey,
+        }
+      )
+      const changes = buildDraftChanges(saved, draft)
+      const changedFood = changes.find((change) => change.id === 'flow:food:terms')!
+      const restored = takeBack(draft, changedFood)
+      expect(flowOf(restored, food.id)).toEqual(food)
+      expect(flowOf(restored, 'health')).toEqual(flowOf(draft, 'health'))
+    })
+    it('restores removed entries at their saved positions regardless of which comes back first', () => {
+      const list = saved.cashFlows.slice(0, 4)
+      const draft = withFlows(saved, (flows) => flows.slice(2))
+      const [a, b] = buildDraftChanges(saved, draft)
+      const restored = takeBack(takeBack(draft, b), a)
+      expect(restored.cashFlows.slice(0, 4)).toEqual(list)
+    })
     it('a switched-off flow is a switch change; taking it back restores the flow as saved', () => {
       const draft = editFlow(saved, 'food', { enabled: false })
       const [change, ...rest] = buildDraftChanges(saved, draft)
@@ -278,5 +313,30 @@ describe('labels', () => {
       // …and no label is left over for a field that no longer exists.
       expect(Object.keys(labels).sort()).toEqual([...DRAFT_FIELD_KEYS].sort())
     }
+  })
+})
+
+describe('restoreDraftSelection', () => {
+  const draft = editFlow({ ...saved, endAge: 95, retirementAge: 62 }, 'food', {
+    amount: 200,
+    enabled: false,
+  })
+  const undo = (...keys: string[]) => restoreDraftSelection(saved, draft, new Set(keys))
+  it('updates the chosen fields and the projections together while keeping unselected inputs', () => {
+    const params = undo('field:endAge', 'flow:food:switch')
+    expect(params.endAge).toBe(saved.endAge)
+    expect(params.retirementAge).toBe(62)
+    expect(flowOf(params, food.id)).toEqual({ ...food, amount: 200 })
+    expect(params.customExpenses.find((item) => item.id === food.id)?.amount).toBe(200)
+    expect(ids(buildDraftChanges(saved, params))).toEqual([
+      'field:retirementAge',
+      'flow:food:terms',
+    ])
+  })
+  it('returns the saved plan exactly when everything is selected, and ignores stale ids', () => {
+    const all = ids(buildDraftChanges(saved, draft))
+    expect(undo(...all)).toEqual(saved)
+    expect(undo()).toBe(draft)
+    expect(undo('flow:no-longer-here:added')).toBe(draft)
   })
 })

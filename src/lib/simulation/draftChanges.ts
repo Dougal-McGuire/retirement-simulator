@@ -1,11 +1,7 @@
 import { openingReturnPercent, resizeOpeningGain } from './openingReturn'
 import type { CashFlow, CashFlowFrequency, SimulationParams } from '@/types'
-import { isCashFlowEnabled, withCashFlowEnabled } from '@/lib/simulation/cashFlows'
-import {
-  matchFlowsAcrossPlans,
-  type AssumptionKind,
-  type FlowSwitchState,
-} from '@/lib/simulation/planDiff'
+import { applyCashFlows, isCashFlowEnabled, withCashFlowEnabled } from '@/lib/simulation/cashFlows'
+import type { AssumptionKind, FlowSwitchState } from '@/lib/simulation/planDiff'
 
 /**
  * What the working copy changes against the saved plan, one entry per change
@@ -15,9 +11,9 @@ import {
  * save-as-variant dialog lists) answer "how do two plans differ" and fold the
  * flows into sums: one changed expense moves "monthly spending", a second one
  * moves it again. A sum cannot be taken back, so the changes here go one
- * level down: every plan field on its own, and every flow on its own — lined
- * up by the comparison's one matcher (`matchFlowsAcrossPlans`), with the same
- * value kinds, so a chip and a comparison row format a value the same way.
+ * level down: every plan field on its own and every flow by its stable id.
+ * Within one plan, matching names could undo the wrong item after a rename
+ * or a replacement. Only comparing independent plans needs that fallback.
  *
  * Pure: no React, no store. The UI turns `key` and `flow` into words.
  */
@@ -230,10 +226,14 @@ export function buildDraftChanges(saved: SimulationParams, draft: SimulationPara
   const changes: DraftChange[] = buildFieldChanges(saved, draft).filter(
     (change) => change.key !== 'initialUnrealizedGain' || draft.currentAssets > 0
   )
-  const savedFlows = flowsOf(saved)
-  for (const [savedFlow, draftFlow] of matchFlowsAcrossPlans([saved, draft])) {
+  const savedFlows = new Map(flowsOf(saved).map((flow) => [flow.id, flow]))
+  const draftFlows = new Map(flowsOf(draft).map((flow) => [flow.id, flow]))
+  const position = new Map(flowsOf(saved).map((flow, i) => [flow.id, i]))
+  for (const id of new Set([...savedFlows.keys(), ...draftFlows.keys()])) {
+    const savedFlow = savedFlows.get(id)
+    const draftFlow = draftFlows.get(id)
     if (savedFlow && !draftFlow) {
-      const index = savedFlows.indexOf(savedFlow)
+      const index = position.get(id)!
       changes.push({
         type: 'flowRemoved',
         id: `flow:${savedFlow.id}:removed`,
@@ -241,10 +241,12 @@ export function buildDraftChanges(saved: SimulationParams, draft: SimulationPara
         flow: identity(savedFlow),
         amount: savedFlow.amount,
         frequency: savedFlow.frequency,
-        // Back where it was in the list, or at the end of a shorter one.
+        // Insert before the next surviving saved item or any new items.
+        // Several missing neighbours may come back in any order.
         revert: (current) => {
           const flows = [...flowsOf(current)]
-          flows.splice(Math.min(Math.max(0, index), flows.length), 0, savedFlow)
+          const next = flows.findIndex((flow) => (position.get(flow.id) ?? Infinity) > index)
+          flows.splice(next < 0 ? flows.length : next, 0, savedFlow)
           return { cashFlows: flows }
         },
       })
@@ -302,6 +304,22 @@ export function buildDraftChanges(saved: SimulationParams, draft: SimulationPara
   }
 
   return changes
+}
+
+/** A review is a single edit. Build the result without saving, resimulating
+ * or exposing an intermediate draft after each checkbox. */
+export function restoreDraftSelection(
+  saved: SimulationParams,
+  draft: SimulationParams,
+  ids: ReadonlySet<string>
+): SimulationParams {
+  if (!ids.size) return draft
+  const changes = buildDraftChanges(saved, draft)
+  const take = changes.filter((change) => ids.has(change.id))
+  if (!take.length) return draft
+  if (take.length === changes.length) return saved
+  const next = take.reduce((current, change) => ({ ...current, ...change.revert(current) }), draft)
+  return applyCashFlows(next)
 }
 
 /** Which column groups hold a change — the dots on the group headers. */
