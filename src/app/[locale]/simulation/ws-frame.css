@@ -1048,11 +1048,11 @@
     padding-inline: var(--ui-space-1);
   }
 }
-@container ws-head (max-width: 600px) {
+@container ws-head (max-width: 644px) {
   .ws-fan-hint > span,
   .ws-fan:not([data-columns='inner']) [data-values='inner'],
   .ws-fan:not([data-columns='outer']) [data-values='outer'],
-  .ws-fan:not([data-columns='saved']) [data-values='saved'] {
+  .ws-fan:not([data-columns='saved']) :is([data-values='saved'], [data-values='change']) {
     display: none;
   }
   .ws-fan-columns {

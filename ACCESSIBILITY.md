@@ -22,6 +22,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |
 | Section links, keyboard navigation, phone touch targets and focus on short screens | `tests/section-navigation.spec.ts` |
 | Spending comparisons, shared age slider and small-screen chart positions | `tests/strategy-budget.spec.ts` |
+| Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |
 | Sankey keyboard model | `tests/cashflow-drilldown.spec.ts` |
 | Accessible names of key controls (run button, section index, sliders), `<html lang>`, setup help text and progress | `tests/i18n.spec.ts`, `tests/workspace.spec.ts` |

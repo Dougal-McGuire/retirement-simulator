@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { FanYearReader } from './FanYearReader'
+import { assetDifferences } from './assetDifferences'
 import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
 import type { SimulationResults } from '@/types'
@@ -143,16 +144,19 @@ export function FanChartCard({
       style: { left: before ? geometry.agePct(age) : `max(68px, ${geometry.agePct(age)})` },
     }
   }
-  const band = columns === 'saved' && !ghost ? 'outer' : columns
   const savedRetirementAge =
     ghost && ghost.params.retirementAge !== retirementAge ? ghost.params.retirementAge : null
 
-  /** The saved plan's median at an age of this chart, when it has that age. */
-  const ghostMedianAt = (age: number): number | null => {
-    if (!ghost || !ghostPercentiles) return null
-    const index = ghost.ages.indexOf(age)
-    return index === -1 ? null : (ghostPercentiles.p50[index] ?? null)
-  }
+  const changes = useMemo(
+    // On the first edit the saved series can still be the entire chart.
+    // Wait for the draft result instead of reporting a false zero change.
+    () =>
+      ghost && ghostPercentiles && ghost !== results
+        ? assetDifferences(visibleAges, visible.p50, ghost.ages, ghostPercentiles.p50)
+        : null,
+    [visibleAges, visible, ghost, ghostPercentiles, results]
+  )
+  const band = columns === 'saved' && !changes ? 'outer' : columns
 
   return (
     <div
@@ -177,7 +181,7 @@ export function FanChartCard({
             <span>{t('tableHint')}</span>
             <div className="ws-fan-columns" role="group" aria-label={t('columns')}>
               {(['outer', 'inner', 'saved'] as const).map((key) =>
-                key === 'saved' && !ghost ? null : (
+                key === 'saved' && !changes ? null : (
                   <button
                     type="button"
                     key={key}
@@ -218,10 +222,9 @@ export function FanChartCard({
         selectedAge={range.picked}
         setSelection={range.setSelection}
         tableOpen={tableOpen}
-        hasSaved={Boolean(ghost)}
+        changes={changes}
         ages={visibleAges}
         values={visible}
-        savedAt={ghostMedianAt}
         height={height}
         geometry={geometry}
         retirementAge={retirementAge}

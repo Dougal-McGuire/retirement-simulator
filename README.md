@@ -41,9 +41,13 @@ corridor looks like, and which levers move the result.
   the draft and leaves the saved plan alone.
 - **Explore a year** in Ergebnis by tapping the asset chart, selecting a
   milestone label or using the arrow keys. The table and Geldfluss follow
-  the selected age. Choose “Ruhestart
-  folgen” to track the planned retirement age again. The chart options let
-  you focus on working years, retirement or a range of ages you choose.
+  the selected age. Choose “Ruhestart folgen” to track the planned
+  retirement age again. The chart options let you focus on working years,
+  retirement or a range of ages you choose.
+- **See what changed** by opening “Änderung” under the asset chart while
+  editing a plan. The bars compare the draft and saved medians at each
+  age. Tap a bar or jump to the largest difference in the visible range.
+  A dash marks an age outside the saved plan.
 - **Geldfluss** shows the average amounts booked across the simulated paths.
   Jump to retirement, the first pension payment or the sum over retirement.
   Select a measure above the yearly bars and choose “Alle Jahre” to find

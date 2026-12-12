@@ -95,6 +95,14 @@
   background: var(--ui-accent);
   font-weight: 600;
 }
+/* The selected endpoint includes a highlight. Leave it inside the frame
+   even at age 110, with the same tick position as the plot. */
+.ws-fan .ws-chart-axis > span:first-child {
+  transform: translateX(-20%);
+}
+.ws-fan .ws-chart-axis > span:last-child:not(:only-child) {
+  transform: translateX(-80%);
+}
 .ws-year-reader {
   display: grid;
   grid-template-columns: max-content auto 1fr max-content;

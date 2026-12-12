@@ -1,0 +1,263 @@
+/* A saved year can be compared without changing either the scale or the
+   height of the asset plot. Only opening the comparison adds a row. */
+.ws-year-reader[data-compare] {
+  grid-template-columns: max-content auto minmax(0, 1fr) max-content max-content;
+  gap: var(--ui-space-3);
+}
+.ws-year-reader[data-compare] .ws-year-link {
+  grid-area: 1 / 5;
+}
+.ws-year-range > .ws-year-short-label {
+  display: none;
+}
+.ws-year-change {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  line-height: 1.3;
+  gap: 2px;
+  cursor: pointer;
+  text-align: left;
+}
+.ws-year-change > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  color: var(--ui-accent);
+}
+.ws-year-change[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.ws-year-change strong {
+  font-weight: 600;
+}
+.ws-fan [data-sign='1'] {
+  color: var(--ok);
+}
+.ws-fan [data-sign='-1'] {
+  color: var(--danger);
+}
+.ws-year-differences {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--ui-border);
+  padding: 2px 0 6px;
+  min-width: 0;
+}
+.ws-difference-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 44px;
+}
+.ws-year-differences .ws-difference-head h4 {
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: inherit;
+}
+.ws-difference-head button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: var(--ui-font-small);
+  font-weight: 600;
+  color: var(--ui-accent);
+  text-align: right;
+  text-wrap: balance;
+  cursor: pointer;
+}
+.ws-difference-head svg {
+  flex: none;
+}
+.ws-year-differences dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--ui-space-2) 0;
+  background: var(--ui-subtle);
+}
+.ws-year-differences dl > div {
+  padding: 0 var(--ui-space-3);
+}
+.ws-year-differences dl > div + div {
+  border-left: 1px solid var(--ui-border);
+}
+.ws-year-differences dt,
+.ws-year-differences p {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.ws-year-differences p {
+  margin: var(--ui-space-2) 0 0;
+}
+.ws-year-differences dd {
+  font-size: var(--ui-font-lead);
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ws-difference-plot {
+  position: relative;
+  height: 92px;
+  display: flex;
+  margin: 14px 0 24px;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-difference-plot:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.ws-difference-zero {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--ui-muted);
+}
+.ws-difference-preview {
+  position: absolute;
+  top: 4px;
+  pointer-events: none;
+  font-size: var(--ui-font-small);
+  color: var(--ui-text);
+  padding: 3px 6px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--shadow-sm);
+}
+.ws-difference-bar {
+  position: absolute;
+  width: min(80%, 48px);
+  color: var(--ui-muted);
+  background: currentColor;
+  opacity: 0.78;
+}
+.ws-difference-plot .ws-bar-column:is([data-current], [data-pinned]) {
+  background: var(--ui-subtle);
+  outline: 1px solid var(--ui-muted);
+}
+.ws-difference-plot [data-current] .ws-difference-bar {
+  opacity: 1;
+  background: var(--ui-text);
+}
+.ws-difference-plot [data-missing],
+.ws-difference-note::before {
+  background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--ui-border) 4px 6px);
+}
+.ws-difference-plot [data-missing] {
+  position: absolute;
+  inset: 0;
+}
+.ws-difference-note::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid var(--ui-border);
+}
+@media (hover: hover) {
+  .ws-year-change:hover > span,
+  .ws-difference-head button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@container ws-head (max-width: 820px) {
+  .ws-year-reader[data-compare] .ws-year-link span:first-child {
+    display: none;
+  }
+  .ws-year-reader[data-compare] .ws-year-link span:nth-child(2) {
+    display: inline;
+  }
+  .ws-fan[data-ghost] .ws-chart-table .ds-num {
+    padding-inline: 3px;
+  }
+}
+@container ws-head (max-width: 700px) {
+  .ws-year-reader[data-compare] {
+    gap: 6px 8px;
+  }
+  .ws-year-reader[data-compare] .ws-year-range strong {
+    font-size: var(--ui-font-small);
+  }
+  .ws-year-reader[data-compare] .ws-year-change svg:first-child {
+    display: none;
+  }
+}
+@container ws-head (max-width: 644px) {
+  .ws-year-reader[data-compare] {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    column-gap: clamp(4px, calc(25cqi - 74px), 28px);
+  }
+  .ws-year-reader[data-compare] .ws-year-stepper {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  .ws-year-reader[data-compare] .ws-year-median {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  .ws-year-reader[data-compare] .ws-year-link {
+    grid-area: 2 / 3;
+  }
+  .ws-year-reader[data-compare] .ws-year-change {
+    grid-area: 2 / 2;
+  }
+  .ws-year-reader[data-compare] .ws-year-range {
+    grid-area: 2 / 1;
+  }
+  .ws-year-differences dl > div {
+    padding: 0 var(--ui-space-2);
+  }
+  .ws-year-differences dd {
+    font-size: var(--ui-font-body);
+  }
+}
+@container ws-head (max-width: 400px) {
+  .ws-fan[data-columns='saved'] .ws-chart-table .ds-num {
+    padding-inline: 1px;
+    letter-spacing: -0.02em;
+  }
+  .ws-fan[data-columns='saved'] .ws-chart-table thead th:first-child {
+    padding-inline: 0;
+  }
+  .ws-year-differences dl > div {
+    padding-inline: 4px;
+  }
+  .ws-year-differences dd,
+  .ws-year-change strong {
+    font-size: var(--ui-font-small);
+  }
+  .ws-year-differences .ws-difference-head {
+    font-size: var(--ui-font-small);
+  }
+  .ws-year-reader[data-compare] .ws-year-range {
+    line-height: 1.15;
+  }
+  .ws-year-reader[data-compare] .ws-year-range strong {
+    text-wrap: balance;
+  }
+  .ws-year-reader[data-compare] .ws-year-full-label {
+    display: none;
+  }
+  .ws-year-reader[data-compare] .ws-year-short-label {
+    display: flex;
+  }
+}
+@media (forced-colors: active) {
+  .ws-difference-bar,
+  .ws-difference-zero {
+    background: CanvasText;
+  }
+  .ws-difference-plot [data-current] .ws-difference-bar {
+    background: Highlight;
+  }
+}

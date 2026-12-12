@@ -10,6 +10,8 @@ import type { FanGeometry } from './fanGeometry'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { FanAgePicker, FanPlot } from './FanTimeline'
 import { FanYearTable, type FanPercentiles } from './FanYearTable'
+import type { AssetDifferences } from './assetDifferences'
+import { YearChanges } from './YearChanges'
 
 interface FanYearReaderProps {
   ages: readonly number[]
@@ -19,8 +21,7 @@ interface FanYearReaderProps {
   pensionAge?: number
   values: FanPercentiles
   tableOpen: boolean
-  hasSaved: boolean
-  savedAt: (age: number) => number | null
+  changes: AssetDifferences | null
   geometry: FanGeometry
   height?: number
   children: ReactNode
@@ -35,12 +36,11 @@ export function FanYearReader({
   retirementAge,
   pensionAge,
   values,
-  savedAt,
+  changes,
   geometry,
   height,
   children,
   tableOpen,
-  hasSaved,
 }: FanYearReaderProps) {
   const t = useTranslations('workspace.year')
   const tt = useTranslations('assetsChart.tooltip')
@@ -52,8 +52,16 @@ export function FanYearReader({
   const median = money.full(values.p50[index])
   const low = values.p10[index]
   const high = values.p90[index]
+  const value = t('value', { age, median, low: money.full(low), high: money.full(high) })
+  const saved = changes?.saved[index] ?? null
+  const delta = changes?.amounts[index] ?? null
+  const difference =
+    saved === null || delta === null
+      ? t('outside')
+      : t('savedChange', { saved: money.full(saved), amount: money.signed(delta) })
   function details(i: number) {
-    const saved = savedAt(ages[i])
+    const saved = changes?.saved[i] ?? null
+    const delta = changes?.amounts[i] ?? null
     return (
       <div className="ws-year-values">
         <strong>{tt('label', { age: ages[i] })}</strong>
@@ -64,11 +72,19 @@ export function FanYearReader({
               <dd>{money.full(values[percentile][i])}</dd>
             </div>
           ))}
-          {saved !== null && (
-            <div className="ws-chart-tooltip-saved">
-              <dt>{chart('savedMedian')}</dt>
-              <dd>{money.full(saved)}</dd>
-            </div>
+          {changes && (
+            <>
+              <div className="ws-chart-tooltip-saved">
+                <dt>{chart('savedMedian')}</dt>
+                <dd>{saved === null ? '—' : money.full(saved)}</dd>
+              </div>
+              <div>
+                <dt>{t('change')}</dt>
+                <dd data-sign={Math.sign(delta ?? 0)} data-testid="year-change-detail">
+                  {delta === null ? '—' : money.signed(delta)}
+                </dd>
+              </div>
+            </>
           )}
         </dl>
       </div>
@@ -81,7 +97,7 @@ export function FanYearReader({
         reader={reader}
         tableOpen={tableOpen}
         label={t('slider')}
-        valueText={t('value', { age, median, low: money.full(low), high: money.full(high) })}
+        valueText={changes ? value + ' ' + difference : value}
         geometry={geometry}
         height={height}
         details={details}
@@ -92,13 +108,12 @@ export function FanYearReader({
       <FanYearTable
         ages={ages}
         values={values}
-        savedAt={savedAt}
-        hasSaved={hasSaved}
+        changes={changes}
         height={height}
         active={tableOpen ? index : null}
         onSelect={setSelection}
       />
-      <div className="ws-year-reader">
+      <div className="ws-year-reader" data-compare={changes ? true : undefined}>
         <FanAgePicker reader={reader} pensionAge={pensionAge} />
         <Popover
           label={t('age', { age })}
@@ -115,11 +130,13 @@ export function FanYearReader({
           {() => details(index)}
         </Popover>
         <span className="ws-year-range">
-          <span>{t('range')}</span>
+          <span className="ws-year-full-label">{t('range')}</span>
+          {changes && <span className="ws-year-short-label">{t('rangeShort')}</span>}
           <strong>
             {money.compact(low)} – {money.compact(high)}
           </strong>
         </span>
+        {changes && <YearChanges changes={changes} current={values.p50} reader={reader} />}
         <YearCashflowLink age={age} />
       </div>
     </>

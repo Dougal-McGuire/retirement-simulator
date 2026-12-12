@@ -3,6 +3,7 @@
 import { memo, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { useMoney } from '@/lib/hooks/useMoney'
+import type { AssetDifferences } from './assetDifferences'
 
 const percentiles = ['p10', 'p20', 'p50', 'p80', 'p90'] as const
 export type FanPercentiles = Record<(typeof percentiles)[number], readonly number[]>
@@ -17,20 +18,19 @@ interface TableState {
 
 interface FanYearTableProps extends TableState {
   values: FanPercentiles
-  savedAt: (age: number) => number | null
-  hasSaved: boolean
+  changes: AssetDifferences | null
 }
 
 /** The plot's text equivalent stays in the document even with the table
  * closed. Hovering over the plot must not reformat all these cells. */
 export const FanYearTable = memo(function FanYearTable({
   values,
-  savedAt,
-  hasSaved,
+  changes,
   ...state
 }: FanYearTableProps) {
   const t = useTranslations('simulationChart.assetTable')
   const chart = useTranslations('simulationCompact.chart')
+  const change = useTranslations('workspace.year')
   const money = useMoney()
   return (
     <YearTable
@@ -41,19 +41,29 @@ export const FanYearTable = memo(function FanYearTable({
         <>
           {percentiles.map((key) => (
             <th key={key} scope="col" className="ds-num" data-values={columnGroup[key]}>
-              {key === 'p50' ? chart('medianShort') : key.toUpperCase()}
+              {key === 'p50'
+                ? changes
+                  ? change('median')
+                  : chart('medianShort')
+                : key.toUpperCase()}
             </th>
           ))}
-          {hasSaved && (
-            <th className="ds-num" scope="col" data-values="saved" title={chart('savedMedian')}>
-              {chart('saved')}
-            </th>
+          {changes && (
+            <>
+              <th className="ds-num" scope="col" data-values="saved" title={chart('savedMedian')}>
+                {chart('saved')}
+              </th>
+              <th className="ds-num" scope="col" data-values="change">
+                {change('change')}
+              </th>
+            </>
           )}
         </>
       }
     >
-      {(age, index) => {
-        const saved = savedAt(age)
+      {(_, index) => {
+        const saved = changes?.saved[index] ?? null
+        const delta = changes?.amounts[index] ?? null
         return (
           <>
             {percentiles.map((key) => (
@@ -65,10 +75,15 @@ export const FanYearTable = memo(function FanYearTable({
                 {money.full(values[key][index])}
               </td>
             ))}
-            {hasSaved && (
-              <td className="ds-num" data-values="saved">
-                {saved === null ? '—' : money.full(saved)}
-              </td>
+            {changes && (
+              <>
+                <td className="ds-num" data-values="saved">
+                  {saved === null ? '—' : money.full(saved)}
+                </td>
+                <td className="ds-num" data-values="change" data-sign={Math.sign(delta ?? 0)}>
+                  {delta === null ? '—' : money.signed(delta)}
+                </td>
+              </>
             )}
           </>
         )
