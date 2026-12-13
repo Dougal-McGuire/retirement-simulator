@@ -37,7 +37,8 @@ interface LabeledNumberInputProps {
    * words for assistive technology.
    */
   helpText?: string
-  /** Optional live computed readout or contextual state note rendered below the input. */
+  /** A text readout follows valid entries and is read with the field.
+   * Custom content can supply its own markup and accessible description. */
   meta?: ReactNode
   tooltip?: string
   /** Accessible label for the tooltip trigger (defaults to the field label). */
@@ -285,7 +286,10 @@ export function LabeledNumberInput({
     setIsEditing(false)
   }
 
+  const showNote =
+    typeof meta === 'string' && !rangeIssue && (!isEditing || evaluate(displayValue).value !== null)
   const descriptionIds: string[] = []
+  if (showNote) descriptionIds.push(`${id}-note`)
   if (decimalPercent && unit) descriptionIds.push(`${id}-unit`)
   if (helpText) {
     descriptionIds.push(`${id}-help`)
@@ -435,7 +439,16 @@ export function LabeledNumberInput({
         )
       )}
 
-      {meta}
+      {typeof meta === 'string'
+        ? showNote && (
+            <p
+              id={`${id}-note`}
+              className="text-xs leading-relaxed text-muted-foreground tabular-nums"
+            >
+              {meta}
+            </p>
+          )
+        : meta}
 
       {/* The help text, read out with the field; shown in the ⓘ above. */}
       {helpText && (

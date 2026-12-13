@@ -1307,6 +1307,13 @@ html .compare-choices button:focus-visible {
 .ws-exact-value[data-percent] {
   grid-template-columns: 84px;
 }
+.ws-exact-value[data-percent].signed-number {
+  grid-template-columns: 44px 96px;
+}
+.ws-panel-body .ws-exact-value.signed-number input {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
 .ws-panel-body .ws-exact-value input {
   width: 100%;
   min-width: 0;
@@ -1458,13 +1465,13 @@ html .compare-choices button:focus-visible {
 .ws-panel-body .ws-slider-pair > div > * {
   margin-block: 0;
 }
-.ws-panel-body #plan-editor-market .ws-slider-heading {
+.ws-panel-body :is(#plan-editor-market, #plan-editor-withdrawal) .ws-slider-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
   align-self: start;
   gap: var(--ui-space-1) var(--ui-space-3);
 }
-.ws-panel-body #plan-editor-market .ws-slider-heading label {
+.ws-panel-body :is(#plan-editor-market, #plan-editor-withdrawal) .ws-slider-heading label {
   line-height: 1.35;
   hyphens: auto;
   overflow-wrap: anywhere;

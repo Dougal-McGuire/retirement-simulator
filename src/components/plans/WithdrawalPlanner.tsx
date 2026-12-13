@@ -5,7 +5,8 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { WITHDRAWAL_STRATEGIES } from '@/types'
 import { mainPension } from '@/lib/insights/ledger'
 import { InfoTip } from '@/components/ui/info-tip'
-import { Slider } from '@/components/ui/slider'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { PlanSliderField, sliderPercent } from './editor/PlanSliderField'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
 import type { SpendingCorridorChartProps } from '@/components/charts/SpendingCorridorChart'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
@@ -125,6 +126,27 @@ function useWithdrawalFormat() {
   return { format, formatPercent, formatRatio }
 }
 
+/** Show the two annual limits on the same base. These are the bounds
+ * from the rule, before the separate income floor in the simulation. */
+function GuardrailExample({ floor, ceiling }: { floor: number; ceiling: number }) {
+  const money = useMoney()
+  const t = useTranslations('withdrawalPlanner.guardrails')
+  const base = 1000
+  function limit(rate: number) {
+    const amount = Math.round(base * (1 + rate) * 100) / 100
+    return money.full(amount, { cents: !Number.isInteger(amount) })
+  }
+  return (
+    <div className="ws-guardrail-example" data-testid="guardrail-example">
+      <span>{t('example', { amount: money.full(base) })}</span>
+      <strong>
+        {limit(floor)} – {limit(ceiling)}
+      </strong>
+      <span>{t('basis')}</span>
+    </div>
+  )
+}
+
 /**
  * Column group `rule` ("Entnahme"): choose the rule and tune it. The outcome
  * is on the canvas, in view beside it.
@@ -143,12 +165,14 @@ export function WithdrawalRuleGroup() {
   const showGuardrails = strategy === 'vanguardDynamic'
   const showRealFloor = strategy === 'percentOfPortfolio' || strategy === 'lifecycleDynamic'
   const showSettings = showRateSlider || showRealFloor
+  const money = useMoney()
+  const monthlyFloor = params.spendingFloorReal / 12
 
   // "How your rule behaves" follows the settings live, not the last run.
   const ruleEffect = tSpending(`explanation.strategies.${strategy}`, {
     withdrawalRate: formatPercent(params.dsWithdrawalRate, 2),
-    ceiling: formatPercent(params.dsCeilingRate, 1),
-    floor: formatPercent(params.dsFloorRate, 1),
+    ceiling: formatPercent(params.dsCeilingRate, 2),
+    floor: formatPercent(Math.abs(params.dsFloorRate), 2),
   })
 
   return (
@@ -194,25 +218,17 @@ export function WithdrawalRuleGroup() {
       <div className="ws-withdrawal-step">
         <div className="ws-withdrawal-heading">
           <h4 className="ws-withdrawal-h3">{t('steps.tune')}</h4>
-          <InfoTip
-            label={t('steps.tune')}
-            side="bottom"
-            content={
-              <>
-                {showRateSlider && <p>{tControls('fields.dsWithdrawalRate.tooltip')}</p>}
-                <p className={showRateSlider ? 'mt-2' : undefined}>{t('tradeoff')}</p>
-              </>
-            }
-          />
+          <InfoTip label={t('steps.tune')} side="bottom" content={t('tradeoff')} />
         </div>
 
         {showSettings ? (
           <div className="ws-withdrawal-settings">
             {showRateSlider && (
-              <RuleSlider
-                id="planner-dsWithdrawalRate"
+              <PlanSliderField
+                field="dsWithdrawalRate"
+                helpText={tControls('fields.dsWithdrawalRate.tooltip')}
                 label={tControls('fields.dsWithdrawalRate.label')}
-                value={params.dsWithdrawalRate * 100}
+                value={sliderPercent(params.dsWithdrawalRate)}
                 onValueChange={(value) => updateParams({ dsWithdrawalRate: value / 100 })}
                 min={2}
                 max={8}
@@ -224,30 +240,35 @@ export function WithdrawalRuleGroup() {
             )}
             {showGuardrails && (
               <>
-                <RuleSlider
-                  id="planner-dsCeilingRate"
-                  label={tControls('fields.dsCeilingRate.label')}
-                  value={params.dsCeilingRate * 100}
-                  onValueChange={(value) => updateParams({ dsCeilingRate: value / 100 })}
-                  min={0}
-                  max={15}
-                  step={0.5}
-                  valueLabel={formatPercent(params.dsCeilingRate, 1)}
-                  minLabel={formatPercent(0, 0)}
-                  maxLabel={formatPercent(0.15, 0)}
-                />
-                <RuleSlider
-                  id="planner-dsFloorRate"
-                  label={tControls('fields.dsFloorRate.label')}
-                  value={params.dsFloorRate * 100}
-                  onValueChange={(value) => updateParams({ dsFloorRate: value / 100 })}
-                  min={-15}
-                  max={0}
-                  step={0.5}
-                  valueLabel={formatPercent(params.dsFloorRate, 1)}
-                  minLabel={formatPercent(-0.15, 0)}
-                  maxLabel={formatPercent(0, 0)}
-                />
+                <div className="ws-guardrail-inputs ws-slider-pair">
+                  <PlanSliderField
+                    field="dsCeilingRate"
+                    helpText={tControls('fields.dsCeilingRate.tooltip')}
+                    label={tControls('fields.dsCeilingRate.label')}
+                    value={sliderPercent(params.dsCeilingRate)}
+                    onValueChange={(value) => updateParams({ dsCeilingRate: value / 100 })}
+                    min={0}
+                    max={15}
+                    step={0.5}
+                    valueLabel={formatPercent(params.dsCeilingRate, 2)}
+                    minLabel={formatPercent(0, 0)}
+                    maxLabel={formatPercent(0.15, 0)}
+                  />
+                  <PlanSliderField
+                    field="dsFloorRate"
+                    helpText={tControls('fields.dsFloorRate.tooltip')}
+                    label={tControls('fields.dsFloorRate.label')}
+                    value={sliderPercent(params.dsFloorRate)}
+                    onValueChange={(value) => updateParams({ dsFloorRate: value / 100 })}
+                    min={-15}
+                    max={0}
+                    step={0.5}
+                    valueLabel={formatPercent(params.dsFloorRate, 2)}
+                    minLabel={formatPercent(-0.15, 0)}
+                    maxLabel={formatPercent(0, 0)}
+                  />
+                </div>
+                <GuardrailExample floor={params.dsFloorRate} ceiling={params.dsCeilingRate} />
               </>
             )}
             {showRealFloor && (
@@ -257,6 +278,15 @@ export function WithdrawalRuleGroup() {
                 value={params.spendingFloorReal}
                 onChange={(value) => updateParams({ spendingFloorReal: value })}
                 helpText={tControls('fields.spendingFloorReal.tooltip')}
+                meta={
+                  monthlyFloor > 0
+                    ? t('floorMonthly', {
+                        amount: money.full(monthlyFloor, {
+                          cents: !Number.isInteger(monthlyFloor),
+                        }),
+                      })
+                    : t('floorOff')
+                }
                 className="w-full"
                 unit={tSetup('units.currency')}
                 groupThousands
@@ -280,6 +310,7 @@ export function WithdrawalRuleGroup() {
           value={params.lifestyleFloorMonthlyReal ?? 0}
           onChange={(value) => updateParams({ lifestyleFloorMonthlyReal: value })}
           helpText={tControls('fields.lifestyleFloorMonthlyReal.tooltip')}
+          meta={t('lifestyleNote')}
           unit={tSetup('units.currency')}
           groupThousands
           groupFractionDigits={2}
@@ -532,65 +563,6 @@ export function WithdrawalOutcome() {
             <RetirementAgePlanner />
           </SectionBoundary>
         )}
-      </div>
-    </div>
-  )
-}
-
-interface RuleSliderProps {
-  id: string
-  label: string
-  value: number
-  onValueChange: (value: number) => void
-  min: number
-  max: number
-  step: number
-  valueLabel: string
-  minLabel: string
-  maxLabel: string
-}
-
-/**
- * A rule parameter: label and live readout on one line, the slider, its
- * bounds. The id sits on the slider root (deep links and tests address
- * `#planner-… [role="slider"]`); the thumb is named by the visible label and
- * reads the formatted value.
- */
-function RuleSlider({
-  id,
-  label,
-  value,
-  onValueChange,
-  min,
-  max,
-  step,
-  valueLabel,
-  minLabel,
-  maxLabel,
-}: RuleSliderProps) {
-  return (
-    <div className="ws-withdrawal-slider">
-      <div className="ws-withdrawal-slider-head">
-        <label id={`${id}-label`} htmlFor={id}>
-          {label}
-        </label>
-        <output htmlFor={id} aria-live="off" className="ws-withdrawal-readout">
-          {valueLabel}
-        </output>
-      </div>
-      <Slider
-        id={id}
-        value={[value]}
-        onValueChange={([next]) => onValueChange(next)}
-        min={min}
-        max={max}
-        step={step}
-        aria-labelledby={`${id}-label`}
-        aria-valuetext={valueLabel}
-      />
-      <div className="ws-withdrawal-slider-range" aria-hidden="true">
-        <span>{minLabel}</span>
-        <span>{maxLabel}</span>
       </div>
     </div>
   )

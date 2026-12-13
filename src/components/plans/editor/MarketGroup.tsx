@@ -18,14 +18,8 @@ import {
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
-import { PlanSliderField } from './PlanSliderField'
+import { PlanSliderField, sliderPercent } from './PlanSliderField'
 import { PanelGroupBody, PresetRow, useEditorFormat, useInvalidFields } from './shared'
-
-/** Slider labels use at most two decimal places. Avoid exposing values
- * such as 7.000000000000001 on the thumb when converting 0.07. */
-function sliderPercent(rate: number) {
-  return Math.round(rate * 10_000) / 100
-}
 
 export const INVESTMENT_PRESETS = [
   { key: 'defensive', values: { averageROI: 0.055, roiVolatility: 0.1 } },

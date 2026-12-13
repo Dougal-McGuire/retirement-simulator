@@ -12,8 +12,14 @@ import type { FieldChange } from '@/lib/simulation/draftChanges'
 import { useSliderEntry } from './useSliderEntry'
 import { useAssumptionValueFormatter } from '../useAssumptionFormat'
 
+/** Slider labels use at most two decimal places. Avoid exposing values
+ * such as 7.000000000000001 on the thumb when converting 0.07. */
+export function sliderPercent(rate: number) {
+  return Math.round(rate * 10_000) / 100
+}
+
 type SliderProps = Omit<ComponentProps<typeof WizardSliderField>, 'id' | 'reference' | 'entry'> & {
-  markInvalid: (field: string, invalid: boolean) => void
+  markInvalid?: (field: string, invalid: boolean) => void
   range?: { entryBounds: { min: number; max: number }; accept: (n: number) => number }
   field:
     | 'retirementAge'
@@ -24,6 +30,9 @@ type SliderProps = Omit<ComponentProps<typeof WizardSliderField>, 'id' | 'refere
     | 'equityAllocationEnd'
     | 'equityFundExemption'
     | 'inflationVolatility'
+    | 'dsWithdrawalRate'
+    | 'dsCeilingRate'
+    | 'dsFloorRate'
 }
 
 /** The reset button goes away with the change. Keep the keyboard on this slider. */
@@ -69,7 +78,8 @@ function RestoreValue({ id, label, change }: { id: string; label: string; change
 
 /** Only an active plan has a saved value. Setup uses the plain slider. */
 export function PlanSliderField({ field, range, markInvalid, ...props }: SliderProps) {
-  const id = `editor-${field}`
+  // The withdrawal controls keep their existing deep links.
+  const id = field.startsWith('ds') ? `planner-${field}` : `editor-${field}`
   const entry = useSliderEntry({
     ...props,
     id,

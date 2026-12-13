@@ -6,11 +6,13 @@ import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { parsePercentInput } from '@/lib/utils/numberFormat'
 import { sliderEntryValue } from '@/lib/validation/fieldValidation'
 import { useAssumptionIssue } from '@/components/forms/fields/AssumptionIssues'
+import { ChangeSignButton } from '@/components/forms/fields/ChangeSignButton'
 import { RevertEntry } from '@/components/forms/fields/RevertEntry'
 
 interface SliderEntry {
   id: string
-  markInvalid: (field: string, invalid: boolean) => void
+  label: string
+  markInvalid?: (field: string, invalid: boolean) => void
   type: 'age' | 'percent'
   value: number
   valueLabel: string
@@ -32,6 +34,7 @@ type EntryDraft = {
  * invalid (12 → 12.3), the plan must not silently keep that prefix. */
 export function useSliderEntry({
   id,
+  label,
   type,
   value,
   valueLabel,
@@ -47,10 +50,11 @@ export function useSliderEntry({
   const [draft, setDraft] = useState<EntryDraft | null>(null)
   if (draft && (disabled || draft.plan !== plan || draft.applied !== value)) setDraft(null)
   const age = type === 'age'
+  const signed = !age && bounds.min < 0
   const display = (n: number) => format.number(n, { useGrouping: false, maximumFractionDigits: 2 })
   const activeError = Boolean(draft?.refused)
   useLayoutEffect(() => {
-    if (!activeError) return
+    if (!activeError || !markInvalid) return
     markInvalid(id, true)
     return () => markInvalid(id, false)
   }, [activeError, id, markInvalid])
@@ -109,7 +113,13 @@ export function useSliderEntry({
 
   return {
     input: (
-      <span className="ws-exact-value" data-percent={!age || undefined}>
+      <span
+        className={signed ? 'ws-exact-value signed-number' : 'ws-exact-value'}
+        data-percent={!age || undefined}
+      >
+        {signed && (
+          <ChangeSignButton id={`${id}-input`} label={label} disabled={disabled} onEdit={edit} />
+        )}
         <input
           id={`${id}-input`}
           type="text"

@@ -59,7 +59,7 @@ corridor looks like, and which levers move the result.
   change selected. When you scroll down, the change count in the results
   bar opens the same list. Undo stays beside the review button while
   the list is open.
-- **Type an exact value** in the box above a retirement age or market
+- **Type an exact value** above any retirement age, market or withdrawal
   slider. Enter a whole year or a percentage with up to two decimals.
   Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to
   the starting value. If the number is outside the range, the field shows
@@ -82,9 +82,9 @@ corridor looks like, and which levers move the result.
   entries along with the draft. Undo restores the valid changes.
 - **Restore a slider** by tapping the saved value between its limits.
   The tick marks the saved position while you try a different retirement
-  age or market setting. Undo brings back the value you just tried. On a
-  phone, find Undo at the top of Inputs while you edit. Saving the plan
-  sets a new reference for each slider.
+  age, market setting or withdrawal rate. Undo brings back the value you
+  just tried. On a phone, find Undo at the top of Inputs while you edit.
+  Saving the plan sets a new reference for each slider.
 - **Save a variant** from the arrow beside Save. Check each change against
   the saved plan and name the variant. The original stays active with its
   saved values. Open the copy or compare both from the confirmation.
@@ -163,6 +163,14 @@ corridor looks like, and which levers move the result.
   use the amounts entered, before tax, growth, inflation or adjustments by
   the withdrawal rule. Select a row to edit it. In the workspace, follow
   the Geldfluss link to inspect the simulated payments at that age.
+- **Adjust the Vanguard guardrails** in Entnahme. Enter a positive rate
+  for the maximum yearly increase and a negative one for the maximum cut.
+  Use **±** on a phone. An example shows what the two limits mean for
+  €1,000 of spending in the previous year, in today’s euros. The example
+  shows the limits before taking pensions and other income into account.
+  With the percentage or lifecycle rule, the annual spending floor shows
+  its monthly equivalent. The separate monthly lifestyle minimum tests
+  budget coverage without changing withdrawals.
 - **Withdrawal comparisons** in Entnahme show how five rules perform on the
   same market paths. The retirement average shows success and “Budget
   gedeckt” side by side. Success follows each rule’s spending and any

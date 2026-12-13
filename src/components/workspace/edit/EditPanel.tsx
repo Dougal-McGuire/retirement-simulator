@@ -200,6 +200,11 @@ export function EditPanel() {
       const body = bodyRef.current
       if (!body) return
       const section = body.querySelector<HTMLElement>(`[data-group="${group}"]`)
+      // A quick second tap may already have closed this group or put the
+      // caret in a field. Do not scroll away from that newer action.
+      if (!section?.hasAttribute('data-open')) return
+      if (!focus && section.querySelector('.ws-group-body')?.contains(document.activeElement))
+        return
       if (fieldId) {
         if (focusField(fieldId, body)) return
         // The form takes the place of its row while it is open.
@@ -213,7 +218,6 @@ export function EditPanel() {
           return
         }
       }
-      if (!section) return
       body.scrollTop += section.getBoundingClientRect().top - body.getBoundingClientRect().top
       if (focus) {
         section.querySelector<HTMLElement>('.ws-group-header')?.focus({ preventScroll: true })

@@ -1035,37 +1035,37 @@
         "options": {
           "fixedReal": {
             "label": "Fixed real spending",
-            "description": "Spend the same purchasing power every year — steady income, highest risk of running dry."
+            "description": "Your planned budget rises with inflation."
           },
           "vanguardDynamic": {
             "label": "Dynamic with guardrails (Vanguard)",
-            "description": "Follow the portfolio, but never cut below the floor or raise above the ceiling."
+            "description": "Annual limits soften the effect of market swings."
           },
           "guytonKlinger": {
             "label": "Guyton-Klinger guardrails",
-            "description": "Inflation raises as usual, plus a 10% cut or raise once the withdrawal rate drifts 20% off course."
+            "description": "A large change in the withdrawal rate triggers a 10% adjustment."
           },
           "percentOfPortfolio": {
             "label": "Percent of portfolio",
-            "description": "Take a fixed share of the portfolio each year, on top of pensions and other income. The rule alone never empties the portfolio — scheduled expenses or a spending floor can — and income swings with the market."
+            "description": "Withdraw the same percentage of your portfolio each year."
           },
           "lifecycleDynamic": {
             "label": "Lifecycle dynamic (B1)",
-            "description": "Draws an age-adjusted share of the portfolio each year (Schreiber & Weber B1): higher before pensions start, lower after, smoothing expected income through your planning age."
+            "description": "The rate depends on your age and future pensions."
           }
         }
       },
       "dsWithdrawalRate": {
         "label": "Withdrawal rate",
-        "tooltip": "The share of the portfolio the rule takes each year, on top of pensions and recurring income. Vanguard: the rate targeted each year. Guyton-Klinger: the rate the guardrails are measured against. Percent of portfolio: the rate taken outright."
+        "tooltip": "Vanguard uses this as a target. Guyton-Klinger compares the actual rate with it. Percent of portfolio applies it directly to the portfolio balance."
       },
       "dsCeilingRate": {
-        "label": "Spending ceiling",
-        "tooltip": "Largest raise versus last year’s inflation-adjusted spending."
+        "label": "Max. yearly increase",
+        "tooltip": "How much spending can rise from the previous year after adjusting for inflation."
       },
       "dsFloorRate": {
-        "label": "Spending floor",
-        "tooltip": "Largest cut versus last year’s inflation-adjusted spending."
+        "label": "Max. yearly cut",
+        "tooltip": "How much spending can fall from the previous year after adjusting for inflation. Enter a negative value for a cut."
       },
       "marketModel": {
         "label": "Market model",
@@ -1297,7 +1297,7 @@
       "reading": "Tap an age or move the marker with the arrow keys. The line shows median monthly spending actually paid, including scheduled items. The band runs from P10 to P90. When a portfolio runs out, that path shows only the spending covered by pensions and regular income.",
       "strategies": {
         "fixedReal": "Fixed real spending keeps the planned budget on an inflation path. Portfolio returns decide whether the portfolio lasts, but they never change the budget the plan asks for.",
-        "vanguardDynamic": "The Vanguard guardrails start from the planned first retirement-year budget. After that, what counts as affordable is pensions and recurring income plus {withdrawalRate} of the prior year-end portfolio — capped at {ceiling} above and {floor} below last year’s inflation-adjusted spending. Spending is not cut below what pensions and income cover anyway.",
+        "vanguardDynamic": "The first year of retirement uses your planned budget. Each year after that, the rule adds {withdrawalRate} of the previous year-end balance to pensions and recurring income. After inflation, spending can rise by up to {ceiling} or fall by up to {floor} from the previous year. The part of your planned budget already covered by income stays available.",
         "guytonKlinger": "Guyton-Klinger keeps the planned budget on an inflation path and watches the portfolio’s withdrawal rate: the part of spending that pensions and income do not cover, divided by the portfolio value. It cuts 10% whenever that rate runs more than 20% above {withdrawalRate}, and adds 10% whenever it runs more than 20% below. Spending is not cut below what pensions and income cover anyway.",
         "percentOfPortfolio": "Percent of portfolio takes {withdrawalRate} of the prior year-end portfolio every year, on top of pensions and recurring income. Spending follows the market in both directions; only an explicit floor puts a bottom under it.",
         "lifecycleDynamic": "Lifecycle dynamic (Schreiber & Weber B1) calculates a fresh withdrawal share every year from your remaining horizon, expected real return and future pensions — drawing more during bridge years before pension start and less afterwards, while spending down the portfolio towards your planning age."
@@ -1482,9 +1482,9 @@
           "inflationVolatility": "Inflation volatility",
           "capitalGainsTax": "Capital gains tax (Abgeltungsteuer)",
           "withdrawalStrategy": "Withdrawal strategy",
-          "dsWithdrawalRate": "Initial withdrawal rate",
-          "dsCeilingRate": "Spending ceiling",
-          "dsFloorRate": "Spending floor",
+          "dsWithdrawalRate": "Withdrawal rate",
+          "dsCeilingRate": "Max. yearly increase",
+          "dsFloorRate": "Max. yearly cut",
           "marketModel": "Market model",
           "glidePathEnabled": "Glide path",
           "equityAllocationStart": "Equity share today",
@@ -1501,7 +1501,7 @@
           "pensionTaxRate": "Income tax on pension",
           "legacyTargetReal": "Legacy goal (today's €)",
           "lifestyleFloorMonthlyReal": "Monthly lifestyle minimum",
-          "spendingFloorReal": "Guaranteed spending floor"
+          "spendingFloorReal": "Annual spending floor"
         },
         "differsCount": "{count, plural, one {# difference} other {# differences}}"
       },
@@ -1624,7 +1624,14 @@
     "firstSale": "The first portfolio sale occurs at age {age}. Across all paths the mean proceeds are {gross}, including a gain or loss of {gain}. After {tax} in capital gains tax, {net} is available {unit, select, real {in today’s euros} other {in nominal euros}}.",
     "saleMethodLabel": "How the model taxes a sale",
     "saleMethod": "The model allocates the same share of the portfolio’s purchase cost to each euro sold. It applies the selected partial exemption and remaining annual allowance to gains. Individual purchase lots (FIFO) and loss carryforwards are outside the model.",
-    "noParams": "This strategy has no settings: it simply spends the plan’s budget, inflation-linked.",
+    "floorOff": "No spending floor. The rule sets the amount.",
+    "floorMonthly": "About {amount} per month while funds last.",
+    "lifestyleNote": "Budget check only. Withdrawals stay the same.",
+    "guardrails": {
+      "example": "Example for {amount} spent last year",
+      "basis": "In today’s euros. Recurring income can raise the lower limit."
+    },
+    "noParams": "This rule has no settings. The budget follows inflation.",
     "stats": {
       "firstYear": "First year",
       "firstYearHint": "Median at {age} · today’s €",
@@ -1637,7 +1644,7 @@
       "none": "None",
       "unit": "/mo"
     },
-    "tradeoff": "A lower spread means a more predictable income; a higher success rate means less chance of running out. Move the rate and watch both move.",
+    "tradeoff": "The spread shows how much spending varies across market paths. The success rate shows how often the money lasts through the end of the plan.",
     "steps": {
       "choose": "Choose a rule",
       "tune": "Tune the rule",
@@ -2546,10 +2553,10 @@
         "oneOffIncomeTiming": "One-off income credit",
         "withdrawalStrategy": "Withdrawal rule",
         "dsWithdrawalRate": "Withdrawal rate",
-        "dsCeilingRate": "Ceiling",
-        "dsFloorRate": "Floor",
+        "dsCeilingRate": "Max. yearly increase",
+        "dsFloorRate": "Max. yearly cut",
         "lifestyleFloorMonthlyReal": "Monthly lifestyle minimum",
-        "spendingFloorReal": "Spending floor",
+        "spendingFloorReal": "Annual spending floor",
         "marketModel": "Market model",
         "averageROI": "Return",
         "roiVolatility": "Return volatility",

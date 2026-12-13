@@ -1035,37 +1035,37 @@
         "options": {
           "fixedReal": {
             "label": "Feste Kaufkraft",
-            "description": "Jedes Jahr die gleiche Kaufkraft — stabiles Einkommen, höchstes Risiko, dass das Depot leerläuft."
+            "description": "Dein geplantes Budget wächst mit der Inflation."
           },
           "vanguardDynamic": {
             "label": "Dynamisch mit Leitplanken (Vanguard)",
-            "description": "Folgt dem Depot, senkt aber nie unter die Untergrenze und hebt nie über die Obergrenze."
+            "description": "Jährliche Grenzen dämpfen Marktschwankungen."
           },
           "guytonKlinger": {
             "label": "Guyton-Klinger-Leitplanken",
-            "description": "Inflationsausgleich wie üblich, plus 10% Kürzung oder Aufschlag, sobald die Entnahmequote 20% abweicht."
+            "description": "Bei starker Abweichung passt sich das Budget um 10 % an."
           },
           "percentOfPortfolio": {
             "label": "Prozent vom Depot",
-            "description": "Jedes Jahr ein fester Prozentsatz des Depots, zusätzlich zu Rente und Einkommen. Die Regel allein leert das Depot nicht — geplante Sonderausgaben oder eine Untergrenze können es; das Einkommen schwankt mit dem Markt."
+            "description": "Du entnimmst jedes Jahr denselben Prozentsatz."
           },
           "lifecycleDynamic": {
             "label": "Lebenszyklus-Dynamik (B1)",
-            "description": "Entnimmt jedes Jahr einen restlaufzeitabhängigen Anteil des Depots (Schreiber & Weber B1): vor Rentenbeginn höher, danach niedriger — glättet das erwartete Einkommen bis zum Planungsalter."
+            "description": "Die Rate hängt vom Alter und den künftigen Renten ab."
           }
         }
       },
       "dsWithdrawalRate": {
         "label": "Entnahmerate",
-        "tooltip": "Der Anteil des Depots, den die Regel pro Jahr entnimmt — zusätzlich zu Renten und laufendem Einkommen. Vanguard: die jährlich angestrebte Quote. Guyton-Klinger: die Quote, an der die Leitplanken gemessen werden. Prozent vom Depot: die Quote, die direkt entnommen wird."
+        "tooltip": "Bei Vanguard ist das die Zielrate. Guyton-Klinger vergleicht sie mit der tatsächlichen Rate. „Prozent vom Depot“ wendet sie direkt auf den Depotwert an."
       },
       "dsCeilingRate": {
-        "label": "Ausgaben-Obergrenze",
-        "tooltip": "Maximaler Anstieg gegenüber den inflationsbereinigten Ausgaben des Vorjahres."
+        "label": "Max. Anstieg pro Jahr",
+        "tooltip": "Um so viel dürfen deine Ausgaben gegenüber dem Vorjahr nach dem Inflationsausgleich steigen."
       },
       "dsFloorRate": {
-        "label": "Ausgaben-Untergrenze",
-        "tooltip": "Maximaler Rückgang gegenüber den inflationsbereinigten Ausgaben des Vorjahres."
+        "label": "Max. Rückgang pro Jahr",
+        "tooltip": "Um so viel dürfen deine Ausgaben gegenüber dem Vorjahr nach dem Inflationsausgleich sinken. Gib für eine Kürzung einen negativen Wert ein."
       },
       "marketModel": {
         "label": "Marktmodell",
@@ -1297,7 +1297,7 @@
       "reading": "Tippe auf ein Alter oder bewege die Markierung mit den Pfeiltasten. Die Linie zeigt die tatsächlich bezahlten Monatsausgaben im Median, einschließlich geplanter Sonderposten. Das Band reicht von P10 bis P90. Ist das Depot in einem Verlauf leer, bleiben darin nur Ausgaben, die Renten und laufende Einnahmen decken.",
       "strategies": {
         "fixedReal": "Feste Kaufkraft hält das geplante Budget auf einem Inflationspfad. Die Marktrenditen entscheiden, ob das Depot durchhält, ändern aber nie das Budget, das der Plan ansetzt.",
-        "vanguardDynamic": "Die Vanguard-Leitplanken starten mit dem geplanten Budget des ersten Ruhestandsjahres. Danach gilt als leistbar: Renten und laufendes Einkommen plus {withdrawalRate} des Depotwerts zum Vorjahresende — begrenzt auf {ceiling} über und {floor} unter den inflationsbereinigten Vorjahresausgaben. Unter das, was Renten und Einkommen ohnehin decken, wird nicht gekürzt.",
+        "vanguardDynamic": "Im ersten Ruhestandsjahr gilt dein geplantes Budget. Danach rechnet die Regel mit deinen Renten, laufenden Einnahmen und {withdrawalRate} des Depotwerts zum Vorjahresende. Nach dem Inflationsausgleich dürfen die Ausgaben gegenüber dem Vorjahr um bis zu {ceiling} steigen oder um bis zu {floor} sinken. Was dein Einkommen vom geplanten Budget deckt, bleibt erhalten.",
         "guytonKlinger": "Guyton-Klinger hält das geplante Budget auf einem Inflationspfad und beobachtet die Entnahmequote des Depots: den Teil der Ausgaben, den Renten und Einkommen nicht decken, geteilt durch den Depotwert. Liegt sie mehr als 20% über {withdrawalRate}, wird um 10% gekürzt; liegt sie mehr als 20% darunter, gibt es 10% mehr. Unter das, was Renten und Einkommen ohnehin decken, wird nicht gekürzt.",
         "percentOfPortfolio": "Prozent vom Depot entnimmt jedes Jahr {withdrawalRate} des Depotwerts zum Vorjahresende, zusätzlich zu Renten und laufendem Einkommen. Die Ausgaben folgen dem Markt in beide Richtungen; nur eine ausdrückliche Untergrenze zieht einen Boden ein.",
         "lifecycleDynamic": "Die Lebenszyklus-Dynamik (Schreiber & Weber B1) berechnet jedes Jahr eine neue Entnahmequote aus Restlaufzeit, erwarteter realer Rendite und künftigen Renten — vor Rentenbeginn höher für die Überbrückung, danach niedriger, mit gezieltem Vermögensabbau bis zum Planungsalter."
@@ -1482,9 +1482,9 @@
           "inflationVolatility": "Inflations-Volatilität",
           "capitalGainsTax": "Abgeltungsteuer",
           "withdrawalStrategy": "Entnahmestrategie",
-          "dsWithdrawalRate": "Anfängliche Entnahmerate",
-          "dsCeilingRate": "Ausgaben-Obergrenze",
-          "dsFloorRate": "Ausgaben-Untergrenze",
+          "dsWithdrawalRate": "Entnahmerate",
+          "dsCeilingRate": "Max. Anstieg pro Jahr",
+          "dsFloorRate": "Max. Rückgang pro Jahr",
           "marketModel": "Marktmodell",
           "glidePathEnabled": "Gleitpfad",
           "equityAllocationStart": "Aktienquote heute",
@@ -1501,7 +1501,7 @@
           "pensionTaxRate": "Einkommensteuersatz auf die Rente",
           "legacyTargetReal": "Nachlassziel (heutige Kaufkraft)",
           "lifestyleFloorMonthlyReal": "Monatsminimum für den Alltag",
-          "spendingFloorReal": "Garantierte Ausgabenuntergrenze"
+          "spendingFloorReal": "Jährliche Ausgabenuntergrenze"
         },
         "differsCount": "{count, plural, one {# Abweichung} other {# Abweichungen}}"
       },
@@ -1624,7 +1624,14 @@
     "firstSale": "Der erste Depotverkauf fällt ins Jahr mit Alter {age}. Im Durchschnitt aller Pfade beträgt der Erlös {gross}, davon {gain} Gewinn oder Verlust. Nach {tax} Kapitalertragsteuer bleiben {net} {unit, select, real {in heutiger Kaufkraft} other {in nominalen Euro}}.",
     "saleMethodLabel": "Wie das Modell einen Verkauf besteuert",
     "saleMethod": "Jeder verkaufte Euro enthält denselben Anteil der gesamten Anschaffungskosten. Auf Gewinne wendet das Modell die eingestellte Teilfreistellung und den verbleibenden Jahresfreibetrag an. Einzelne Kaufzeitpunkte (FIFO) und Verlustverrechnungstöpfe bleiben unberücksichtigt.",
-    "noParams": "Diese Strategie hat keine Einstellungen: Sie gibt einfach das Budget des Plans aus, inflationsgebunden.",
+    "floorOff": "Keine Untergrenze. Die Regel bestimmt den Betrag.",
+    "floorMonthly": "Das sind rund {amount} pro Monat, solange das Geld reicht.",
+    "lifestyleNote": "Prüft dein Budget, ohne die Entnahmen zu ändern.",
+    "guardrails": {
+      "example": "Beispiel für {amount} im Vorjahr",
+      "basis": "In heutigen Euro. Laufende Einnahmen können die Untergrenze anheben."
+    },
+    "noParams": "Diese Regel hat keine Einstellungen. Das Budget folgt der Inflation.",
     "stats": {
       "firstYear": "Erstes Jahr",
       "firstYearHint": "Median mit {age} · heutige €",
@@ -1637,7 +1644,7 @@
       "none": "Keine",
       "unit": "/Mon."
     },
-    "tradeoff": "Eine kleinere Spanne heißt planbareres Einkommen; eine höhere Erfolgsquote heißt weniger Pleiterisiko. Verschiebe die Rate und beobachte beides.",
+    "tradeoff": "Die Spanne zeigt, wie stark die Ausgaben je nach Marktverlauf schwanken. Die Erfolgsquote zeigt, in wie vielen Verläufen das Geld bis zum Ende reicht.",
     "steps": {
       "choose": "Regel wählen",
       "tune": "Regel einstellen",
@@ -2546,10 +2553,10 @@
         "oneOffIncomeTiming": "Gutschrift von Einmaleinnahmen",
         "withdrawalStrategy": "Entnahmeregel",
         "dsWithdrawalRate": "Entnahmerate",
-        "dsCeilingRate": "Obergrenze",
-        "dsFloorRate": "Untergrenze",
+        "dsCeilingRate": "Max. Anstieg pro Jahr",
+        "dsFloorRate": "Max. Rückgang pro Jahr",
         "lifestyleFloorMonthlyReal": "Monatsminimum für den Alltag",
-        "spendingFloorReal": "Ausgaben-Untergrenze",
+        "spendingFloorReal": "Jährliche Ausgabenuntergrenze",
         "marketModel": "Marktmodell",
         "averageROI": "Rendite",
         "roiVolatility": "Schwankung der Rendite",

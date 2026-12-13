@@ -100,7 +100,7 @@ export interface WorkspaceApi {
 export interface ColumnFocusRequest {
   group: ColumnGroup
   fieldId?: string
-  /** Move keyboard focus too (false for a bare section link that only opens the group). */
+  /** Also move keyboard focus, e.g. for an explicit link to an input. */
   focus: boolean
   /** Increments with every request, so the same target can be asked for twice. */
   seq: number
@@ -416,13 +416,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const toggleGroup = useCallback(
     (group: ColumnGroup) => {
       const ui = useWorkspaceUiStore.getState()
-      const open = !ui.openGroups.includes(group)
-      ui.setGroupOpen(group, open)
-      if (open) linkedGroupRef.current = group
-      else if (linkedGroupRef.current === group) linkedGroupRef.current = undefined
+      // When the header is at the bottom, opening it can put every
+      // control below the fold. Use the same column scroll as a link.
+      if (!ui.openGroups.includes(group)) {
+        showGroup(group, { focus: false, link: true, unfold: false })
+        return
+      }
+      ui.setGroupOpen(group, false)
+      if (linkedGroupRef.current === group) linkedGroupRef.current = undefined
       writeHash(sectionHash(ui.activeSection))
     },
-    [writeHash, sectionHash]
+    [writeHash, sectionHash, showGroup]
   )
 
   // ---- Compare mode ------------------------------------------------------
