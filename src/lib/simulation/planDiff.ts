@@ -10,6 +10,7 @@ import {
   hasLifetimeExpenseShape,
   hasOnceIncomeShape,
   isCashFlowEnabled,
+  isLifetimeExpenseFlow,
   withCashFlowEnabled,
   isPensionFlow,
 } from '@/lib/simulation/cashFlows'
@@ -268,7 +269,7 @@ export type FlowDiffChange =
   | 'switch'
   /** Missing from at least one plan. */
   | 'presence'
-  /** In every plan with the same switch, but amount, frequency or window differ. */
+  /** In every plan with the same switch, but payment terms, indexing or taxes differ. */
   | 'terms'
 
 export interface FlowDiffRow {
@@ -293,6 +294,8 @@ export interface FlowDiffRow {
    * flow. A cell names both only then (see {@link flowIndexing}).
    */
   indexingDiffers: boolean
+  /** Item-level income tax treatment, pension mode or static share differs. */
+  taxDiffers: boolean
 }
 
 /**
@@ -308,15 +311,17 @@ const flowTiming = (flow: CashFlow, params: SimulationParams) =>
 const flowTerms = (flow: CashFlow, params: SimulationParams) =>
   `${Math.round(flow.amount)}|${flowTiming(flow, params)}`
 
+// Five decimal places in the displayed percentage, ignoring arithmetic noise.
+const displayedRate = (rate: number) => (Math.sign(rate) * Math.round(Math.abs(rate) * 1e7)) / 1e7
+
 /**
  * How a flow's amount moves over the years: growth on top of the inflation
- * adjustment (in hundredths of a percent, as the editor shows it) and whether
- * the amount follows inflation at all. No aggregate row shows either — a
- * budget of 3,000 € that grows 1.5% a year reads "3,000 €" like one that does
- * not — so a difference here always makes a row.
+ * adjustment and whether the amount follows inflation at all. A budget
+ * of 3,000 € with 1.5% growth has the same starting amount as a flat one,
+ * so the growth and inflation settings need their own comparison.
  */
 export const flowIndexing = (flow: CashFlow): { growthRate: number; inflationLinked: boolean } => ({
-  growthRate: Math.round((flow.growthRate ?? 0) * 1e4) / 1e4,
+  growthRate: displayedRate(flow.growthRate ?? 0),
   inflationLinked: isPensionFlow(flow)
     ? flow.inflationLinked === true
     : flow.inflationLinked !== false,
@@ -329,27 +334,33 @@ const flowIndexingKey = (flow: CashFlow) => {
 
 const isStatutoryPension = (flow: CashFlow) => flow.id === STATUTORY_PENSION_FLOW_ID
 
-/**
- * Flows whose amount the comparison's aggregate rows already show. The
- * statutory pension has its own row; a lifetime recurring expense is part of
- * the monthly budget row — an amount change there would be listed twice.
- */
-const amountShownByAggregateRow = (flow: CashFlow) =>
-  isStatutoryPension(flow) || hasLifetimeExpenseShape(flow)
+// A share that follows the plan is different from a fixed override, even
+// when today's values match. Changes to the plan default have a row of their
+// own. Neither of the start-year modes reads a leftover share.
+function flowTaxKey(flow: CashFlow) {
+  if (flow.kind === 'income') return flow.taxTreatment ?? 'none'
+  if (flow.kind !== 'pension') return ''
+  const mode = flow.pensionTaxMode ?? 'share'
+  if (mode !== 'share') return mode
+  return flow.taxablePortion === undefined ? 'default' : displayedRate(flow.taxablePortion)
+}
+
+function budgetContribution(flow: CashFlow | null) {
+  if (!flow || !isLifetimeExpenseFlow(flow)) return 0
+  return flow.frequency === 'monthly' ? flow.amount * 12 : flow.amount
+}
 
 /**
  * The flow rows of a plan comparison, in display order: switch flips first
  * (the scenario question itself), then flows missing from a plan, then flows
- * whose amount, frequency or window differ.
+ * whose terms, indexing or taxes differ.
  *
- * - A flow in every plan but switched off in all of them makes no row: no
- *   figure sees it. A flow missing from a plan always does, switched off or
- *   not — it is a difference in what the plans hold.
- * - The statutory pension never gets a presence row (its own row shows 0 €),
- *   and neither it nor a lifetime expense (in every plan) gets a terms row
- *   for an amount change alone: the pension row and the monthly budget row
- *   show that. A changed start, end or frequency does get one, and so does
- *   a different growth rate or inflation link, which no aggregate row shows.
+ * - A flow switched off in every plan makes no row. A flow missing from a
+ *   plan normally does, even if it is switched off in the others.
+ * - The statutory pension row already shows its amount (zero if absent).
+ *   Include its details only if they add information across the other plans.
+ * - The budget total can stand in for a single change of amount. When two
+ *   items change they may even cancel out, so show the individual changes.
  */
 export function buildFlowDiffRows(paramsList: SimulationParams[]): FlowDiffRow[] {
   if (paramsList.length < 2) return []
@@ -365,7 +376,11 @@ export function buildFlowDiffRows(paramsList: SimulationParams[]): FlowDiffRow[]
     return key
   }
 
-  for (const flows of matchFlowsAcrossPlans(paramsList)) {
+  const matches = matchFlowsAcrossPlans(paramsList)
+  const splitBudget =
+    matches.filter((flows) => valuesDiffer(flows.map(budgetContribution))).length > 1
+
+  for (const flows of matches) {
     const reference = flows.find((flow): flow is CashFlow => flow !== null)!
     const key = uniqueKey(reference.id)
     const values = flows.map(switchStateOf)
@@ -376,6 +391,8 @@ export function buildFlowDiffRows(paramsList: SimulationParams[]): FlowDiffRow[]
     const timingDiffers =
       new Set(present.map(({ flow, params }) => flowTiming(flow, params))).size > 1
     const indexingDiffers = new Set(present.map(({ flow }) => flowIndexingKey(flow))).size > 1
+    const taxDiffers = new Set(present.map(({ flow }) => flowTaxKey(flow))).size > 1
+    const detailsDiffer = timingDiffers || indexingDiffers || taxDiffers
     const row = (change: FlowDiffChange): FlowDiffRow => ({
       key,
       change,
@@ -386,21 +403,21 @@ export function buildFlowDiffRows(paramsList: SimulationParams[]): FlowDiffRow[]
       values,
       termsDiffer,
       indexingDiffers,
+      taxDiffers,
     })
 
     if (present.length < flows.length) {
-      if (!isStatutoryPension(reference)) presence.push(row('presence'))
+      if (!isStatutoryPension(reference) || detailsDiffer) presence.push(row('presence'))
       continue
     }
     if (values.includes('on') && values.includes('off')) {
       switches.push(row('switch'))
       continue
     }
-    // The aggregate rows show an amount, not when the flow pays: a moved
-    // start, end or frequency still needs a row of its own.
-    const shownElsewhere =
-      !timingDiffers && present.every(({ flow }) => amountShownByAggregateRow(flow))
-    if (((termsDiffer && !shownElsewhere) || indexingDiffers) && values.includes('on')) {
+    const amountShown = present.every(
+      ({ flow }) => isStatutoryPension(flow) || (!splitBudget && hasLifetimeExpenseShape(flow))
+    )
+    if ((detailsDiffer || (termsDiffer && !amountShown)) && values.includes('on')) {
       terms.push(row('terms'))
     }
   }

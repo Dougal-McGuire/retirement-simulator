@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
-import type { Plan, SimulationParams, SimulationResults } from '@/types'
+import type { CashFlow, Plan, SimulationParams, SimulationResults } from '@/types'
 import { MAX_COMPARISON_PLANS } from '@/types'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
 import {
@@ -83,6 +83,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const tPlans = useTranslations('plans')
   const tSwitch = useTranslations('plans.comparison.flowSwitch')
   const tFlows = useTranslations('setup.cashFlows')
+  const tSetting = useTranslations('workspace.recover')
   const format = useFormatter()
   const formatAssumption = useAssumptionValueFormatter()
   const locale = useLocale()
@@ -330,9 +331,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
     ]
   }, [ready, t, tPlans, format, formatAssumption])
 
-  // Flows that set the plans apart: a switch flip ("Erbschaft: berücksichtigt
-  // → ausgeschaltet"), a flow only some plans have, or one whose amount or
-  // window differs — matched by id, then by kind and name.
+  // Match the same item across plans before comparing its settings.
   const flowRows = useMemo(() => buildFlowDiffRows(ready.map((run) => run.params)), [ready])
   const [showAllFlows, setShowAllFlows] = useState(false)
   const [differencesOnly, setDifferencesOnly] = useState(false)
@@ -345,6 +344,17 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
 
   const formatMonth = monthFormatter(format)
 
+  function flowTaxLabel(flow: CashFlow, params: SimulationParams) {
+    if (flow.kind === 'income') {
+      return tFlows(`fields.taxTreatmentOptions.${flow.taxTreatment ?? 'none'}`)
+    }
+    const mode = flow.pensionTaxMode ?? 'share'
+    if (mode !== 'share') return tFlows(`fields.pensionTaxModeOptions.${mode}`)
+    const rate = inputPercent(flow.taxablePortion ?? params.pensionTaxablePortion)
+    const label = tSetting('taxable', { rate })
+    return flow.taxablePortion === undefined ? `${label} (${tSetting('default')})` : label
+  }
+
   const flowCell = (row: FlowDiffRow, index: number) => {
     const flow = row.flows[index]
     if (!flow) {
@@ -355,8 +365,8 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
         </>
       )
     }
-    // Same amount and window, only the switch differs: say just that.
-    if (row.change === 'switch' && !row.termsDiffer && !row.indexingDiffers) {
+    // Only the switch differs: say just that.
+    if (row.change === 'switch' && !row.termsDiffer && !row.indexingDiffers && !row.taxDiffers) {
       return tSwitch(row.values[index])
     }
     const off = !isCashFlowEnabled(flow)
@@ -377,10 +387,15 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
               ` · ${t('flow.growth', {
                 rate: format.number(indexing.growthRate, {
                   style: 'percent',
-                  maximumFractionDigits: 2,
+                  maximumFractionDigits: 5,
                   signDisplay: 'always',
                 }),
               })}`}
+          </span>
+        )}
+        {row.taxDiffers && (
+          <span className="compare-flow-period" data-testid="compare-flow-tax">
+            {flowTaxLabel(flow, ready[index].params)}
           </span>
         )}
       </span>

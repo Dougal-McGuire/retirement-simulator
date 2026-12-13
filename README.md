@@ -98,7 +98,10 @@ corridor looks like, and which levers move the result.
 - **Compare small changes** with the differences filter. A change of €1 a
   year shows up in the monthly budget down to the cent. Changes, comparisons
   and PDF reports retain the cents you entered for a minimum or bequest and
-  the decimal places in your return and withdrawal rates.
+  the decimal places in your return and withdrawal rates. Moving money
+  between budget items shows each change even if the total stays the
+  same. The comparison also shows differences in how an income or pension
+  is taxed and how individual amounts grow.
 - **Correct a rejected number** in Inputs. “Eingabe prüfen” takes you
   back to the field, even in a folded group. Fix it or tap the arrow
   beside the warning to use the previous value. Escape does the same.

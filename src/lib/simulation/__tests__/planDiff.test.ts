@@ -603,6 +603,112 @@ describe('flow rows in the comparison', () => {
     ).toEqual([])
   })
 
+  it('names the offsetting budget items even when monthly and annual changes cancel', () => {
+    const base = plan()
+    const changed = applyCashFlows({
+      ...base,
+      cashFlows: base.cashFlows.map((flow) => {
+        if (flow.id === 'food') return { ...flow, amount: flow.amount + 100 }
+        if (flow.id === 'vacations') return { ...flow, amount: flow.amount - 1200 }
+        return flow
+      }),
+    })
+    expect(buildAssumptionRows([base, changed]).filter((row) => row.differs)).toEqual([])
+    expect(buildFlowDiffRows([base, changed]).map((row) => row.key)).toEqual([
+      'flow:food',
+      'flow:vacations',
+    ])
+  })
+
+  it('keeps the surviving budget item next to another that was switched off or removed', () => {
+    const base = plan()
+    const cheaper = base.cashFlows.map((flow) =>
+      flow.id === 'food' ? { ...flow, amount: flow.amount - 300 } : flow
+    )
+    const switched = applyCashFlows({
+      ...base,
+      cashFlows: cheaper.map((flow) =>
+        flow.id === 'entertainment' ? withCashFlowEnabled(flow, false) : flow
+      ),
+    })
+    const removed = applyCashFlows({
+      ...base,
+      cashFlows: cheaper.filter((flow) => flow.id !== 'entertainment'),
+    })
+    for (const other of [switched, removed]) {
+      expect(buildFlowDiffRows([base, other]).map((row) => row.key)).toEqual([
+        'flow:entertainment',
+        'flow:food',
+      ])
+    }
+  })
+
+  it('compares the income tax treatment beside switch and presence differences', () => {
+    const untaxed = plan(inheritance)
+    const taxed = plan({ ...inheritance, taxTreatment: 'ordinary' })
+    const fifth = plan({ ...inheritance, taxTreatment: 'oneFifth' })
+    const off = plan(withCashFlowEnabled(inheritance, false))
+    expect(buildFlowDiffRows([untaxed, plan({ ...inheritance, taxTreatment: 'none' })])).toEqual([])
+    for (const [other, change] of [
+      [untaxed, 'terms'],
+      [off, 'switch'],
+      [plan(), 'presence'],
+    ] as const) {
+      expect(buildFlowDiffRows([taxed, fifth, other])).toMatchObject([
+        { key: 'flow:inheritance', taxDiffers: true, change },
+      ])
+    }
+  })
+
+  it('compares the pension mode and a static share only when that mode uses it', () => {
+    const base = plan()
+    const pension = (change: Partial<CashFlow>) =>
+      applyCashFlows({
+        ...base,
+        cashFlows: base.cashFlows.map((flow) =>
+          flow.id === 'pension-statutory' ? { ...flow, ...change } : flow
+        ),
+      })
+    const statutory = pension({ pensionTaxMode: 'statutory' })
+    for (const next of [
+      statutory,
+      pension({ taxablePortion: 0.91123 }),
+      pension({ taxablePortion: base.pensionTaxablePortion }),
+    ]) {
+      expect(buildFlowDiffRows([base, next])).toMatchObject([
+        { key: 'flow:pension-statutory', change: 'terms', taxDiffers: true },
+      ])
+    }
+    expect(
+      buildFlowDiffRows([statutory, pension({ pensionTaxMode: 'versorgungsbezuege' })])
+    ).toHaveLength(1)
+    expect(
+      buildFlowDiffRows([statutory, pension({ pensionTaxMode: 'statutory', taxablePortion: 0.8 })])
+    ).toEqual([])
+    expect(
+      buildFlowDiffRows([
+        base,
+        pension({ pensionTaxMode: 'share' }),
+        { ...base, pensionTaxablePortion: 0.8 },
+      ])
+    ).toEqual([])
+    const absent = applyCashFlows({
+      ...base,
+      cashFlows: base.cashFlows.filter((flow) => flow.kind !== 'pension'),
+    })
+    expect(buildFlowDiffRows([absent, statutory, base])).toMatchObject([
+      { key: 'flow:pension-statutory', change: 'presence', taxDiffers: true },
+    ])
+  })
+
+  it('keeps the fractional percentages the flow editor accepts', () => {
+    const at = (growthRate: number) => plan({ ...care, growthRate })
+    expect(buildFlowDiffRows([at(-0.0212499), at(-0.0212)])).toMatchObject([
+      { key: 'flow:care', indexingDiffers: true },
+    ])
+    expect(buildFlowDiffRows([at(-0.02125), at(-0.02125000000001)])).toEqual([])
+  })
+
   it('leaves amount changes the aggregate rows already show to them', () => {
     // A lifetime budget item moves the monthly budget row; the statutory
     // pension has its own row.
