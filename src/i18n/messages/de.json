@@ -2551,7 +2551,7 @@
       "less": "Weniger zeigen",
       "other": "Weitere Änderungen",
       "count": "{count, plural, one {# Änderung} other {# Änderungen}}",
-      "countShort": "{count} Änd.",
+      "quickHint": "Änderungen einzeln ansehen oder zurücknehmen",
       "listLabel": "Ungespeicherte Änderungen",
       "fields": {
         "currentAge": "Heute",

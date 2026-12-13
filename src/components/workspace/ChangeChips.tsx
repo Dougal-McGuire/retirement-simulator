@@ -2,7 +2,7 @@
 
 import { memo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
-import { ArrowRight, ChevronDown, Undo2, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, List, Undo2, X } from 'lucide-react'
 import type { DraftChange } from '@/lib/simulation/draftChanges'
 import { latestUndoNotice, runLatestUndo, subscribeToUndos } from '@/components/ui/undoRegistry'
 import { undoNotice, useTakeBackChange } from './useTakeBackChange'
@@ -150,28 +150,6 @@ export const ChangeRow = memo(function ChangeRow() {
   )
 })
 
-/**
- * The dock's "n Änderungen ▾": the same chips as a list under the dock.
- * Renders nothing while the plan is clean (its slot in the dock keeps the
- * width).
- */
-/**
- * Holds the dock's slot open at the width "n Änderungen ▾" will have — in the
- * device's own font, which a width in rem cannot know. An invisible copy of
- * the trigger with a wide single-digit count, stacked under the real one.
- */
-export function ChangeMenuSizer() {
-  const t = useTranslations('workspace.changes')
-  return (
-    <span className="ws-dock-changes ws-dock-changes-sizer" aria-hidden="true">
-      <span className="ws-dock-changes-long">{t('count', { count: 8 })}</span>
-      <span className="ws-dock-changes-short">{t('countShort', { count: 8 })}</span>
-      <span className="ws-dock-count">8</span>
-      <ChevronDown size={14} />
-    </span>
-  )
-}
-
 function ChangeMenuActions({
   count,
   close,
@@ -245,16 +223,14 @@ export const ChangeMenu = memo(function ChangeMenu() {
       testId="change-menu"
       align="end"
       trigger={(props) => (
-        <button {...props} className="ws-dock-changes" data-testid="change-menu-trigger">
-          {/* The button's name is the full wording; where the dock is tight
-              it is shown abbreviated (the long form stays for assistive tech). */}
-          <span className="ws-dock-changes-long">{t('count', { count })}</span>
-          <span className="ws-dock-changes-short" aria-hidden="true">
-            {t('countShort', { count })}
-          </span>
-          <span className="ws-dock-count" aria-hidden="true">
-            {count}
-          </span>
+        <button
+          {...props}
+          className="ws-dock-changes"
+          data-testid="change-menu-trigger"
+          aria-label={t('count', { count })}
+          title={t('quickHint')}
+        >
+          <List size={18} aria-hidden="true" />
           <ChevronDown size={14} aria-hidden="true" />
         </button>
       )}

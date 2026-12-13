@@ -1405,7 +1405,7 @@
 .ws-dock .ws-dock-chart {
   flex: 1 1 96px;
   min-width: 72px;
-  max-width: 240px;
+  max-width: 320px;
   height: 60px;
   padding: 0;
   background: transparent;
@@ -1429,56 +1429,47 @@
   width: 100%;
   height: 100%;
 }
-/* Reserved: the slot is as wide clean as dirty, so the mini chart beside it
-   never changes size when "n Änderungen ▾" arrives. An invisible copy of the
-   trigger (`ChangeMenuSizer`) sits in the same cell and sets the width in the
-   device's font; the rem values are floors. */
+/* Keep the count beside Save. Reserve the quick list's column before the
+   first edit so the adjacent chart stays put. */
 .ws-dock .ws-dock-changes-slot {
   display: grid;
   flex: none;
   align-items: center;
   justify-items: end;
-  min-width: 9.5rem;
+  min-width: 44px;
   margin-left: auto;
 }
 .ws-dock .ws-dock-changes-slot > * {
   grid-area: 1 / 1;
 }
-.ws-dock-changes-sizer {
-  visibility: hidden;
-  pointer-events: none;
-  user-select: none;
-}
 .ws-dock-changes {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 var(--ui-space-2);
-  font: inherit;
-  color: var(--ui-text);
-  white-space: nowrap;
-  background: none;
-  border: 0;
+  justify-content: center;
+  gap: 2px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+  border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius);
   cursor: pointer;
 }
-.ws-dock-changes::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: var(--ui-radius);
-  background: var(--warn);
-}
 .ws-dock-changes:hover,
 .ws-dock-changes[aria-expanded='true'] {
-  background: var(--ui-subtle);
+  border-color: var(--ui-accent);
 }
-.ws-dock-count,
-.ws-points-short,
-.ws-dock-changes-short {
+.ws-dock-changes[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.ws-points-short {
   display: none;
+}
+/* The dock creates a stacking context. Lift it just above the tablet
+   drawer and the phone editor while the list is open, below the toolbar. */
+.ws-dock:has(.ws-change-menu[data-open]) {
+  z-index: 41;
 }
 /* A short list floats under the result bar. A longer one scrolls up
  * to the fixed review action, always clear of the mobile Save row. */
@@ -1580,6 +1571,15 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   display: none;
 }
 @container ws-viewport (min-width: 761px) and (width < 1180px) {
+  /* This space also carries the starter-plan link with Inputs folded. */
+  .ws-dock .ws-dock-changes-slot {
+    min-width: 9.5rem;
+  }
+  @container ws-dock (max-width: 899px) {
+    .ws-dock .ws-dock-changes-slot {
+      min-width: 6rem;
+    }
+  }
   .ws-page:has(.ws-panel[data-open='false']) .ws-folded-example {
     display: flex;
     align-items: center;
@@ -1599,10 +1599,8 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
 .ws-dock-run {
   order: 9;
 }
-/* A narrower dock (beside the column from 1180 px, under the drawer below)
-   sheds in steps: first the long change label, then "bis …" and the quiet
-   Recalculate (which comes back, in the mini chart's place, when results are
-   out of date). The figures and their deltas always stay. */
+/* Beside the Inputs column, compress the gutters and keep the duration
+   visible. Recalculate takes the chart's place only when needed. */
 @container ws-viewport (min-width: 761px) {
   .ws-dock-rate,
   .ws-dock-end,
@@ -1636,28 +1634,18 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   .ws-dock-until {
     display: none;
   }
-  @container ws-dock (max-width: 899px) {
-    .ws-dock .ws-dock-changes-slot {
-      min-width: 5.75rem;
-    }
-    .ws-dock-changes-long {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    .ws-dock-changes-short {
-      display: inline;
-    }
-  }
   @container ws-dock (max-width: 839px) {
     .ws-dock-inner {
-      gap: var(--ui-space-3);
+      gap: var(--ui-space-2);
     }
     .ws-dock-lasts {
-      display: none;
+      padding-left: var(--ui-space-2);
+    }
+    .ws-dock-end {
+      padding-left: var(--ui-space-3);
+    }
+    .ws-dock .ws-dock-chart {
+      min-width: 54px;
     }
     .ws-dock .ws-figure-run:not([data-needs-run]) .ws-figure-run-button {
       display: none;
@@ -2463,14 +2451,20 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   .ws-dock-inner {
     display: grid;
     grid-template-columns: minmax(88px, 0.95fr) minmax(104px, 1.12fr) minmax(0, 1.35fr);
-    grid-template-rows: 44px 36px;
+    grid-template-rows: 44px 44px;
     grid-template-areas:
       'rate end chart'
       'rate end changes';
     align-content: center;
     align-items: center;
     gap: 0 var(--ui-space-3);
-    padding: 4px var(--ui-space-3);
+    padding: 0 var(--ui-space-3);
+  }
+  @container ws-viewport (width < 375px) {
+    .ws-dock-inner {
+      padding-inline: var(--ui-space-2);
+      column-gap: 6px;
+    }
   }
   .ws-dock-rate,
   .ws-dock-end {
@@ -2533,34 +2527,13 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
     font-size: var(--ui-font-small);
   }
   .ws-dock-inner:has(.ws-change-menu) .ws-dock-lasts {
-    display: none;
+    margin-inline-end: 48px;
   }
   .ws-dock .ws-dock-changes-slot {
     grid-area: changes;
     justify-self: end;
     min-width: 0;
     margin-left: 0;
-  }
-  /* 36 px in the dock's second row; 44 px to the finger. */
-  .ws-dock-changes {
-    min-height: 36px;
-    padding: 0 var(--ui-space-1);
-  }
-  .ws-dock-changes::after {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
-  }
-  .ws-dock-changes-long {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .ws-dock-changes-short {
-    display: inline;
   }
   /* Compact deltas under each labelled figure. */
   .ws-dock .ws-figure-slot[data-slot='rate-delta'] {
@@ -2904,6 +2877,9 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
     .ws-destinations svg {
       display: none;
     }
+    .ws-dock-inner:has(.ws-change-menu) .ws-dock-lasts {
+      display: none;
+    }
     .ws-dock-inner {
       grid-template-areas: 'rate end changes';
       grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1.1fr) auto;
@@ -2921,7 +2897,7 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
     }
   }
   /* In a short split window, keep both comparisons and the change menu.
-     Show the signs and count, leaving units in the accessible names. */
+     Keep the signs visible and the units in the accessible names. */
   @container ws-viewport (width < 460px) {
     .ws-dock-inner {
       padding-inline: var(--ui-space-2);
@@ -2940,26 +2916,15 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
       min-inline-size: 44px;
     }
     .ws-dock .ws-figure-sizer[data-size='narrow'],
-    .ws-dock .ws-points,
-    .ws-dock .ws-dock-changes-short,
-    .ws-dock .ws-dock-changes::before {
+    .ws-dock .ws-points {
       display: none;
     }
-    .ws-dock .ws-points-short,
-    .ws-dock .ws-dock-count {
+    .ws-dock .ws-points-short {
       display: inline;
     }
     .ws-dock .ws-figure-delta {
       text-align: center;
       padding-inline: 1px;
-    }
-    .ws-dock .ws-dock-changes {
-      justify-content: center;
-      min-width: 44px;
-      font-size: var(--ui-font-small);
-      gap: var(--ui-space-1);
-      padding: 0;
-      color: var(--ui-accent);
     }
   }
   /* Stacking a long change (e.g. +22,17 Mio €) inside its own 44px

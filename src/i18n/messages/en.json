@@ -2551,7 +2551,7 @@
       "less": "Show fewer",
       "other": "Other changes",
       "count": "{count, plural, one {# change} other {# changes}}",
-      "countShort": "{count} chg.",
+      "quickHint": "View or undo one change at a time",
       "listLabel": "Unsaved changes",
       "fields": {
         "currentAge": "Today",

@@ -8,7 +8,7 @@ import { useExamplePlan } from './useExamplePlan'
 import { MiniFanChart } from '@/components/simulation-compact/MiniFanChart'
 import { useDisplayReal, useWelcomeDismissed } from '@/lib/stores/displayStore'
 import { usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
-import { ChangeMenu, ChangeMenuSizer } from './ChangeChips'
+import { ChangeMenu } from './ChangeChips'
 import {
   EndDelta,
   EndFigure,
@@ -198,7 +198,6 @@ export const ResultDock = memo(function ResultDock() {
         <DockFigures />
         <DockChart />
         <div className="ws-dock-changes-slot">
-          <ChangeMenuSizer />
           <FoldedExample />
           <ChangeMenu />
         </div>

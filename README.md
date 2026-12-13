@@ -56,9 +56,10 @@ corridor looks like, and which levers move the result.
   the comparison without changing the draft.
 - **Take back one change** with the × beside it, then use Undo to
   restore it. If other edits depend on it, the review opens with that
-  change selected. When you scroll down, the change count in the results
-  bar opens the same list. Undo stays beside the review button while
-  the list is open.
+  change selected. When you scroll down, the list button in the results
+  bar keeps those shortcuts within reach, even with Inputs open. The
+  count beside Save opens the full review. The results bar keeps the
+  funding age visible on tablets and on phones in portrait.
 - **Type an exact value** above any retirement age, market or withdrawal
   slider. Enter a whole year or a percentage with up to two decimals.
   Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to
