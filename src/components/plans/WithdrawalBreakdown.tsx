@@ -5,6 +5,7 @@ import type { SimulationResults } from '@/types'
 import { InfoTip } from '@/components/ui/info-tip'
 import { YearCashflowLink } from '@/components/workspace/YearStepper'
 import { useMoney } from '@/lib/hooks/useMoney'
+import { saleProceeds } from '@/lib/insights/saleProceeds'
 import { ledgerRows } from '@/lib/insights/ledger'
 import type { StrategyOutcomeMetrics } from '@/lib/simulation/spendingCorridor'
 
@@ -24,13 +25,14 @@ export function WithdrawalBreakdown({ results, metrics, displayReal }: Props) {
   const index = ledger?.findIndex((row) => row.portfolioWithdrawal > 0) ?? -1
   const sale = ledger?.[index]
   const age = results.ages[index]
+  const proceeds = saleProceeds(sale)
   const amounts =
-    sale && sale.realizedGain !== undefined && age !== undefined
+    proceeds && sale && sale.realizedGain !== undefined && age !== undefined
       ? {
-          gross: money.full(sale.portfolioWithdrawal),
+          gross: money.full(proceeds.gross),
           gain: money.full(sale.realizedGain),
-          tax: money.full(sale.capitalGainsTax),
-          net: money.full(sale.portfolioWithdrawal - sale.capitalGainsTax),
+          tax: money.full(proceeds.tax),
+          net: money.full(proceeds.net),
         }
       : null
   return (

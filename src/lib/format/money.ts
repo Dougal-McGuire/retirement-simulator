@@ -40,8 +40,8 @@ const MINUS = '−'
 export interface Money {
   /** Whole euros in full: "1.234.567 €" / "€1,234,567" ('auto' preserves entered cents). */
   full: (value: number, options?: EuroOptions) => string
-  /** Show the same shortfall in results and rules, even for a fraction of a cent. */
-  monthlyGap: (value: number) => string
+  /** Keep cents in detailed figures, including positive amounts below one cent. */
+  withCents: (value: number) => string
   /** Full amount with an explicit sign: "+1.200 €" / "−€300". */
   signed: (value: number) => string
   /**
@@ -82,7 +82,7 @@ export function createMoney(locale: string, units: MoneyUnits): Money {
 
   return {
     full,
-    monthlyGap: (value) =>
+    withCents: (value) =>
       value > 0 && value < 0.01 ? '<' + full(0.01, { cents: true }) : full(value, { cents: true }),
     signed: (value) => {
       const rounded = Math.round(value)

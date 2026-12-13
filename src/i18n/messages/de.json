@@ -1699,6 +1699,18 @@
       "effect": "So wirkt deine Regel",
       "compare": "Alle fünf Regeln vergleichen"
     },
+    "sale": {
+      "heading": "Ø Depotentnahme mit {age}",
+      "from": "Brutto",
+      "to": "Netto",
+      "average": "Mittelwert",
+      "month": "Monat",
+      "year": "Jahr",
+      "gross": "Entnahme",
+      "tax": "Steuer",
+      "net": "Verfügbar",
+      "explain": "Verfügbar ist die durchschnittliche Entnahme nach Kapitalertragsteuer. Die Medianlinie zeigt die Ausgaben aus Depot und laufenden Einnahmen."
+    },
     "corridor": {
       "title": "Entnahmekorridor",
       "reader": {

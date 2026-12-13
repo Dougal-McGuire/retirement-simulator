@@ -167,7 +167,10 @@ corridor looks like, and which levers move the result.
   table opens at the same age with the matching columns.
 - **Explore spending by age** under Entnahme. Tap the chart, select the
   pension marker or use the arrow keys to see monthly spending, the
-  withdrawal rate and funding sources for that year. Open the annual
+  withdrawal rate and funding sources for that year. Expand the average
+  withdrawal to see gross proceeds, tax and the amount available per
+  month and per year. The first draw on the result page takes you back
+  to the retirement year, even after exploring later ages. Open the annual
   table at the same age or follow the link to Geldfluss. Chart options
   adjust the age window and show the full planned ceiling.
 - **Expand either chart** with the diagonal arrows beside the chart

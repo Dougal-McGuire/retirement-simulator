@@ -608,3 +608,48 @@ describe('spendingFunding', () => {
     ).toBeNull()
   })
 })
+
+describe('the sale for the selected corridor year', () => {
+  const params = withParams({ withdrawalStrategy: 'vanguardDynamic' })
+  const results = runMonteCarloSimulation(params)
+
+  it.each([false, true])(
+    'matches the ledger at every retirement age in the displayed unit (real=%s)',
+    (real) => {
+      const rows = real ? results.cashFlowMeansReal! : results.cashFlowMeans!
+      const { points } = buildSpendingCorridor(params, results, real)
+      expect(points[0].age).toBe(params.retirementAge)
+      for (const point of points) {
+        const row = rows[results.ages.indexOf(point.age)]
+        expect(point).toHaveProperty('sale', {
+          gross: row.portfolioWithdrawal,
+          tax: row.capitalGainsTax,
+          net: row.portfolioWithdrawal - row.capitalGainsTax,
+        })
+      }
+    }
+  )
+
+  it('distinguishes no sale from a missing ledger and never borrows a nominal amount', () => {
+    const cashFlowMeansReal = results.cashFlowMeansReal!.map((row) => ({
+      ...row,
+      portfolioWithdrawal: 0,
+      capitalGainsTax: 0,
+    }))
+    const empty = buildSpendingCorridor(params, { ...results, cashFlowMeansReal }, true)
+    expect(empty.points[0]).toHaveProperty('sale', { gross: 0, tax: 0, net: 0 })
+    const none = buildSpendingCorridor(params, { ...results, cashFlowMeansReal: undefined }, true)
+    expect(none.points[0]).toHaveProperty('sale', null)
+  })
+
+  it('preserves a small sale and its tax independently of monthly spending', () => {
+    const cashFlowMeans = results.cashFlowMeans!.map((row) => ({
+      ...row,
+      portfolioWithdrawal: 1.75,
+      capitalGainsTax: 0.25,
+    }))
+    const actual = buildSpendingCorridor(params, { ...results, cashFlowMeans }, false)
+    expect(actual.points[0]).toHaveProperty('sale', { gross: 1.75, tax: 0.25, net: 1.5 })
+    expect(actual.points[0].fundedByPortfolio).not.toBe(1.5 / 12)
+  })
+})

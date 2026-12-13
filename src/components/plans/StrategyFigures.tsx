@@ -196,7 +196,7 @@ export function StrategyFigures({
           </Rate>
         )
       case 'gap':
-        return gap === null ? t('none') : money.monthlyGap(gap)
+        return gap === null ? t('none') : money.withCents(gap)
       case 'firstGap':
         return first === null ? t('none') : format.number(first)
       case 'duration':

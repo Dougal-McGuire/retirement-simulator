@@ -30,7 +30,7 @@ function TypicalShortfall({ summary }: { summary: ShortfallSummary }) {
         </div>
         <div>
           <dt>{t('monthlyGap')}</dt>
-          <dd>{money.monthlyGap(medianMonthlyGapReal)}</dd>
+          <dd>{money.withCents(medianMonthlyGapReal)}</dd>
         </div>
         <div>
           <dt>{t('duration')}</dt>

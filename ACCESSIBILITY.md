@@ -76,6 +76,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
 | Asset range buttons, spoken endpoints, shared table columns and interval labels | `tests/asset-bands.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
+| First draw shortcut, gross and net proceeds by age, disclosure and monthly and annual tax table | `tests/corridor-withdrawal.spec.ts` |
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |
 | Spending gaps and budget counts by rule, switching strategies, focus and unfinished entries | `tests/strategy-breakdown.spec.ts`, `src/lib/simulation/__tests__/budgetBreakdown.test.ts` |
 | Budget links from coverage and spending gaps, field visibility, draft continuity and focus during loading | `tests/budget-links.spec.ts` |

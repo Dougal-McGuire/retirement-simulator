@@ -266,6 +266,10 @@ function ComparisonTable({
           // remove this button, leaving the row heading as the return point.
           const button = trigger.getClientRects().length ? trigger : fallback
           if (!button || button.closest('[inert]')) return
+          // Dialog focus restoration is deferred. A quick reader can
+          // already be entering another target when this callback runs.
+          const current = document.activeElement
+          if (current && current !== document.body && current !== button) return
           button.focus({ preventScroll: true })
           revealWorkspaceRegion(button, button, button.closest('table')?.tHead?.offsetHeight)
         },

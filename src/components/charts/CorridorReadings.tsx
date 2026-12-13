@@ -23,10 +23,11 @@ export function useCorridorColumns(
   const t = useTranslations('withdrawalPlanner.corridor')
   const spending = useTranslations('spendingChart.legend')
   const money = useMoney()
-  const amount = (key: keyof SpendingCorridorPoint) => (point: SpendingCorridorPoint) => {
-    const value = point[key]
-    return value == null ? '—' : money.full(value)
-  }
+  const amount =
+    (key: keyof Omit<SpendingCorridorPoint, 'sale'>) => (point: SpendingCorridorPoint) => {
+      const value = point[key]
+      return value == null ? '—' : money.full(value)
+    }
   const main: CorridorColumn[] = [
     { key: 'low', label: t('tooltip.p10'), short: t('tooltip.p10'), value: amount('spending_p10') },
     {

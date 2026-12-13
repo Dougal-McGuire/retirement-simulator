@@ -1699,6 +1699,18 @@
       "effect": "How your rule behaves",
       "compare": "Compare all five rules"
     },
+    "sale": {
+      "heading": "Avg. withdrawal at {age}",
+      "from": "Gross",
+      "to": "Net",
+      "average": "Average",
+      "month": "Month",
+      "year": "Year",
+      "gross": "Withdrawal",
+      "tax": "Tax",
+      "net": "Available",
+      "explain": "Available is the average withdrawal after capital gains tax. The median line shows spending funded by the portfolio and regular income."
+    },
     "corridor": {
       "title": "Spending corridor",
       "reader": {

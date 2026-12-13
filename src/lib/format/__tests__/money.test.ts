@@ -23,11 +23,11 @@ describe('createMoney', () => {
   })
 
   it('distinguishes a small positive spending gap from a zero gap', () => {
-    expect(deMoney.monthlyGap(0.003)).toBe('<0,01\u00a0€')
-    expect(deMoney.monthlyGap(0)).toBe('0,00\u00a0€')
-    expect(enMoney.monthlyGap(0.01)).toBe('€0.01')
-    expect(enMoney.monthlyGap(300)).toBe('€300.00')
-    expect(enMoney.monthlyGap(17.823)).toBe('€17.82')
+    expect(deMoney.withCents(0.003)).toBe('<0,01\u00a0€')
+    expect(deMoney.withCents(0)).toBe('0,00\u00a0€')
+    expect(enMoney.withCents(0.01)).toBe('€0.01')
+    expect(enMoney.withCents(300)).toBe('€300.00')
+    expect(enMoney.withCents(17.823)).toBe('€17.82')
   })
 
   it('formats full amounts in whole euros (cents on request)', () => {

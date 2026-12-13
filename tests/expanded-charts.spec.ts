@@ -183,7 +183,7 @@ test('the return button stays in reach when reading the spending notes on a shor
   await gotoWorkspace(page, '/de/simulation#withdrawal')
   const { card, dialog, expand, options, menu } = graph(page, 'corridor')
   await expand.tap()
-  const notes = card.locator('details')
+  const notes = card.locator('details', { has: page.getByText('Zahlen erklärt', { exact: true }) })
   await notes.locator('summary').tap()
   await expect(notes.locator('p').last()).toBeInViewport({ ratio: 0.99 })
   await expect(expand).toBeInViewport({ ratio: 1 })

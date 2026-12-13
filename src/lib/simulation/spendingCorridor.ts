@@ -4,6 +4,7 @@ import type {
   SimulationResults,
   WithdrawalStrategy,
 } from '@/types'
+import { saleProceeds, type SaleProceeds } from '@/lib/insights/saleProceeds'
 import { GK_CAPITAL_PRESERVATION_CUT, GK_PROSPERITY_RAISE } from '@/lib/simulation/engine'
 import { budgetAnnualAt, buildCashFlowSeries } from '@/lib/simulation/cashFlows'
 
@@ -263,6 +264,8 @@ export interface SpendingCorridorPoint {
    */
   fundedByIncome: number | null
   fundedByPortfolio: number | null
+  /** Annual means from the ledger in the chart's unit. Zero is a valid sale. */
+  sale: SaleProceeds | null
 }
 
 /**
@@ -518,6 +521,7 @@ export function buildSpendingCorridor(
       ruleWithdrawalRate: ruleWithdrawalRate(results.cashFlowMeans?.[index]),
       fundedByIncome: funding?.fundedByIncome ?? null,
       fundedByPortfolio: funding?.fundedByPortfolio ?? null,
+      sale: saleProceeds(meanFlows?.[index]),
     })
   })
 

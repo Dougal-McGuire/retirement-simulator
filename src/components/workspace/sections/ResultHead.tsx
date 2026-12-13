@@ -148,7 +148,9 @@ const HeadNumbers = memo(function HeadNumbers() {
                 className="ws-link-button"
                 title={t('head.firstDrawHint')}
                 onClick={() => {
-                  useWorkspaceUiStore.setState({ withdrawalTab: 'corridor' })
+                  // The first-year figure is a shortcut to retirement even
+                  // after inspecting another year. Follow later age edits.
+                  useWorkspaceUiStore.setState({ withdrawalTab: 'corridor', inspection: null })
                   scrollToSection('withdrawal', { focus: true })
                 }}
               >

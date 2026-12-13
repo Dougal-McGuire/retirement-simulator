@@ -11,6 +11,7 @@ function point(age: number, patch: Partial<SpendingCorridorPoint> = {}): Spendin
     spending_band_height: 800,
     fundedByIncome: 300,
     fundedByPortfolio: 900,
+    sale: null,
     floor: 1000,
     ceiling: 2200,
     ruleWithdrawalRate: 0.04,

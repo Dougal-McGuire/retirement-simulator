@@ -189,3 +189,50 @@ test('changing age in the dialog returns to the same visible value after the rul
       .toBe(true)
   }
 })
+
+test('closing details respects focus already moved to a new budget entry', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 1194, height: 834 })
+  const { table, ready, row } = await openRules(page, 'de')
+  await page.getByTestId('strategy-compare-budget').click()
+  const input = page.getByTestId('strategy-budget-target')
+  const gap = row('fixedReal').getByTestId('strategy-compare-gap')
+  await input.fill('4200,75')
+  await input.press('Enter')
+  await ready()
+  await expect(gap).toContainText(/2\.148,67\s*€/)
+  const trigger = table
+    .locator('tr[data-active]')
+    .getByTestId('strategy-compare-held')
+    .getByRole('button')
+  const dialog = page.getByTestId('strategy-breakdown')
+  await trigger.click()
+  await expect(dialog).toBeVisible()
+  // Move into the next field as soon as the dialog leaves. This tests the
+  // same ordering on slow and fast machines without relying on a delay.
+  await dialog.evaluate((node) => {
+    const next = document.querySelector<HTMLInputElement>('#strategy-budget-target')!
+    const observer = new MutationObserver(() => {
+      if (node.isConnected) return
+      observer.disconnect()
+      next.focus()
+    })
+    observer.observe(document.body, { subtree: true, childList: true })
+  })
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(input).toBeFocused()
+  await page.keyboard.insertText('5241,67')
+  await expect(input).toHaveValue('5.241,67')
+  await page.keyboard.press('Enter')
+  await ready()
+  await expect(gap).toContainText(/<0,01\s*€/)
+  await expect(dialog).toHaveCount(0)
+  await expect(input).toBeFocused()
+
+  // Without another focus destination the details link gets focus back.
+  await trigger.click()
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+})

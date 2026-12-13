@@ -5,12 +5,13 @@ import { useTranslations } from 'next-intl'
 import type { SpendingCorridorPoint } from '@/lib/simulation/spendingCorridor'
 import { FanAgePicker } from '@/components/simulation-compact/FanTimeline'
 import { useFanRange } from '@/components/simulation-compact/FanRange'
-import { ChartViewport } from '@/components/workspace/ChartViewport'
+import { ChartViewport, useChartExpanded } from '@/components/workspace/ChartViewport'
 import { ChartActions, RangeReset } from '@/components/simulation-compact/FanToolbar'
 import { CorridorTable, type CorridorGroup } from './CorridorTable'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { useYearSelection, YearCashflowLink } from '@/components/workspace/YearStepper'
 import { corridorPlot, corridorRate, type CorridorScale } from './corridorPlot'
+import { CorridorSale } from './CorridorSale'
 import { CorridorReadings, useCorridorColumns } from './CorridorReadings'
 import { CorridorGraph } from './CorridorGraph'
 import './spending-corridor.css'
@@ -22,6 +23,20 @@ export interface SpendingCorridorChartProps {
   hasFloor: boolean
   hasCeiling: boolean
   title: ReactNode
+}
+
+/** Keep the selected year's sale by the controls in the workspace.
+ * In the expanded view the graph or table comes first, including in
+ * the keyboard order, so its full height is available in landscape. */
+function CorridorContent({ sale, children }: { sale: ReactNode; children: ReactNode }) {
+  const expanded = useChartExpanded()
+  return (
+    <>
+      {!expanded && sale}
+      {children}
+      {expanded && sale}
+    </>
+  )
 }
 
 /** Paid spending and the rule's bounds by retirement year. A pre-retirement
@@ -58,6 +73,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
   // Size the value columns for the whole window so a large late-year
   // amount cannot move the plot under a finger mid-scrub.
   const largeAmounts = visible.some((p) => p.spending_p90 >= 99_999.5)
+  const largeSale = visible.some(({ sale }) => sale && sale.gross >= 999_999.995)
   if (!selected) return <p>{t('empty')}</p>
 
   return (
@@ -92,24 +108,32 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
           <CorridorReadings columns={primary} point={selected} />
           <YearCashflowLink age={selected.age} testId="corridor-cashflow" />
         </div>
-        {tableOpen ? (
-          <CorridorTable
-            columns={all}
-            points={visible}
-            reader={reader}
-            picked={columns}
-            setPicked={setColumns}
-          />
-        ) : (
-          <CorridorGraph
-            plot={plot}
-            reader={reader}
-            points={visible}
-            rate={rate}
-            columns={all}
-            pensionAge={pensionAge}
-          />
-        )}
+        <CorridorContent
+          sale={
+            selected.sale && (
+              <CorridorSale age={selected.age} sale={selected.sale} wide={largeSale} />
+            )
+          }
+        >
+          {tableOpen ? (
+            <CorridorTable
+              columns={all}
+              points={visible}
+              reader={reader}
+              picked={columns}
+              setPicked={setColumns}
+            />
+          ) : (
+            <CorridorGraph
+              plot={plot}
+              reader={reader}
+              points={visible}
+              rate={rate}
+              columns={all}
+              pensionAge={pensionAge}
+            />
+          )}
+        </CorridorContent>
         <CorridorReadings columns={detail} point={selected} />
         <div className="ws-corridor-notes">
           {!tableOpen && plot.clipped && (

@@ -94,7 +94,7 @@ function BudgetMisses({ budget }: { budget: BudgetResult }) {
       <dl>
         <div>
           <dt>{t('shortfall')}</dt>
-          <dd>{money.monthlyGap(gap)}</dd>
+          <dd>{money.withCents(gap)}</dd>
         </div>
         <div>
           <dt>{t('first')}</dt>

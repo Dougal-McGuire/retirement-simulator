@@ -16,6 +16,10 @@ const ChartContext = createContext<{
   leave: (after: CloseAction) => void
 } | null>(null)
 
+export function useChartExpanded() {
+  return useContext(ChartContext)?.expanded ?? false
+}
+
 /** A link to the ledger leaves a large chart before moving focus. */
 export function useChartNavigation() {
   const view = useContext(ChartContext)
@@ -102,8 +106,14 @@ export function ChartViewport({ title, children }: { title: string; children: Re
                 revealWorkspaceRegion(button)
               }}
               onEscapeKeyDown={(event) => {
-                // An open options panel gets the first Escape.
-                if (panel.current?.querySelector('.ws-popover[data-open]')) event.preventDefault()
+                // Escape belongs to the active child first. Radix listens
+                // in the capture phase before its key handler can run.
+                if (
+                  panel.current?.querySelector(
+                    '.ws-popover[data-open], .ws-corridor-sale[open]:focus-within'
+                  )
+                )
+                  event.preventDefault()
               }}
             >
               <DialogTitle className="sr-only">{title}</DialogTitle>
