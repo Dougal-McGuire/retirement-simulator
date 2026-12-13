@@ -272,6 +272,13 @@ export type FlowDiffChange =
   /** In every plan with the same switch, but payment terms, indexing or taxes differ. */
   | 'terms'
 
+type FlowCellChange = {
+  amount: boolean
+  period: boolean
+  indexing: boolean
+  tax: boolean
+}
+
 export interface FlowDiffRow {
   /**
    * Stable, unique row key: `flow:` + the id of the first plan's flow (with a
@@ -287,6 +294,8 @@ export interface FlowDiffRow {
   flows: Array<CashFlow | null>
   /** One entry per compared plan. */
   values: FlowSwitchState[]
+  /** Mark only the cells whose displayed settings differ from the first plan. */
+  changes: Array<FlowCellChange | null>
   /** Amount, frequency or window differ between the plans that have the flow. */
   termsDiffer: boolean
   /**
@@ -345,6 +354,27 @@ function flowTaxKey(flow: CashFlow) {
   return flow.taxablePortion === undefined ? 'default' : displayedRate(flow.taxablePortion)
 }
 
+// A flow can show up to four lines in the comparison. A tax change alone
+// must not make an identical gross payment look different.
+function comparePayment(
+  flow: CashFlow | null,
+  plan: SimulationParams,
+  base: CashFlow | null,
+  reference: SimulationParams
+): FlowCellChange | null {
+  if (!flow || !base) {
+    return flow === base ? null : { amount: true, period: true, indexing: true, tax: true }
+  }
+  const amount =
+    Math.round(flow.amount) !== Math.round(base.amount) || flow.frequency !== base.frequency
+  const period =
+    switchStateOf(flow) !== switchStateOf(base) ||
+    flowWindowKey(flow, plan) !== flowWindowKey(base, reference)
+  const indexing = flowIndexingKey(flow) !== flowIndexingKey(base)
+  const tax = flowTaxKey(flow) !== flowTaxKey(base)
+  return amount || period || indexing || tax ? { amount, period, indexing, tax } : null
+}
+
 function budgetContribution(flow: CashFlow | null) {
   if (!flow || !isLifetimeExpenseFlow(flow)) return 0
   return flow.frequency === 'monthly' ? flow.amount * 12 : flow.amount
@@ -401,6 +431,9 @@ export function buildFlowDiffRows(paramsList: SimulationParams[]): FlowDiffRow[]
       kind: reference.kind,
       flows,
       values,
+      changes: flows.map((flow, index) =>
+        comparePayment(flow, paramsList[index], flows[0], paramsList[0])
+      ),
       termsDiffer,
       indexingDiffers,
       taxDiffers,

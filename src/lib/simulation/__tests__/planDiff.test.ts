@@ -603,6 +603,37 @@ describe('flow rows in the comparison', () => {
     ).toEqual([])
   })
 
+  it('marks only cells that differ from the first displayed plan, including missing items', () => {
+    const untaxed = plan(inheritance)
+    const taxed = plan({ ...inheritance, taxTreatment: 'ordinary' })
+    const off = plan(withCashFlowEnabled(inheritance, false))
+    const lower = plan({ ...inheritance, amount: 1200 })
+    const growing = plan({ ...care, growthRate: 0.015 })
+    expect(buildFlowDiffRows([untaxed, taxed])[0].changes[1]).toEqual({
+      amount: false,
+      period: false,
+      indexing: false,
+      tax: true,
+    })
+    for (const other of [taxed, off, lower, plan()]) {
+      expect(buildFlowDiffRows([untaxed, other, untaxed])[0].changes.map(Boolean)).toEqual([
+        false,
+        true,
+        false,
+      ])
+    }
+    expect(buildFlowDiffRows([plan(), untaxed, lower])[0].changes.map(Boolean)).toEqual([
+      false,
+      true,
+      true,
+    ])
+    expect(buildFlowDiffRows([growing, growing, plan(care)])[0].changes.map(Boolean)).toEqual([
+      false,
+      false,
+      true,
+    ])
+  })
+
   it('names the offsetting budget items even when monthly and annual changes cancel', () => {
     const base = plan()
     const changed = applyCashFlows({

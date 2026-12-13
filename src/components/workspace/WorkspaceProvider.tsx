@@ -626,9 +626,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     let detach: (() => void) | null = null
     const measure = (header: HTMLElement) => {
       const exit = header.querySelector<HTMLElement>('[data-testid="compare-exit"]')
-      const pin = exit
-        ? exit.getBoundingClientRect().top - header.getBoundingClientRect().top - 8
-        : 0
+      const rect = header.getBoundingClientRect()
+      const pin = exit ? exit.getBoundingClientRect().top - rect.top - 8 : 0
+      page.style.setProperty('--ws-compare-height', `${Math.ceil(rect.height)}px`)
       page.style.setProperty('--ws-compare-pin', `${Math.max(0, Math.round(pin))}px`)
     }
     // Focus on a plan chip hidden behind the chrome (Tab, Shift+Tab): scroll
@@ -662,6 +662,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       observer?.disconnect()
       detach?.()
       page.style.removeProperty('--ws-compare-pin')
+      page.style.removeProperty('--ws-compare-height')
     }
   }, [mode])
 

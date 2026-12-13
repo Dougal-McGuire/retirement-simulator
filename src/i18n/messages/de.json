@@ -715,7 +715,7 @@
       "onlyChanges": "Nur Unterschiede",
       "changesCount": "{count, plural, one {# Unterschied} other {# Unterschiede}}",
       "identical": "Die hier gezeigten Annahmen stimmen überein.",
-      "changedRows": "Geänderte Zeilen hervorgehoben",
+      "changedRows": "Fette Werte weichen vom ersten Plan ab.",
       "openEditor": "Annahmen bearbeiten →",
       "editPlan": "Bearbeiten",
       "editPlanAria": "Bearbeiten: {name}",

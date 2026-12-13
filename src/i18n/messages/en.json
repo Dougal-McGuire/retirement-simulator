@@ -715,7 +715,7 @@
       "onlyChanges": "Differences only",
       "changesCount": "{count, plural, one {# difference} other {# differences}}",
       "identical": "The inputs shown here match.",
-      "changedRows": "Changed rows highlighted",
+      "changedRows": "Bold values differ from the first plan.",
       "openEditor": "Edit assumptions →",
       "editPlan": "Edit",
       "editPlanAria": "Edit: {name}",

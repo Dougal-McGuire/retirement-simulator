@@ -770,19 +770,44 @@
 
 /* ---- Compare mode --------------------------------------------------- */
 
-/* Sticky under the pinned chrome, so "Vergleich beenden" stays in reach. */
+/* The exit row and the plan columns stay in that order. The header's actual
+   height includes wrapped plan names, text zoom and the user's language. */
+.ws-page[data-mode='compare'] {
+  --compare-start: var(--ws-sticky-top);
+  --compare-offset: 0px;
+  --compare-top: calc(var(--compare-start) - var(--compare-offset));
+  --compare-body-top: calc(var(--compare-top) + var(--ws-compare-height, 0px));
+}
 .ws-page .compare-header {
   position: sticky;
-  top: var(--ws-sticky-top);
+  top: var(--compare-top);
   z-index: 20;
 }
-/* Phones: the header wraps to ~180px, too tall to pin whole. It slides up
-   behind the bar until only its last row (the exit button) stays, the way the
-   bar keeps its KPI row; --ws-compare-pin is measured by WorkspaceProvider,
-   which also scrolls the hidden rows back when a plan chip takes focus. */
+.ws-page :is(.compare-precision, .compare-body) * {
+  scroll-margin-top: calc(var(--compare-body-top) + 8px);
+}
+.ws-page .compare-table tbody * {
+  scroll-margin-top: calc(var(--compare-body-top) + 54px);
+}
+/* Phone plan chips slide away behind the chrome. Focusing one brings it
+   back into view (WorkspaceProvider). */
 @media (max-width: 760px) {
+  .ws-page[data-mode='compare'] {
+    --compare-offset: var(--ws-compare-pin, 0px);
+  }
+}
+/* With the dock in its own row, let it scroll away on a short screen. The
+   table can keep its plan headings without costing another row of figures. */
+@media (max-height: 520px) and (max-width: 1179px) {
+  .ws-page[data-mode='compare'] {
+    --compare-start: var(--ws-bar-bottom);
+  }
+  .ws-page[data-mode='compare'] .ws-dock {
+    position: relative;
+    top: auto;
+  }
   .ws-page .compare-header {
-    top: calc(var(--ws-sticky-top) - var(--ws-compare-pin, 0px));
+    padding-block: 0;
   }
 }
 .ws-page .compare-header h2:focus {
