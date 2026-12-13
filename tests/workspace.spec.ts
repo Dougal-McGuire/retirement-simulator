@@ -4,6 +4,7 @@ import {
   enterCompare,
   expect,
   expectNoHorizontalOverflow,
+  expectViewportPanelMode,
   gotoWorkspace,
   isInViewport,
   leverSlider,
@@ -93,6 +94,8 @@ async function fixedPoints(page: Page) {
         // The head: its chart keeps its size and the anchors under it their place.
         fanTop: Math.round((fan?.y ?? -1) + window.scrollY),
         fanHeight: Math.round(fan?.height ?? -1),
+        fanWidth: Math.round(fan?.width ?? -1),
+        column: document.querySelector('.ws-page')?.getAttribute('data-column'),
         anchorsTop: Math.round((box('section-index')?.y ?? -1) + window.scrollY),
       }
     })
@@ -584,30 +587,39 @@ test('comparison stacks chart above table on phones without overlap', async ({ p
   expect(exitBox.y + exitBox.height).toBeLessThanOrEqual(modesBox.y)
 })
 
+const tabletAndDesktopWidths = [761, 850, 950, 1023, 1024, 1179, 1180, 1280, 1366, 1440]
+const phoneWidths = [320, 390]
+
 test('the bar is one 48 px row from 761 px, and nothing moves when the plan turns dirty', async ({
   page,
 }) => {
   test.setTimeout(120000)
-  const widths = [761, 850, 950, 1023, 1024, 1179, 1180, 1280, 1366, 1440]
   await page.setViewportSize({ width: 1366, height: 900 })
   await gotoWorkspace(page, '/de/simulation')
   const bar = page.getByTestId('result-bar')
   const runStatus = page.getByTestId('run-status')
   const marker = page.getByTestId('bar-dirty')
 
-  const phones = [320, 390]
+  // Widths below 1000 normally fold the drawer. Focus in an editor
+  // deliberately keeps it open, so measure the reading layout with
+  // focus in the bar for both the saved plan and the working copy.
+  const plan = page.getByTestId('plan-menu-trigger')
+  await plan.focus()
   const clean = new Map<number, Awaited<ReturnType<typeof fixedPoints>>>()
-  for (const width of [...phones, ...widths]) {
+  for (const width of [...phoneWidths, ...tabletAndDesktopWidths]) {
     await page.setViewportSize({ width, height: 900 })
     await expect(page.getByTestId('success-pill')).toBeVisible()
-    clean.set(width, await fixedPoints(page))
+    const points = await fixedPoints(page)
+    if (width < 1000) expect(points.column, `folded at ${width}px`).toBe('closed')
+    clean.set(width, points)
   }
 
   await page.setViewportSize({ width: 1366, height: 900 })
   await nudgeLever(page)
+  await plan.focus()
   await expect(runStatus).toHaveAttribute('data-state', 'updated')
 
-  for (const width of widths) {
+  for (const width of tabletAndDesktopWidths) {
     await page.setViewportSize({ width, height: 900 })
     await expect(page.getByTestId('success-pill')).toBeVisible()
     expect((await bar.boundingBox())!.height, `bar height at ${width}px`).toBe(48)
@@ -631,8 +643,9 @@ test('the bar is one 48 px row from 761 px, and nothing moves when the plan turn
 
   // Phones: nothing in the dock or the head moves either …
   await nudgeLever(page)
+  await plan.focus()
   await expect(runStatus).toHaveAttribute('data-state', 'updated')
-  for (const width of phones) {
+  for (const width of phoneWidths) {
     await page.setViewportSize({ width, height: 900 })
     await scrollToTop(page)
     await expect(page.getByTestId('change-menu-trigger')).toBeVisible()
@@ -677,6 +690,39 @@ test('the bar is one 48 px row from 761 px, and nothing moves when the plan turn
   await expect(page.getByTestId('command-save')).toBeInViewport()
   await expect(page.getByTestId('command-discard')).toBeInViewport()
   await expectNoHorizontalOverflow(page)
+})
+
+test('the chart and bar stay in place with a focused slider before and after the edit', async ({
+  page,
+}) => {
+  test.setTimeout(120000)
+  const desktop = { width: 1366, height: 900 }
+  await page.setViewportSize(desktop)
+  await gotoWorkspace(page, '/de/simulation')
+  const slider = leverSlider(page)
+  await slider.focus()
+
+  const sizes = [...tabletAndDesktopWidths, ...phoneWidths]
+  const measure = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 })
+    await expectViewportPanelMode(page)
+    const points = await fixedPoints(page)
+    await expect(slider).toBeFocused()
+    await expect(slider).toBeInViewport({ ratio: 1 })
+    expect(points.column, `editing at ${width}px`).toBe('open')
+    return points
+  }
+
+  const saved = new Map<number, Awaited<ReturnType<typeof fixedPoints>>>()
+  for (const width of sizes) saved.set(width, await measure(width))
+  await page.setViewportSize(desktop)
+  await nudgeLever(page)
+  await expect(page.getByTestId('run-status')).toHaveAttribute('data-state', 'updated')
+  for (const width of sizes) {
+    expect(await measure(width), `fixed points while editing at ${width}px`).toEqual(
+      saved.get(width)
+    )
+  }
 })
 
 test('the discard toast leaves with a plan switch', async ({ page }) => {
