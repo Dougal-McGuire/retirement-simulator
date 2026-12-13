@@ -1,4 +1,4 @@
-/* The rate opens a comparison. The adjacent rule name still applies it. */
+/* The figures open details. The adjacent rule name applies the rule. */
 .ws-strategies-table .ws-rule-open {
   display: block;
   text-align: inherit;
@@ -14,6 +14,17 @@
   gap: 3px;
   color: var(--ui-accent);
   white-space: nowrap;
+}
+.ws-strategies-table :is([data-column='held'], [data-column='monthly']) .ws-rule-open strong {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.ws-strategies-table
+  :is([data-column='held'], [data-column='monthly'])
+  .ws-rule-open:is(:hover, :focus-visible)
+  strong {
+  text-decoration-style: solid;
 }
 .ws-rule-open strong svg {
   flex: none;
@@ -47,6 +58,10 @@
   }
 }
 @container ws-withdrawal (max-width:639px) {
+  .ws-strategies-table[data-history] [data-column='monthly'] .ws-rule-open {
+    justify-content: flex-end;
+    column-gap: 8px;
+  }
   .ws-strategies-table[data-history] .ws-rule-open {
     display: flex;
     flex-wrap: wrap;
@@ -150,7 +165,7 @@ html .rule-inspector[data-slot='dialog-content'] {
   margin-top: var(--ui-space-2);
   color: var(--ui-muted);
 }
-.rule-content > .rule-explainer:first-child {
+.rule-content > :is(.rule-spending, .rule-explainer):first-child {
   margin-top: 0;
 }
 .rule-path-ratio {
@@ -481,6 +496,15 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-content {
     padding-block: 8px;
   }
+  .rule-spending:first-child .ws-strategy-toolbar {
+    margin-bottom: 4px;
+  }
+  .rule-spending:first-child .rule-amounts {
+    padding-block: 4px;
+  }
+  .rule-spending:first-child .rule-amounts dd {
+    font-size: var(--ui-font-lead);
+  }
 }
 @media (forced-colors: active) {
   .rule-levels button[aria-pressed='true'] {
@@ -579,5 +603,35 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-choice {
     margin: 0;
     font-size: var(--ui-font-body);
+  }
+}
+
+/* Place the period beside the heading in short windows so the selected
+   amount stays above the fixed action row. */
+@media (max-height: 480px) and (max-width: 560px) {
+  .rule-inspector > [data-slot='dialog-header'] {
+    padding-block: 4px;
+  }
+  .rule-spending:first-child .ws-strategy-age {
+    width: auto;
+  }
+  .rule-spending:first-child h3 span {
+    display: block;
+    margin-left: 0;
+  }
+  .rule-spending:first-child .ws-strategy-toolbar {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-height: 480px) and (max-width: 460px) {
+  .rule-spending:first-child .ws-strategy-age button {
+    display: none;
+  }
+  .rule-spending:first-child h3 {
+    font-size: var(--ui-font-body);
+  }
+  .rule-spending:first-child .ws-strategy-age select {
+    font-size: var(--ui-font-body);
+    padding-inline: 5px 22px;
   }
 }

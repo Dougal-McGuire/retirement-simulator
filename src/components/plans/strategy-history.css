@@ -22,7 +22,7 @@
 .ws-strategies-table[data-history] [data-column='monthly'] .ws-strategy-track {
   display: none;
 }
-.ws-strategies-table[data-history] [data-column='monthly'] > small {
+.ws-strategies-table[data-history] .ws-strategy-range {
   margin-top: var(--ui-space-1);
 }
 .ws-strategies-table[data-history] tbody tr td[data-column='monthly'] {
@@ -189,7 +189,7 @@
   .ws-strategies-table[data-history] tr td .ws-strategy-monthly small {
     display: block;
   }
-  .ws-strategies-table[data-history] [data-column='monthly'] > small {
+  .ws-strategies-table[data-history] .ws-strategy-range {
     margin-top: 0;
   }
   .ws-strategies-table[data-history] .ws-strategy-track {

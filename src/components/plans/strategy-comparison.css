@@ -276,11 +276,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0 4px;
+  justify-content: flex-end;
+  gap: 0 8px;
 }
-.ws-strategy-monthly strong {
-  margin-left: auto;
+@container ws-withdrawal (width > 430px) {
+  /* Right-align amounts down the column, even with a difference beside them. */
+  .ws-strategy-monthly strong {
+    order: 1;
+  }
 }
 .ws-strategies-table
   tbody
@@ -552,12 +555,8 @@
   .ws-strategies-table tbody th button {
     font-size: var(--ui-font-small);
   }
-  .ws-strategies-table .ws-strategy-monthly {
-    justify-content: flex-end;
-  }
-  .ws-strategies-table .ws-strategy-monthly strong {
-    order: -1;
-    margin-left: 0;
+  .ws-strategy-monthly {
+    column-gap: 4px;
   }
   .ws-strategies .ws-strategies-table tr :is(th, td):nth-child(n) {
     padding-inline: 4px;

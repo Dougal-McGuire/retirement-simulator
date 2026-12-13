@@ -21,45 +21,67 @@ type Column = (typeof spendingColumns)[number] | (typeof budgetColumns)[number]
 interface InspectRule {
   rule: WithdrawalStrategy
   label: string
-  breakdown?: boolean
-  open: (button: HTMLButtonElement) => void
+  open: (button: HTMLButtonElement, detail: RuleDetail) => void
+}
+
+const actionLabels = {
+  inspect: 'inspect.open',
+  monthly: 'inspect.monthlyOpen',
+  breakdown: 'breakdown.open',
+} as const
+
+export type RuleDetail = keyof typeof actionLabels
+
+function FigureAction({
+  kind,
+  action,
+  children,
+}: {
+  kind: RuleDetail
+  action?: InspectRule
+  children: ReactNode
+}) {
+  const t = useTranslations('withdrawalPlanner.compare')
+  if (!action) return children
+  const label = t(actionLabels[kind], { rule: action.label })
+  return (
+    <button
+      type="button"
+      className="ws-rule-open"
+      aria-haspopup="dialog"
+      title={label}
+      data-testid={`strategy-${kind}-${action.rule}`}
+      onClick={(event) => action.open(event.currentTarget, kind)}
+    >
+      <span className="sr-only">{label} </span>
+      {children}
+    </button>
+  )
 }
 
 function Rate({
   value,
   children,
-  inspect,
+  action,
+  kind,
 }: {
   value: number
   children: ReactNode
-  inspect?: InspectRule
+  action?: InspectRule
+  kind: 'inspect' | 'breakdown'
 }) {
   const locale = useLocale()
-  const contents = (
-    <>
-      {inspect && <span className="sr-only">{inspect.label} </span>}
+  return (
+    <FigureAction kind={kind} action={action}>
       <strong>
-        {inspect && !inspect.breakdown && <ChartColumn aria-hidden="true" size={14} />}
+        {action && kind === 'inspect' && <ChartColumn aria-hidden="true" size={14} />}
         {formatSimulationRate(value, locale)}
       </strong>
       <span className="ws-strategy-track" aria-hidden="true">
         <span style={{ width: value + '%' }} />
       </span>
       {children && <small>{children}</small>}
-    </>
-  )
-  if (!inspect) return contents
-  return (
-    <button
-      type="button"
-      className="ws-rule-open"
-      aria-haspopup="dialog"
-      title={inspect.label}
-      data-testid={`strategy-${inspect.breakdown ? 'breakdown' : 'inspect'}-${inspect.rule}`}
-      onClick={(event) => inspect.open(event.currentTarget)}
-    >
-      {contents}
-    </button>
+    </FigureAction>
   )
 }
 
@@ -99,7 +121,7 @@ export function StrategyFigures({
     switch (column) {
       case 'success':
         return (
-          <Rate value={row.successRate} inspect={inspect}>
+          <Rate value={row.successRate} kind="inspect" action={inspect}>
             {reference &&
               formatSimulationRateDelta(
                 row.successRate - reference.successRate,
@@ -110,17 +132,18 @@ export function StrategyFigures({
         )
       case 'monthly':
         return (
-          <>
+          <FigureAction kind="monthly" action={inspect}>
             <span className="ws-strategy-monthly">
+              <strong>{money.full(row.typicalMedianMonthly)}</strong>
               {reference && (
                 <small>
+                  <span className="sr-only">{t('inspect.change')} </span>
                   {money.signed(
                     Math.round(row.typicalMedianMonthly) -
                       Math.round(reference.typicalMedianMonthly)
                   )}
                 </small>
               )}
-              <strong>{money.full(row.typicalMedianMonthly)}</strong>
             </span>
             <span className="ws-strategy-track" aria-hidden="true">
               <span
@@ -131,13 +154,14 @@ export function StrategyFigures({
               />
               <i style={{ left: position(row.typicalMedianMonthly) }} />
             </span>
-            <small>
+            <small className="ws-strategy-range">
+              <span className="sr-only">{t('rangeLabel')} </span>
               {t('interval', {
                 low: format.number(Math.round(row.typicalRangeP10)),
                 high: format.number(Math.round(row.typicalRangeP90)),
               })}
             </small>
-          </>
+          </FigureAction>
         )
       case 'lifetimeSpending':
         return money.compact(row.medianLifetimeSpending)
@@ -167,12 +191,12 @@ export function StrategyFigures({
     switch (column) {
       case 'held':
         return (
-          <Rate value={rate} inspect={breakdown}>
+          <Rate value={rate} kind="breakdown" action={breakdown}>
             {t('count', { held: format.number(held), paths: format.number(paths) })}
           </Rate>
         )
       case 'gap':
-        return gap === null ? t('none') : money.full(gap, { cents: gap < 1 })
+        return gap === null ? t('none') : money.monthlyGap(gap)
       case 'firstGap':
         return first === null ? t('none') : format.number(first)
       case 'duration':

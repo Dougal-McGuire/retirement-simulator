@@ -229,7 +229,8 @@ corridor looks like, and which levers move the result.
   monthly target. A missed legacy goal reduces the success rate separately.
   Switch rules in the dialog to inspect the same budget without changing
   the plan. “Budget prüfen” returns to the amount field with any unfinished
-  entry intact.
+  entry intact. The table and breakdown show the same monthly gap to the
+  cent. A positive gap smaller than a cent is marked “<€0.01”.
 
   Tap a column heading to sort, tap again to reverse the order and a third
   time to return to the original order. “Strategie” also offers every
@@ -238,8 +239,9 @@ corridor looks like, and which levers move the result.
   changing the plan.
   Choose “Verlauf” to see all five monthly spending ranges on the same
   scale. The dashed line follows the active rule. Tap or drag on any chart
-  to read the same year across all five. Select a success rate to see the
-  path counts and compare that rule with the active one. Explore the monthly
+  to read the same year across all five. Select another rule’s success rate
+  or monthly spending to see path counts and compare that rule with the
+  active one. The selected measure comes first. Explore the monthly
   difference by age at P10, the median or P90. “Als Plan speichern” copies
   the draft with the chosen rule, preserving the original run count and
   monthly minimum. “Übernehmen” applies the rule to the draft with Undo.

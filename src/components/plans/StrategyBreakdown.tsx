@@ -11,7 +11,6 @@ import {
   DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog'
-import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { useMoney } from '@/lib/hooks/useMoney'
 import type { BudgetResult } from '@/lib/simulation/strategyComparison'
@@ -106,7 +105,10 @@ function BudgetMisses({ budget }: { budget: BudgetResult }) {
           <dd>{format.number(years)}</dd>
         </div>
       </dl>
-      <p className="rule-explainer">{t('basis')}</p>
+      <p className="rule-explainer">
+        {t('basis')}
+        {gap > 0 && gap < 0.01 && ` ${t('subCent')}`}
+      </p>
     </div>
   )
 }
@@ -170,12 +172,7 @@ export function StrategyBreakdown({
             editBudget()
             return
           }
-          const previous = request.trigger.getClientRects().length
-            ? request.trigger
-            : request.fallback
-          if (!previous || previous.closest('[inert]')) return
-          previous.focus({ preventScroll: true })
-          revealWorkspaceRegion(previous)
+          request.restoreFocus()
         }}
       >
         <DialogHeader>

@@ -151,8 +151,9 @@ export function stickyOverlap(target?: DOMRect): number {
 }
 
 /** Reveal a newly opened control between the pinned bars, moving only
- * enough to show it. For a popover, keep the trigger in sight as well. */
-export function revealWorkspaceRegion(start: HTMLElement, end: HTMLElement = start) {
+ * enough to show it. For a popover, keep the trigger in sight as well.
+ * A table can reserve space for its sticky column headings. */
+export function revealWorkspaceRegion(start: HTMLElement, end: HTMLElement = start, extraTop = 0) {
   if (!end.offsetHeight) return
   // Expanded charts scroll inside a modal above the workspace chrome.
   const panel = start.closest<HTMLElement>('.ws-chart-dialog')
@@ -164,7 +165,7 @@ export function revealWorkspaceRegion(start: HTMLElement, end: HTMLElement = sta
     ? panel.getBoundingClientRect().bottom
     : window.innerHeight - (parseFloat(style.getPropertyValue('--ws-scroll-pad-bottom')) || 0)
   const overflow = end.getBoundingClientRect().bottom + 8 - bottom
-  const room = start.getBoundingClientRect().top - top - 8
+  const room = start.getBoundingClientRect().top - top - extraTop - 8
   const distance = Math.min(room, Math.max(0, overflow))
   if (Math.abs(distance) > 1) (panel ?? window).scrollBy({ top: distance, behavior: 'instant' })
 }

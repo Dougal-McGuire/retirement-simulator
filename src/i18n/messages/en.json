@@ -1730,6 +1730,8 @@
     "compare": {
       "paths": "{runs} shared market paths",
       "basis": "Today’s euros · Differences from the active rule",
+      "rangeLabel": "P10 to P90",
+      "relative": "± vs. active rule",
       "waiting": "Waiting for the current plan results…",
       "progress": "{done} of {total} rules calculated",
       "error": "The strategy comparison failed. Please try again.",
@@ -1810,13 +1812,16 @@
         "first": "First missed at",
         "years": "Years below target",
         "basis": "Medians across affected paths. The monthly gap averages only the years below target within each path.",
+        "subCent": "The test uses unrounded spending, so a gap can be smaller than one cent.",
         "close": "Close",
         "change": "Test budget",
         "hint": "Choose a rate under “Budget met” to see the paths with and without a spending gap."
       },
       "inspect": {
         "open": "Compare {rule} in detail",
+        "monthlyOpen": "Compare monthly spending for {rule} with the active rule",
         "hint": "Select another rule’s success rate to see the monthly differences or save a variant.",
+        "spendingHint": "Select another rule’s success rate or monthly spending to compare amounts or save a variant.",
         "title": "Compare withdrawal rules",
         "against": "Active rule · {rule}",
         "outcomes": "Spending and success rates",

@@ -18,13 +18,15 @@ import {
 import { ScenarioPlanDialog } from './ScenarioPlanDialog'
 import { useScenarioPlan } from './useScenarioPlan'
 import type { StrategyOutcomes } from './useStrategyComparison'
+import type { RuleDetail } from './StrategyFigures'
 import { StrategySpending } from './StrategySpending'
 import './strategy-inspector.css'
 
 export interface InspectedRule {
+  detail: RuleDetail
   rule: WithdrawalStrategy
   trigger: HTMLButtonElement
-  fallback?: HTMLButtonElement | null
+  restoreFocus: () => void
 }
 
 interface Props {
@@ -115,6 +117,16 @@ export function StrategyInspector({
   const label = labels(`${chosen}.label`)
   const baseBudget = reference.budget
   const otherBudget = alternative.budget
+  // Keep the requested metric in the first screenful even in landscape.
+  const monthlyFirst = request.detail === 'monthly'
+  const spending = (
+    <StrategySpending
+      reference={reference}
+      alternative={alternative}
+      age={age}
+      selectAge={selectAge}
+    />
+  )
   function save(name: string): string | undefined {
     if (!proposal) return undefined
     const error = saveScenario(name, proposal, request.trigger)
@@ -135,8 +147,7 @@ export function StrategyInspector({
         className="rule-inspector bg-card"
         onCloseAutoFocus={(event) => {
           event.preventDefault()
-          const previous = request.trigger.isConnected ? request.trigger : request.fallback
-          previous?.focus({ preventScroll: true })
+          request.restoreFocus()
         }}
       >
         <DialogHeader>
@@ -162,6 +173,7 @@ export function StrategyInspector({
           </label>
         </DialogHeader>
         <div className="rule-content" role="region" aria-label={t('outcomes')} tabIndex={0}>
+          {monthlyFirst && spending}
           <p className="rule-explainer">{t(`rules.${chosen}`)}</p>
           <table className="rule-rates" role="table">
             <thead role="rowgroup">
@@ -206,12 +218,7 @@ export function StrategyInspector({
               {t('trial', { amount: money.full(target, { cents: 'auto' }) })}
             </p>
           )}
-          <StrategySpending
-            reference={reference}
-            alternative={alternative}
-            age={age}
-            selectAge={selectAge}
-          />
+          {!monthlyFirst && spending}
           {atPlanLimit && <p className="rule-explainer">{limitMessage}</p>}
         </div>
         <DialogFooter>

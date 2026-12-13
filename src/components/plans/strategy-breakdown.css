@@ -1,12 +1,4 @@
 /* Keep the whole rate, count and bar in one touch target. */
-.ws-strategies-table [data-column='held'] .ws-rule-open strong {
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
-.ws-strategies-table [data-column='held'] .ws-rule-open:is(:hover, :focus-visible) strong {
-  text-decoration-style: solid;
-}
 @container ws-withdrawal (max-width:639px) {
   .ws-strategies-table[data-overview] [data-column='held'] .ws-rule-open {
     display: flex;

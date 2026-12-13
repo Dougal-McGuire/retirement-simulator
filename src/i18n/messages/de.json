@@ -1730,6 +1730,8 @@
     "compare": {
       "paths": "{runs} gemeinsame Marktpfade",
       "basis": "Heutige € · Differenz zur aktiven Regel",
+      "rangeLabel": "P10 bis P90",
+      "relative": "± zur aktiven Regel",
       "waiting": "Warte auf das aktuelle Planergebnis …",
       "progress": "{done} von {total} Regeln berechnet",
       "error": "Der Strategievergleich ist fehlgeschlagen. Bitte erneut versuchen.",
@@ -1810,13 +1812,16 @@
         "first": "Erstmals mit",
         "years": "Jahre unter Ziel",
         "basis": "Medianwerte der betroffenen Verläufe. Der Monatsbetrag ist je Verlauf der Durchschnitt in den Jahren unter dem Ziel.",
+        "subCent": "Der Vergleich nutzt die ungerundeten Ausgaben. Deshalb kann eine Lücke kleiner als ein Cent sein.",
         "close": "Schließen",
         "change": "Budget prüfen",
         "hint": "Wähle eine Quote unter „Budget gedeckt“, um die Verläufe mit und ohne Ausgabenlücke zu sehen."
       },
       "inspect": {
         "open": "{rule} im Detail vergleichen",
+        "monthlyOpen": "Monatsausgaben für {rule} mit der aktiven Regel vergleichen",
         "hint": "Über die Erfolgsquote kannst du Monatswerte vergleichen und eine Variante speichern.",
+        "spendingHint": "Wähle die Erfolgsquote oder die Monatsausgaben einer anderen Regel, um die Beträge zu vergleichen oder eine Variante zu speichern.",
         "title": "Entnahmeregeln vergleichen",
         "against": "Aktive Regel · {rule}",
         "outcomes": "Ausgaben und Erfolgsquoten",

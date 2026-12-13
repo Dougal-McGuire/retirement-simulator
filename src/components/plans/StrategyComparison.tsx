@@ -27,7 +27,13 @@ import { StrategyHeaders } from './StrategyHeaders'
 import { comparisonBudget, spendingAt } from '@/lib/simulation/strategyComparison'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
-import { budgetColumns, overviewColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
+import {
+  budgetColumns,
+  overviewColumns,
+  spendingColumns,
+  StrategyFigures,
+  type RuleDetail,
+} from './StrategyFigures'
 import { StrategyAge, StrategyBudget, type BudgetDraft } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
 import { StrategyBreakdown } from './StrategyBreakdown'
@@ -247,17 +253,24 @@ function ComparisonTable({
   const updateParams = useUpdateParams()
   const ref = useRef<HTMLDivElement>(null)
   const legend = useRef<HTMLParagraphElement>(null)
-  const [inspecting, inspect] = useState<
-    (InspectedRule & { detail: 'budget' | 'spending' }) | null
-  >(null)
+  const [inspecting, inspect] = useState<InspectedRule | null>(null)
   const openDetails =
-    (rule: WithdrawalStrategy, detail: 'budget' | 'spending') => (trigger: HTMLButtonElement) =>
+    (rule: WithdrawalStrategy) => (trigger: HTMLButtonElement, detail: RuleDetail) => {
+      const fallback = trigger.closest('tr')?.querySelector<HTMLButtonElement>('th button')
       inspect({
         rule,
         detail,
         trigger,
-        fallback: trigger.closest('tr')?.querySelector<HTMLButtonElement>('th button'),
+        restoreFocus() {
+          // A different age can reorder the rows. Applying the rule can
+          // remove this button, leaving the row heading as the return point.
+          const button = trigger.getClientRects().length ? trigger : fallback
+          if (!button || button.closest('[inert]')) return
+          button.focus({ preventScroll: true })
+          revealWorkspaceRegion(button, button, button.closest('table')?.tHead?.offsetHeight)
+        },
       })
+    }
   const near = useNearViewport(ref, '200px 0px', { once: false })
 
   const { outcomes, pending, failed, waiting, retry } = useStrategyComparison(
@@ -332,6 +345,7 @@ function ComparisonTable({
               <span className={overview ? undefined : 'ws-strategy-brief'}>
                 {t('shortPaths', { runs })}
               </span>
+              {overview && <span className="ws-strategy-full"> · {t('relative')}</span>}
             </>
           ) : waiting ? (
             t('waiting')
@@ -430,6 +444,7 @@ function ComparisonTable({
             const budget = result?.budget?.target === target ? result.budget : null
             const selected = rule === active
             const label = labels(`${rule}.label`)
+            const action = { rule, label, open: openDetails(rule) }
             return (
               <tr
                 role="row"
@@ -463,25 +478,8 @@ function ComparisonTable({
                   </button>
                 </th>
                 <StrategyFigures
-                  inspect={
-                    !selected && ready && reference && row
-                      ? {
-                          rule,
-                          label: t('inspect.open', { rule: label }),
-                          open: openDetails(rule, 'spending'),
-                        }
-                      : undefined
-                  }
-                  breakdown={
-                    ready && budget?.breakdown
-                      ? {
-                          rule,
-                          label: t('breakdown.open', { rule: label }),
-                          breakdown: true,
-                          open: openDetails(rule, 'budget'),
-                        }
-                      : undefined
-                  }
+                  inspect={!selected && ready && reference && row ? action : undefined}
+                  breakdown={ready && budget?.breakdown ? action : undefined}
                   columns={columns}
                   age={age}
                   row={row}
@@ -507,7 +505,7 @@ function ComparisonTable({
           })}
         </tbody>
       </table>
-      {inspecting?.detail === 'budget' && ready && target !== null && (
+      {inspecting?.detail === 'breakdown' && ready && target !== null && (
         <StrategyBreakdown
           request={inspecting}
           outcomes={outcomes}
@@ -518,7 +516,8 @@ function ComparisonTable({
           close={() => inspect(null)}
         />
       )}
-      {inspecting?.detail === 'spending' &&
+      {inspecting &&
+        inspecting.detail !== 'breakdown' &&
         ready &&
         outcomes[active] &&
         inspecting.rule !== active && (
@@ -538,7 +537,7 @@ function ComparisonTable({
       {ready && (
         <p className="ws-strategies-key ws-rule-hint">
           <ChartColumn aria-hidden="true" size={16} />
-          {t('inspect.hint')}
+          {t(budgetView ? 'inspect.hint' : 'inspect.spendingHint')}
           {(overview || budgetView) && ` ${t('breakdown.hint')}`}
         </p>
       )}
