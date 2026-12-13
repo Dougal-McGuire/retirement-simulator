@@ -16,6 +16,8 @@ import { InfoTip } from '@/components/ui/info-tip'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useMoney } from '@/lib/hooks/useMoney'
+import { wholeNumberField } from './wholeNumberField'
+import { parseWholeNumber } from '@/lib/utils/wholeNumber'
 import { checkRange } from '@/lib/validation/fieldValidation'
 import type { OneTimeIncome } from '@/types'
 import { isValidFlowAmount } from './cashFlowDraftValidation'
@@ -257,7 +259,7 @@ function IncomeForm({
   const [amount, setAmount] = useState(() => (income ? amountField.format(income.amount) : ''))
   const [attempted, setAttempted] = useState(false)
   const [ageTouched, setAgeTouched] = useState(false)
-  const years = Number(age)
+  const years = parseWholeNumber(age)
   const value = Math.round(amountField.parse(amount))
   const ageIssue = checkRange(years, { min: minAge, max: maxAge, integer: true })
   const ageError = ageIssue && (ageTouched || attempted)
@@ -303,11 +305,15 @@ function IncomeForm({
         <Input
           id="one-time-income-age"
           value={age}
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={minAge}
-          max={maxAge}
-          step={1}
+          {...wholeNumberField({
+            raw: age,
+            current: income?.age ?? defaultAge,
+            min: minAge,
+            max: maxAge,
+            onEdit: setAge,
+          })}
           required
           onChange={(event) => setAge(event.target.value)}
           onBlur={() => setAgeTouched(true)}

@@ -9,6 +9,7 @@
  * next to it, and the last value that made sense keeps driving the simulation.
  */
 
+import { parseWholeNumber } from '@/lib/utils/wholeNumber'
 import { parsePercentInput } from '@/lib/utils/numberFormat'
 
 /** Why a typed value cannot become the field's value. */
@@ -80,10 +81,7 @@ export function sliderEntryValue(
   bounds: { min: number; max: number },
   type: 'age' | 'percent'
 ): number | null {
-  const parse =
-    type === 'age'
-      ? (token: string) => (/^\d+$/.test(token) ? Number(token) : NaN)
-      : parsePercentInput
+  const parse = type === 'age' ? parseWholeNumber : parsePercentInput
   const { value } = evaluateNumericDraft(raw, bounds, parse)
   return value !== null && Math.round(value * 100) / 100 === value ? value : null
 }

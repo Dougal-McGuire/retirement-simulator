@@ -64,6 +64,10 @@ corridor looks like, and which levers move the result.
   Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to
   the starting value. If the number is outside the range, the field shows
   the limits and which value the simulation is using.
+- **Enter ages in whole years** in setup, Inputs and one-time income.
+  The up and down arrow keys change the age by one year. If you type
+  “5,4” or paste “5e1”, the field keeps the text visible for correction
+  and the plan keeps the last accepted age.
 - **Enter euro amounts** with a comma or decimal point where cents
   are allowed. Pasting “4.200,75 €” or “€4,200.75” gives the same amount.
   A single separator before three digits must match the local thousands

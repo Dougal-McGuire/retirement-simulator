@@ -7,6 +7,8 @@ import { InfoTip } from '@/components/ui/info-tip'
 import { AlertTriangle, AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { evaluateNumericDraft, type RangeIssue } from '@/lib/validation/fieldValidation'
+import { wholeNumberField } from './wholeNumberField'
+import { parseWholeNumber } from '@/lib/utils/wholeNumber'
 import { parsePercentInput } from '@/lib/utils/numberFormat'
 import { useAssumptionIssue } from './AssumptionIssues'
 import { ChangeSignButton } from './ChangeSignButton'
@@ -244,7 +246,13 @@ export function LabeledNumberInput({
     evaluateNumericDraft(
       raw,
       bounds,
-      decimalPercent ? parsePercentInput : groupThousands ? grouped.parse : undefined
+      decimalPercent
+        ? parsePercentInput
+        : groupThousands
+          ? grouped.parse
+          : integer
+            ? parseWholeNumber
+            : undefined
     )
 
   const handleDraft = (raw: string) => {
@@ -300,6 +308,9 @@ export function LabeledNumberInput({
   const describedBy = descriptionIds.length > 0 ? descriptionIds.join(' ') : undefined
   const foldedHelp = Boolean(helpText)
   const previous = restValue ? [restValue, unit].filter(Boolean).join(' ') : ''
+  const year = integer
+    ? wholeNumberField({ raw: displayValue, current: value, min, max, onEdit: handleDraft })
+    : undefined
   const signed = decimalPercent && min !== undefined && min < 0
 
   return (
@@ -334,11 +345,12 @@ export function LabeledNumberInput({
         <Input
           id={id}
           ref={groupThousands ? grouped.inputRef : undefined}
-          type={groupThousands || decimalPercent ? 'text' : 'number'}
+          type={groupThousands || decimalPercent || integer ? 'text' : 'number'}
           disabled={disabled}
           inputMode={
             (groupThousands && groupFractionDigits === 0) || integer ? 'numeric' : 'decimal'
           }
+          {...year}
           autoComplete="off"
           value={displayValue}
           onFocus={() => {
@@ -351,6 +363,8 @@ export function LabeledNumberInput({
           onBlur={handleBlur}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing) return
+            year?.onKeyDown(e)
+            if (e.defaultPrevented) return
             if (e.key === 'Escape' && (edit.current || rangeIssue)) {
               e.preventDefault()
               e.stopPropagation()
