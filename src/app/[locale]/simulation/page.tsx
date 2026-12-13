@@ -20,6 +20,7 @@ import { EditPanel } from '@/components/workspace/edit/EditPanel'
 import { DraftReviewProvider } from '@/components/workspace/DraftReviewProvider'
 import { PlanUndoProvider } from '@/components/workspace/PlanUndo'
 import { PlanSwitchProvider } from '@/components/workspace/PlanSwitchProvider'
+import { SavedPlanResultsProvider } from '@/components/workspace/useSavedPlanResults'
 import { ResultBar } from '@/components/workspace/ResultBar'
 import { ResultDock } from '@/components/workspace/ResultDock'
 import { ModeBar, SectionAnchors } from '@/components/workspace/SectionIndex'
@@ -290,9 +291,11 @@ export default function SimulationPage() {
       <WorkspaceProvider>
         <PlanSwitchProvider>
           <PlanUndoProvider>
-            <DraftReviewProvider>
-              <WorkspacePage />
-            </DraftReviewProvider>
+            <SavedPlanResultsProvider>
+              <DraftReviewProvider>
+                <WorkspacePage />
+              </DraftReviewProvider>
+            </SavedPlanResultsProvider>
           </PlanUndoProvider>
         </PlanSwitchProvider>
       </WorkspaceProvider>

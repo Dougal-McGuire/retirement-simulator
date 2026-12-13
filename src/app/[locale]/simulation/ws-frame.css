@@ -2977,3 +2977,29 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
     display: none;
   }
 }
+
+.ws-saved-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-2);
+  color: var(--ui-muted);
+}
+.ws-saved-comparison[data-failed] {
+  border-inline-start: 2px solid var(--warn);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  color: var(--ui-text);
+  background: var(--ui-surface);
+}
+.ws-saved-comparison span {
+  flex: 1 1 240px;
+}
+.ws-saved-comparison button {
+  min-height: 44px;
+}
+.ws-fan-title:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}

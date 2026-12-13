@@ -35,7 +35,7 @@ export function FanToolbar({
   return (
     <div className="ws-fan-head">
       <div className="ws-fan-heading">
-        <h3 id={id} className="ws-fan-title">
+        <h3 id={id} className="ws-fan-title" tabIndex={-1}>
           {t('title')}
         </h3>
         <RangeReset chart="fan" ages={ages} range={range} />

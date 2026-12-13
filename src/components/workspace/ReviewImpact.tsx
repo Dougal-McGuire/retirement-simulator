@@ -9,7 +9,7 @@ import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { buildCompactKpis } from '@/components/simulation-compact/metrics'
 import { useRateFormat } from './ResultFigures'
 import { selectResultsStale } from './useRunStatus'
-import { useSavedPlanResults } from './useSavedPlanResults'
+import { useSavedComparison } from './useSavedPlanResults'
 import { useUsableStoreResults } from './useUsableResults'
 import { useReviewProjection } from './useReviewProjection'
 
@@ -38,7 +38,7 @@ function Projection({ row, result, pending, placeholder, retry }: ProjectionProp
       data-testid={`review-${row}`}
       data-rate={result?.successRate}
       data-end={end ?? undefined}
-      tabIndex={row === 'after' ? -1 : undefined}
+      tabIndex={row === 'draft' ? undefined : -1}
       aria-busy={pending || undefined}
       aria-live={row === 'after' ? 'polite' : undefined}
       aria-atomic={row === 'after' || undefined}
@@ -62,7 +62,7 @@ function Projection({ row, result, pending, placeholder, retry }: ProjectionProp
                 retry()
               }}
             >
-              {t('retry')}
+              {t(row === 'saved' ? 'retrySaved' : 'retry')}
             </button>
           ) : pending ? (
             t('calculating')
@@ -89,7 +89,7 @@ export function ReviewImpact({
   const t = useTranslations('workspace.review')
   const unit = useTranslations('simulationCompact.chart')
   const displayReal = useDisplayReal()
-  const saved = useSavedPlanResults()
+  const { result: saved, pending, retry } = useSavedComparison()
   const current = useUsableStoreResults()
   const stale = useSimulationStore(selectResultsStale)
   const running = useSimulationStore(
@@ -107,7 +107,7 @@ export function ReviewImpact({
         </tr>
       </thead>
       <tbody>
-        <Projection row="saved" result={saved} />
+        <Projection row="saved" result={saved} pending={pending} retry={retry} />
         <Projection
           row="draft"
           result={stale ? null : current}
@@ -116,7 +116,7 @@ export function ReviewImpact({
         <Projection
           row="after"
           result={issue || !target ? null : all ? saved : preview.result}
-          pending={preview.pending}
+          pending={all && !issue && target ? pending : preview.pending}
           retry={preview.retry}
           placeholder={issue ? '—' : !target ? t('pick') : undefined}
         />

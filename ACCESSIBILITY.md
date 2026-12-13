@@ -28,6 +28,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | --- | --- |
 | axe-core (WCAG 2.0/2.1 A and AA rules) on the edit panel and the levers group, at 1366 px and 390 px, light and dark | `tests/flow-switches.spec.ts` ("accessibility"), runs in every E2E run (`axe-core` devDependency) |
 | Contrast of the text and graphic token pairs in both schemes | `src/lib/__tests__/contrast.test.ts` (Jest) |
+| Keeping the saved line during repeated edits, retrying from the chart or the review and restoring focus | `tests/plan-results.spec.ts` |
 | Missing and stale results, touch retry in landscape and focus after keyboard retry | `tests/failed-results.spec.ts` |
 | Impact units, signed bars, touch targets and button names | `tests/flow-switches.spec.ts`, `src/components/workspace/levers/__tests__/useLeverMeasurements.test.ts` |
 | Keyboard and touch selection, pending results, retry, saving a combination and Undo | `tests/combined-impact.spec.ts` |

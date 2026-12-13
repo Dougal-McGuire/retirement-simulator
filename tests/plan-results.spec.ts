@@ -5,6 +5,8 @@ import {
   gotoWorkspace,
   holdRun,
   openPlanMenu,
+  openPanel,
+  readPersistedState,
   waitForResults,
   nudgeLever,
   successRate,
@@ -160,4 +162,115 @@ test('saving during a calculation removes the previous figures until the new run
     '61'
   )
   expect((await readFigures(page)).end).not.toBe(previous.end)
+})
+
+test('the saved line, difference and review survive a long draft without rerunning the saved plan', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  const base = await readFigures(page)
+  const plan = await readPersistedState(page)
+  await page.evaluate(() => {
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = new Proxy(send, {
+      apply(target, worker, [job, ...args]) {
+        if (job?.params?.annualSavings === 48000) document.body.dataset.savedRun = 'requested'
+        return Reflect.apply(target, worker, [job, ...args])
+      },
+    })
+  })
+  await openPanel(page, 'savings')
+  const annual = page.locator('#editor-annualSavings')
+  const chart = page.getByTestId('fan-chart')
+  for (const amount of [48001, 48100, 48500, 49000, 50000, 51000, 49000, 52000, 53000]) {
+    const previous = await readFigures(page)
+    await annual.fill(String(amount))
+    await annual.blur()
+    await expect(page.getByTestId('end-assets')).not.toHaveAttribute('data-value', previous.end)
+    await waitForResults(page)
+    const current = await readFigures(page)
+    await expect(chart).toHaveAttribute('data-ghost', 'true')
+    await expect(page.getByTestId('end-assets-delta')).toHaveAttribute(
+      'data-value',
+      String(Number(current.end) - Number(base.end))
+    )
+    await expect(page.getByTestId('success-delta')).toBeVisible()
+  }
+  await page.getByTestId('bar-dirty').click()
+  const review = page.getByTestId('draft-review')
+  await expect(review.getByTestId('review-saved')).toHaveAttribute('data-end', base.end)
+  await expect(review.getByTestId('review-saved')).toHaveAttribute('data-rate', base.rate)
+  await page.keyboard.press('Escape')
+  await expect(review).toHaveCount(0)
+  expect((await readPersistedState(page))?.storedPlan).toEqual(plan?.storedPlan)
+  await expect(page.locator('body')).not.toHaveAttribute('data-saved-run', 'requested')
+  const held = await holdRun(page, 60)
+  await page.getByTestId('command-discard').click()
+  await held.held()
+  await expectFigures(page, base)
+  await held.release()
+  await waitForResults(page)
+  await expect(chart).not.toHaveAttribute('data-ghost', 'true')
+})
+
+test('one saved comparison can be retried from the chart or review without losing a reloaded draft', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoWorkspace(page)
+  const base = await readFigures(page)
+  await nudgeLever(page)
+  await expect(page.getByTestId('end-assets')).not.toHaveAttribute('data-value', base.end)
+  await waitForResults(page)
+  const draft = await readFigures(page)
+  const before = await readPersistedState(page)
+  await page.addInitScript(() => {
+    let count = 0
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = new Proxy(send, {
+      apply(target, worker, [job, ...args]) {
+        if (job?.params?.retirementAge === 60) {
+          count++
+          document.body.dataset.savedRuns = String(count)
+          if (count < 3) throw new Error('Interrupted saved comparison')
+        }
+        return Reflect.apply(target, worker, [job, ...args])
+      },
+    })
+  })
+  await page.reload()
+  await waitForResults(page)
+  const chart = page.getByTestId('fan-chart')
+  const retry = page.getByTestId('saved-comparison-retry')
+  await expect(retry).toBeVisible()
+  await expect(page.locator('body')).toHaveAttribute('data-saved-runs', '1')
+  await expect(page.getByTestId('projection-issue')).toHaveCount(0)
+  await expectFigures(page, draft)
+  await expect(chart).not.toHaveAttribute('data-ghost', 'true')
+  await expect(page.getByTestId('end-assets-delta')).toBeHidden()
+  await retry.click()
+  await expect(page.locator('body')).toHaveAttribute('data-saved-runs', '2')
+  await expect(retry).toBeVisible()
+  await page.getByTestId('bar-dirty').click()
+  const review = page.getByTestId('draft-review')
+  const saved = review.getByTestId('review-saved')
+  await expect(review.getByTestId('review-draft')).toHaveAttribute('data-end', draft.end)
+  await saved.getByRole('button', { name: 'Retry comparison' }).press('Enter')
+  await expect(saved).toHaveAttribute('data-end', base.end)
+  await expect(saved).toBeFocused()
+  await expect(page.locator('body')).toHaveAttribute('data-saved-runs', '3')
+  await page.keyboard.press('Escape')
+  await expect(review).toHaveCount(0)
+  await expect(retry).toHaveCount(0)
+  await expect(chart).toHaveAttribute('data-ghost', 'true')
+  await expectFigures(page, draft)
+  await expect(page.getByTestId('end-assets-delta')).toHaveAttribute(
+    'data-value',
+    String(Number(draft.end) - Number(base.end))
+  )
+  expect(await readPersistedState(page)).toEqual(before)
+  await expectNoHorizontalOverflow(page)
 })

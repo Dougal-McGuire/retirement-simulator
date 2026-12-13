@@ -35,13 +35,22 @@ export function recentResult(key: string) {
   return entries.get(key)
 }
 
-export function rememberResult(key: string, entry: PlanResult) {
+/** During a long edit the saved chart is still in use, even though its
+ * result can be older than every intermediate draft. Keep it within the
+ * same six entries. A save or switch releases that place automatically. */
+export function rememberResult(key: string, entry: PlanResult, keep?: string) {
   const known = entries.get(key)
   entries.delete(key)
   // Reusing the same seeded run keeps the chart stable. Its timestamp
   // belongs to that run and must not be changed by opening the plan.
   entries.set(key, known ?? entry)
-  if (entries.size > LIMIT) entries.delete(entries.keys().next().value!)
+  if (entries.size > LIMIT) {
+    for (const candidate of entries.keys()) {
+      if (candidate === keep) continue
+      entries.delete(candidate)
+      break
+    }
+  }
   if (!known) listeners.forEach((listener) => listener())
 }
 

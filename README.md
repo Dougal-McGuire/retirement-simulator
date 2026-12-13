@@ -41,7 +41,10 @@ corridor looks like, and which levers move the result.
   or select several changes to take back together. Preview the success
   rate and median end assets before you confirm. Each row shows the age
   at which its projection ends. The amount and the on/off switch for an
-  item can be restored separately.
+  item can be restored separately. The saved line stays on the chart
+  throughout a long edit. If its calculation stops after a reload,
+  “Vergleich wiederholen” above the chart or in the review restores
+  the comparison without changing the draft.
 - **Take back one change** with the × beside it, then use Undo to
   restore it. If other edits depend on it, the review opens with that
   change selected. When you scroll down, the change count in the results
@@ -63,7 +66,8 @@ corridor looks like, and which levers move the result.
 - **Switching plans** restores the figures and chart for the selected inputs
   if they were calculated recently. Otherwise the workspace shows the chosen
   retirement age and a loading state while the new calculation runs. The
-  six most recent results stay in memory only, scoped to the current account.
+  workspace keeps up to six results in memory for the current account.
+  While you edit, one place is reserved for the saved plan.
 - **Recover a deleted plan** with Undo in the confirmation. The saved
   values and any draft come back separately. If two plans have drafts,
   you can save the current one first or cancel and use Undo again later

@@ -979,7 +979,14 @@ if (typeof window !== 'undefined') {
     const { results, resultsComputedAt, params } = state
     if (results === previous.results || !isUsableResults(results)) return
     if (areSimulationParamsEqual(params, results.params)) {
-      rememberResult(planResultKey(params), { results, resultsComputedAt })
+      const saved = state.isDirty
+        ? state.plans.find((plan) => plan.id === state.activePlanId)?.params
+        : null
+      rememberResult(
+        planResultKey(params),
+        { results, resultsComputedAt },
+        saved ? planResultKey(saved) : undefined
+      )
     }
   })
 }

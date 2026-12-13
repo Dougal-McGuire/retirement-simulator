@@ -20,7 +20,7 @@ import {
   useRunStatus,
 } from '../ResultFigures'
 import { Skeleton } from '../Skeleton'
-import { useSavedPlanResults } from '../useSavedPlanResults'
+import { useSavedComparison } from '../useSavedPlanResults'
 import { useUsableResults } from '../useUsableResults'
 import { useWorkspace } from '../WorkspaceProvider'
 import { useProjectionNotice } from '../useRunStatus'
@@ -305,12 +305,31 @@ const HeadChart = memo(function HeadChart() {
   const results = useUsableResults()
   const displayReal = useDisplayReal()
   const dirty = usePlanIsDirty()
-  const ghost = useSavedPlanResults()
+  const { result: ghost, pending, retry } = useSavedComparison()
+  const t = useTranslations('workspace.review')
   const issue = useProjectionNotice()
   if (issue === 'missing') return <PlanDates />
   if (!results) return <FanSkeleton />
   return (
     <SectionBoundary name="chart-fan">
+      {!issue && (retry || pending) && (
+        <div className="ws-saved-comparison" data-failed={!!retry || undefined}>
+          <span role="status">{t(retry ? 'savedInterrupted' : 'loadingSaved')}</span>
+          {retry && (
+            <button
+              type="button"
+              className="workspace-button"
+              data-testid="saved-comparison-retry"
+              onClick={() => {
+                document.getElementById('result-assets-title')?.focus({ preventScroll: true })
+                retry()
+              }}
+            >
+              {t('retrySaved')}
+            </button>
+          )}
+        </div>
+      )}
       <MemoFanChartCard
         key={planId}
         results={results}

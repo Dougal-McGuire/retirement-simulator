@@ -65,6 +65,21 @@ describe('recent plan results', () => {
     expect(observer).toHaveBeenCalledTimes(1)
   })
 
+  it('retains the active comparison inside the six records while older drafts roll off', () => {
+    rememberResult('saved', result)
+    for (let index = 0; index < 19; index++)
+      rememberResult(String(index), { ...result, resultsComputedAt: index }, 'saved')
+    expect(recentResult('saved')).toBe(result)
+    expect(recentResult('saved')?.resultsComputedAt).toBe(1234)
+    for (let index = 0; index < 14; index++) expect(recentResult(String(index))).toBeUndefined()
+    for (let index = 14; index < 19; index++)
+      expect(recentResult(String(index))?.resultsComputedAt).toBe(index)
+    // A different plan can use the space immediately.
+    rememberResult('next', result)
+    expect(recentResult('saved')).toBeUndefined()
+    expect(recentResult('14')).toBeDefined()
+  })
+
   it('retains the six most recently used records without growing with the session', () => {
     for (let index = 0; index < 6; index++) rememberResult(String(index), result)
     rememberResult('0', result)
