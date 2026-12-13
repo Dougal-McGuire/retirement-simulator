@@ -336,8 +336,8 @@
   }
 }
 .ws-main[data-run-status='running'] .ws-withdrawal-stat-value {
-  opacity: 0.55;
-  transition: opacity var(--ws-motion-base) var(--ws-motion-ease);
+  color: var(--ui-muted);
+  transition: color var(--ws-motion-base) var(--ws-motion-ease);
 }
 
 .ws-withdrawal-chart-unit {

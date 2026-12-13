@@ -34,8 +34,10 @@ corridor looks like, and which levers move the result.
   apply it to the draft or discard just that edit before switching.
 - **Review changes** by tapping the change count next to the plan name.
   Compare saved and draft values, jump to the exact field with its pencil
-  or select several changes to take back together. The amount and the
-  on/off switch for an item can be restored separately.
+  or select several changes to take back together. Preview the success
+  rate and median end assets before you confirm. Each row shows the age
+  at which its projection ends. The amount and the on/off switch for an
+  item can be restored separately.
 - **Save a variant** from the arrow beside Save. Check each change against
   the saved plan and name the variant. The original stays active with its
   saved values. Open the copy or compare both from the confirmation.

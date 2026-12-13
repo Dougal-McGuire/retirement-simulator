@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState, type RefObject } from 'react'
+import { useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { ArrowRight, Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
@@ -23,6 +23,7 @@ import { changeEditTarget } from './changeTarget'
 import { useWorkspace } from './WorkspaceProvider'
 import { useDraftChanges } from './useDraftChanges'
 import { usePlanUndo } from './PlanUndo'
+import { ReviewImpact } from './ReviewImpact'
 import './draft-review.css'
 
 function Value({
@@ -70,7 +71,7 @@ export function DraftReview({ close, trigger }: Props) {
   }
 
   const all = picked.size > 0 && picked.size === changes.length
-  const preview = restoreDraftSelection(saved, draft, picked)
+  const preview = useMemo(() => restoreDraftSelection(saved, draft, picked), [saved, draft, picked])
   const ages = timelineIssues(preview).find((issue) => issue.severity === 'error')
   const losesReturn =
     preview.currentAssets === 0 &&
@@ -175,7 +176,15 @@ export function DraftReview({ close, trigger }: Props) {
                       <input
                         type="checkbox"
                         checked={selected}
-                        onChange={() => toggle(change.id)}
+                        onChange={(event) => {
+                          toggle(change.id)
+                          // On a short screen the checkbox can be in view
+                          // while the amounts underneath it are still cut off.
+                          event.currentTarget.closest('.review-row')?.scrollIntoView({
+                            block: 'nearest',
+                            behavior: 'instant',
+                          })
+                        }}
                         aria-label={t('select', { name: label })}
                         aria-describedby={`${description}-saved ${description}-draft`}
                       />
@@ -219,6 +228,11 @@ export function DraftReview({ close, trigger }: Props) {
           {!changes.length && <p className="p-4">{other('other')}</p>}
         </div>
         <div className="review-footer">
+          <ReviewImpact
+            target={picked.size || !changes.length ? preview : null}
+            issue={Boolean(issue)}
+            all={all || !changes.length}
+          />
           {seen.updated && <p role="status">{t('updated')}</p>}
           {issue && <p role="alert">{issue}</p>}
           <div className="review-actions">

@@ -18,7 +18,7 @@ import { planDisplayName } from '@/lib/plans/planName'
 import { GenerateReportButton, ReportProvider } from '@/components/GenerateReportButton'
 import { DashboardTools } from '@/components/simulation-compact/DashboardTools'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
-import { lazyComponent } from '@/components/lazy/lazyComponent'
+import { lazyComponent, preloadOnIntent } from '@/components/lazy/lazyComponent'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { clearPlanStatus, showPlanStatus } from '@/components/plans/planFeedback'
 import { EuroDisplay } from './EuroDisplay'
@@ -80,6 +80,7 @@ const DraftMarker = memo(function DraftMarker() {
         className="ws-bar-marker"
         data-state="dirty"
         data-testid="bar-dirty"
+        {...preloadOnIntent(DraftReview.preload)}
         ref={trigger}
         aria-haspopup="dialog"
         aria-expanded={open}

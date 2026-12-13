@@ -67,6 +67,38 @@ export async function waitForResults(page: Page) {
   await expect(pill).toHaveAttribute('data-value', /\d/, { timeout: 30000 })
 }
 
+// Keep a single *real* simulation at the worker boundary. Check exactly
+// what is visible while that run is outstanding, independent of CPU speed.
+export async function holdRun(page: Page, age: number) {
+  const request = await page.evaluateHandle((age) => {
+    const original = Worker.prototype.postMessage
+    const state: { send: (() => void) | null } = { send: null }
+    Worker.prototype.postMessage = new Proxy(original, {
+      apply(target, worker, [message, ...rest]) {
+        if (message?.params?.retirementAge === age && message.params.simulationRuns === 500) {
+          Worker.prototype.postMessage = original
+          state.send = () => Reflect.apply(target, worker, [message, ...rest])
+          return
+        }
+        return Reflect.apply(target, worker, [message, ...rest])
+      },
+    })
+    return state
+  }, age)
+  return {
+    async held() {
+      await expect.poll(() => request.evaluate((state) => Boolean(state.send))).toBe(true)
+    },
+    async release() {
+      await request.evaluate((state) => state.send?.())
+      await request.dispose()
+      await expect(page.getByTestId('run-status')).toHaveAttribute('data-state', 'updated', {
+        timeout: 30000,
+      })
+    },
+  }
+}
+
 /** Opens a workspace URL and waits for the first result. */
 export async function gotoWorkspace(page: Page, path = '/en/simulation') {
   await page.goto(path)

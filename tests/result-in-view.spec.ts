@@ -4,6 +4,9 @@ import {
   expect,
   expectNoHorizontalOverflow,
   groupHeader,
+  gotoWorkspace,
+  holdRun,
+  nudgeLever,
   leverSlider,
   openPanel,
   openSection,
@@ -608,6 +611,28 @@ test.describe('accessibility of the head, the dock and the column', () => {
         why: violation.nodes[0]?.failureSummary?.split('\n').slice(0, 3).join(' '),
       }))
     }, selector)
+  }
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`withdrawal figures stay readable while a plan is recalculating, ${scheme}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme })
+      await page.setViewportSize({ width: 1194, height: 834 })
+      await gotoWorkspace(page, '/de/simulation#withdrawal')
+      const stats = page.getByTestId('withdrawal-planner-stats')
+      await expect(stats).toBeVisible()
+      const run = await holdRun(page, 61)
+      await nudgeLever(page)
+      await run.held()
+      await expect(page.locator('#main-content')).toHaveAttribute('data-run-status', 'running')
+      await expect(stats).toBeInViewport()
+      try {
+        expect(await axeViolations(page, '[data-testid="withdrawal-planner-stats"]')).toEqual([])
+      } finally {
+        await run.release()
+      }
+    })
   }
 
   for (const viewport of [VIEWPORTS[0], VIEWPORTS[2]]) {

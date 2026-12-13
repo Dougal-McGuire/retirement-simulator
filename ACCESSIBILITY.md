@@ -27,11 +27,13 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Section links, keyboard navigation, phone touch targets and focus on short screens | `tests/section-navigation.spec.ts` |
 | Keyboard navigation during a slow download and recovery after a failed download | `tests/view-loading.spec.ts` |
 | Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
+| Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |
 | Spending comparisons, shared age slider, small-screen chart positions and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-inspector.spec.ts` |
 | Age selection, keyboard and touch, focus when moving between the chart, settings and table, saving a copy, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts`, `tests/age-variants.spec.ts` |
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |
+| Reviewing unsaved changes, previewing a selection, retry focus and short-screen controls | `tests/draft-review.spec.ts`, `tests/review-impact.spec.ts` |
 | Saving a variant, keyboard focus, a long change list and access to actions in phone landscape | `tests/save-variant.spec.ts` |
 | Switching, renaming and comparing plans on narrow screens, focus after actions and Ctrl/Cmd+Z inside the manager | `tests/plan-manager.spec.ts` |
 | Restoring a deleted plan, guarding two drafts and correcting an invalid expense | `tests/plan-recovery.spec.ts` |

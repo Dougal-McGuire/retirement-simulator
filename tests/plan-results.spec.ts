@@ -3,44 +3,13 @@ import {
   expect,
   test,
   gotoWorkspace,
+  holdRun,
   openPlanMenu,
   waitForResults,
   nudgeLever,
   successRate,
   expectNoHorizontalOverflow,
 } from './helpers/workspace'
-
-// Keep a single *real* simulation at the worker boundary. Check exactly
-// what is visible while that run is outstanding, independent of CPU speed.
-async function holdRun(page: Page, age: number) {
-  const request = await page.evaluateHandle((age) => {
-    const original = Worker.prototype.postMessage
-    const state: { send: (() => void) | null } = { send: null }
-    Worker.prototype.postMessage = new Proxy(original, {
-      apply(target, worker, [message, ...rest]) {
-        if (message?.params?.retirementAge === age && message.params.simulationRuns === 500) {
-          Worker.prototype.postMessage = original
-          state.send = () => Reflect.apply(target, worker, [message, ...rest])
-          return
-        }
-        return Reflect.apply(target, worker, [message, ...rest])
-      },
-    })
-    return state
-  }, age)
-  return {
-    async held() {
-      await expect.poll(() => request.evaluate((state) => Boolean(state.send))).toBe(true)
-    },
-    async release() {
-      await request.evaluate((state) => state.send?.())
-      await request.dispose()
-      await expect(page.getByTestId('run-status')).toHaveAttribute('data-state', 'updated', {
-        timeout: 30000,
-      })
-    },
-  }
-}
 
 async function twoPlans(page: Page) {
   await gotoWorkspace(page)
