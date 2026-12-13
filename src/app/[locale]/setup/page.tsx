@@ -486,7 +486,7 @@ export default function SetupPage() {
                 min={-10}
                 max={20}
                 rangeMessage={t('validation.range', { min: -10, max: 20 })}
-                invalidMessage={t('validation.notANumber')}
+                invalidMessage={t('validation.invalidPercent')}
                 onInvalidChange={(invalid) => markInvalid('annualSavingsGrowthRate', invalid)}
                 validation={{
                   typicalMin: 0,

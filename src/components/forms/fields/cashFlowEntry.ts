@@ -73,7 +73,13 @@ export function saveFlowDraft(draft: FlowDraft, amount: number, id: string): Cas
   const keepName = original?.nameKey && name === draft.nameSeed.trim()
   const startAge = flowNumber(draft.startAge)
   const endAge = once ? undefined : flowNumber(draft.endAge)
-  const growth = rate(draft.growthRate, original?.growthRate)
+  // A single payment never compounds. Keep any imported dormant value
+  // on an existing one-off, but never add one from a hidden field.
+  const growth = once
+    ? original?.frequency === 'once'
+      ? original.growthRate
+      : undefined
+    : rate(draft.growthRate, original?.growthRate)
   const taxable = rate(draft.taxablePortion, original?.taxablePortion)
   return {
     id,

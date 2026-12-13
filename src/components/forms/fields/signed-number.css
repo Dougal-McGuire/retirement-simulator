@@ -1,0 +1,39 @@
+.signed-number {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  min-width: 0;
+  align-items: stretch;
+}
+.signed-number > input {
+  min-width: 0;
+  min-height: 44px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.signed-number > .number-sign {
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--ui-border);
+  border-inline-end: 0;
+  border-radius: var(--ui-radius) 0 0 var(--ui-radius);
+  background: var(--ui-subtle);
+  color: var(--ui-accent);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.signed-number > .number-sign:enabled:is(:hover, :focus-visible) {
+  position: relative;
+  z-index: 1;
+  background: var(--ui-tint-accent);
+  color: var(--ui-text);
+}
+.signed-number > .number-sign:disabled {
+  cursor: not-allowed;
+  color: var(--ui-muted);
+}

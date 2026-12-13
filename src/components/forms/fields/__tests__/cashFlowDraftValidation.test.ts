@@ -22,6 +22,12 @@ describe('cash-flow draft validation', () => {
     expect(cashFlowDraftIssues({ ...ok, amount: 0.4 })).toEqual(['amount'])
   })
 
+  it('ignores a dormant growth rate for one-off payments only', () => {
+    const entry = { ...ok, growthRate: '-' }
+    expect(cashFlowDraftIssues({ ...entry, once: true })).toEqual([])
+    expect(cashFlowDraftIssues(entry)).toEqual(['growth'])
+  })
+
   it('checks the month only for a one-off, and only when one was started', () => {
     expect(cashFlowDraftIssues({ ...ok, once: true, startDate: '' })).toEqual([])
     expect(cashFlowDraftIssues({ ...ok, once: true, startDate: '2031-03' })).toEqual([])

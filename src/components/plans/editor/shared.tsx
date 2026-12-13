@@ -140,7 +140,7 @@ export function useEditorFormat() {
   const numberRange = (min: number, max: number) =>
     tSetup('validation.range', { min: formatInteger(min), max: formatInteger(max) })
   const atLeast = (min: number) => tSetup('validation.atLeast', { min: formatInteger(min) })
-  const notANumber = tSetup('validation.notANumber')
+  const invalidPercent = tSetup('validation.invalidPercent')
 
   return {
     formatCurrency,
@@ -149,6 +149,6 @@ export function useEditorFormat() {
     ageRange,
     numberRange,
     atLeast,
-    notANumber,
+    invalidPercent,
   }
 }

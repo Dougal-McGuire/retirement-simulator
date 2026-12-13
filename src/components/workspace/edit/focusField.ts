@@ -15,18 +15,23 @@ export function revealFocusedField(body: HTMLElement) {
   if (!target || !body.contains(target) || !target.closest('.ws-group-body')) return
   const panel = body.getBoundingClientRect()
   if (!panel.height) return
-  const top = panel.top + stickyHeadingHeight(target) + 6
-  const bottom = panel.bottom - 6
+  const top = panel.top + stickyHeadingHeight(target)
+  const bottom = panel.bottom
+  const inset = 6
   // Save can appear a frame after the first edit. The thumb alone may
   // still fit while the step buttons and saved value drop below the bar.
   const age = target.closest('.ws-retirement-slider')?.getBoundingClientRect()
-  const field = age && age.height <= bottom - top ? age : target.getBoundingClientRect()
+  const field = age && age.height <= bottom - top - inset * 2 ? age : target.getBoundingClientRect()
   const warning =
     target.closest('.ws-slider-heading')?.querySelector('.ws-exact-error') ??
     target.parentElement?.parentElement?.querySelector(':scope > .ws-number-correction')
   const end = Math.max(field.bottom, warning?.getBoundingClientRect().bottom ?? field.bottom)
-  if (field.top >= top && end <= bottom) return
-  body.scrollTop += field.top - top - Math.max(0, (bottom - top - (end - field.top)) / 2)
+  // On short phones two 44px controls and the gap can leave only 4px.
+  // Share that space between the focus ring and the correction button.
+  const space = (bottom - top - (end - field.top)) / 2
+  const margin = Math.min(inset, Math.max(0, space))
+  if (field.top >= top + margin && end <= bottom - margin) return
+  body.scrollTop += field.top - top - Math.max(0, space)
 }
 
 function isFocusable(el: HTMLElement): boolean {

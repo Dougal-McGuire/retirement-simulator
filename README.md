@@ -72,7 +72,9 @@ corridor looks like, and which levers move the result.
 - **Enter a percentage** for savings growth, bond returns, volatility or
   tax assumptions using a comma or a decimal point. You can paste a
   signed rate such as −1,125 % and keep the extra decimal place. The
-  setup wizard accepts the same notation for savings growth.
+  setup wizard accepts the same notation for savings growth. Use **±** to
+  enter a loss or change the sign of a growth rate or bond return on a
+  keyboard without a minus key.
 - **Correct a rejected number** in Inputs. “Eingabe prüfen” takes you
   back to the field, even in a folded group. Fix it or tap the arrow
   beside the warning to use the previous value. Escape does the same.
@@ -142,6 +144,11 @@ corridor looks like, and which levers move the result.
 - **Edit an amount** by selecting it in Einnahmen & Ausgaben. Press Enter or
   leave the field to apply it to the draft. Escape cancels the edit. The
   pencil opens the full item, including dates and tax settings.
+- **Preview annual growth** in a recurring item’s advanced options.
+  The example applies one year of growth to the amount you entered. It
+  shows today’s euros for an inflation-linked payment and nominal euros
+  otherwise. Switching to a one-off hides annual growth. Switching back
+  before applying the item restores your entry.
 - **Save an open item** with the plan’s Save button or Ctrl/Cmd+S. An
   invalid entry keeps the draft open and brings you back to the field.
   Choose “Übernehmen” inside the item to apply it to the draft only. When

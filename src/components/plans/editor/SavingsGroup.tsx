@@ -20,7 +20,7 @@ export function SavingsGroup() {
   const updateParams = useUpdateParams()
   const { openEditor } = useWorkspace()
   const { markInvalid, invalidFields } = useInvalidFields()
-  const { formatCurrency, formatPercent, numberRange, atLeast, notANumber } = useEditorFormat()
+  const { formatCurrency, formatPercent, numberRange, atLeast, invalidPercent } = useEditorFormat()
 
   const expenses = params.customExpenses ?? []
   const combined = useMemo(() => calculateCombinedExpenses(expenses), [expenses])
@@ -47,7 +47,7 @@ export function SavingsGroup() {
         },
       ]}
     >
-      <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
+      <div className="ws-number-grid grid gap-x-5 gap-y-6 @md:grid-cols-2">
         <LabeledNumberInput
           id="editor-currentAssets"
           label={tSetup('assets.fields.currentAssets.label')}
@@ -99,7 +99,7 @@ export function SavingsGroup() {
           min={-10}
           max={20}
           rangeMessage={numberRange(-10, 20)}
-          invalidMessage={notANumber}
+          invalidMessage={invalidPercent}
           onInvalidChange={(invalid) => markInvalid('editor-annualSavingsGrowthRate', invalid)}
         />
       </div>

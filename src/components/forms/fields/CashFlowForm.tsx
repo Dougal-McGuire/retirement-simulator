@@ -13,6 +13,7 @@ import {
   isIncomeTaxTreatment,
   isPensionTaxMode,
 } from '@/types'
+import { useMoney } from '@/lib/hooks/useMoney'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -47,6 +48,7 @@ import {
   splitMonth,
   type CashFlowDraftIssue,
 } from './cashFlowDraftValidation'
+import { ChangeSignButton } from './ChangeSignButton'
 import { useGroupedNumber } from './useGroupedNumber'
 import { FlowPendingContext, type FlowEditorGuard } from './flowEditorGuard'
 import { focusBudgetControl } from './focusBudgetControl'
@@ -84,6 +86,7 @@ export function CashFlowForm({
   const t = useTranslations('setup.cashFlows')
   const format = useFormatter()
   const amountField = useGroupedNumber(0)
+  const money = useMoney()
   // The working copy can also change through Impact, Undo and other plan
   // actions while this form stays open. Own only the fields being edited.
   // Never write a captured amount or enabled flag back over a later change.
@@ -129,6 +132,13 @@ export function CashFlowForm({
     growthRate: draft.growthRate,
     taxablePortion: share ? draft.taxablePortion : undefined,
   })
+  // Isolate one year's extra growth on the entered amount. A linked
+  // amount is in today's euros, an unlinked amount in nominal euros.
+  const growth = flowNumber(draft.growthRate)
+  const afterYear =
+    !once && growth && !issues.includes('amount') && !issues.includes('growth')
+      ? amount + (amount * growth) / 100
+      : null
   const incomplete = issues.length > 0
   useLayoutEffect(() => {
     if (!notify || !dirty) return
@@ -426,19 +436,55 @@ export function CashFlowForm({
                     )}
                   </p>
                 </div>
-                <div className="budget-field">
-                  <Label htmlFor={fieldId('growth')}>{t('fields.growthRate')}</Label>
-                  <Input
-                    id={fieldId('growth')}
-                    inputMode="decimal"
-                    value={draft.growthRate}
-                    {...validation('growth', fieldId('growth-hint'))}
-                    placeholder="0"
-                    onChange={(event) => patch({ growthRate: event.target.value })}
-                  />
-                  {message('growth')}
-                  <p id={fieldId('growth-hint')}>{t('fields.growthRateHint')}</p>
-                </div>
+                {!once && (
+                  <div className="budget-field">
+                    <Label htmlFor={fieldId('growth')}>{t('fields.growthRate')}</Label>
+                    <div className="signed-number">
+                      <ChangeSignButton
+                        id={fieldId('growth')}
+                        label={t('fields.growthRate')}
+                        onEdit={(growthRate) => patch({ growthRate })}
+                      />
+                      <Input
+                        id={fieldId('growth')}
+                        inputMode="decimal"
+                        value={draft.growthRate}
+                        {...validation(
+                          'growth',
+                          [fieldId('growth-hint'), afterYear !== null && fieldId('growth-example')]
+                            .filter(Boolean)
+                            .join(' ')
+                        )}
+                        placeholder="0"
+                        onChange={(event) => patch({ growthRate: event.target.value })}
+                      />
+                    </div>
+                    {message('growth')}
+                    <p id={fieldId('growth-hint')}>
+                      {t(
+                        draft.inflationLinked ? 'fields.growthRateHint' : 'fields.nominalGrowthHint'
+                      )}
+                    </p>
+                    {afterYear !== null && (
+                      <div
+                        className="budget-growth-example"
+                        data-testid="cashflow-growth-example"
+                        id={fieldId('growth-example')}
+                        aria-live="polite"
+                        aria-atomic="true"
+                      >
+                        <span>
+                          {t(draft.inflationLinked ? 'fields.growthReal' : 'fields.growthNominal')}
+                        </span>
+                        <strong>
+                          {money.full(amount)} <span aria-hidden="true">→</span>
+                          <span className="sr-only">{t('fields.growthTo')}</span>{' '}
+                          {money.full(afterYear, { cents: !Number.isInteger(afterYear) })}
+                        </strong>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {pension && (
                   <div className="budget-field">
                     <Label htmlFor={fieldId('pension-tax')}>{t('fields.pensionTaxMode')}</Label>

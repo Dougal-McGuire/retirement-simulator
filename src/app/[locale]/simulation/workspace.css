@@ -1381,10 +1381,13 @@ html .compare-choices button:focus-visible {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius);
 }
-.ws-time-fields .ws-number-correction {
+/* Preview the exact value the button will restore when there is room.
+   Keep the full accessible name on paired fields and short screens. */
+.ws-number-correction:has(.ws-revert-entry > span) {
   grid-template-columns: minmax(0, 1fr) max-content;
+  container: correction / inline-size;
 }
-.ws-time-fields .ws-revert-entry {
+.ws-revert-entry:has(> span) {
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
@@ -1395,6 +1398,16 @@ html .compare-choices button:focus-visible {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+@container correction (max-width:249px) {
+  .ws-revert-entry > span {
+    display: none;
+  }
+}
+@media (max-height: 430px) {
+  .ws-number-grid .ws-revert-entry > span {
+    display: none;
+  }
+}
 .ws-revert-entry:hover,
 .ws-revert-entry:active {
   border-color: var(--ui-accent);
@@ -1402,6 +1415,33 @@ html .compare-choices button:focus-visible {
 }
 .ws-group-summary[data-refused] {
   color: var(--danger);
+}
+
+/* Keep neighbouring amounts on the same baseline when one label wraps.
+   Empty rows for feedback or a cost basis take no space. */
+@container (min-width:28rem) {
+  .ws-panel-body .ws-number-grid {
+    row-gap: 0;
+  }
+  .ws-panel-body .ws-number-grid > div {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    align-items: start;
+    min-width: 0;
+  }
+  .ws-panel-body .ws-number-grid > div:nth-child(n + 3) {
+    margin-top: var(--ui-space-6);
+  }
+  .ws-panel-body .ws-number-grid > div > * {
+    margin-block: 0;
+  }
+  .ws-panel-body .ws-number-grid .ws-number-caption {
+    align-self: end;
+  }
+  .ws-panel-body .ws-number-grid > div > :not(:first-child):not(.sr-only) {
+    margin-top: var(--ui-space-2);
+  }
 }
 
 /* Match label and track rows, including when a translated label wraps.

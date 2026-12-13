@@ -56,7 +56,7 @@ export function OpeningGainField({
       max={100_000}
       disabled={assets === 0}
       rangeMessage={t('assets.fields.initialUnrealizedGain.range')}
-      invalidMessage={t('validation.notANumber')}
+      invalidMessage={t('validation.invalidPercent')}
       onInvalidChange={onInvalidChange}
     />
   )

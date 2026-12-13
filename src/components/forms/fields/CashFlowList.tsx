@@ -436,8 +436,8 @@ export function CashFlowList({
     const tax = taxByFlow.get(flow.id)
     const details = []
     if (flow.inflationLinked === false) details.push(t('fields.nominalTag'))
-    if (flow.growthRate)
-      details.push(format.number(flow.growthRate, { style: 'percent', maximumFractionDigits: 2 }))
+    if (flow.frequency !== 'once' && flow.growthRate)
+      details.push(format.number(flow.growthRate, { style: 'percent', maximumFractionDigits: 5 }))
     if (tax && flow.kind === 'income') {
       details.push(
         t('fields.taxTag', {

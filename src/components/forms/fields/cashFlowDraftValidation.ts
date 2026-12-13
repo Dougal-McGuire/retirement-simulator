@@ -77,7 +77,7 @@ export function cashFlowDraftIssues(draft: {
     issues.push('order')
   if (draft.once && draft.startDate.trim() !== '' && !isCompleteMonth(draft.startDate))
     issues.push('date')
-  const growth = flowNumber(draft.growthRate)
+  const growth = draft.once ? undefined : flowNumber(draft.growthRate)
   if (growth !== undefined && !(Math.abs(growth) <= MAX_GROWTH_RATE * 100)) issues.push('growth')
   const taxable = flowNumber(draft.taxablePortion)
   if (taxable !== undefined && !(taxable >= 0 && taxable <= 100)) issues.push('taxable')

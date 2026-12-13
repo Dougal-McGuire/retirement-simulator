@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { evaluateNumericDraft, type RangeIssue } from '@/lib/validation/fieldValidation'
 import { parsePercentInput } from '@/lib/utils/numberFormat'
 import { useAssumptionIssue } from './AssumptionIssues'
+import { ChangeSignButton } from './ChangeSignButton'
 import { RevertEntry } from './RevertEntry'
 import { useGroupedNumber } from './useGroupedNumber'
 
@@ -246,6 +247,7 @@ export function LabeledNumberInput({
     )
 
   const handleDraft = (raw: string) => {
+    setDraftValue(raw)
     const { issue, value: parsed } = evaluate(raw)
     const source = (edit.current ??= { start: value, text: restValue, apply: onChange })
     // 99 is a valid prefix of 990. Never let a refused number or an
@@ -293,6 +295,8 @@ export function LabeledNumberInput({
   }
   const describedBy = descriptionIds.length > 0 ? descriptionIds.join(' ') : undefined
   const foldedHelp = Boolean(helpText)
+  const previous = restValue ? [restValue, unit].filter(Boolean).join(' ') : ''
+  const signed = decimalPercent && min !== undefined && min < 0
 
   return (
     <div
@@ -319,7 +323,10 @@ export function LabeledNumberInput({
           />
         )}
       </div>
-      <div className="ws-number-control relative">
+      <div className={cn('ws-number-control relative', signed && 'signed-number')}>
+        {signed && (
+          <ChangeSignButton id={id} label={label} disabled={disabled} onEdit={handleDraft} />
+        )}
         <Input
           id={id}
           ref={groupThousands ? grouped.inputRef : undefined}
@@ -334,18 +341,9 @@ export function LabeledNumberInput({
             setDraftValue(rangeIssue !== null ? draftValue : restValue)
             setIsEditing(true)
           }}
-          onChange={(e) => {
-            if (groupThousands) {
-              const { display } = grouped.handleChange(e)
-              setDraftValue(display)
-              handleDraft(display)
-              return
-            }
-
-            const raw = e.target.value
-            setDraftValue(raw)
-            handleDraft(raw)
-          }}
+          onChange={(event) =>
+            handleDraft(groupThousands ? grouped.handleChange(event).display : event.target.value)
+          }
           onBlur={handleBlur}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing) return
@@ -369,7 +367,7 @@ export function LabeledNumberInput({
           aria-invalid={showValidation && validationState === 'error' ? true : undefined}
           className={cn(
             'rounded-sm h-10 border text-sm font-normal tabular-nums',
-            unit && 'pr-12',
+            unit && (unit.length > 2 ? 'pr-16' : 'pr-10'),
             showValidation && validationState === 'error' && 'border-danger',
             showValidation && validationState === 'warning' && 'border-viz-orange',
             className
@@ -397,8 +395,8 @@ export function LabeledNumberInput({
           </p>
           <RevertEntry
             id={id}
-            showValue={integer}
-            value={restValue ? [restValue, unit].filter(Boolean).join(' ') : ''}
+            showValue={Boolean(previous) && (integer || previous.length <= 14)}
+            value={previous}
             onRevert={cancel}
           />
         </div>

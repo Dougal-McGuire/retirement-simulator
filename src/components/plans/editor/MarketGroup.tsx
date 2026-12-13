@@ -58,7 +58,7 @@ export function MarketGroup() {
   const results = useUsableResults()
   const updateParams = useUpdateParams()
   const { openEditor } = useWorkspace()
-  const { formatCurrency, formatPercent, formatInteger, numberRange, notANumber } =
+  const { formatCurrency, formatPercent, formatInteger, numberRange, invalidPercent } =
     useEditorFormat()
 
   const realReturn = (1 + params.averageROI) / (1 + params.averageInflation) - 1
@@ -387,7 +387,7 @@ export function MarketGroup() {
 
               <details className="ws-disclosure">
                 <summary>{tControls('fields.glidePath.advanced')}</summary>
-                <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
+                <div className="ws-disclosure-body ws-number-grid grid gap-x-5 gap-y-6 @md:grid-cols-2">
                   <LabeledRateInput
                     id="editor-bondReturn"
                     disabled={usesHistory}
@@ -399,7 +399,7 @@ export function MarketGroup() {
                     min={-5}
                     max={15}
                     rangeMessage={numberRange(-5, 15)}
-                    invalidMessage={notANumber}
+                    invalidMessage={invalidPercent}
                   />
                   <LabeledRateInput
                     id="editor-bondVolatility"
@@ -412,7 +412,7 @@ export function MarketGroup() {
                     min={0}
                     max={30}
                     rangeMessage={numberRange(0, 30)}
-                    invalidMessage={notANumber}
+                    invalidMessage={invalidPercent}
                   />
                 </div>
                 <p className="ws-subsection-note" style={{ paddingBottom: 16 }}>
@@ -437,7 +437,7 @@ export function MarketGroup() {
           <div className="ws-module-card-body">
             <p className="ws-subsection-note">{tTax('description')}</p>
 
-            <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
+            <div className="ws-number-grid grid gap-x-5 gap-y-6 @md:grid-cols-2">
               <LabeledNumberInput
                 id="editor-capitalGainsTax"
                 decimalPercent
@@ -450,7 +450,7 @@ export function MarketGroup() {
                 min={0}
                 max={50}
                 rangeMessage={numberRange(0, 50)}
-                invalidMessage={notANumber}
+                invalidMessage={invalidPercent}
               />
               <LabeledNumberInput
                 id="editor-taxAllowanceAnnual"
@@ -518,7 +518,7 @@ export function MarketGroup() {
 
             <details className="ws-disclosure">
               <summary>{tTax('pension.summary')}</summary>
-              <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
+              <div className="ws-disclosure-body ws-number-grid grid gap-x-5 gap-y-6 @md:grid-cols-2">
                 <LabeledRateInput
                   id="editor-pensionTaxablePortion"
                   label={tTax('pension.taxablePortion.label')}
@@ -530,7 +530,7 @@ export function MarketGroup() {
                   min={0}
                   max={100}
                   rangeMessage={numberRange(0, 100)}
-                  invalidMessage={notANumber}
+                  invalidMessage={invalidPercent}
                 />
                 <LabeledRateInput
                   id="editor-pensionTaxRate"
@@ -543,7 +543,7 @@ export function MarketGroup() {
                   min={0}
                   max={50}
                   rangeMessage={numberRange(0, 50)}
-                  invalidMessage={notANumber}
+                  invalidMessage={invalidPercent}
                 />
               </div>
               <p

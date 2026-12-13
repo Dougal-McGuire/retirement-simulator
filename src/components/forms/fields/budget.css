@@ -463,3 +463,22 @@ html .budget-table td.budget-edit {
     font-size: 12px;
   }
 }
+
+.budget-growth-example {
+  display: grid;
+  min-width: 0;
+  gap: var(--ui-space-1);
+  margin-top: var(--ui-space-1);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-inline-start: 2px solid var(--ui-accent);
+  color: var(--ui-muted);
+  background: var(--ui-tint-accent);
+  font-size: var(--ui-font-small);
+  overflow-wrap: anywhere;
+}
+.budget-growth-example strong {
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
