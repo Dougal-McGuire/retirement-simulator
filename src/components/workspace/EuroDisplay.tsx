@@ -5,9 +5,8 @@ import { SegmentedRadio } from '@/components/ui/segmented-radio'
 import { useDisplayReal, useSetDisplayReal } from '@/lib/stores/displayStore'
 
 /**
- * The global nominal / today's-€ switch. It has one place at every width:
- * the bar. On narrow phones each option shows a short label; the full one
- * stays its accessible name.
+ * Shared euro setting in the workspace bar and the comparison dialog.
+ * On narrow phones the bar uses short labels with full accessible names.
  */
 export function EuroDisplay({ testId = 'display-toggle' }: { testId?: string }) {
   const t = useTranslations('simulation.display')

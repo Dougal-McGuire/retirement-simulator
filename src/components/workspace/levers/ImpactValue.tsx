@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { formatCompactPointChange } from '@/lib/format/simulationRate'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useRateFormat } from '../ResultFigures'
 import { WorstDecileUnit } from './SaturatedCallout'
@@ -15,7 +16,7 @@ interface Props {
 /** Show the change and the resulting figure together. The small bars
  * compare changes across the list, with one zero even on mixed signs. */
 export function ImpactValue({ impact, saturated, bounds, flow }: Props) {
-  const format = useFormatter()
+  const locale = useLocale()
   const rate = useRateFormat()
   const t = useTranslations('planDashboard.scenarios')
   const tl = useTranslations('workspace.levers')
@@ -25,10 +26,9 @@ export function ImpactValue({ impact, saturated, bounds, flow }: Props) {
   const bar = impactBar(value, bounds)
   const tone = value > 0 ? 'ok' : value < 0 ? 'danger' : 'neutral'
   const sign = value > 0 ? '+' : value < 0 ? '−' : '±'
-  const decimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
   const delta = saturated
     ? sign + money.compact(Math.abs(value))
-    : t('deltaPoints', { value: sign + format.number(Math.abs(value), decimal) })
+    : t('deltaPoints', { value: formatCompactPointChange(impact.delta, locale, true) })
   const result = saturated ? money.full(impact.worstDecileEnd) : rate(impact.successRate)
   const ariaKey = saturated
     ? flow?.on

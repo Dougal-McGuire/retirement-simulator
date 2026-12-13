@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useMemo, type MouseEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { Check, CircleAlert, LoaderCircle, RotateCw } from 'lucide-react'
@@ -10,7 +10,8 @@ import { useMoney } from '@/lib/hooks/useMoney'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useSimulationLoading, useSimulationStore } from '@/lib/stores/simulationStore'
 import { AnimatedNumber } from './AnimatedNumber'
-import { moneyDeltaTone, QUIET_DELTA_EUROS } from './savedDelta'
+import { moneyDeltaTone } from './savedDelta'
+import { outcomeIntent, useDraftReview } from './DraftReviewProvider'
 import { Skeleton } from './Skeleton'
 import { useRunStatus, type RunStatus, type projectionIssue } from './useRunStatus'
 import { useSavedPlanResults } from './useSavedPlanResults'
@@ -123,17 +124,17 @@ export function useResultFigures(): ResultFigureData {
   }
 }
 
-/** The saved plan's median end assets while the plan is dirty (same € unit). */
-export function useSavedEndAssets(): number | null {
-  const saved = useSavedPlanResults()
-  const displayReal = useDisplayReal()
-  return useMemo(
-    () =>
-      saved
-        ? Math.round(buildCompactKpis(saved.params, saved, { displayReal }).medianEndWealth)
-        : null,
-    [saved, displayReal]
-  )
+/** The delta is also an entry to the full side-by-side comparison. Use
+ * the same budget-item checks as the change count before opening it. */
+function useInspectChange() {
+  const { open, keepAmountFocus } = useDraftReview()
+  return {
+    ...outcomeIntent,
+    'aria-haspopup': 'dialog' as const,
+    onMouseDown: keepAmountFocus,
+    onClick: (event: MouseEvent<HTMLButtonElement>) =>
+      open(event.currentTarget, undefined, 'outcome'),
+  }
 }
 
 export function useRateFormat(): (value: number) => string {
@@ -182,19 +183,28 @@ export const RateDelta = memo(function RateDelta({ surface }: { surface: ResultS
   const id = useFigureId(surface)
   const delta = useSavedSuccessDelta()
   const sizer = useSuccessDeltaSizers()
+  const inspect = useInspectChange()
   return (
     <span className="ws-figure-slot" data-slot="rate-delta">
       <SlotSizer className="ws-figure-delta ds-delta" wide={sizer.wide} narrow={sizer.narrow} />
       {delta.text && (
-        <span
-          className={`ws-figure-delta ds-delta ds-delta--${delta.tone}`}
+        <button
+          type="button"
+          {...inspect}
+          className={`ws-figure-delta ds-delta ds-delta--${delta.tone} ws-delta-button`}
+          aria-label={t('outcome.inspectRate', { change: delta.text })}
+          title={t('outcome.title')}
           data-testid={id('success-delta')}
           data-value={delta.delta ?? undefined}
           data-pending={delta.pending ? 'true' : undefined}
         >
-          <span aria-hidden="true">{delta.text}</span>
-          <span className="sr-only">{t('bar.deltaAria', { delta: delta.text })}</span>
-        </span>
+          <span className="ws-points">{delta.text}</span>
+          {surface === 'dock' && (
+            <span className="ws-points-short" aria-hidden="true">
+              {delta.short}
+            </span>
+          )}
+        </button>
       )}
     </span>
   )
@@ -245,14 +255,27 @@ export const EndDelta = memo(function EndDelta({
   const t = useTranslations('workspace')
   const id = useFigureId(surface)
   const money = useMoney()
-  const savedEnd = useSavedEndAssets()
-  const delta = end !== null && savedEnd !== null ? end - savedEnd : null
-  // Compact like the figure beside it ("+360 T€", "−1,20 Mio €"); what would
-  // round to "0 T€" stays quiet.
+  const inspect = useInspectChange()
+  const saved = useSavedPlanResults()
+  const draft = useUsableStoreResults()
+  const age = draft?.ages.at(-1)
+  const displayReal = useDisplayReal()
+  const savedEnd = useMemo(
+    () =>
+      saved
+        ? Math.round(buildCompactKpis(saved.params, saved, { displayReal }).medianEndWealth)
+        : null,
+    [saved, displayReal]
+  )
+  const savedAge = saved?.ages.at(-1)
+  const sameUnits = !displayReal || !!saved?.assetPercentilesReal === !!draft?.assetPercentilesReal
+  const compareDates = age !== undefined && savedAge !== undefined && age !== savedAge
+  const delta =
+    end !== null && savedEnd !== null && sameUnits && !compareDates ? end - savedEnd : null
   const text =
     delta === null
       ? null
-      : Math.abs(delta) < QUIET_DELTA_EUROS
+      : delta === 0
         ? '±0'
         : `${delta > 0 ? '+' : '−'}${money.compact(Math.abs(delta))}`
   return (
@@ -262,16 +285,34 @@ export const EndDelta = memo(function EndDelta({
         wide={`−${money.compact(WIDE_MONEY_DELTA)}`}
         narrow={`−${money.compact(NARROW_MONEY_DELTA)}`}
       />
-      {text !== null && delta !== null && (
-        <span
-          className="ws-figure-money-delta"
-          data-tone={moneyDeltaTone(delta)}
-          data-testid={id('end-assets-delta')}
-          data-value={delta}
+      {compareDates && end !== null ? (
+        <button
+          type="button"
+          {...inspect}
+          className="ws-figure-money-delta ws-delta-button"
+          aria-label={t('outcome.inspectDates', { saved: savedAge, draft: age })}
+          title={t('outcome.title')}
+          data-tone="neutral"
+          data-testid={id('end-age-change')}
         >
-          <span aria-hidden="true">{text}</span>
-          <span className="sr-only">{t('bar.deltaAria', { delta: text })}</span>
-        </span>
+          {savedAge} → {age}
+        </button>
+      ) : (
+        text !== null &&
+        delta !== null && (
+          <button
+            type="button"
+            {...inspect}
+            className="ws-figure-money-delta ws-delta-button"
+            aria-label={t('outcome.inspectEnd', { change: text })}
+            title={t('outcome.title')}
+            data-tone={moneyDeltaTone(delta)}
+            data-testid={id('end-assets-delta')}
+            data-value={delta}
+          >
+            {text}
+          </button>
+        )
       )}
     </span>
   )

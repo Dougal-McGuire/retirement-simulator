@@ -28,14 +28,14 @@ describe('savedSuccessDelta (the delta against the saved plan)', () => {
     expect(savedDeltaTone(1.3)).toBe('ok')
     expect(savedDeltaTone(-2.1)).toBe('danger')
     expect(savedDeltaTone(0)).toBe('neutral')
-    // Rounds to ±0 → neutral, never a red "−0,0".
+    // Neutral even when the small signed value needs extra digits.
     expect(savedDeltaTone(-0.04)).toBe('neutral')
     expect(savedDeltaTone(0.04)).toBe('neutral')
     expect(Object.is(roundDelta(-0.04), 0)).toBe(true)
     expect(roundDelta(1.26)).toBe(1.3)
   })
 
-  it('keeps small effects quiet: under half a point reads ±0 in neutral colour', () => {
+  it('keeps small effects neutral below half a point', () => {
     for (const delta of [0, 0.2, -0.2, 0.4, -0.44]) {
       expect(isQuietDelta(delta)).toBe(true)
       expect(savedDeltaTone(delta)).toBe('neutral')
@@ -46,7 +46,7 @@ describe('savedSuccessDelta (the delta against the saved plan)', () => {
     expect(savedDeltaTone(-0.5)).toBe('danger')
   })
 
-  it('colours an end-assets difference only when it shows as at least 1 T€', () => {
+  it('keeps a small difference in end assets neutral', () => {
     expect(moneyDeltaTone(360_000)).toBe('ok')
     expect(moneyDeltaTone(-12_000)).toBe('danger')
     expect(moneyDeltaTone(499)).toBe('neutral')

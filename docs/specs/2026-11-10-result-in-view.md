@@ -76,9 +76,10 @@ Below 1180 px the chart leads (the dock above it carries the figures).
 
 While the plan has unsaved changes the saved plan stays on the chart: a dashed median and a thin outline of its outer band (`--viz-ghost`), a "war 60" marker when Ruhestart moved, legend "jetzt" / "gespeichert", and a "gespeichert" row in the tooltip and the table.
 
-- **Where it comes from** (`useSavedPlanResults`): every result the store receives is remembered in memory under `simulationFingerprint(params)` (six entries). The run on screen before the first edit *is* the saved plan's, so the ghost is there with the first edit at no cost. If it is missing (reload with a draft), it is computed through the worker client with the saved plan's params — same seed and run count — on the shared background queue, and only while the plan's own run is idle. Nothing is persisted.
+- **Where it comes from** (`useSavedPlanResults`): every result the store receives is remembered in memory under `planResultKey(params)` (six entries including a reserved place for the active plan's saved result while editing). The run on screen before the first edit *is* the saved plan's, so the ghost is there with the first edit at no cost. If it is missing (reload with a draft), it is computed through the worker client with the saved plan's params — same seed and run count — on the shared background queue, and only while the plan's own run is idle. Nothing is persisted.
 - **The value axis holds still** (`useHeldPeak`): while dirty the scale covers the draft and the ghost and only ever grows, so an edit moves the fan, not the axis. It re-fits on save or discard.
-- Deltas use the same result; a rate delta under 0.5 points reads "±0" in the neutral tone (`QUIET_DELTA_POINTS`), an end-assets delta under 500 € likewise.
+- Deltas use the same result. A change under 0.5 points (`QUIET_DELTA_POINTS`) or €500 keeps a neutral colour and still shows its sign and size. Only a zero change at the displayed precision reads "±0".
+- The deltas open the saved and draft figures together. Each success rate shows the path count behind it. When the end ages differ, the balance delta becomes the two ages. The comparison shows both end balances, then the median and P10 changes at the last age in both plans if there is one. Changing the euro setting there also updates the workspace.
 
 ### Change chips
 

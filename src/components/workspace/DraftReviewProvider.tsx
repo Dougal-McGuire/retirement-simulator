@@ -11,15 +11,24 @@ const DraftReview = lazyComponent(() =>
   import('./DraftReview').then((module) => module.DraftReview)
 )
 
+const OutcomeDetails = lazyComponent(() =>
+  import('./OutcomeDetails').then((module) => module.OutcomeDetails)
+)
+export const outcomeIntent = preloadOnIntent(OutcomeDetails.preload)
 export const reviewIntent = preloadOnIntent(DraftReview.preload)
 
 interface Request {
   source: HTMLButtonElement | null
   selected?: string
+  view: 'outcome' | 'changes'
   planId: string
 }
 
-type OpenReview = (source: HTMLButtonElement | null, selected?: string) => void
+type OpenReview = (
+  source: HTMLButtonElement | null,
+  selected?: string,
+  view?: Request['view']
+) => void
 const ReviewContext = createContext<{
   open: OpenReview
   visible: boolean
@@ -43,13 +52,13 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<Request | null>(null)
   if (request && (!dirty || request.planId !== activeId)) setRequest(null)
   const open = useCallback<OpenReview>(
-    (source, selected) => {
+    (source, selected, view = 'changes') => {
       const planId = useSimulationStore.getState().activePlanId
       if (!planId || !commitAmount()) return
       leaveFlowEditor(budget, () => {
         const current = useSimulationStore.getState()
         if (current.isDirty && current.activePlanId === planId) {
-          setRequest({ source, selected, planId })
+          setRequest({ source, selected, planId, view })
         }
       })
     },
@@ -63,7 +72,19 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
       {children}
       {request && (
         <SectionBoundary name="draft-review" variant="floating" onDismiss={close}>
-          <DraftReview trigger={request.source} initialSelection={request.selected} close={close} />
+          {request.view === 'outcome' ? (
+            <OutcomeDetails
+              trigger={request.source}
+              close={close}
+              review={() => setRequest({ ...request, view: 'changes' })}
+            />
+          ) : (
+            <DraftReview
+              trigger={request.source}
+              initialSelection={request.selected}
+              close={close}
+            />
+          )}
         </SectionBoundary>
       )}
     </ReviewContext.Provider>

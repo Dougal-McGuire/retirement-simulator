@@ -1475,6 +1475,8 @@
 .ws-dock-changes[aria-expanded='true'] {
   background: var(--ui-subtle);
 }
+.ws-dock-count,
+.ws-points-short,
 .ws-dock-changes-short {
   display: none;
 }
@@ -2820,6 +2822,11 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
     .ws-dock .ws-dock-chart {
       min-width: 0;
     }
+    /* The 44px target ends at the dock edge, clear of the inputs below. */
+    .ws-dock .ws-figure-slot .ws-delta-button::after {
+      inset-block: auto -1px;
+      height: 44px;
+    }
   }
   @container ws-viewport (width < 530px) {
     .ws-destinations svg {
@@ -2829,8 +2836,7 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
       grid-template-areas: 'rate end changes';
       grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1.1fr) auto;
     }
-    .ws-dock .ws-dock-chart,
-    .ws-dock .ws-figure-slot {
+    .ws-dock .ws-dock-chart {
       display: none;
     }
     .ws-dock-context {
@@ -2840,6 +2846,78 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
       grid-area: changes;
       background: var(--ui-surface);
       z-index: 2;
+    }
+  }
+  /* In a short split window, keep both comparisons and the change menu.
+     Show the signs and count, leaving units in the accessible names. */
+  @container ws-viewport (width < 460px) {
+    .ws-dock-inner {
+      padding-inline: var(--ui-space-2);
+      column-gap: var(--ui-space-1);
+    }
+    .ws-dock-rate,
+    .ws-dock-end {
+      column-gap: var(--ui-space-1);
+    }
+    .ws-dock .ws-figure-rate,
+    .ws-dock .ws-figure-end {
+      min-inline-size: 0;
+      font-size: var(--ui-font-body);
+    }
+    .ws-dock .ws-figure-slot[data-slot] {
+      min-inline-size: 44px;
+    }
+    .ws-dock .ws-figure-sizer[data-size='narrow'],
+    .ws-dock .ws-points,
+    .ws-dock .ws-dock-changes-short,
+    .ws-dock .ws-dock-changes::before {
+      display: none;
+    }
+    .ws-dock .ws-points-short,
+    .ws-dock .ws-dock-count {
+      display: inline;
+    }
+    .ws-dock .ws-figure-delta {
+      text-align: center;
+      padding-inline: 1px;
+    }
+    .ws-dock .ws-dock-changes {
+      justify-content: center;
+      min-width: 44px;
+      font-size: var(--ui-font-small);
+      gap: var(--ui-space-1);
+      padding: 0;
+      color: var(--ui-accent);
+    }
+  }
+  /* Stacking a long change (e.g. +22,17 Mio €) inside its own 44px
+     column keeps its tap target separate from the changes menu. */
+  @container ws-viewport (width < 380px) {
+    .ws-dock-inner:not(:has(.ws-dock-context, .ws-dock-issue)) {
+      grid-template-columns: max-content minmax(0, 1fr) auto;
+      column-gap: var(--ui-space-2);
+    }
+    .ws-dock-end {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+    .ws-dock-end .ws-dock-heading {
+      grid-column: 1;
+    }
+    .ws-dock .ws-figure-slot[data-slot='end-delta'] {
+      grid-area: 1 / 2 / 3;
+      justify-items: end;
+    }
+    .ws-dock .ws-figure-slot .ws-figure-money-delta.ws-delta-button {
+      width: 100%;
+      height: 44px;
+      min-width: 0;
+      line-height: 16px;
+      white-space: normal;
+      text-wrap: balance;
+      text-align: center;
+    }
+    .ws-dock .ws-figure-slot .ws-figure-money-delta.ws-delta-button::after {
+      display: none;
     }
   }
 }
@@ -3002,4 +3080,28 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
 .ws-fan-title:focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: 3px;
+}
+
+/* Keep the reserved figure widths. Extend each hit area vertically without
+   moving neighbouring figures as the draft changes. */
+.ws-figure-slot .ws-delta-button {
+  position: relative;
+  min-inline-size: 44px;
+  text-align: start;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ws-figure-slot .ws-delta-button::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(50% - 22px);
+}
+.ws-figure-slot .ws-delta-button:hover {
+  text-decoration-style: solid;
+}
+.ws-figure-slot .ws-delta-button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
 }

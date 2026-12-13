@@ -31,3 +31,27 @@ export function formatSimulationRateDelta(
   }
   return translate('points', { value: (delta > 0 ? '+' : '−') + number.format(magnitude) })
 }
+
+/** Subtracting two rates can place a half tenth just below its boundary.
+ * Round gains and losses symmetrically at the precision of the samples. */
+export function roundedPointTenth(delta: number) {
+  const tenths = Math.round(Math.abs(delta) * 10 + 1e-10)
+  return tenths ? (Math.sign(delta) * tenths) / 10 : 0
+}
+
+/** Preserve a measured direction in narrow labels. Extra digits appear
+ * only when a tenth would read zero (one path in up to 20,000 runs). */
+export function formatCompactPointChange(delta: number, locale: string, fixedZero = false) {
+  if (delta === 0)
+    return fixedZero ? '±' + numberFormat(locale, { minimumFractionDigits: 1 }).format(0) : '±0'
+  if (Math.abs(delta) < 0.001)
+    return (delta > 0 ? '↑' : '↓') + '<' + numberFormat(locale, {}).format(0.01)
+  const rounded = roundedPointTenth(delta)
+  const magnitude = Math.abs(rounded || delta)
+  const places = rounded ? 1 : magnitude < 0.01 - 1e-10 ? 3 : 2
+  const number = numberFormat(locale, {
+    minimumFractionDigits: places,
+    maximumFractionDigits: places,
+  })
+  return (delta > 0 ? '+' : '−') + number.format(magnitude)
+}

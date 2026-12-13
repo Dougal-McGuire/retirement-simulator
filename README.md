@@ -36,6 +36,12 @@ corridor looks like, and which levers move the result.
   keeps its settings, inspected age and results for that plan, even if
   you are still typing. For an unfinished budget item you can keep editing,
   apply it to the draft or discard just that edit before switching.
+- **Compare results** by tapping the change beside the success rate or
+  the end balance. See how many paths succeeded and compare the median
+  and a weaker outcome side by side. If the end age changes, tap the
+  two ages. The comparison shows both endings and calculates the
+  differences at the last age the plans share. Switching between nominal
+  and today’s euros updates both the comparison and the workspace.
 - **Review changes** by tapping the change count next to the plan name.
   Compare saved and draft values, jump to the exact field with its pencil
   or select several changes to take back together. Preview the success

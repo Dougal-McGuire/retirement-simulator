@@ -1,3 +1,4 @@
+import { roundedPointTenth } from '@/lib/format/simulationRate'
 import type { SimulationResults } from '@/types'
 import { worstDecileEnds } from '@/lib/insights/leverEffects'
 
@@ -42,7 +43,7 @@ export function shownChange(impact: Impact, saturated: boolean) {
   return saturated
     ? Math.round(impact.worstDecileEnd) -
         Math.round(impact.worstDecileEnd - impact.worstDecileDelta)
-    : Math.round(impact.delta * 10) / 10
+    : roundedPointTenth(impact.delta)
 }
 
 /** Use the same unit and scale throughout one list. A legacy result without

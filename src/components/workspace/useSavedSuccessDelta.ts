@@ -1,22 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
+import { formatCompactPointChange } from '@/lib/format/simulationRate'
 import { useRunStatus } from './useRunStatus'
-import {
-  isQuietDelta,
-  roundDelta,
-  savedDeltaTone,
-  savedSuccessDelta,
-  type SavedDeltaTone,
-} from './savedDelta'
+import { roundDelta, savedDeltaTone, savedSuccessDelta, type SavedDeltaTone } from './savedDelta'
 import { useSavedPlanResults } from './useSavedPlanResults'
 
 export { roundDelta, savedDeltaTone, savedSuccessDelta, type SavedDeltaTone } from './savedDelta'
 
 export interface SavedSuccessDelta {
-  /** Points against the saved plan (rounded to 0.1), or null when clean/unknown. */
+  /** Points against the saved plan, or null when clean/unknown. */
   delta: number | null
   tone: SavedDeltaTone
   /** "+1,3 Pkt." / "−2,1 pts" / "±0 Pkt." */
@@ -31,7 +26,7 @@ export interface SavedSuccessDelta {
  * The success rate against the saved plan, shared by the head and the dock.
  * While a run is in flight the previous delta is kept (dimmed) instead of
  * flickering to the stale results' number. A change of less than half a
- * point reads "±0" in neutral colour (see `QUIET_DELTA_POINTS`).
+ * point keeps the neutral tone while retaining its sign.
  *
  * The saved plan's rate is the store's (`planSuccessRates`); where the store
  * has none — a reload with a draft, rates cleared after a calculation change
@@ -39,7 +34,7 @@ export interface SavedSuccessDelta {
  */
 export function useSavedSuccessDelta(): SavedSuccessDelta {
   const t = useTranslations('planDashboard.scenarios')
-  const format = useFormatter()
+  const locale = useLocale()
   // Scalars only: the rate map and the results object change on every clean
   // run, the numbers read here far less often.
   const isDirty = useSimulationStore((state) => state.isDirty)
@@ -62,12 +57,8 @@ export function useSavedSuccessDelta(): SavedSuccessDelta {
   if (shown === null) {
     return { delta: null, tone: 'neutral', text: null, short: null, pending: running }
   }
-  const delta = roundDelta(shown)
-  const magnitude = format.number(Math.abs(delta), {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
-  const value = isQuietDelta(delta) ? '±0' : `${delta > 0 ? '+' : '−'}${magnitude}`
+  const delta = roundDelta(shown) || shown
+  const value = formatCompactPointChange(shown, locale)
   return {
     delta,
     tone: savedDeltaTone(delta),

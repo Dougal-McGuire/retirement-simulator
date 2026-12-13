@@ -205,6 +205,7 @@ export function ChangeMenuSizer() {
     <span className="ws-dock-changes ws-dock-changes-sizer" aria-hidden="true">
       <span className="ws-dock-changes-long">{t('count', { count: 8 })}</span>
       <span className="ws-dock-changes-short">{t('countShort', { count: 8 })}</span>
+      <span className="ws-dock-count">8</span>
       <ChevronDown size={14} />
     </span>
   )
@@ -289,6 +290,9 @@ export const ChangeMenu = memo(function ChangeMenu() {
           <span className="ws-dock-changes-long">{t('count', { count })}</span>
           <span className="ws-dock-changes-short" aria-hidden="true">
             {t('countShort', { count })}
+          </span>
+          <span className="ws-dock-count" aria-hidden="true">
+            {count}
           </span>
           <ChevronDown size={14} aria-hidden="true" />
         </button>

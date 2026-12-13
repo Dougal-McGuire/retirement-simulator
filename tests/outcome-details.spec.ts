@@ -1,0 +1,215 @@
+import type { Page } from '@playwright/test'
+import {
+  expect,
+  expectNoHorizontalOverflow,
+  gotoWorkspace,
+  nudgeLever,
+  openPanel,
+  readPersistedState,
+  showCanvas,
+  test,
+} from './helpers/workspace'
+
+const end = (page: Page) => page.getByTestId('end-assets').getAttribute('data-value')
+async function change(page: Page, key: string, value: string) {
+  const previous = await end(page)
+  const field = page.locator('#editor-' + key)
+  await field.fill(value)
+  await field.blur()
+  await expect(page.getByTestId('end-assets')).not.toHaveAttribute('data-value', previous!)
+  await expect(page.getByTestId('run-status')).toHaveAttribute('data-state', 'updated')
+}
+
+test('small changes keep their direction in a quiet tone and open the exact comparison by keyboard', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page, '/de/simulation')
+  const base = await end(page)
+  await openPanel(page, 'savings')
+  await change(page, 'annualSavings', '48001')
+  const money = page.getByTestId('end-assets-delta')
+  await expect(money).toHaveAttribute('data-tone', 'neutral')
+  await expect(money).toContainText('+13 €')
+  await expect(money).toHaveAttribute('aria-haspopup', 'dialog')
+  await change(page, 'annualSavings', '49000')
+  const rate = page.getByTestId('success-delta')
+  await expect(rate).toContainText('+0,4 Pkt.')
+  await expect(rate).toHaveClass(/ds-delta--neutral/)
+  await expect(rate).toHaveAccessibleName(/Erfolgsquote.*0,4.*Vergleich/)
+  const before = await readPersistedState(page)
+  const current = await end(page)
+  await rate.press('Enter')
+  const details = page.getByTestId('outcome-details')
+  await expect(details).toBeVisible()
+  const comparison = details.getByTestId('outcome-rate')
+  await expect(comparison).toContainText('455 von 500')
+  await expect(comparison).toContainText('457 von 500')
+  const balances = details.getByTestId('outcome-median')
+  await expect(balances).toHaveAttribute('data-saved', base!)
+  await expect(balances).toHaveAttribute('data-draft', current!)
+  await expect(balances).toHaveAttribute('data-change', String(Number(current) - Number(base)))
+  await expect(balances).toContainText('+13.918 €')
+  await expect(details.getByTestId('outcome-p10')).toHaveAttribute('data-age', '90')
+  await expectNoHorizontalOverflow(page)
+  await page.keyboard.press('Escape')
+  await expect(details).toHaveCount(0)
+  await expect(rate).toBeFocused()
+  expect(await readPersistedState(page)).toEqual(before)
+})
+
+test('different plan ends compare money at the last shared age, matching the chart in both euro units', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1366, height: 890 })
+  await gotoWorkspace(page)
+  const chart = page.getByTestId('fan-chart')
+  await chart.getByRole('slider', { name: /Assets/i }).press('End')
+  const base = await end(page)
+  await change(page, 'endAge', '96')
+  await expect(page.getByTestId('end-assets-delta')).toHaveCount(0)
+  const dates = page.getByTestId('end-age-change')
+  await expect(dates).toHaveText(/90.*96/)
+  const draft = await end(page)
+  const details = page.getByTestId('outcome-details')
+  const units = page.getByTestId('display-toggle').getByRole('radio')
+  for (const real of [false, true]) {
+    if (real) await units.nth(1).click()
+    await dates.click()
+    await expect(details).toContainText(real ? "Today's €" : 'Nominal €')
+    const ends = details.getByTestId('outcome-ends')
+    await expect(ends).not.toHaveAttribute('data-change')
+    if (!real) {
+      await expect(ends).toHaveAttribute('data-saved', base!)
+      await expect(ends).toHaveAttribute('data-draft', draft!)
+    }
+    const shared = details.getByTestId('outcome-median')
+    await expect(shared).toHaveAttribute('data-age', '90')
+    const saved = await shared.getAttribute('data-saved')
+    const projected = await shared.getAttribute('data-draft')
+    const amount = await shared.getAttribute('data-change')
+    expect(Number(amount)).toBe(Number(projected) - Number(saved))
+    if (!real) expect(projected).not.toBe(draft)
+    await details.getByTestId('outcome-close').click()
+    await expect(dates).toBeFocused()
+    await chart.getByTestId('year-change').click()
+    await expect(chart.getByTestId('year-differences')).toHaveAttribute('aria-valuenow', '90')
+    const number = async (k: string) =>
+      Number((await chart.getByTestId(k).innerText()).replace(/\D/g, ''))
+    expect(await number('difference-current')).toBe(Number(projected))
+    expect(await number('difference-saved')).toBe(Number(saved))
+    await chart.getByTestId('year-change').click()
+  }
+})
+
+test('from Inputs on a phone the balance comparison leads to the existing draft review without losing edits', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await gotoWorkspace(page, '/de/simulation')
+  const original = await end(page)
+  await nudgeLever(page)
+  await expect.poll(() => end(page)).not.toBe(original)
+  await expect(page.getByTestId('run-status')).toHaveAttribute('data-state', 'updated')
+  const current = await readPersistedState(page)
+  const button = page.getByTestId('end-assets-delta')
+  await button.click()
+  const details = page.getByTestId('outcome-details')
+  await expect(details).toBeVisible()
+  await expect(details.getByTestId('outcome-median')).toHaveAttribute('data-saved', original!)
+  await expect(details.getByTestId('outcome-review')).toBeInViewport({ ratio: 0.99 })
+  expect(await details.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  const units = details.getByTestId('outcome-unit').getByRole('radio')
+  await expect(units.first()).toBeChecked()
+  await units.first().press('ArrowRight')
+  await expect(units.nth(1)).toBeFocused()
+  await expect(units.nth(1)).toBeChecked()
+  await expect(details.getByTestId('outcome-median')).not.toHaveAttribute('data-saved', original!)
+  const real = await details.getByTestId('outcome-median').getAttribute('data-draft')
+  await expect(details.getByTestId('outcome-rate')).toHaveAttribute('data-draft', '92.6')
+  await details.getByTestId('outcome-review').click()
+  await expect(details).toHaveCount(0)
+  const review = page.getByTestId('draft-review')
+  await expect(review).toBeVisible()
+  await expect(review.getByTestId('review-draft')).toHaveAttribute('data-end', real!)
+  await expect(review.getByRole('checkbox').first()).not.toBeChecked()
+  await expect(review.getByTestId('review-restore')).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(button).toBeFocused()
+  await expect(page.getByTestId('mode-edit')).toHaveAttribute('aria-pressed', 'true')
+  expect(await readPersistedState(page)).toEqual(current)
+  await showCanvas(page)
+  await expect(page.getByTestId('fan-ghost')).toHaveCount(1)
+  await expectNoHorizontalOverflow(page)
+})
+
+test('the landscape comparison keeps amounts and both actions reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 })
+  await gotoWorkspace(page, '/de/simulation')
+  const rate = page.getByTestId('success-delta')
+  await nudgeLever(page)
+  await expect(rate).toBeVisible()
+  await rate.click()
+  const dialog = page.getByTestId('outcome-details')
+  await expect(dialog).toBeVisible()
+  const lower = dialog.getByTestId('outcome-p10')
+  expect(
+    await dialog.locator('.outcome-scroll').evaluate((el) => el.scrollHeight - el.clientHeight)
+  ).toBeLessThanOrEqual(1)
+  await lower.scrollIntoViewIfNeeded()
+  await expect(lower).toBeInViewport({ ratio: 0.95 })
+  for (const button of ['outcome-review', 'outcome-close'])
+    await expect(dialog.getByTestId(button)).toBeInViewport({ ratio: 0.99 })
+  await dialog.getByTestId('outcome-close').click()
+  await expect(rate).toBeFocused()
+  await expectNoHorizontalOverflow(page)
+})
+
+test('short split screens keep both comparisons and the changes menu reachable in one row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 500, height: 320 })
+  await gotoWorkspace(page, '/de/simulation')
+  await nudgeLever(page)
+  const rate = page.getByTestId('success-delta')
+  const end = page.getByTestId('end-assets-delta')
+  const menu = page.getByTestId('change-menu-trigger')
+  const dock = page.getByTestId('result-dock')
+  const checkFit = async (width: number) => {
+    await page.setViewportSize({ width, height: 320 })
+    for (const action of [rate, end, menu]) await expect(action).toBeInViewport({ ratio: 0.99 })
+    const amounts = await Promise.all(
+      [rate, end, menu].map(async (el) => (await el.boundingBox())!)
+    )
+    expect(amounts[0].x + amounts[0].width).toBeLessThanOrEqual(amounts[1].x)
+    expect(amounts[1].x + amounts[1].width).toBeLessThanOrEqual(amounts[2].x)
+    expect(await dock.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await expectNoHorizontalOverflow(page)
+    expect(await end.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    expect(await end.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  }
+  for (const width of [500, 420, 390, 320]) await checkFit(width)
+  await rate.click()
+  const dialog = page.getByTestId('outcome-details')
+  await expect(dialog.getByTestId('outcome-review')).toBeInViewport({ ratio: 0.99 })
+  await page.keyboard.press('Escape')
+  await expect(rate).toBeFocused()
+  await end.click()
+  await expect(dialog).toBeVisible()
+  await dialog.getByTestId('outcome-close').click()
+  await expect(end).toBeFocused()
+  await menu.click()
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  // Both balances and their change use the longer German millions label.
+  await openPanel(page, 'savings')
+  await change(page, 'annualSavings', '800000')
+  await expect(end).toContainText('Mio')
+  await checkFit(320)
+  await end.click()
+  await expect(dialog).toBeVisible()
+  await dialog.getByTestId('outcome-close').click()
+  await expect(end).toBeFocused()
+})
