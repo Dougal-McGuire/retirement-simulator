@@ -241,7 +241,7 @@
 .setup-ages > div > :nth-child(2) {
   grid-row: 2;
 }
-.setup-ages :is([role='alert'], [role='status']) {
+.setup-ages > div > :is([role='alert'], [role='status']) {
   grid-column: 1/-1;
 }
 .setup-assets > div {
@@ -977,5 +977,119 @@
   }
   .setup-finish .setup-save-options {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Keep the rejected entry with its original value, including when several
+   ages need correcting in the same row. */
+.setup-field-group .ws-number-correction {
+  color: var(--danger);
+}
+.setup-field-group .ws-number-correction > p {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.setup-assets .ws-correction-label {
+  display: none;
+}
+.setup-entry-dialog[data-slot='dialog-content'] {
+  max-width: min(520px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(14px, 4vw, 24px);
+  gap: var(--ui-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+}
+.setup-entry-dialog > [data-slot='dialog-header'] {
+  text-align: left;
+}
+.setup-entry-dialog [data-slot='dialog-title'] {
+  padding-right: 32px;
+  line-height: 1.25;
+}
+.setup-entry-dialog [data-slot='dialog-close'] {
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.setup-entry-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.setup-entry-list table {
+  table-layout: fixed;
+  width: 100%;
+  font-size: var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.setup-entry-dialog .setup-entry-list :is(td, th) {
+  padding: var(--ui-space-2);
+  text-align: right;
+}
+.setup-entry-list th:first-child {
+  text-align: left;
+  width: 38%;
+  hyphens: auto;
+}
+.setup-entry-list thead th {
+  position: sticky;
+  top: 0;
+  color: var(--ui-table-header-text);
+  background: var(--ui-table-header);
+  font-size: var(--ui-font-small);
+}
+.setup-entry-list tbody tr {
+  border-bottom: 1px solid var(--ui-border);
+}
+.setup-entry-list td:first-of-type {
+  color: var(--danger);
+}
+.setup-entry-list td:last-child {
+  font-weight: 600;
+  background: var(--ui-tint-accent);
+}
+.setup-entry-dialog > [data-slot='dialog-footer'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ui-space-2);
+}
+.setup-entry-dialog [data-slot='dialog-footer'] button {
+  min-height: 44px;
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+  padding-inline: var(--ui-space-2);
+}
+@media (max-width: 430px) {
+  .setup-entry-dialog .setup-entry-list :is(td, th) {
+    padding-inline: 5px;
+  }
+  .setup-entry-list thead th:last-child {
+    width: 36%;
+  }
+  .setup-entry-dialog > [data-slot='dialog-footer'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 480px) {
+  .setup-entry-dialog[data-slot='dialog-content'] {
+    gap: var(--ui-space-2);
+    padding-block: 10px;
+    max-height: calc(100dvh - 12px);
+  }
+  .setup-entry-dialog .setup-entry-list :is(td, th) {
+    padding-block: 4px;
+  }
+  .setup-entry-dialog > [data-slot='dialog-header'] {
+    gap: var(--ui-space-1);
+  }
+  .setup-entry-dialog > [data-slot='dialog-footer'] {
+    grid-template-columns: 1fr 1fr;
   }
 }

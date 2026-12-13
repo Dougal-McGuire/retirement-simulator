@@ -63,7 +63,6 @@ export function useAssumptionIssue(fieldId: string, refused: boolean, cancel: ()
     })
     return () => cancelAnimationFrame(frame)
   }, [fieldId, group, refused])
-  return group !== null
 }
 
 export function useAssumptionIssues() {

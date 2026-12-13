@@ -15,6 +15,10 @@ corridor looks like, and which levers move the result.
   you finished. Inspect the preview by age as you edit. It uses up to 300
   simulated paths or all historical start years. The results page runs
   the plan with your selected settings.
+  If an entry needs correcting, use the button beside the error to restore
+  the last accepted number. Before you leave setup or switch languages,
+  you can review any remaining invalid entries alongside the values the
+  draft will keep. Other edits stay in place.
 - **Read the timeline** in setup or under Zeit. Each age counts as a full
   budget year, so retirement from 60 through 90 covers 31 budgets. The gap
   before the main pension is part of that period. If the pension has its

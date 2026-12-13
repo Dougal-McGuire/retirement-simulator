@@ -600,6 +600,18 @@
         "removed": "Removed “{name}”."
       }
     },
+    "corrections": {
+      "title": "{count, plural, one {One entry needs a correction} other {# entries need a correction}}",
+      "message": "If you continue, these fields keep their previous values. Your other changes stay in the draft.",
+      "list": "Entries and previous values",
+      "field": "Field",
+      "entered": "Entered",
+      "accepted": "Previous",
+      "empty": "Empty",
+      "edit": "Edit entries",
+      "overview": "View results",
+      "language": "Switch language"
+    },
     "liveResult": {
       "label": "Live preview",
       "successRate": "Success rate",

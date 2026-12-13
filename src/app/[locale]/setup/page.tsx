@@ -34,6 +34,12 @@ import { createFlowId, removeFlow, toggleFlow } from '@/lib/plans/flowOps'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import { buildCashFlowTemplates } from '@/components/forms/fields/cashFlowTemplates'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
+import {
+  setupCorrections,
+  WizardEntryDialog,
+  type SetupExit,
+} from '@/components/forms/WizardEntryDialog'
+import { focusSetupField } from '@/components/forms/focusSetupField'
 import { WizardFinishDialog } from '@/components/forms/WizardFinishDialog'
 import { planDisplayName } from '@/lib/plans/planName'
 import type { CashFlow, OneTimeIncome } from '@/types'
@@ -81,6 +87,7 @@ export default function SetupPage() {
   const activePlanId = useSimulationStore((state) => state.activePlanId)
   const isDirty = useSimulationStore((state) => state.isDirty)
   const [savePlanOpen, setSavePlanOpen] = useState(false)
+  const [pendingExit, setPendingExit] = useState<SetupExit | null>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
   const [pensionField, setPensionField] = useState<string>()
   const budgetGuard = useRef<FlowEditorGuard['current']>(null)
@@ -202,19 +209,26 @@ export default function SetupPage() {
     })
   }
 
+  // The overview and a language switch can unmount fields with text
+  // outside the draft. Let the reader compare it to the retained values.
+  function confirmExit(destination: SetupExit['destination'], proceed: () => void) {
+    const entries = setupCorrections()
+    if (!entries.length) return false
+    setPendingExit({ entries, destination, proceed })
+    return true
+  }
+
   // Refused text is local to the field. Leaving the step would unmount it
   // and silently replace the person's entry with the last accepted number.
   function canLeaveStep() {
     const field = document.querySelector<HTMLElement>('#setup-fields [aria-invalid="true"]')
     if (field) {
-      field.focus({ preventScroll: true })
-      field.scrollIntoView({ block: 'center', behavior: 'instant' })
+      focusSetupField(field)
       return false
     }
     if (activeStepKey === 'personal' && hasAgeError) {
       const timeline = document.getElementById('setup-age-issues')
-      timeline?.focus({ preventScroll: true })
-      timeline?.scrollIntoView({ block: 'center', behavior: 'instant' })
+      if (timeline) focusSetupField(timeline)
       return false
     }
     return true
@@ -285,7 +299,8 @@ export default function SetupPage() {
 
   const ageRange = retirementSliderRange(params)
   const hasAgeError = ageIssues.some((issue) => issue.severity === 'error')
-  const invalid = hasAgeError || Object.values(invalidFields).some(Boolean)
+  const refused = Object.values(invalidFields).some(Boolean)
+  const invalid = hasAgeError || refused
   const usesHistory = params.marketModel === 'historical'
   const controls = (label: string) => ({
     decrease: tControls('sliderControls.decrease', { label }),
@@ -676,15 +691,29 @@ export default function SetupPage() {
             className="workspace-button"
             data-testid="setup-overview-link"
             onNavigate={(event) => {
-              if (!budgetGuard.current) return
-              event.preventDefault()
-              leaveFlowEditor(budgetGuard, () => router.push('/simulation'))
+              const navigate = () => router.push('/simulation')
+              if (confirmExit('overview', navigate)) {
+                event.preventDefault()
+              } else if (budgetGuard.current) {
+                event.preventDefault()
+                leaveFlowEditor(budgetGuard, navigate)
+              }
             }}
           >
             <ArrowLeft size={16} aria-hidden="true" />
             {isFirstRun ? tShell('skipToOverview') : tShell('backToOverview')}
           </Link>
-          <WorkspaceAccountMenu testId="setup-menu" guard={budgetGuard} />
+          <WorkspaceAccountMenu
+            testId="setup-menu"
+            guard={budgetGuard}
+            onLanguageRequest={
+              refused
+                ? (navigate) => {
+                    if (!confirmExit('language', navigate)) navigate()
+                  }
+                : undefined
+            }
+          />
         </div>
       </header>
       <nav className="setup-navigation" id="navigation" aria-label={t('progress.stepsLabel')}>
@@ -774,6 +803,9 @@ export default function SetupPage() {
         </section>
       </main>
 
+      {pendingExit && (
+        <WizardEntryDialog pending={pendingExit} close={() => setPendingExit(null)} />
+      )}
       <WizardFinishDialog
         open={savePlanOpen}
         onOpenChange={setSavePlanOpen}

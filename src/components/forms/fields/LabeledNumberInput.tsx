@@ -275,7 +275,7 @@ export function LabeledNumberInput({
     applyIssue(null)
   }
 
-  const inEditor = useAssumptionIssue(id, rangeIssue !== null, cancel)
+  useAssumptionIssue(id, rangeIssue !== null, cancel)
 
   const finish = () => {
     setTouched(true)
@@ -382,6 +382,7 @@ export function LabeledNumberInput({
             }
           }}
           aria-describedby={describedBy}
+          data-accepted-value={rangeIssue ? previous : undefined}
           aria-invalid={showValidation && validationState === 'error' ? true : undefined}
           className={cn(
             'rounded-sm h-10 border text-sm font-normal tabular-nums',
@@ -403,7 +404,7 @@ export function LabeledNumberInput({
       </div>
 
       {/* Validation message */}
-      {inEditor && rangeIssue ? (
+      {rangeIssue ? (
         <div className="ws-number-correction">
           <p id={`${id}-validation-message`} data-testid={`${id}-validation-message`} role="alert">
             <strong className="ws-correction-label" aria-hidden="true">

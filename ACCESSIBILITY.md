@@ -9,6 +9,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 - **Folding the inputs** leaves focus on the same button. F6 opens hidden inputs. Following an edit link and pressing Escape returns to the link and restores a folded desktop pane. Save brings an invalid expense back into view for correction.
 - **Corrections** stay linked to their input. A button with a 44 px target and an accessible name restores the previous value. Escape restores it from the keyboard. Opening Inputs keeps focus on a field the user already chose. Saving or exporting reveals an outstanding error and moves focus to the field, including from a folded group or the phone menu.
 - **Exact values** above the retirement age, market and withdrawal sliders have named number or decimal inputs. Enter accepts an edit. Escape cancels it without closing Inputs. Rejected values have a linked alert with the permitted range or precision and the current value. The field and correction stay in view together on short screens.
+- **Leaving setup** with an invalid number opens a table of entered and previous values. The same choice appears when switching languages. Escape or the first action returns to the first field that needs a correction. The restore button beside each error names the value it will use.
 - **Age fields** in setup, Inputs and one-time income expose a spinbutton with a numeric keyboard. Up and Down step by a year. Punctuation and exponents remain visible for correction, and the spinbutton reports the rejected text to assistive technology.
 - **Euro inputs** keep the caret next to the digit being edited when thousands separators move. In the budget comparison, the field describes the amount behind the table while an edit is pending. Enter tests the entry. Escape or the reset button restores the last test. A second reset returns to the plan amount.
 - **Percentage inputs** for savings growth, bonds and taxes include the unit in their accessible description. Use a comma or decimal point and an optional percent sign. A mix of separators is rejected and the previous value remains available.
@@ -59,6 +60,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Cent and rate precision in shortfalls, change labels, the comparison filter and PDF text | `tests/assumption-precision.spec.ts`, `src/lib/pdf-generator/__tests__/formatters.test.ts` |
 | Exact age and percentage entry, keyboard shortcuts, error recovery and short phone screens | `tests/slider-entry.spec.ts` |
 | Exact withdrawal rates, negative yearly limits, guardrail examples and saving after switching rules | `tests/rule-entry.spec.ts` |
+| Setup corrections, leaving with invalid numbers, language changes and focus on return | `tests/setup-entry.spec.ts` |
 | Age entry by keyboard, invalid punctuation, pasted text, setup and one-time income | `tests/age-entry.spec.ts` |
 | Restoring saved slider values, keyboard focus, touch targets and related edits | `tests/slider-restoration.spec.ts` |
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |

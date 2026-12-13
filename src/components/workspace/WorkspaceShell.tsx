@@ -27,6 +27,7 @@ interface SettingsProps {
   guard: FlowEditorGuard | null
   onDismiss: () => void
   onShowItem?: () => void
+  onLanguageRequest?: (navigate: () => void) => void
   report?: (closeThen: (next: () => void) => void) => ReactNode
   children?: ReactNode
 }
@@ -39,6 +40,7 @@ export function WorkspaceSettings({
   guard,
   onDismiss,
   onShowItem,
+  onLanguageRequest,
   report,
   children,
 }: SettingsProps) {
@@ -81,11 +83,14 @@ export function WorkspaceSettings({
         <LocaleSwitcher
           choices
           beforeChange={(navigate) => {
-            if (!guard?.current?.pendingItem()) return navigate()
-            closeThen(() => {
-              onShowItem?.()
-              leaveFlowEditor(guard, navigate, 'language')
-            })
+            if (guard?.current?.pendingItem()) {
+              closeThen(() => {
+                onShowItem?.()
+                leaveFlowEditor(guard, navigate, 'language')
+              })
+            } else if (onLanguageRequest) {
+              closeThen(() => onLanguageRequest(navigate))
+            } else navigate()
           }}
         />
         <AppearanceSwitch showLabel className="workspace-appearance" />
@@ -101,9 +106,11 @@ export function WorkspaceSettings({
 export function WorkspaceAccountMenu({
   testId = 'workspace-account-menu',
   guard,
+  onLanguageRequest,
 }: {
   testId?: string
   guard: FlowEditorGuard
+  onLanguageRequest?: SettingsProps['onLanguageRequest']
 }) {
   const [open, setOpen] = useState(false)
   const tools = useTranslations('simulationCompact.tools')
@@ -119,6 +126,7 @@ export function WorkspaceAccountMenu({
         title={t('menuTitle')}
         description={t('menuDescription')}
         guard={guard}
+        onLanguageRequest={onLanguageRequest}
         onDismiss={() => setOpen(false)}
       />
     </Dialog>

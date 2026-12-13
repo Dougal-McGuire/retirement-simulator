@@ -600,6 +600,18 @@
         "removed": "„{name}“ entfernt."
       }
     },
+    "corrections": {
+      "title": "{count, plural, one {Eine Eingabe ist ungültig} other {# Eingaben sind ungültig}}",
+      "message": "Wenn du fortfährst, gelten hier die bisherigen Werte. Deine anderen Änderungen bleiben im Entwurf.",
+      "list": "Eingaben und bisherige Werte",
+      "field": "Feld",
+      "entered": "Eingabe",
+      "accepted": "Bisher",
+      "empty": "Leer",
+      "edit": "Korrigieren",
+      "overview": "Zur Übersicht",
+      "language": "Sprache wechseln"
+    },
     "liveResult": {
       "label": "Live-Vorschau",
       "successRate": "Erfolgsquote",
