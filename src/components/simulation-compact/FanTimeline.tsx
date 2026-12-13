@@ -1,6 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useState, useRef, useEffect, type ReactNode } from 'react'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { visibleFanTicks } from './fanTicks'
 import type { YearCursor } from '@/components/workspace/useYearCursor'
 import { useTranslations } from 'next-intl'
 import { ChevronDown } from 'lucide-react'
@@ -35,8 +37,20 @@ export function FanPlot({
   children,
 }: FanPlotProps) {
   const { ages, age, cursor, preview, events, last } = reader
+  const money = useMoney()
   return (
-    <>
+    <div className="ws-asset-frame" hidden={tableOpen}>
+      <div className="ws-asset-ticks" aria-hidden="true">
+        {geometry.gridLines.map(({ value, topPct }) => (
+          <span
+            key={value}
+            className="ws-chart-ylabel"
+            style={{ top: `clamp(8px, ${topPct}, 100% - 8px)` }}
+          >
+            {money.axis(value)}
+          </span>
+        ))}
+      </div>
       <div
         className="ws-chart-plot"
         hidden={tableOpen}
@@ -72,18 +86,37 @@ export function FanPlot({
           </div>
         )}
       </div>
-      <div className="ws-chart-axis" aria-hidden="true" hidden={tableOpen}>
-        {geometry.axisTicks.map((tick) => (
-          <span
-            key={tick.age}
-            data-current={tick.age === ages[cursor] || undefined}
-            style={{ left: tick.leftPct }}
-          >
-            {tick.age}
-          </span>
-        ))}
-      </div>
-    </>
+      <FanAgeAxis geometry={geometry} selected={ages[cursor]} />
+    </div>
+  )
+}
+
+function FanAgeAxis({ geometry, selected }: { geometry: FanGeometry; selected: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // Start with a sparse scale on prerendered pages. Measure only when
+  // the chart resizes, never as the reader moves over individual years.
+  const [width, setWidth] = useState(176)
+  useEffect(() => {
+    const axis = ref.current
+    if (!axis || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(entry.contentRect.width)
+    })
+    observer.observe(axis)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={ref} className="ws-chart-axis" aria-hidden="true">
+      {visibleFanTicks(geometry, selected, width).map(({ age, inset, active, leftPct }) => (
+        <span
+          key={age}
+          data-current={active || undefined}
+          style={{ left: `clamp(${inset}px, ${leftPct}, 100% - ${inset}px)` }}
+        >
+          {age}
+        </span>
+      ))}
+    </div>
   )
 }
 

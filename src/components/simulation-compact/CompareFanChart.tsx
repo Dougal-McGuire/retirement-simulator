@@ -211,7 +211,6 @@ const ComparePaths = memo(function ComparePaths({
   geometry,
   ages,
 }: WindowProps & { geometry: FanGeometry }) {
-  const money = useMoney()
   const first = ages[0]
   const last = ages[ages.length - 1]
   return (
@@ -277,11 +276,6 @@ const ComparePaths = memo(function ComparePaths({
           )
         })}
       </svg>
-      {geometry.gridLines.map((grid) => (
-        <span key={grid.value} className="ws-chart-ylabel" style={{ top: grid.topPct }}>
-          {money.axis(grid.value)}
-        </span>
-      ))}
     </>
   )
 })

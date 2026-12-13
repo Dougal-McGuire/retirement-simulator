@@ -89,16 +89,6 @@ export function WizardProjection({
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        {geometry.gridLines.map(({ value, y, topPct }) => (
-          <span
-            key={value}
-            className="ws-chart-ylabel"
-            data-top={y < FAN_H * 0.1}
-            style={{ top: topPct }}
-          >
-            {money.axis(value)}
-          </span>
-        ))}
       </FanPlot>
       <div className="setup-year-reader">
         <FanAgePicker reader={reader} pensionAge={mainPension(params)?.startAge} />

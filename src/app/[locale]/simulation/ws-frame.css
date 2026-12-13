@@ -1129,7 +1129,18 @@
 }
 .ws-fan .ws-chart-plot {
   height: var(--ws-fan-plot-h);
+}
+/* Reserve approximate scale space in the first-run placeholder. */
+.ws-fan > .ws-chart-plot,
+.ws-fan > .ws-chart-axis {
+  margin-inline-start: 4em;
   overflow: hidden;
+}
+.ws-fan > .ws-chart-axis > span:first-child {
+  transform: none;
+}
+.ws-fan > .ws-chart-axis > span:last-child {
+  transform: translateX(-100%);
 }
 .ws-fan-pending-marker {
   position: absolute;
@@ -1236,9 +1247,6 @@
 }
 :is(.ws-fan, .ws-corridor) .ws-chart-table .ds-num {
   padding-inline: var(--ui-space-2);
-}
-.ws-fan .ws-chart-ylabel {
-  z-index: 1;
 }
 /* A whole interval, plus its median, fits even in a folded tablet layout.
    At larger widths all five percentiles are visible together. */

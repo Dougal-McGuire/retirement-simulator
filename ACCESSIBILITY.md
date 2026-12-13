@@ -62,6 +62,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Exact withdrawal rates, negative yearly limits, guardrail examples and saving after switching rules | `tests/rule-entry.spec.ts` |
 | Returning to a draft or saved plan from the home page, including step links across languages | `tests/landing-return.spec.ts` |
 | Separate setup steps and completion status for each plan and workspace | `tests/setup-bookmarks.spec.ts` |
+| Age labels and euro scale on the interactive asset charts, expanded and narrow layouts | `tests/asset-axes.spec.ts` |
 | Typing exact ages, rates and path counts in setup, touch steps and preview feedback | `tests/setup-sliders.spec.ts` |
 | Comparing a setup draft before saving, returning to a saved plan and keeping the typed name | `tests/setup-review.spec.ts` |
 | Choosing the preview size, handling a late answer and retrying a failed full run | `tests/setup-sample.spec.ts` |

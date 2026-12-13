@@ -1936,22 +1936,6 @@ html .compare-choices button:focus-visible {
   width: 100%;
   height: 100%;
 }
-.ws-chart-ylabel {
-  position: absolute;
-  left: 4px;
-  padding: 0 3px;
-  font-size: var(--ui-font-small);
-  line-height: 1.3;
-  color: var(--ui-muted);
-  background: color-mix(in srgb, var(--ui-surface) 80%, transparent);
-  border-radius: 2px;
-  transform: translateY(-110%);
-  font-variant-numeric: tabular-nums;
-}
-.ws-chart-ylabel[data-top='true'] {
-  transform: translateY(2px);
-}
-
 .ws-chart-axis {
   position: relative;
   height: 16px;

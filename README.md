@@ -166,6 +166,11 @@ corridor looks like, and which levers move the result.
   values and any draft come back separately. If two plans have drafts,
   you can save the current one first or cancel and use Undo again later
   while the notice is open. An inactive plan stays inactive on recovery.
+- **Read the asset chart.** The scale on the left shows the euro amounts.
+  The highlighted age below the chart follows the marker, even between
+  regular age labels. When labels would overlap, the selected age stays
+  visible. This works on the home page, in setup, in results and in
+  the plan comparison.
 - **Explore a year** in Ergebnis by tapping the asset chart, selecting a
   milestone label or using the arrow keys. The table and Geldfluss follow
   the selected age. Choose “Ruhestart folgen” to track the planned

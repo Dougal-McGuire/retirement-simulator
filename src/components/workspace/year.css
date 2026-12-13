@@ -99,14 +99,64 @@
   background: var(--ui-accent);
   font-weight: 600;
 }
-/* The selected endpoint includes a highlight. Leave it inside the frame
-   even at age 110, with the same tick position as the plot. */
-.ws-fan .ws-chart-axis > span:first-child {
-  transform: translateX(-20%);
+/* Give the euro labels an independent column. Its width follows the
+   actual labels. The pointer coordinate system covers exactly the plot. */
+.ws-asset-frame {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: max-content minmax(0, 1fr);
 }
-.ws-fan .ws-chart-axis > span:last-child:not(:only-child) {
-  transform: translateX(-80%);
+.ws-asset-frame[hidden] {
+  display: none;
 }
+.ws-asset-frame > .ws-chart-plot,
+.ws-asset-frame > .ws-chart-axis {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.ws-asset-ticks {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-column: 1;
+  grid-row: 1;
+  align-items: start;
+  justify-items: end;
+  border-right: 1px solid var(--ui-border);
+  padding-inline-end: var(--ui-space-2);
+}
+.ws-asset-ticks .ws-chart-ylabel {
+  grid-area: 1/1;
+  position: relative;
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--ui-font-small);
+  line-height: 16px;
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+
+/* Leave the full cursor visible, including the first and last year
+   and a balance of zero. Only the SVG art is bounded by the plot. */
+.ws-asset-frame > .ws-chart-plot > svg {
+  overflow: hidden;
+}
+.ws-asset-frame > .ws-chart-axis {
+  position: relative;
+  margin-top: 7px;
+  height: 13px;
+  line-height: 13px;
+  font-size: var(--ui-font-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-muted);
+}
+.ws-asset-frame > .ws-chart-axis > span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
 .ws-year-reader {
   display: grid;
   grid-template-columns: max-content auto 1fr max-content;

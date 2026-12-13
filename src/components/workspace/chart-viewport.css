@@ -80,7 +80,16 @@ html .ws-chart-dialog[data-slot='dialog-content'] {
   padding-inline: 8px;
   margin-inline: -8px;
 }
-.ws-chart-dialog .ws-fan .ws-chart-plot,
+/* Stretch the scale and the plot together. The age labels use the
+   last 20px of the frame, just as they do in the embedded view. */
+.ws-chart-dialog .ws-fan .ws-asset-frame {
+  flex: 1 0 190px;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.ws-chart-dialog .ws-fan .ws-chart-plot {
+  height: auto;
+}
 .ws-chart-dialog .ws-fan .ws-chart-table {
   flex: 1 0 170px;
   min-height: 0;
@@ -107,7 +116,12 @@ html .ws-chart-dialog[data-slot='dialog-content'] {
   }
 }
 @media (max-height: 490px) {
-  .ws-chart-dialog .ws-fan .ws-chart-plot,
+  .ws-chart-dialog .ws-fan .ws-asset-frame {
+    flex-basis: 116px;
+  }
+  .ws-chart-dialog .ws-asset-ticks:has(:nth-child(4)) .ws-chart-ylabel:nth-child(even) {
+    display: none;
+  }
   .ws-chart-dialog .ws-fan .ws-chart-table {
     flex-basis: 96px;
   }

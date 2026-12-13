@@ -218,14 +218,10 @@ export function FanChartPreview({ examples }: { examples: LandingExamples }) {
               vectorEffect="non-scaling-stroke"
             />
           </svg>
-          {geometry.gridLines.map(({ value, topPct }) => (
-            <span key={value} className="lp-fan-ylabel" style={{ top: topPct }}>
-              {money.axis(value)}
-            </span>
-          ))}
           <span
             className="lp-fan-marker"
             data-marker="retirement"
+            data-target-age={retirementAge}
             style={{ left: geometry.agePct(retirementAge) }}
           >
             {chart('retirementMarker', { age: retirementAge })}
@@ -233,6 +229,7 @@ export function FanChartPreview({ examples }: { examples: LandingExamples }) {
           <span
             className="lp-fan-marker"
             data-marker="pension"
+            data-target-age={legalRetirementAge}
             style={{ left: geometry.agePct(legalRetirementAge) }}
           >
             {chart('pensionMarker', { age: legalRetirementAge })}

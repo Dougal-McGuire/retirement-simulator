@@ -9,7 +9,6 @@ import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
 import type { SimulationResults } from '@/types'
 import { useYearSelection } from '@/components/workspace/YearStepper'
-import { useMoney } from '@/lib/hooks/useMoney'
 import { mainPension } from '@/lib/insights/ledger'
 import {
   buildFanGeometry,
@@ -79,7 +78,6 @@ export function FanChartCard({
 }: FanChartCardProps) {
   const t = useTranslations('simulationCompact.chart')
   const year = useTranslations('workspace.year')
-  const money = useMoney()
 
   const percentiles = percentilesOf(results, displayReal)
   const ghostPercentiles = ghost ? percentilesOf(ghost, displayReal) : null
@@ -143,14 +141,15 @@ export function FanChartCard({
   )
 
   const inRange = (age: number) => age >= firstAge && age <= lastAge
-  // Keep the space occupied by the value labels clear, even if a marker
-  // sits in the first few pixels of a phone chart.
+  // Put the label on the roomier side of the line. In a narrow
+  // window near the midpoint, reserve the longest localised label.
   const markerPosition = (age: number) => {
-    const before = geometry.ageX(age) > FAN_W * 0.63
+    const before = geometry.ageX(age) > FAN_W / 2
+    const at = geometry.agePct(age)
     return {
       'data-target-age': age,
       'data-side': before ? 'before' : 'after',
-      style: { left: before ? geometry.agePct(age) : `max(68px, ${geometry.agePct(age)})` },
+      style: { left: before ? `max(104px, ${at})` : `min(100% - 104px, ${at})` },
     }
   }
   const savedRetirementAge =
@@ -343,16 +342,6 @@ export function FanChartCard({
               vectorEffect="non-scaling-stroke"
             />
           </svg>
-          {geometry.gridLines.map((grid) => (
-            <span
-              key={grid.value}
-              className="ws-chart-ylabel"
-              data-top={grid.y < 26 ? 'true' : undefined}
-              style={{ top: grid.topPct }}
-            >
-              {money.axis(grid.value)}
-            </span>
-          ))}
           {/* Markers on the age axis, named at the top of the plot. */}
           {inRange(retirementAge) && (
             <span
