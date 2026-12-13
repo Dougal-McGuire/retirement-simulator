@@ -1,3 +1,4 @@
+import type { StrategyOrder } from '@/lib/simulation/strategyOrder'
 import type { AgeTrial } from './sections/useAgeTrial'
 import { create } from 'zustand'
 import type { LedgerSelection } from '@/components/charts/cashflowSankeyModel'
@@ -7,6 +8,7 @@ import type { WorkspaceSectionId } from './workspaceNav'
 export type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
 export interface StrategyView {
+  order: StrategyOrder | null
   pickedAge: number | null
   budgetView: boolean
   historyView: boolean

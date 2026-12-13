@@ -45,13 +45,13 @@ export function useAssumptionValueFormatter() {
           return format.number(value, {
             style: 'percent',
             minimumFractionDigits: 1,
-            maximumFractionDigits: 2,
+            maximumFractionDigits: 5,
           })
         case 'percentPoints':
           return format.number(value / 100, {
             style: 'percent',
             minimumFractionDigits: 0,
-            maximumFractionDigits: 2,
+            maximumFractionDigits: 5,
           })
         case 'years':
           return format.number(value, { style: 'unit', unit: 'year', unitDisplay: 'short' })

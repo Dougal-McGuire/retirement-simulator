@@ -1693,6 +1693,23 @@
       "progress": "{done} von {total} Regeln berechnet",
       "error": "Der Strategievergleich ist fehlgeschlagen. Bitte erneut versuchen.",
       "rerun": "Erneut rechnen",
+      "order": {
+        "choose": "Strategien sortieren",
+        "original": "Ursprüngliche Reihenfolge",
+        "ascending": "{name} · aufsteigend",
+        "descending": "{name} · absteigend",
+        "short": {
+          "success": "Erfolg",
+          "held": "Budget",
+          "monthly": "Monat",
+          "lifetimeSpending": "Gesamt",
+          "floor": "Minimum",
+          "volatility": "Spanne",
+          "gap": "Lücke",
+          "firstGap": "Erste Lücke",
+          "duration": "Dauer"
+        }
+      },
       "columns": {
         "strategy": "Strategie",
         "success": "Erfolgsquote",

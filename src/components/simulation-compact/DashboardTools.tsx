@@ -40,15 +40,15 @@ export function DashboardTools() {
         title={t('title')}
         description={t('description')}
         guard={guard}
-        onPending={() => {
-          setOpen(false)
+        onDismiss={() => setOpen(false)}
+        onShowItem={() => {
           // Cancel and validation errors need a visible field to return to
           // even when the reader left Inputs on a phone.
           openEditor({ panel: 'flows' })
         }}
-        report={
-          <GenerateReportButton size="sm" variant="outline" onItemPrompt={() => setOpen(false)} />
-        }
+        report={(closeThen) => (
+          <GenerateReportButton size="sm" variant="outline" closeMenu={closeThen} />
+        )}
       >
         <MethodologyDialog
           triggerClassName="ds-btn ds-btn--outline ds-btn--sm self-start inline-flex items-center gap-2"

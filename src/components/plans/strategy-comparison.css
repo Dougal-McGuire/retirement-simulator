@@ -246,7 +246,7 @@
 .ws-strategies-table button[aria-disabled='true'] {
   cursor: default;
 }
-.ws-strategies-table th button span {
+.ws-strategies-table tbody th button span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -607,5 +607,141 @@
   .ws-strategies-context,
   .ws-strategy-tested {
     clear: both;
+  }
+}
+
+/* Keep the column labels in the sticky row. The first header's native
+   picker also offers metrics hidden under a rule in the phone layout. */
+.ws-strategies .ws-strategies-table:not([data-history]) thead tr th:nth-child(n) {
+  padding: 0;
+}
+.ws-strategy-sort,
+.ws-strategy-order {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  width: 100%;
+  margin: 0;
+  padding: 5px clamp(4px, 0.75cqw, 10px);
+  color: inherit;
+  font: inherit;
+  line-height: 1.3;
+  text-wrap: balance;
+  cursor: pointer;
+}
+.ws-strategy-order {
+  position: relative;
+  text-align: left;
+  padding-left: clamp(10px, 1.2cqw, 14px);
+}
+.ws-strategy-order-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ws-strategy-success-short,
+.ws-strategy-order-key {
+  display: none;
+}
+.ws-strategy-sort {
+  justify-content: flex-end;
+  background: none;
+  text-align: right;
+}
+.ws-strategy-sort svg,
+.ws-strategy-order svg {
+  flex-shrink: 0;
+}
+th:not([aria-sort]) .ws-strategy-sort svg {
+  opacity: 0.6;
+  width: 12px;
+}
+.ws-strategy-order select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  appearance: none;
+  overflow: clip;
+  text-overflow: ellipsis;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ws-strategy-sort:hover,
+.ws-strategy-order:hover,
+.ws-strategies-table thead th[aria-sort] {
+  background: color-mix(in srgb, var(--ui-table-header-text) 12%, var(--ui-table-header));
+}
+.ws-strategies-table thead th[aria-sort] {
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.ws-strategy-sort:focus-visible,
+.ws-strategy-order:has(select:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+/* Keep the direction under the label where a side-by-side arrow would
+   break even a single word in the six-column table. */
+@container ws-withdrawal (max-width: 839px) {
+  .ws-strategy-sort svg {
+    display: none;
+  }
+  .ws-strategy-sort {
+    padding-inline: 5px;
+  }
+
+  th[aria-sort] .ws-strategy-sort {
+    position: relative;
+    padding-block: 3px 10px;
+    line-height: 1.24;
+  }
+  th[aria-sort] .ws-strategy-sort::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    inset-inline-end: 6px;
+    width: 10px;
+    height: 6px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  th[aria-sort='ascending'] .ws-strategy-sort::after {
+    transform: rotate(180deg);
+  }
+}
+@container ws-withdrawal (max-width: 639px) {
+  .ws-strategy-order[data-ordered] {
+    background: color-mix(in srgb, var(--ui-table-header-text) 12%, var(--ui-table-header));
+  }
+  .ws-strategy-order[data-ordered] .ws-strategy-order-title {
+    display: none;
+  }
+  .ws-strategy-order-key {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+@container ws-withdrawal (max-width: 430px) {
+  .ws-strategy-sort {
+    justify-content: center;
+    text-align: center;
+  }
+  th[aria-sort] .ws-strategy-sort::after {
+    inset-inline-end: calc(50% - 5px);
+  }
+}
+@container ws-withdrawal (max-width: 359px) {
+  .ws-strategy-success-title {
+    display: none;
+  }
+  .ws-strategy-success-short {
+    display: inline;
   }
 }

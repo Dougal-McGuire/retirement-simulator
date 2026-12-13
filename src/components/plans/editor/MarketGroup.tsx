@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import { HOUSEHOLD_TYPES, MARKET_MODELS } from '@/types'
 import { InfoTip } from '@/components/ui/info-tip'
-import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
+import { LabeledNumberInput, LabeledRateInput } from '@/components/forms/fields/LabeledNumberInput'
 import { EquityGlideSparkline } from '@/components/charts/EquityGlideSparkline'
 import { mainPension } from '@/lib/insights/ledger'
 import { pensionYearAmounts } from '@/lib/simulation/planInsights'
@@ -388,12 +388,12 @@ export function MarketGroup() {
               <details className="ws-disclosure">
                 <summary>{tControls('fields.glidePath.advanced')}</summary>
                 <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
-                  <LabeledNumberInput
+                  <LabeledRateInput
                     id="editor-bondReturn"
                     disabled={usesHistory}
                     label={tControls('fields.glidePath.bondReturn')}
-                    value={Number((params.bondReturn * 100).toFixed(2))}
-                    onChange={(value) => updateParams({ bondReturn: value / 100 })}
+                    value={params.bondReturn}
+                    onChange={(value) => updateParams({ bondReturn: value })}
                     className="w-full"
                     unit={tSetup('units.percentPerYear')}
                     min={-5}
@@ -401,12 +401,12 @@ export function MarketGroup() {
                     rangeMessage={numberRange(-5, 15)}
                     invalidMessage={notANumber}
                   />
-                  <LabeledNumberInput
+                  <LabeledRateInput
                     id="editor-bondVolatility"
                     disabled={usesHistory}
                     label={tControls('fields.glidePath.bondVolatility')}
-                    value={Number((params.bondVolatility * 100).toFixed(2))}
-                    onChange={(value) => updateParams({ bondVolatility: value / 100 })}
+                    value={params.bondVolatility}
+                    onChange={(value) => updateParams({ bondVolatility: value })}
                     className="w-full"
                     unit="%"
                     min={0}
@@ -429,7 +429,7 @@ export function MarketGroup() {
           <summary>
             <span className="ws-module-card-title">{tTax('title')}</span>
             <span className="ws-module-card-summary">
-              {formatPercent(params.capitalGainsTax / 100, 1)} ·{' '}
+              {formatPercent(params.capitalGainsTax / 100, 5)} ·{' '}
               {formatCurrency(effectiveAllowance)} · {formatPercent(params.equityFundExemption, 2)}
             </span>
           </summary>
@@ -440,6 +440,7 @@ export function MarketGroup() {
             <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
               <LabeledNumberInput
                 id="editor-capitalGainsTax"
+                decimalPercent
                 label={tControls('fields.capitalGainsTax.label')}
                 value={params.capitalGainsTax}
                 onChange={(value) => updateParams({ capitalGainsTax: value })}
@@ -518,11 +519,11 @@ export function MarketGroup() {
             <details className="ws-disclosure">
               <summary>{tTax('pension.summary')}</summary>
               <div className="ws-disclosure-body grid gap-x-5 gap-y-6 @md:grid-cols-2">
-                <LabeledNumberInput
+                <LabeledRateInput
                   id="editor-pensionTaxablePortion"
                   label={tTax('pension.taxablePortion.label')}
-                  value={Number((params.pensionTaxablePortion * 100).toFixed(1))}
-                  onChange={(value) => updateParams({ pensionTaxablePortion: value / 100 })}
+                  value={params.pensionTaxablePortion}
+                  onChange={(value) => updateParams({ pensionTaxablePortion: value })}
                   helpText={tTax('pension.taxablePortion.help')}
                   className="w-full"
                   unit="%"
@@ -531,11 +532,11 @@ export function MarketGroup() {
                   rangeMessage={numberRange(0, 100)}
                   invalidMessage={notANumber}
                 />
-                <LabeledNumberInput
+                <LabeledRateInput
                   id="editor-pensionTaxRate"
                   label={tTax('pension.rate.label')}
-                  value={Number((params.pensionTaxRate * 100).toFixed(1))}
-                  onChange={(value) => updateParams({ pensionTaxRate: value / 100 })}
+                  value={params.pensionTaxRate}
+                  onChange={(value) => updateParams({ pensionTaxRate: value })}
                   helpText={tTax('pension.rate.help')}
                   className="w-full"
                   unit="%"

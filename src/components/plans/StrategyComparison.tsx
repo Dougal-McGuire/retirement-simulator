@@ -17,6 +17,8 @@ import { useWorkspaceUiStore, type StrategyView } from '@/components/workspace/u
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
 import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
+import { orderedStrategies, type StrategyOrder } from '@/lib/simulation/strategyOrder'
+import { StrategyHeaders } from './StrategyHeaders'
 import { comparisonBudget, spendingAt } from '@/lib/simulation/strategyComparison'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
@@ -31,6 +33,7 @@ import './strategy-history.css'
 export type StrategyComparisonProps = { params: SimulationParams; visible: boolean }
 
 const initialView: StrategyView = {
+  order: null,
   pickedAge: null,
   budgetView: false,
   historyView: false,
@@ -154,6 +157,13 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
           target={target > 0 ? target : null}
           source={source}
           budgetView={budgetView}
+          requestedOrder={view.order}
+          onOrder={(order) => {
+            // When the small table puts this metric under each rule,
+            // choosing it from the picker should reveal those figures.
+            const showMore = order && !['success', 'held', 'monthly'].includes(order.by)
+            updateView({ order, expanded: expanded || Boolean(showMore) })
+          }}
           expanded={expanded}
           onExpand={() => updateView({ expanded: !expanded })}
           onAdopt={
@@ -174,6 +184,8 @@ interface TableProps extends StrategyComparisonProps {
   target: number | null
   source: 'local' | 'fromMinimum' | 'fromPlan'
   budgetView: boolean
+  requestedOrder: StrategyOrder | null
+  onOrder: (next: StrategyOrder | null) => void
   expanded: boolean
   onExpand: () => void
   onAdopt?: () => void
@@ -188,6 +200,8 @@ function ComparisonTable({
   target,
   source,
   budgetView,
+  requestedOrder,
+  onOrder,
   expanded,
   onExpand,
   onAdopt,
@@ -235,6 +249,11 @@ function ComparisonTable({
       : overview
         ? overviewColumns
         : spendingColumns
+  // A trend plot must stay under the pointer while scrubbing. Resume
+  // the chosen order on returning to a table with that column.
+  const order =
+    !showHistory && columns.some((column) => column === requestedOrder?.by) ? requestedOrder : null
+  const rules = orderedStrategies(outcomes, order, displayedAge, target)
   const apply = (rule: WithdrawalStrategy) => {
     if (rule === active || !ready) return
     runWithUndo(
@@ -336,25 +355,34 @@ function ComparisonTable({
       >
         <thead role="rowgroup">
           <tr role="row">
-            <th scope="col" role="columnheader">
-              {t('columns.strategy')}
-            </th>
-            {columns.map((column) => (
-              <th key={column} scope="col" role="columnheader" data-column={column}>
-                {showHistory && column === 'monthly'
-                  ? t('historyMonthly', { age })
-                  : t(`columns.${column}`, { age })}
-              </th>
-            ))}
-            {showHistory && (
-              <th scope="col" role="columnheader" data-column="history">
-                {history ? <StrategyAxis history={history} /> : t('history')}
-              </th>
+            {showHistory ? (
+              <>
+                <th scope="col" role="columnheader">
+                  {t('columns.strategy')}
+                </th>
+                <th scope="col" role="columnheader" data-column="success">
+                  {t('columns.success')}
+                </th>
+                <th scope="col" role="columnheader" data-column="monthly">
+                  {t('historyMonthly', { age })}
+                </th>
+                <th scope="col" role="columnheader" data-column="history">
+                  {history ? <StrategyAxis history={history} /> : t('history')}
+                </th>
+              </>
+            ) : (
+              <StrategyHeaders
+                columns={columns}
+                age={age}
+                ready={ready}
+                order={order}
+                onOrder={onOrder}
+              />
             )}
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {WITHDRAWAL_STRATEGIES.map((rule) => {
+          {rules.map((rule) => {
             const result = outcomes[rule]
             const row = result && spendingAt(result, displayedAge)
             const budget = result?.budget?.target === target ? result.budget : null

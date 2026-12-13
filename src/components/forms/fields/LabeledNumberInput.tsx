@@ -52,7 +52,7 @@ interface LabeledNumberInputProps {
   groupFractionDigits?: 0 | 2
   /** Whole years only, including when a user pastes a decimal. */
   integer?: boolean
-  /** Accept a signed broker percentage with a decimal comma or point and an optional % sign. */
+  /** Accept a signed percentage with a decimal comma or point and an optional % sign. */
   decimalPercent?: boolean
   validation?: ValidationRule
   formatValue?: (value: number) => string
@@ -284,6 +284,7 @@ export function LabeledNumberInput({
   }
 
   const descriptionIds: string[] = []
+  if (decimalPercent && unit) descriptionIds.push(`${id}-unit`)
   if (helpText) {
     descriptionIds.push(`${id}-help`)
   }
@@ -376,7 +377,8 @@ export function LabeledNumberInput({
         />
         {unit && (
           <span
-            aria-hidden="true"
+            id={decimalPercent ? `${id}-unit` : undefined}
+            aria-hidden={!decimalPercent || undefined}
             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground"
           >
             {unit}
@@ -444,5 +446,27 @@ export function LabeledNumberInput({
         </p>
       )}
     </div>
+  )
+}
+
+/** Edit a rate stored as a fraction. The bounds and warnings are in percent.
+ * Use the exact opening rate on Escape, including any imported precision.
+ * Percentage-point fields such as capital gains tax need no scaling. */
+export function LabeledRateInput({
+  value,
+  onChange,
+  ...props
+}: Omit<
+  LabeledNumberInputProps,
+  'decimalPercent' | 'groupThousands' | 'groupFractionDigits' | 'integer'
+>) {
+  const opening = Number((value * 100).toFixed(12))
+  return (
+    <LabeledNumberInput
+      {...props}
+      decimalPercent
+      value={opening}
+      onChange={(next) => onChange(next === opening ? value : next / 100)}
+    />
   )
 }

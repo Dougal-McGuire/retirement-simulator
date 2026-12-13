@@ -29,12 +29,14 @@ function availability(state: SimulationStore) {
   return state.isLoading || selectResultsStale(state) ? 'runSimulation' : 'ready'
 }
 
+type CloseMenu = (next: () => void) => void
+
 type ReportAction = {
   status: ReturnType<typeof availability>
   busy: boolean
   error: string | null
   keepAmountFocus: (event: MouseEvent) => void
-  request: (button: HTMLButtonElement, onItemPrompt?: () => void) => void
+  request: (button: HTMLButtonElement, closeMenu?: CloseMenu) => void
 }
 
 const ReportContext = createContext<ReportAction | null>(null)
@@ -48,7 +50,7 @@ export function ReportProvider({ children }: { children: ReactNode }) {
   const displayReal = useDisplayReal()
   const status = useSimulationStore(availability)
   const planId = useActivePlanId()
-  const { check } = useCheckAssumptions()
+  const { refused, check } = useCheckAssumptions()
   const { field, commit, commitAmount, keepAmountFocus, pendingItem } = useBudgetEditor()
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
@@ -88,10 +90,11 @@ export function ReportProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  function request(button: HTMLButtonElement, onItemPrompt?: () => void) {
+  function request(button: HTMLButtonElement, closeMenu?: CloseMenu) {
     if (status !== 'ready' || inFlight.current) return
-    if (!check()) {
-      onItemPrompt?.()
+    const proceed: CloseMenu = closeMenu ?? ((next) => next())
+    if (refused) {
+      proceed(check)
       return
     }
     if (!commitAmount()) return
@@ -102,8 +105,7 @@ export function ReportProvider({ children }: { children: ReactNode }) {
     }
     invoker.current = button
     focusEditor.current = false
-    onItemPrompt?.()
-    setPending({ name, planId })
+    proceed(() => setPending({ name, planId }))
   }
 
   function choose(include: boolean) {
@@ -174,8 +176,8 @@ interface GenerateReportButtonProps {
   size?: 'sm' | 'default'
   buttonClassName?: string
   children?: ReactNode
-  /** Dismiss the phone menu before showing the item decision. */
-  onItemPrompt?: () => void
+  /** Close the phone menu before focusing an issue or asking about a draft. */
+  closeMenu?: CloseMenu
 }
 
 export function GenerateReportButton({
@@ -183,7 +185,7 @@ export function GenerateReportButton({
   size,
   buttonClassName,
   children,
-  onItemPrompt,
+  closeMenu,
 }: GenerateReportButtonProps) {
   const t = useTranslations('report')
   const action = useContext(ReportContext)
@@ -197,7 +199,7 @@ export function GenerateReportButton({
         variant={variant}
         size={size}
         onMouseDown={keepAmountFocus}
-        onClick={(event) => request(event.currentTarget, onItemPrompt)}
+        onClick={(event) => request(event.currentTarget, closeMenu)}
         disabled={disabled}
         aria-busy={busy}
         data-testid="generate-report"

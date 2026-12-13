@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
-import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
+import { LabeledNumberInput, LabeledRateInput } from '@/components/forms/fields/LabeledNumberInput'
 import { resizeOpeningGain } from '@/lib/simulation/openingReturn'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
@@ -88,11 +88,11 @@ export function SavingsGroup() {
           invalidMessage={notANumber}
           onInvalidChange={(invalid) => markInvalid('editor-annualSavings', invalid)}
         />
-        <LabeledNumberInput
+        <LabeledRateInput
           id="editor-annualSavingsGrowthRate"
           label={tSetup('assets.fields.annualSavingsGrowthRate.label')}
-          value={Number((params.annualSavingsGrowthRate * 100).toFixed(2))}
-          onChange={(value) => updateParams({ annualSavingsGrowthRate: value / 100 })}
+          value={params.annualSavingsGrowthRate}
+          onChange={(value) => updateParams({ annualSavingsGrowthRate: value })}
           helpText={tSetup('assets.fields.annualSavingsGrowthRate.help')}
           className="w-full"
           unit={tSetup('units.percentPerYear')}

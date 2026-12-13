@@ -412,3 +412,48 @@ test('opening Inputs never steals focus back from a field chosen before the pane
   await expect(input).toHaveAttribute('aria-invalid', 'true')
   await expect.poll(() => value(page, 'currentAge')).toBe(55)
 })
+
+test('phone export waits for Tools to release focus before opening a rejected field', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoWorkspace(page)
+  // Reproduce the race even on a fast machine by allowing the dialog to
+  // finish closing after the editor has had time to render.
+  await page.addStyleTag({
+    content: `@keyframes tools-exit { from { opacity:1 } to { opacity:0 } }
+      .workspace-settings[data-state="closed"] {animation: tools-exit 250ms linear both !important;}`,
+  })
+  await openPanel(page, 'savings')
+  const input = number(page, 'annualSavingsGrowthRate')
+  await input.fill('27')
+  await input.blur()
+  await expect(input).toHaveAttribute('aria-invalid', 'true')
+  await page.getByTestId('section-link-result').click()
+  const tools = page.getByTestId('dashboard-tools')
+  await tools.click()
+  const modal = page.getByRole('dialog')
+  await expect(modal.getByTestId('generate-report')).toBeFocused()
+  const moved = await tools.evaluateHandle((button) => {
+    const state = { menu: false }
+    button.addEventListener(
+      'focus',
+      () => {
+        state.menu = true
+      },
+      { once: true }
+    )
+    return state
+  })
+  await modal.getByTestId('generate-report').click()
+  await expect(modal).toHaveCount(0)
+  await expect(input).toBeFocused()
+  expect(await moved.evaluate((state) => state.menu)).toBe(false)
+  await expect(input).toHaveValue('27')
+  await input.press('Escape')
+  await expect(input).not.toHaveAttribute('aria-invalid', 'true')
+  await tools.click()
+  await expect(modal).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(tools).toBeFocused()
+})

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { leaveFlowEditor, type FlowEditorGuard } from '@/components/forms/fields/flowEditorGuard'
 import { AuthMenu } from '@/components/auth/AuthMenu'
@@ -25,8 +25,9 @@ interface SettingsProps {
   title: string
   description: string
   guard: FlowEditorGuard | null
-  onPending: () => void
-  report?: ReactNode
+  onDismiss: () => void
+  onShowItem?: () => void
+  report?: (closeThen: (next: () => void) => void) => ReactNode
   children?: ReactNode
 }
 
@@ -36,13 +37,28 @@ export function WorkspaceSettings({
   title,
   description,
   guard,
-  onPending,
+  onDismiss,
+  onShowItem,
   report,
   children,
 }: SettingsProps) {
+  // A closing dialog restores its trigger asynchronously. Give the next
+  // field or dialog focus only once the menu releases it.
+  const afterClose = useRef<(() => void) | null>(null)
+  function closeThen(next: () => void) {
+    afterClose.current = next
+    onDismiss()
+  }
   return (
     <DialogContent
       className="workspace-settings"
+      onCloseAutoFocus={(event) => {
+        const next = afterClose.current
+        if (!next) return
+        afterClose.current = null
+        event.preventDefault()
+        next()
+      }}
       onOpenAutoFocus={(event) => {
         // PDF is first on phones. Otherwise focus the selected language.
         const root = event.currentTarget as HTMLElement
@@ -61,13 +77,15 @@ export function WorkspaceSettings({
         <DialogDescription className="sr-only">{description}</DialogDescription>
       </DialogHeader>
       <div className="workspace-settings-body">
-        {report && <div className="workspace-menu-report">{report}</div>}
+        {report && <div className="workspace-menu-report">{report(closeThen)}</div>}
         <LocaleSwitcher
           choices
           beforeChange={(navigate) => {
             if (!guard?.current?.pendingItem()) return navigate()
-            onPending()
-            leaveFlowEditor(guard, navigate, 'language')
+            closeThen(() => {
+              onShowItem?.()
+              leaveFlowEditor(guard, navigate, 'language')
+            })
           }}
         />
         <AppearanceSwitch showLabel className="workspace-appearance" />
@@ -101,7 +119,7 @@ export function WorkspaceAccountMenu({
         title={t('menuTitle')}
         description={t('menuDescription')}
         guard={guard}
-        onPending={() => setOpen(false)}
+        onDismiss={() => setOpen(false)}
       />
     </Dialog>
   )

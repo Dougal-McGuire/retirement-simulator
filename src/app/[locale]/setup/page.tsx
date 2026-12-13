@@ -12,7 +12,7 @@ import {
   HISTORICAL_PATH_COUNT,
 } from '@/lib/simulation/data/historicalMarket'
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
-import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
+import { LabeledNumberInput, LabeledRateInput } from '@/components/forms/fields/LabeledNumberInput'
 import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
 import { WizardLiveResult } from '@/components/forms/WizardLiveResult'
 import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
@@ -475,11 +475,11 @@ export default function SetupPage() {
                 }}
               />
 
-              <LabeledNumberInput
+              <LabeledRateInput
                 id="annualSavingsGrowthRate"
                 label={t('assets.fields.annualSavingsGrowthRate.label')}
-                value={params.annualSavingsGrowthRate * 100}
-                onChange={(value) => updateParams({ annualSavingsGrowthRate: value / 100 })}
+                value={params.annualSavingsGrowthRate}
+                onChange={(value) => updateParams({ annualSavingsGrowthRate: value })}
                 helpText={t('assets.fields.annualSavingsGrowthRate.help')}
                 className="w-full"
                 unit={t('units.percentPerYear')}

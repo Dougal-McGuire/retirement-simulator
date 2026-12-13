@@ -64,6 +64,10 @@ corridor looks like, and which levers move the result.
   Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to
   the starting value. If the number is outside the range, the field shows
   the limits and which value the simulation is using.
+- **Enter a percentage** for savings growth, bond returns, volatility or
+  tax assumptions using a comma or a decimal point. You can paste a
+  signed rate such as −1,125 % and keep the extra decimal place. The
+  setup wizard accepts the same notation for savings growth.
 - **Correct a rejected number** in Inputs. “Eingabe prüfen” takes you
   back to the field, even in a folded group. Fix it or tap the arrow
   beside the warning to use the previous value. Escape does the same.
@@ -154,6 +158,11 @@ corridor looks like, and which levers move the result.
   monthly amount in every retirement year. On phones the count sits
   beneath each rule. Select a retirement age to see that year’s spending,
   planned floor and spread.
+  Tap a column heading to sort, tap again to reverse the order and a third
+  time to return to the original order. “Strategie” also offers every
+  ordering on phones, including the figures below each rule. Missing
+  figures stay last. Sorting follows the selected year and budget without
+  changing the plan.
   Choose “Verlauf” to see all five monthly spending ranges on the same
   scale. The dashed line follows the active rule. Tap or drag on any chart
   to read the same year across all five. Select a success rate to see the

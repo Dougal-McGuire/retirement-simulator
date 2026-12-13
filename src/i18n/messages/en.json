@@ -1693,6 +1693,23 @@
       "progress": "{done} of {total} rules calculated",
       "error": "The strategy comparison failed. Please try again.",
       "rerun": "Run again",
+      "order": {
+        "choose": "Sort strategies",
+        "original": "Original order",
+        "ascending": "{name} · low to high",
+        "descending": "{name} · high to low",
+        "short": {
+          "success": "Success",
+          "held": "Budget",
+          "monthly": "Monthly",
+          "lifetimeSpending": "Total",
+          "floor": "Floor",
+          "volatility": "Spread",
+          "gap": "Gap",
+          "firstGap": "First gap",
+          "duration": "Duration"
+        }
+      },
       "columns": {
         "strategy": "Strategy",
         "success": "Success rate",
