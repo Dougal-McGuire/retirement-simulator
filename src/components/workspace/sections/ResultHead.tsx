@@ -23,9 +23,8 @@ import {
 import { Skeleton } from '../Skeleton'
 import { useSavedComparison } from '../useSavedPlanResults'
 import { useUsableResults } from '../useUsableResults'
-import { useWorkspace } from '../WorkspaceProvider'
+import { FirstDrawLink } from '../FirstDrawLink'
 import { useProjectionNotice } from '../useRunStatus'
-import { useWorkspaceUiStore } from '../useWorkspaceUiStore'
 import { SimulationPrecision } from '@/components/simulation-compact/SimulationPrecision'
 import { ShortfallDetails } from './ShortfallDetails'
 
@@ -43,14 +42,12 @@ import { ShortfallDetails } from './ShortfallDetails'
  */
 const HeadNumbers = memo(function HeadNumbers() {
   const t = useTranslations('workspace')
-  const tu = useTranslations('workspace.units')
   const money = useMoney()
   const displayReal = useDisplayReal()
   const { results, kpis, rate, end } = useResultFigures()
   const { status, needsRun, busy, stale } = useRunStatus()
   const issue = useProjectionNotice()
   const endAge = useSimulationStore((state) => state.params.endAge)
-  const { scrollToSection } = useWorkspace()
   const context = useMemo(
     () => (results ? simulationContextOf(results.params, results) : null),
     [results]
@@ -142,22 +139,11 @@ const HeadNumbers = memo(function HeadNumbers() {
         <div data-fact="draw">
           <dt>{t(displayReal ? 'head.firstDrawReal' : 'head.firstDraw')}</dt>
           <dd className="ws-head-fact">
-            {kpis ? (
-              <button
-                type="button"
-                className="ws-link-button"
-                title={t('head.firstDrawHint')}
-                onClick={() => {
-                  // The first-year figure is a shortcut to retirement even
-                  // after inspecting another year. Follow later age edits.
-                  useWorkspaceUiStore.setState({ withdrawalTab: 'corridor', inspection: null })
-                  scrollToSection('withdrawal', { focus: true })
-                }}
-              >
-                {tu('monthly', {
-                  amount: money.full(Math.round(kpis.firstYearWithdrawalMonthly)),
-                })}
-              </button>
+            {kpis && results ? (
+              <FirstDrawLink
+                amount={kpis.firstYearWithdrawalMonthly}
+                age={Math.max(results.params.retirementAge, results.params.currentAge)}
+              />
             ) : (
               <Skeleton width={96} height={16} />
             )}

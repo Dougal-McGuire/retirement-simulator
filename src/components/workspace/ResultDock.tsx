@@ -1,6 +1,8 @@
 'use client'
 
 import { memo, useEffect } from 'react'
+import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
+import { FirstDrawLink } from './FirstDrawLink'
 import { CoverageFigure } from './CoverageFigure'
 import { useTranslations } from 'next-intl'
 import { SetupLink } from './SetupLink'
@@ -22,7 +24,12 @@ import {
 } from './ResultFigures'
 import { useProjectionNotice } from './useRunStatus'
 import { useSavedPlanResults } from './useSavedPlanResults'
-import { useActiveSection, useDockPinned, useWorkspaceUiStore } from './useWorkspaceUiStore'
+import {
+  useActiveSection,
+  useColumnOpen,
+  useDockPinned,
+  useWorkspaceUiStore,
+} from './useWorkspaceUiStore'
 import { useWorkspace } from './WorkspaceProvider'
 
 /** The bar's height: the head's chart counts as "in view" below it. */
@@ -61,7 +68,7 @@ function useDockPinning() {
 /** The dock's picture: the head's fan in small, with the saved plan's median as a ghost. */
 const DockChart = memo(function DockChart() {
   const t = useTranslations('workspace.dock')
-  const { results } = useResultFigures()
+  const { results, kpis } = useResultFigures()
   const labels = useTranslations('workspace')
   const calculating = useSimulationStore(
     (state) => !state.results && (state.isLoading || (state.pendingRun && !state.autoRunSuspended))
@@ -69,7 +76,31 @@ const DockChart = memo(function DockChart() {
   const displayReal = useDisplayReal()
   const dirty = usePlanIsDirty()
   const ghost = useSavedPlanResults()
-  const { scrollToSection } = useWorkspace()
+  const { scrollToSection, panelMode, mode } = useWorkspace()
+  const section = useActiveSection()
+  const editorOpen = useColumnOpen()
+  const compactHeight = useMediaQuery('(max-height: 520px)')
+  const { busy } = useRunStatus()
+  // The phone's Result tab already starts with the large asset plot.
+  // Keep the miniature as the route back on every other surface.
+  if (
+    panelMode === 'sheet' &&
+    mode === 'plan' &&
+    section === 'result' &&
+    !editorOpen &&
+    !compactHeight &&
+    kpis &&
+    results
+  ) {
+    return (
+      <FirstDrawLink
+        compact
+        amount={kpis.firstYearWithdrawalMonthly}
+        age={Math.max(results.params.retirementAge, results.params.currentAge)}
+        busy={busy}
+      />
+    )
+  }
   return (
     <button
       type="button"
@@ -165,6 +196,7 @@ const DockFigures = memo(function DockFigures() {
  * From 1180 px it appears on Geldfluss, Entnahme and Wirkung, in compare mode,
  * or once less than half of the head's chart is in view; below 1180 px it is
  * always pinned. A tap on the mini chart returns to Übersicht.
+ * The phone's Result tab uses that space to link to the first withdrawal.
  */
 export const ResultDock = memo(function ResultDock() {
   const t = useTranslations('workspace.dock')

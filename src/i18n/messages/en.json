@@ -2554,6 +2554,7 @@
       "firstDrawReal": "1st draw (today’s €)"
     },
     "dock": {
+      "draw": "Draw at {age}",
       "example": "Example · Enter data",
       "retirement": "Retire at {age}",
       "label": "Result in view",

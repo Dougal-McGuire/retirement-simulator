@@ -224,6 +224,7 @@ export const EndFigure = memo(function EndFigure({
   return (
     <span
       className="ws-figure ws-figure-end"
+      data-long={(surface === 'dock' && end !== null && formatEnd(end).length >= 12) || undefined}
       data-testid={id('end-assets')}
       data-value={end === null ? undefined : String(end)}
     >

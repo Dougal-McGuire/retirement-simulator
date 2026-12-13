@@ -41,7 +41,10 @@ corridor looks like, and which levers move the result.
   On phones, the bottom bar goes directly to Ergebnis, Geldfluss,
   Entnahme, Wirkung and Eingaben. Open Eingaben and return to the same
   section to keep your place. Tap the active section again to go to its
-  start. F6 moves between the active section and the inputs. Edits update
+  start. On the phone’s results screen, tap the gross monthly withdrawal
+  above the chart to see the first retirement year and its tax breakdown.
+  Elsewhere, tap the small chart there to return to results.
+  F6 moves between the active section and the inputs. Edits update
   a draft that you can save or discard.
 - **Retry a calculation** with “Wiederholen” if a result is missing or
   out of date. Your changes stay in the draft. In Wirkung you can retry

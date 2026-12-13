@@ -2611,10 +2611,18 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
     gap: 0 var(--ui-space-3);
     padding: 0 var(--ui-space-3);
   }
+  @container ws-viewport (width < 420px) {
+    .ws-dock-inner {
+      column-gap: var(--ui-space-2);
+    }
+  }
   @container ws-viewport (width < 375px) {
     .ws-dock-inner {
+      /* Leave 114px at 320px for a full five-digit monthly amount,
+         without moving the figures when the editor opens. */
+      grid-template-columns: minmax(82px, 0.95fr) minmax(100px, 1.12fr) minmax(0, 1.35fr);
       padding-inline: var(--ui-space-2);
-      column-gap: 6px;
+      column-gap: 4px;
     }
   }
   .ws-dock-rate,
@@ -2846,9 +2854,6 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   }
   .ws-bar .ws-bar-save {
     padding-inline: var(--ui-space-3);
-  }
-  .ws-dock-inner {
-    gap: 0 var(--ui-space-2);
   }
   .ws-dock-label {
     display: none;
@@ -3360,4 +3365,60 @@ button.ws-dock-lasts :is(.ws-dock-age, .ws-dock-until) {
 button.ws-dock-lasts:hover :is(.ws-dock-age, .ws-dock-until) {
   color: var(--ui-accent);
   text-decoration-style: solid;
+}
+
+/* On a phone the full plot is just below the results. Give that slot to
+   the retirement-year amount. Keep the two actions on the next line clear. */
+@container ws-viewport (width < 761px) {
+  .ws-dock .ws-dock-draw {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 18px 22px;
+    align-content: end;
+    align-items: center;
+    text-align: right;
+    color: var(--ui-text);
+    font-size: var(--ui-font-lead);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ws-dock-draw-amount {
+    font-weight: 600;
+    text-underline-offset: 3px;
+    text-decoration: underline dotted var(--ui-accent);
+    text-decoration-thickness: 1px;
+  }
+  .ws-dock-draw:hover .ws-dock-draw-amount {
+    color: var(--ui-accent);
+    text-decoration-style: solid;
+  }
+  .ws-dock-draw[data-running] .ws-dock-draw-amount {
+    color: var(--ui-muted);
+  }
+  .ws-dock-draw:focus-visible {
+    outline-offset: -2px;
+  }
+}
+@container ws-viewport (width < 375px) {
+  .ws-dock .ws-dock-draw {
+    font-size: var(--ui-font-body);
+  }
+  .ws-dock-draw .ws-dock-heading {
+    font-size: 12px;
+  }
+}
+
+@container ws-viewport (width < 405px) {
+  .ws-dock-draw[data-wide] .ws-dock-draw-amount {
+    font-size: 12px;
+  }
+}
+
+/* Keep longer amounts such as 106,16 Mio € within their own column. */
+@container ws-viewport (width < 420px) {
+  .ws-dock .ws-figure-end[data-long] {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
 }

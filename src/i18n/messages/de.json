@@ -2554,6 +2554,7 @@
       "firstDrawReal": "1. Entnahme (heute €)"
     },
     "dock": {
+      "draw": "Entnahme mit {age}",
       "example": "Beispiel · Eigene Daten",
       "retirement": "Ruhestand mit {age}",
       "label": "Ergebnis im Blick",
