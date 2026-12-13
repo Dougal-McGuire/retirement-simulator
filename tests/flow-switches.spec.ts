@@ -472,6 +472,60 @@ test.describe('Stellschrauben: uncertain items', () => {
     }
   })
 
+  test('a failed item comparison retries independently and leaves the switches alone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 740 })
+    await openDemoPlan(page)
+    const before = await readPersistedState(page)
+    await page.evaluate(() => {
+      const post = Worker.prototype.postMessage
+      Worker.prototype.postMessage = new Proxy(post, {
+        apply(target, worker, [message, ...rest]) {
+          if (
+            message?.params?.cashFlows.some(
+              (flow: { id: string; enabled?: boolean }) =>
+                flow.id === 'demo-inheritance' && flow.enabled === false
+            )
+          ) {
+            Worker.prototype.postMessage = post
+            throw new Error('Comparison failed')
+          }
+          return Reflect.apply(target, worker, [message, ...rest])
+        },
+      })
+    })
+    await openSection(page, 'levers')
+    const list = page.getByTestId('uncertain-flows')
+    await list.scrollIntoViewIfNeeded()
+    const retry = list.getByRole('button', { name: 'Vergleich wiederholen' })
+    await expect(retry).toBeVisible({ timeout: 30000 })
+    await expect(list.getByTestId('uncertain-flow-delta')).toHaveCount(0)
+    await expect(list.getByRole('switch', { checked: true })).toHaveCount(4)
+    // A visible retry button can have its section heading behind the sticky results.
+    const heading = list.getByRole('heading').first()
+    await heading.evaluate((el) => {
+      const top = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--ws-scroll-pad-top')
+      )
+      window.scrollBy({ top: el.getBoundingClientRect().bottom - top, behavior: 'instant' })
+    })
+    await retry.click()
+    await waitMeasured(list)
+    await expect(list.getByTestId('uncertain-flow-delta')).toHaveCount(4)
+    await expect(heading).toBeFocused()
+    expect(
+      await heading.evaluate((el) => {
+        const { left, top } = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(left + 3, top + 3))
+      })
+    ).toBe(true)
+    await expect(retry).toHaveCount(0)
+    await expect(list.getByRole('switch', { checked: true })).toHaveCount(4)
+    expect(await readPersistedState(page)).toEqual(before)
+    await expectNoHorizontalOverflow(page)
+  })
+
   test('says so when the plan has no uncertain items', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 890 })
     await gotoWorkspace(page, '/de/simulation')

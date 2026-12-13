@@ -6,6 +6,8 @@ import {
   enterCompare,
   expect,
   gotoWorkspace,
+  holdRun,
+  nudgeLever,
   isInViewport,
   leverSlider,
   openPanel,
@@ -156,6 +158,68 @@ test.describe('one-page workspace', () => {
     const after = await readStoredParams(page)
     expect(after?.annualSavings).toBe(before?.annualSavings)
     expect(after?.cashFlows).toEqual(before?.cashFlows)
+  })
+
+  test('a fresh edit hides the old effects while the new comparison is in progress', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1366, height: 890 })
+    await gotoWorkspace(page)
+    await openSection(page, 'levers')
+    const list = await waitForLeversMeasured(page)
+    const effects = list.getByTestId('stress-lever-delta')
+    await expect(effects).toHaveCount(3)
+    const next = await holdRun(page, 63)
+    await nudgeLever(page)
+    await next.held()
+    await expect(list.getByTestId('impact-progress')).toHaveText('0 of 3 calculated')
+    await expect(effects).toHaveCount(0)
+    await expect(list.getByTestId('stress-lever-baseline')).toBeHidden()
+    await expect(list.locator('.ws-levers-impact')).toHaveAttribute('inert', '')
+    await next.release()
+    await waitForLeversMeasured(page)
+    await expect(list.getByTestId('impact-progress')).toHaveCount(0)
+    await expect(effects).toHaveCount(3)
+    await expect(list.locator('[data-lever="laterRetirement"]')).toContainText('61 → 63')
+    await expect(list.getByTestId('stress-lever-baseline')).toBeVisible()
+    await expect(list.getByTestId('impact-retry')).toHaveCount(0)
+  })
+
+  test('a failed impact calculation can be retried without repeating the finished scenario or changing the plan', async ({
+    page,
+  }) => {
+    await gotoWorkspace(page)
+    const original = await readStoredParams(page)
+    const attempts = await page.evaluateHandle(() => {
+      const post = Worker.prototype.postMessage
+      const calls: number[] = []
+      Worker.prototype.postMessage = new Proxy(post, {
+        apply(target, worker, [message, ...rest]) {
+          const params = message?.params
+          if (params && params.retirementAge === 62) calls.push(62)
+          if (params?.annualSavings === 52_800) {
+            calls.push(52_800)
+            if (calls.filter((value) => value === 52_800).length === 1)
+              throw new Error('Second scenario failed')
+          }
+          return Reflect.apply(target, worker, [message, ...rest])
+        },
+      })
+      return calls
+    })
+    await openSection(page, 'levers')
+    const list = page.getByTestId('lever-list')
+    const retry = list.getByRole('button', { name: 'Retry comparison' })
+    await expect(retry).toBeVisible({ timeout: 30000 })
+    await expect(list.getByTestId('stress-lever-delta')).toHaveCount(0)
+    await retry.press('Enter')
+    await waitForLeversMeasured(page)
+    await expect(list.getByRole('heading').first()).toBeFocused()
+    await expect(retry).toHaveCount(0)
+    await expect(list.getByTestId('stress-lever-delta')).toHaveCount(3)
+    expect(await attempts.jsonValue()).toEqual([62, 52_800, 52_800])
+    expect(await readStoredParams(page)).toEqual(original)
+    await attempts.dispose()
   })
 
   test('a percentage change to zero savings explains why there is no draft to apply', async ({

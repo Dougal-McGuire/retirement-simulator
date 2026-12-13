@@ -13,9 +13,11 @@ import { useNearViewport } from '../useNearViewport'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { SaturatedCallout } from './SaturatedCallout'
 import { impactSeries } from './impact'
+import { ImpactStatus } from './ImpactStatus'
 import { ImpactValue } from './ImpactValue'
 import { useWorkspace } from '../WorkspaceProvider'
-import { impactMagnitude, useFlowMeasurements, type FlowMeasurement } from './useFlowMeasurements'
+import { impactMagnitude, useFlowMeasurements, type FlowImpact } from './useFlowMeasurements'
+import type { Measurements } from './useLeverMeasurements'
 import { useMoney } from '@/lib/hooks/useMoney'
 
 /**
@@ -30,35 +32,25 @@ import { useMoney } from '@/lib/hooks/useMoney'
 export const UncertainFlowsList = memo(function UncertainFlowsList() {
   const rootRef = useRef<HTMLElement>(null)
   const near = useNearViewport(rootRef, '100px 0px', { once: false })
-  const { measurement, fresh, measuring } = useFlowMeasurements({ near })
+  const batch = useFlowMeasurements({ near })
   const params = useSimulationParams()
-  return (
-    <UncertainFlowsView
-      rootRef={rootRef}
-      params={params}
-      measurement={measurement}
-      fresh={fresh}
-      measuring={measuring}
-    />
-  )
+  return <UncertainFlowsView rootRef={rootRef} params={params} {...batch} />
 })
 
-interface UncertainFlowsViewProps {
+interface UncertainFlowsViewProps extends Measurements<FlowImpact> {
   rootRef: RefObject<HTMLElement | null>
   params: SimulationParams
-  measurement: FlowMeasurement | null
-  fresh: boolean
-  measuring: boolean
 }
 
 const UncertainFlowsView = memo(function UncertainFlowsView({
   rootRef,
   params,
   measurement,
-  fresh,
-  measuring,
+  state,
+  progress,
+  retry,
 }: UncertainFlowsViewProps) {
-  const tl = useTranslations('workspace.levers')
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const tf = useTranslations('workspace.levers.flows')
   const tc = useTranslations('setup.cashFlows')
   const format = useFormatter()
@@ -69,7 +61,7 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
   const { flows, hidden } = useMemo(() => selectUncertainFlows(params), [params])
 
   const saturated = measurement?.saturated ?? false
-  const series = impactSeries(measurement?.byId.values() ?? [], saturated, displayReal)
+  const series = impactSeries(measurement?.rows ?? [], saturated, displayReal)
   const impacts = new Map(series.rows.map((row) => [row.id, row]))
 
   // Largest effect first once measured. The order is kept while the same
@@ -92,15 +84,6 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
   const order = orderRef.current?.ids
   const rows = order ? [...flows].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : flows
 
-  const status =
-    flows.length === 0
-      ? null
-      : measuring || !measurement
-        ? tl('measuring')
-        : !fresh
-          ? tl('waiting')
-          : null
-
   const formatCurrency = money.full
   const nameOf = (flow: CashFlow) => cashFlowDisplayName(flow, (key) => tc(`defaults.${key}`))
 
@@ -117,7 +100,6 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
   const openFlow = (flow: CashFlow, event: MouseEvent<HTMLButtonElement>) =>
     openEditor({ panel: 'flows', fieldId: `cashflow-switch-${flow.id}` }, event.currentTarget)
 
-  const state = measurement ? (fresh ? 'ready' : 'stale') : 'pending'
   return (
     <section
       ref={rootRef}
@@ -127,12 +109,12 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
       data-measure={state}
     >
       <header className="ws-levers-head">
-        <h3 id="levers-flows-title" className="ws-levers-title">
+        <h3 id="levers-flows-title" className="ws-levers-title" ref={headingRef} tabIndex={-1}>
           {tf('title')}
         </h3>
-        {/* Visual only: a live region here spoke "measuring" after every edit;
-            settled results are announced once by the page (ResultAnnouncer). */}
-        <p className="ws-levers-status">{status}</p>
+        {flows.length > 0 && (
+          <ImpactStatus heading={headingRef} state={state} progress={progress} retry={retry} />
+        )}
       </header>
       <p className="ws-levers-lede">{tf('description')}</p>
 
@@ -158,14 +140,15 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
           </button>
         </p>
       ) : (
-        <ul className="ws-levers-list ws-levers-flows" data-stale={state === 'stale' || undefined}>
+        <ul className="ws-levers-list ws-levers-flows">
           {rows.map((flow) => {
             const on = isCashFlowEnabled(flow)
             const name = nameOf(flow)
             const impact = impacts.get(flow.id)
             // A number measured for the other switch position answers the
             // other question; until re-measured the row shows a placeholder.
-            const usable = impact && impact.measuredEnabled === on ? impact : null
+            const usable =
+              state === 'ready' && impact && impact.measuredEnabled === on ? impact : null
             const perPayment = `${flow.kind === 'expense' ? '−' : '+'}${formatCurrency(flow.amount)}`
             return (
               <li
@@ -204,7 +187,9 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
                   </span>
                 </button>
                 <div className="ws-levers-effect ws-levers-flow-effect">
-                  {usable ? (
+                  {retry ? (
+                    <span aria-hidden="true">—</span>
+                  ) : usable ? (
                     <ImpactValue
                       impact={usable}
                       saturated={saturated}

@@ -27,15 +27,27 @@ const undoNotice = 'review-restored-toast'
  */
 const HEAD_CHIP_LIMIT: Record<PanelMode, number> = { docked: 3, drawer: 2, sheet: 1 }
 
-/** A removed button can lose focus before the DOM has the new count.
- * Pick its successor at the same position, or the preceding one at the end. */
+/**
+ * Choose the next change (or the preceding one at the end) while the row is
+ * still present. An immediate keyboard Undo can put it back at its original
+ * position before the next paint. Keep the neighbour, even in that case.
+ */
 function focusAfterRestore(button: HTMLButtonElement) {
   const list = button.closest('ul')
   const selector = 'button[data-testid="change-revert"]'
-  const position = list ? Array.from(list.querySelectorAll(selector)).indexOf(button) : -1
+  const before = Array.from(list?.querySelectorAll<HTMLButtonElement>(selector) ?? [])
+  const position = before.indexOf(button)
+  const neighbour = before[position + 1] ?? before[position - 1]
+  const focused = document.activeElement
   requestAnimationFrame(() => {
-    const buttons = list?.isConnected ? list.querySelectorAll<HTMLButtonElement>(selector) : null
-    const next = buttons?.[Math.min(position, buttons.length - 1)]
+    // Do not steal focus if the reader has already moved on.
+    if (document.activeElement !== focused && document.activeElement !== document.body) return
+    // A collapsed row may show just one change at a time.
+    const next = neighbour?.isConnected
+      ? neighbour
+      : list?.isConnected
+        ? list.querySelector<HTMLButtonElement>(selector)
+        : null
     if (next) {
       next.focus({ preventScroll: true })
       next.scrollIntoView({ block: 'nearest', behavior: 'instant' })
@@ -72,11 +84,11 @@ function useTakeBackChange(review: ReturnType<typeof useDraftReview>) {
       review.open(close?.() ?? button, change.id)
       return
     }
+    focusAfterRestore(button)
     runWithUndo({ testId: undoNotice, message: t('done', { count: 1 }) }, () => {
       if (all) state.revertPlanDraft()
       else state.updateParams(params)
     })
-    focusAfterRestore(button)
   }
 }
 

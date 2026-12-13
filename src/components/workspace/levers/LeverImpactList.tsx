@@ -22,11 +22,12 @@ import { useNearViewport } from '../useNearViewport'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { SaturatedCallout } from './SaturatedCallout'
 import { impactSeries } from './impact'
+import { ImpactStatus } from './ImpactStatus'
 import { ImpactValue } from './ImpactValue'
 import {
   sortLeverResults,
   useLeverMeasurements,
-  type LeverMeasurement,
+  type Measurements,
   type LeverResult,
 } from './useLeverMeasurements'
 import { useMoney } from '@/lib/hooks/useMoney'
@@ -41,38 +42,29 @@ const SCENARIO_IDS = Object.keys(SCENARIO_APPLY_KEYS) as ScenarioId[]
  *
  * Measurements come from `useLeverMeasurements`, which only uses the worker
  * when this list is near the screen and the reader is not changing anything.
- * Until a change has been re-measured, the old rows stay visible but dimmed
- * and inert — their actions would describe an older draft.
+ * Keep the row order while re-measuring, but withhold effects and actions
+ * that would describe an older draft.
  */
 export const LeverImpactList = memo(function LeverImpactList() {
   const rootRef = useRef<HTMLElement>(null)
   const near = useNearViewport(rootRef, '100px 0px', { once: false })
-  const { measurement, fresh, measuring } = useLeverMeasurements({ near })
+  const batch = useLeverMeasurements({ near })
   // The gate inside `useLeverMeasurements` follows the run state, which flips
   // in the head's urgent render. Only this shell re-renders then; the
   // rows below change when the measurement does.
-  return (
-    <LeverImpactView
-      rootRef={rootRef}
-      measurement={measurement}
-      fresh={fresh}
-      measuring={measuring}
-    />
-  )
+  return <LeverImpactView rootRef={rootRef} {...batch} />
 })
 
-interface LeverImpactViewProps {
+interface LeverImpactViewProps extends Measurements<LeverResult> {
   rootRef: RefObject<HTMLElement | null>
-  measurement: LeverMeasurement | null
-  fresh: boolean
-  measuring: boolean
 }
 
 const LeverImpactView = memo(function LeverImpactView({
   rootRef,
   measurement,
-  fresh,
-  measuring,
+  state,
+  progress,
+  retry,
 }: LeverImpactViewProps) {
   const t = useTranslations('planDashboard.scenarios')
   const tl = useTranslations('workspace.levers')
@@ -166,7 +158,7 @@ const LeverImpactView = memo(function LeverImpactView({
   const [pending, setPending] = useState<{ id: ScenarioId; base: SimulationParams } | null>(null)
   const saveInvokerRef = useRef<HTMLElement | null>(null)
   // Use exactly the settings the new plan will keep, including prior edits
-  // to the draft. A lever's reduced number of preview runs does not belong here.
+  // to the draft. Only copy the keys this change will affect.
   const proposal = useMemo(
     () =>
       pending ? { ...pending.base, ...buildScenarioPatch(pending.id, pending.base) } : undefined,
@@ -180,7 +172,6 @@ const LeverImpactView = memo(function LeverImpactView({
   const scenarios = useMemo(() => (base ? buildScenarioParams(base) : []), [base])
   const context = baseResults ? simulationContextOf(baseResults.params, baseResults) : null
   const saturated = measurement?.saturated ?? false
-  const state = measurement ? (fresh ? 'ready' : 'stale') : 'pending'
   useEffect(() => {
     if (!refocusLever || state !== 'ready') return
     setRefocusLever(null)
@@ -193,13 +184,10 @@ const LeverImpactView = memo(function LeverImpactView({
       ?.focus({ preventScroll: true })
   }, [refocusLever, state])
 
-  const series = impactSeries(measurement?.levers ?? [], saturated, displayReal)
+  const series = impactSeries(measurement?.rows ?? [], saturated, displayReal)
   const rows: Array<{ id: ScenarioId; lever: LeverResult | null }> = measurement
     ? sortLeverResults(series.rows, saturated).map((lever) => ({ id: lever.id, lever }))
     : SCENARIO_IDS.map((id) => ({ id, lever: null }))
-  const status =
-    measuring || state === 'pending' ? tl('measuring') : state === 'stale' ? tl('waiting') : null
-
   return (
     <section
       ref={rootRef}
@@ -212,16 +200,14 @@ const LeverImpactView = memo(function LeverImpactView({
         <h3 id="levers-impact-title" className="ws-levers-title" ref={headingRef} tabIndex={-1}>
           {tl('impactTitle')}
         </h3>
-        {/* Visual only: a live region here spoke "measuring" after every edit;
-            settled results are announced once by the page (ResultAnnouncer). */}
-        <p className="ws-levers-status">{status}</p>
+        <ImpactStatus heading={headingRef} state={state} progress={progress} retry={retry} />
       </header>
 
       <div
         ref={listRef}
         className="ws-levers-impact"
         data-stale={state === 'stale' || undefined}
-        aria-busy={state !== 'ready'}
+        aria-busy={state === 'pending' || state === 'stale'}
         inert={state === 'stale'}
       >
         {/* The reference every delta is measured against, stated in full: the
@@ -270,9 +256,9 @@ const LeverImpactView = memo(function LeverImpactView({
                   </p>
                 </div>
                 <div className="ws-levers-effect">
-                  {preview && !preview.enabled ? (
+                  {retry || (preview && !preview.enabled) ? (
                     <span aria-hidden="true">—</span>
-                  ) : lever ? (
+                  ) : lever && state === 'ready' ? (
                     <ImpactValue impact={lever} saturated={saturated} bounds={series.bounds} />
                   ) : (
                     <span className="ws-skeleton ws-levers-effect-skeleton" aria-hidden="true" />

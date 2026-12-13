@@ -40,7 +40,30 @@
 .ws-levers-status {
   margin: 0;
   font-size: var(--ui-font-small);
+  font-variant-numeric: tabular-nums;
   color: var(--ui-muted);
+}
+.ws-impact-error {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  color: var(--ui-text);
+  border-inline-start: 2px solid var(--warn);
+  background: var(--ui-surface);
+}
+.ws-impact-error p {
+  margin: 0;
+}
+.ws-impact-error .ws-levers-button {
+  min-height: 44px;
+}
+@container (max-width: 570px) {
+  .ws-impact-error {
+    flex-wrap: wrap;
+  }
 }
 .ws-levers-lede,
 .ws-levers-baseline {
@@ -153,11 +176,12 @@
 
 /* Lever rows: name · effect · actions, the last two columns aligned across
    rows (subgrid), so the deltas read as one column. */
-.ws-levers-impact {
-  transition: opacity var(--ws-motion-base) var(--ws-motion-ease);
+.ws-levers-group[data-measure='stale'] :is(.ws-levers-baseline, .ws-levers-callout) {
+  visibility: hidden;
 }
-.ws-levers-impact[data-stale] {
-  opacity: 0.55;
+.ws-levers-impact[data-stale] .ws-levers-button {
+  color: var(--ui-muted);
+  border-color: var(--ui-border);
 }
 .ws-levers-impact .ws-levers-list {
   display: grid;
@@ -343,11 +367,6 @@
 }
 .ws-levers-flows .ws-levers-flow-effect {
   grid-column: 3;
-  transition: opacity var(--ws-motion-base) var(--ws-motion-ease);
-}
-/* Re-measuring after a change: the old figures stay, dimmed. */
-.ws-levers-flows[data-stale] .ws-levers-flow-effect {
-  opacity: 0.55;
 }
 .ws-levers-flow .ws-levers-flow-switch {
   justify-content: center;
@@ -494,12 +513,5 @@
   }
   .ws-levers-flow-effect .ds-delta {
     min-width: 108px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ws-levers-flows .ws-levers-flow-effect,
-  .ws-levers-impact {
-    transition: none;
   }
 }

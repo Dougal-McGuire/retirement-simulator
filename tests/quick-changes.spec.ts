@@ -270,3 +270,34 @@ test('Undo stays in the changes menu without covering the next target after a re
   await expect(menu).toBeVisible()
   await expectNoHorizontalOverflow(page)
 })
+
+test('immediate keyboard Undo keeps the next change focused, even before the next paint', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 })
+  await gotoWorkspace(page)
+  const { trigger, menu } = await manyChanges(page)
+  const buttons = menu.getByTestId('change-revert')
+  const last = buttons.last()
+  await last.scrollIntoViewIfNeeded()
+  // The keyboard command may arrive between a row disappearing and the browser's
+  // next paint. Send it at that point, independent of the device's frame rate.
+  await last.evaluate((button) => {
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected a change button')
+    const list = button.closest('ul')!
+    const onRemoved = new MutationObserver(() => {
+      if (button.isConnected) return
+      onRemoved.disconnect()
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true })
+      )
+    })
+    onRemoved.observe(list, { childList: true })
+    button.focus()
+    button.click()
+  })
+  await expect(trigger).toHaveAccessibleName('14 changes')
+  await expect(buttons.nth(12)).toBeFocused()
+  await expect(buttons).toHaveCount(14)
+  await expect(menu.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
+})

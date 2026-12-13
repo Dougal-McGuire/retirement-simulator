@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { worstDecileEnds } from '@/lib/insights/leverEffects'
 import { measureImpact, type Impact } from './impact'
-import type { SimulationResults } from '@/types'
+import type { SimulationParams, SimulationResults } from '@/types'
 import { runInBackgroundSlot } from '@/lib/simulation/backgroundQueue'
 import { simulationFingerprint } from '@/lib/simulation/context'
 import {
@@ -34,16 +34,6 @@ export const LEVER_SATURATION = 99
 
 export interface LeverResult extends Impact {
   id: ScenarioId
-}
-
-export interface LeverMeasurement {
-  /** `simulationFingerprint` of the base parameters. */
-  fingerprint: string
-  /** The result every delta is measured against — the hero's own run. */
-  base: SimulationResults
-  /** Sorted in the view according to the displayed euro unit. */
-  levers: LeverResult[]
-  saturated: boolean
 }
 
 export interface LeverGateInputs {
@@ -118,10 +108,6 @@ export function sortLeverResults(levers: LeverResult[], saturated: boolean): Lev
   )
 }
 
-// The one queue every background measurement shares (levers, uncertain
-// items, the saved plan's result for the ghost).
-export { runInBackgroundSlot }
-
 export interface SettledBase {
   /** `shouldMeasureLevers` for the current page state. */
   gateOpen: boolean
@@ -186,89 +172,114 @@ export function useSettledBase({ near }: { near: boolean }): SettledBase {
   return { gateOpen, gateRef, settled }
 }
 
-export interface LeverMeasurementsState {
-  /** The last complete measurement (possibly for an older draft). */
-  measurement: LeverMeasurement | null
-  /** `measurement` describes the current draft: its actions are safe to use. */
-  fresh: boolean
-  /** Lever runs are on the worker right now. */
-  measuring: boolean
+interface ImpactRequest<T> {
+  id: string
+  params: SimulationParams
+  measure: (scenario: SimulationResults) => T
 }
 
-/**
- * Measures the three stress levers against the hero's result — at the hero's
- * run count over the same common random numbers, so the baseline is literally
- * the result bar's figure.
- *
- * Runs only when `shouldMeasureLevers` allows it and the inputs have settled
- * for `LEVER_SETTLE_MS`. The runs go to the worker one at a time and each is
- * re-checked against the gate before it is sent, so the moment the reader
- * touches something at most one lever run is still ahead of the main run.
- * Finished runs are cached by fingerprint, so an interrupted measurement
- * resumes instead of starting over, and a re-opened gate with nothing changed
- * measures nothing.
- */
-export function useLeverMeasurements({ near }: { near: boolean }): LeverMeasurementsState {
-  const { gateOpen, gateRef, settled } = useSettledBase({ near })
+interface Complete<T> {
+  fingerprint: string
+  base: SimulationResults
+  rows: T[]
+  saturated: boolean
+}
 
-  const [measurement, setMeasurement] = useState<LeverMeasurement | null>(null)
-  const [measuring, setMeasuring] = useState(false)
-  const cacheRef = useRef<{ fingerprint: string; byId: Map<ScenarioId, LeverResult> } | null>(null)
-  const measuredFingerprint = measurement?.fingerprint ?? null
+export interface MeasurementStatus {
+  state: 'pending' | 'stale' | 'ready' | 'error'
+  progress: { completed: number; total: number } | null
+  retry?: () => void
+}
+
+export interface Measurements<T> extends MeasurementStatus {
+  measurement: Complete<T> | null
+}
+
+/** Both lists use one worker slot and the same settle timer. Keep the
+ * completed rows local until a whole list can be compared on one basis.
+ * A retry resumes at the first missing row. A new basis starts a new list. */
+export function useImpactMeasurements<T>(
+  near: boolean,
+  requests: (base: SimulationResults) => ImpactRequest<T>[]
+): Measurements<T> {
+  const { gateOpen, gateRef, settled } = useSettledBase({ near })
+  const [last, setLast] = useState<Complete<T> | null>(null)
+  const [progress, setProgress] = useState<MeasurementStatus['progress']>(null)
+  const [failed, setFailed] = useState<SimulationResults | null>(null)
+  const retry = useCallback(() => setFailed(null), [])
+  const cacheRef = useRef<{ fingerprint: string; byId: Map<string, T> } | null>(null)
+  const measured = last?.fingerprint
 
   useEffect(() => {
-    if (!settled || !gateOpen) return
-    // Settled results that are no longer the store's are superseded; the
-    // settle timer brings the new ones.
+    if (!settled || !gateOpen || failed === settled) return
     if (useSimulationStore.getState().results !== settled) return
     const fingerprint = simulationFingerprint(settled.params)
-    if (measuredFingerprint === fingerprint) return
+    if (measured === fingerprint) return
 
     if (cacheRef.current?.fingerprint !== fingerprint) {
       cacheRef.current = { fingerprint, byId: new Map() }
     }
-    const cache = cacheRef.current
+    const { byId } = cacheRef.current
     let cancelled = false
     const wanted = () =>
       !cancelled && gateRef.current && useSimulationStore.getState().results === settled
 
     const run = async () => {
-      setMeasuring(true)
       try {
-        for (const scenario of buildScenarioParams(settled.params)) {
-          if (cache.byId.has(scenario.id)) continue
+        const jobs = requests(settled)
+        for (const job of jobs) {
+          if (byId.has(job.id)) continue
           if (!wanted()) return
-          const scenarioResults = await runInBackgroundSlot(scenario.params, wanted)
-          if (!scenarioResults) return
-          // Valid for this fingerprint even if the gate closed meanwhile.
-          cache.byId.set(scenario.id, measureLever(scenario.id, settled, scenarioResults))
+          setProgress({ completed: byId.size, total: jobs.length })
+          const result = await runInBackgroundSlot(job.params, wanted)
+          if (!result) return
+          if (!isUsableResults(result)) throw new Error('Unusable comparison result')
+          // Still valid for this fingerprint if the list just left the screen.
+          byId.set(job.id, job.measure(result))
         }
-        if (cancelled) return
-        const saturated = isLeverSaturated(settled.successRate)
-        setMeasurement({
+        if (!wanted()) return
+        setFailed(null)
+        setLast({
           fingerprint,
           base: settled,
-          levers: [...cache.byId.values()],
-          saturated,
+          rows: jobs.map(({ id }) => byId.get(id)!),
+          saturated: isLeverSaturated(settled.successRate),
         })
       } catch {
-        // The levers are an extra; a failed run keeps the last measurement.
+        if (wanted()) setFailed(settled)
       } finally {
-        if (!cancelled) setMeasuring(false)
+        if (!cancelled) setProgress(null)
       }
     }
     void run()
-
     return () => {
       cancelled = true
-      setMeasuring(false)
+      setProgress(null)
     }
-  }, [settled, gateOpen, gateRef, measuredFingerprint])
+  }, [requests, settled, gateOpen, gateRef, measured, failed])
 
-  const fresh = useSimulationStore(
-    (state) =>
-      measurement !== null && areSimulationParamsEqual(state.params, measurement.base.params)
-  )
+  const state = useSimulationStore((store): MeasurementStatus['state'] => {
+    if (failed && failed === store.results && areSimulationParamsEqual(store.params, failed.params))
+      return 'error'
+    if (!last) return 'pending'
+    return areSimulationParamsEqual(store.params, last.base.params) ? 'ready' : 'stale'
+  })
+  return {
+    measurement: state === 'error' ? null : last,
+    state,
+    progress,
+    retry: state === 'error' ? retry : undefined,
+  }
+}
 
-  return { measurement, fresh, measuring }
+function leverRequests(base: SimulationResults): ImpactRequest<LeverResult>[] {
+  return buildScenarioParams(base.params).map(({ id, params }) => ({
+    id,
+    params,
+    measure: (result) => measureLever(id, base, result),
+  }))
+}
+
+export function useLeverMeasurements({ near }: { near: boolean }) {
+  return useImpactMeasurements(near, leverRequests)
 }

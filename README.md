@@ -147,7 +147,8 @@ corridor looks like, and which levers move the result.
   rates of 99% or higher, both lists compare end assets at the 10th
   percentile. The baseline, changes and outcomes follow the euro switch
   without another simulation. Tap an uncertain item's name, amount or
-  dates to edit it.
+  dates to edit it. Each list shows its own calculation progress. If a
+  run fails, retrying finishes the missing comparisons for the same draft.
 - **Risk details** below the asset chart separate unfunded expenses, missed
   lifestyle budgets and paths that miss only their bequest goal. The result
   includes the number of successful paths and Monte Carlo sampling uncertainty.
