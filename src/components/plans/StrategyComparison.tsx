@@ -55,20 +55,36 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   const view = useWorkspaceUiStore(({ strategyView }) =>
     strategyView?.planId === planId ? strategyView : initialStrategyView
   )
-  const { pickedAge, budgetView, historyView, custom, expanded } = view
+  const { budgetView, historyView, custom, expanded } = view
+  const year = useWorkspaceUiStore(({ inspection }) =>
+    inspection?.planId === planId && !inspection.strategyAverage ? inspection.year : null
+  )
   const updateView = (change: Partial<StrategyView>) => {
     useWorkspaceUiStore.setState({ strategyView: { ...view, ...change, planId } })
   }
   const start = Math.max(params.currentAge, params.retirementAge)
   const showHistory = historyView && !budgetView && start < params.endAge
+  // The comparison has no rows for working years. The retirement
+  // average and the first trend year are views, never year selections.
   const age =
-    pickedAge === null
-      ? showHistory
+    typeof year === 'number' && year >= start && year <= params.endAge
+      ? year
+      : showHistory
         ? start
         : null
-      : Math.max(start, Math.min(pickedAge, params.endAge))
   const selectAge = (value: number | null) => {
-    updateView({ pickedAge: value, historyView: value === null ? false : historyView })
+    if (!planId) return
+    if (value !== null) {
+      useWorkspaceUiStore.setState({ inspection: { planId, year: value } })
+      return
+    }
+    useWorkspaceUiStore.setState(({ inspection }) => ({
+      inspection:
+        inspection?.planId === planId
+          ? { ...inspection, strategyAverage: true as const }
+          : inspection,
+      strategyView: { ...view, planId, historyView: false },
+    }))
   }
   // One threshold for the overview, detail dialog and budget test. Keep its
   // full precision even when the displayed monthly amount rounds up a cent.

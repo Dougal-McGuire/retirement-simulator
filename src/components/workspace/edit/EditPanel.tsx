@@ -203,7 +203,12 @@ export function EditPanel() {
       // A quick second tap may already have closed this group or put the
       // caret in a field. Do not scroll away from that newer action.
       if (!section?.hasAttribute('data-open')) return
-      if (!focus && section.querySelector('.ws-group-body')?.contains(document.activeElement))
+      // Even an explicit group link only needs to focus the heading
+      // until the user gets inside. Keep links to specific fields working.
+      if (
+        (!focus || !fieldId) &&
+        section.querySelector('.ws-group-body')?.contains(document.activeElement)
+      )
         return
       if (fieldId) {
         if (focusField(fieldId, body)) return

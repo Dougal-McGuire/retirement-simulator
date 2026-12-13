@@ -284,3 +284,46 @@ test('the annual floor shows a monthly equivalent and stays distinct from the bu
   await expect(monthly).toContainText('3,000.08')
   await expectNoHorizontalOverflow(page)
 })
+
+test('an explicit group link leaves the caret with someone who has already started editing', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page, '/de/simulation#withdrawal:rule')
+  const header = page.getByTestId('edit-rule')
+  const entry = control(page, 'dsCeilingRate').entry
+  await expect(header).toBeFocused()
+  await expect(entry).toBeVisible()
+  await header.click()
+  await expect(header).toHaveAttribute('aria-expanded', 'false')
+
+  // Enter the field on the first frame where it can be edited. The link's
+  // deferred scroll and focus run two frames after the group opens.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const input = document.querySelector<HTMLInputElement>('#planner-dsCeilingRate-input')
+      if (
+        !input?.offsetWidth ||
+        document.querySelector('[data-testid=edit-rule]')?.getAttribute('aria-expanded') !== 'true'
+      )
+        return
+      observer.disconnect()
+      input.focus()
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            document.body.dataset.linkPainted = 'true'
+          })
+        )
+      )
+    })
+    observer.observe(document.body, { attributes: true, childList: true, subtree: true })
+    location.hash = '#withdrawal:rule'
+  })
+  await expect(page.locator('body')).toHaveAttribute('data-link-painted', 'true')
+  await expect(entry).toBeFocused()
+  await entry.fill('5,65')
+  await page.keyboard.press('Enter')
+  await expect(header).toHaveAttribute('aria-expanded', 'true')
+  await expect.poll(() => working(page, 'dsCeilingRate')).toBeCloseTo(0.0565, 9)
+})

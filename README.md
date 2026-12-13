@@ -240,8 +240,11 @@ corridor looks like, and which levers move the result.
   gedeckt” side by side. Success follows each rule’s spending and any
   bequest goal. The budget column counts paths that covered the same
   monthly amount in every retirement year. On phones the count sits
-  beneath each rule. Select a retirement age to see that year’s spending,
-  planned floor and spread.
+  beneath each rule. Select a retirement year to see that year’s spending,
+  planned floor and spread. A year selected on the asset chart, in cash
+  flow or on the spending chart carries into the comparison. Choosing a
+  year in the comparison moves the other charts to it. Return to the
+  retirement average to keep the last year on those charts.
 
   Select a **budget percentage** to see how the two checks overlap.
   The table counts paths where spending stayed covered but the everyday

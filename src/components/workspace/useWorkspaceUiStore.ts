@@ -9,7 +9,6 @@ export type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
 export interface StrategyView {
   order: StrategyOrder | null
-  pickedAge: number | null
   budgetView: boolean
   historyView: boolean
   custom: number | null
@@ -18,7 +17,6 @@ export interface StrategyView {
 
 export const initialStrategyView: StrategyView = {
   order: null,
-  pickedAge: null,
   budgetView: false,
   historyView: false,
   custom: null,
@@ -38,8 +36,10 @@ export interface WorkspaceUiState {
   /** The section the reader is in (scroll-spy), or the one just jumped to. */
   activeSection: WorkspaceSectionId
   setActiveSection: (id: WorkspaceSectionId) => void
-  /** Shared by the asset chart and ledger. A different plan starts at retirement. */
-  inspection: { planId: string; year: LedgerSelection } | null
+  /** Shared by charts, cash flow and the five rules for the active plan.
+   * Choosing the retirement average leaves other views on the last year.
+   * The next explicit year selection clears the average. */
+  inspection: { planId: string; year: LedgerSelection; strategyAverage?: true } | null
   withdrawalTab: WithdrawalTab
   ageTrial: AgeTrial | null
   /** A language change remounts the workspace. Keep only the controls,
