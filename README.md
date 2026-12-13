@@ -199,6 +199,15 @@ corridor looks like, and which levers move the result.
   monthly amount in every retirement year. On phones the count sits
   beneath each rule. Select a retirement age to see that year’s spending,
   planned floor and spread.
+
+  Select a **budget percentage** to see how the two checks overlap.
+  The table counts paths where spending stayed covered but the everyday
+  budget fell short, and paths with a spending gap despite meeting the
+  monthly target. A missed legacy goal reduces the success rate separately.
+  Switch rules in the dialog to inspect the same budget without changing
+  the plan. “Budget prüfen” returns to the amount field with any unfinished
+  entry intact.
+
   Tap a column heading to sort, tap again to reverse the order and a third
   time to return to the original order. “Strategie” also offers every
   ordering on phones, including the figures below each rule. Missing

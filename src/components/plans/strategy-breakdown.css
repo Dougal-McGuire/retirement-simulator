@@ -1,0 +1,180 @@
+/* Keep the whole rate, count and bar in one touch target. */
+.ws-strategies-table [data-column='held'] .ws-rule-open strong {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.ws-strategies-table [data-column='held'] .ws-rule-open:is(:hover, :focus-visible) strong {
+  text-decoration-style: solid;
+}
+@container ws-withdrawal (max-width:639px) {
+  .ws-strategies-table[data-overview] [data-column='held'] .ws-rule-open {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--ui-space-2);
+    width: auto;
+  }
+  .ws-strategies-table[data-overview] [data-column='held'] .ws-rule-open strong {
+    justify-content: flex-end;
+  }
+  .ws-strategies
+    .ws-strategies-table[data-overview]
+    tbody
+    tr
+    td[data-column='held']:has(.ws-rule-open) {
+    padding-block: 0;
+  }
+}
+
+/* Reuse the comparison dialog's sticky rule picker and actions. */
+.budget-breakdown [data-slot='dialog-title']:focus {
+  outline: none;
+}
+.budget-breakdown .rule-content :is(p, h3, dl, dd) {
+  margin: 0;
+}
+.budget-breakdown .rule-content h3 {
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+  margin-top: var(--ui-space-4);
+  margin-bottom: var(--ui-space-2);
+}
+.budget-breakdown .rule-choice {
+  min-height: 50px;
+}
+.budget-breakdown [data-slot='dialog-header'] [data-slot='dialog-description'] {
+  font-size: var(--ui-font-small);
+}
+.budget-breakdown .budget-target {
+  text-wrap: balance;
+  font-weight: 600;
+}
+.budget-breakdown .rule-content .budget-totals,
+.budget-misses dl {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: var(--ui-space-3);
+}
+.budget-breakdown dl div + div {
+  padding-inline-start: var(--pad);
+  border-inline-start: 1px solid var(--ui-border);
+}
+.budget-breakdown dl div:not(:last-child) {
+  padding-inline-end: var(--ui-space-2);
+}
+.budget-breakdown dt,
+.budget-totals dd span {
+  color: var(--ui-muted);
+}
+.budget-totals dd {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--ui-space-2);
+}
+.budget-totals dd strong {
+  font-size: clamp(23px, 5vw, 32px);
+  letter-spacing: -0.02em;
+  line-height: 1.26;
+  color: var(--ui-accent);
+  font-weight: 600;
+}
+.budget-breakdown .budget-explain {
+  padding: var(--ui-space-3);
+  background: var(--ui-tint-accent);
+  border-inline-start: 3px solid var(--ui-accent);
+}
+.budget-counts {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.budget-breakdown .budget-counts :is(th, td) {
+  text-align: inherit;
+  overflow-wrap: normal;
+  hyphens: none;
+  padding: 7px var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+}
+.budget-counts td {
+  white-space: nowrap;
+  font-size: var(--ui-font-body);
+}
+.budget-counts thead th {
+  text-wrap: balance;
+  color: var(--ui-table-header-text);
+  background: var(--ui-table-header);
+  font-size: var(--ui-font-small);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+.budget-counts th:first-child {
+  text-align: left;
+}
+.budget-counts tbody th {
+  font-weight: 400;
+}
+.budget-counts tbody tr:last-child :is(th, td),
+.budget-counts tbody td:last-child {
+  font-weight: 600;
+  background: var(--ui-subtle);
+}
+.budget-counts td[data-emphasis] {
+  background: var(--ui-tint-accent);
+  color: var(--ui-accent);
+  font-weight: 700;
+}
+.budget-breakdown .rule-content .rule-explainer,
+.budget-breakdown .rule-content .budget-legacy {
+  margin-top: var(--ui-space-2);
+}
+.budget-misses dl {
+  grid-template-columns: 1.3fr 1fr 1.15fr;
+}
+.budget-misses dl div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.budget-misses dd {
+  font-weight: 600;
+  font-size: var(--ui-font-section);
+}
+@media (max-width: 560px) {
+  .budget-breakdown .budget-counts :is(th, td) {
+    padding: 6px 5px;
+  }
+  .budget-breakdown dl div + div {
+    padding-inline-start: var(--ui-space-2);
+  }
+  .budget-breakdown dl :is(dt, dd span),
+  .budget-breakdown .rule-content .rule-explainer {
+    font-size: var(--ui-font-small);
+  }
+  .budget-breakdown .rule-content h3,
+  .budget-misses dd {
+    font-size: var(--ui-font-body);
+  }
+}
+@media (max-width: 374px) {
+  .budget-counts tbody th {
+    font-size: var(--ui-font-small);
+  }
+  .budget-breakdown .budget-counts :is(th, td) {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 480px) {
+  .budget-breakdown.rule-inspector > [data-slot='dialog-header'] [data-slot='dialog-description'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

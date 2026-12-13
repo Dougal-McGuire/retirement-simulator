@@ -21,6 +21,7 @@ type Column = (typeof spendingColumns)[number] | (typeof budgetColumns)[number]
 interface InspectRule {
   rule: WithdrawalStrategy
   label: string
+  breakdown?: boolean
   open: (button: HTMLButtonElement) => void
 }
 
@@ -38,7 +39,7 @@ function Rate({
     <>
       {inspect && <span className="sr-only">{inspect.label} </span>}
       <strong>
-        {inspect && <ChartColumn aria-hidden="true" size={14} />}
+        {inspect && !inspect.breakdown && <ChartColumn aria-hidden="true" size={14} />}
         {formatSimulationRate(value, locale)}
       </strong>
       <span className="ws-strategy-track" aria-hidden="true">
@@ -54,7 +55,7 @@ function Rate({
       className="ws-rule-open"
       aria-haspopup="dialog"
       title={inspect.label}
-      data-testid={`strategy-inspect-${inspect.rule}`}
+      data-testid={`strategy-${inspect.breakdown ? 'breakdown' : 'inspect'}-${inspect.rule}`}
       onClick={(event) => inspect.open(event.currentTarget)}
     >
       {contents}
@@ -64,6 +65,7 @@ function Rate({
 
 interface FigureProps {
   inspect?: InspectRule
+  breakdown?: InspectRule
   columns: readonly Column[]
   age: number
   row?: StrategyOutcomeMetrics
@@ -77,6 +79,7 @@ interface FigureProps {
 export function StrategyFigures({
   columns,
   inspect,
+  breakdown,
   age,
   row,
   reference,
@@ -164,7 +167,7 @@ export function StrategyFigures({
     switch (column) {
       case 'held':
         return (
-          <Rate value={rate}>
+          <Rate value={rate} inspect={breakdown}>
             {t('count', { held: format.number(held), paths: format.number(paths) })}
           </Rate>
         )

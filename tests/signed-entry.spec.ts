@@ -29,8 +29,14 @@ async function toggle(page: Page, input: Locator) {
   await expect(input).toBeFocused()
 }
 async function aligned(left: Locator, right: Locator) {
-  const [a, b] = await Promise.all([left.boundingBox(), right.boundingBox()])
-  expect(Math.abs(a!.y - b!.y)).toBeLessThan(2)
+  // Opening the group can scroll the column between two separate layout
+  // reads. Compare both inputs in a single frame, even while it moves.
+  const pair = left.or(right)
+  await expect(pair).toHaveCount(2)
+  const [a, b] = await pair.evaluateAll((inputs) =>
+    inputs.map((input) => input.getBoundingClientRect().top)
+  )
+  expect(Math.abs(a - b)).toBeLessThan(2)
 }
 test('German savings and tax labels wrap without pushing one field below its neighbour', async ({
   page,

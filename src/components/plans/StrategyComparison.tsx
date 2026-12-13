@@ -11,6 +11,7 @@ import {
   Target,
 } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
+import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { useWorkspaceUiStore, type StrategyView } from '@/components/workspace/useWorkspaceUiStore'
@@ -25,6 +26,7 @@ import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy }
 import { budgetColumns, overviewColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
 import { StrategyAge, StrategyBudget, type BudgetDraft } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
+import { StrategyBreakdown } from './StrategyBreakdown'
 import { StrategyInspector, type InspectedRule } from './StrategyInspector'
 import { useStrategyComparison } from './useStrategyComparison'
 import './strategy-comparison.css'
@@ -74,6 +76,19 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   // on screen and labelled, but never offer to apply it over a pending edit.
   const [draft, setDraft] = useState<BudgetDraft>(null)
   const hint = useId()
+  const toolbar = useRef<HTMLDivElement>(null)
+  const tested = useRef<HTMLDivElement>(null)
+  const editBudget = () => {
+    updateView({ budgetView: true })
+    // Wait for the input to replace the age picker and the dialog's scroll
+    // lock to lift. A half-entered replacement still belongs to the field.
+    requestAnimationFrame(() => {
+      const input = toolbar.current?.querySelector('input')
+      if (!input?.getClientRects().length || input.closest('[inert]')) return
+      input.focus({ preventScroll: true })
+      revealWorkspaceRegion(input, tested.current ?? input)
+    })
+  }
   const targetLabel = money.full(target, { cents: !Number.isInteger(target) })
   const source =
     custom !== null ? 'local' : params.lifestyleFloorMonthlyReal > 0 ? 'fromMinimum' : 'fromPlan'
@@ -95,7 +110,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
 
   return (
     <div className="ws-strategies">
-      <div className="ws-strategy-toolbar">
+      <div ref={toolbar} className="ws-strategy-toolbar">
         {!budgetView ? (
           <StrategyAge start={start} end={params.endAge} age={age} onChange={selectAge} />
         ) : (
@@ -145,7 +160,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
         </button>
       </div>
       {budgetView && (
-        <div className="ws-strategy-tested" id={hint}>
+        <div ref={tested} className="ws-strategy-tested" id={hint}>
           {draft?.invalid && <p role="alert">{t('invalid')}</p>}
           <p role="status">
             {target <= 0 ? (
@@ -173,6 +188,8 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
           target={target > 0 ? target : null}
           source={source}
           budgetView={budgetView}
+          editing={draft !== null}
+          editBudget={editBudget}
           requestedOrder={view.order}
           onOrder={(order) => {
             // When the small table puts this metric under each rule,
@@ -200,6 +217,8 @@ interface TableProps extends StrategyComparisonProps {
   target: number | null
   source: 'local' | 'fromMinimum' | 'fromPlan'
   budgetView: boolean
+  editing: boolean
+  editBudget: () => void
   requestedOrder: StrategyOrder | null
   onOrder: (next: StrategyOrder | null) => void
   expanded: boolean
@@ -216,6 +235,8 @@ function ComparisonTable({
   target,
   source,
   budgetView,
+  editing,
+  editBudget,
   requestedOrder,
   onOrder,
   expanded,
@@ -231,7 +252,17 @@ function ComparisonTable({
   const updateParams = useUpdateParams()
   const ref = useRef<HTMLDivElement>(null)
   const legend = useRef<HTMLParagraphElement>(null)
-  const [inspecting, inspect] = useState<InspectedRule | null>(null)
+  const [inspecting, inspect] = useState<
+    (InspectedRule & { detail: 'budget' | 'spending' }) | null
+  >(null)
+  const openDetails =
+    (rule: WithdrawalStrategy, detail: 'budget' | 'spending') => (trigger: HTMLButtonElement) =>
+      inspect({
+        rule,
+        detail,
+        trigger,
+        fallback: trigger.closest('tr')?.querySelector<HTMLButtonElement>('th button'),
+      })
   const near = useNearViewport(ref, '200px 0px', { once: false })
 
   const { outcomes, pending, failed, waiting, retry } = useStrategyComparison(
@@ -442,14 +473,17 @@ function ComparisonTable({
                       ? {
                           rule,
                           label: t('inspect.open', { rule: label }),
-                          open: (trigger) =>
-                            inspect({
-                              rule,
-                              trigger,
-                              fallback: trigger
-                                .closest('tr')
-                                ?.querySelector<HTMLButtonElement>('th button'),
-                            }),
+                          open: openDetails(rule, 'spending'),
+                        }
+                      : undefined
+                  }
+                  breakdown={
+                    ready && budget?.breakdown
+                      ? {
+                          rule,
+                          label: t('breakdown.open', { rule: label }),
+                          breakdown: true,
+                          open: openDetails(rule, 'budget'),
                         }
                       : undefined
                   }
@@ -478,24 +512,39 @@ function ComparisonTable({
           })}
         </tbody>
       </table>
-      {inspecting && ready && outcomes[active] && inspecting.rule !== active && (
-        <StrategyInspector
+      {inspecting?.detail === 'budget' && ready && target !== null && (
+        <StrategyBreakdown
           request={inspecting}
           outcomes={outcomes}
-          reference={outcomes[active]}
-          active={active}
+          params={params}
           target={target}
-          age={selectedAge}
-          selectAge={selectAge}
-          runs={effectiveRunCount(params)}
-          apply={apply}
+          editing={editing}
+          editBudget={editBudget}
           close={() => inspect(null)}
         />
       )}
+      {inspecting?.detail === 'spending' &&
+        ready &&
+        outcomes[active] &&
+        inspecting.rule !== active && (
+          <StrategyInspector
+            request={inspecting}
+            outcomes={outcomes}
+            reference={outcomes[active]}
+            active={active}
+            target={target}
+            age={selectedAge}
+            selectAge={selectAge}
+            runs={effectiveRunCount(params)}
+            apply={apply}
+            close={() => inspect(null)}
+          />
+        )}
       {ready && (
         <p className="ws-strategies-key ws-rule-hint">
           <ChartColumn aria-hidden="true" size={16} />
           {t('inspect.hint')}
+          {(overview || budgetView) && ` ${t('breakdown.hint')}`}
         </p>
       )}
       {showHistory ? (
