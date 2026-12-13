@@ -345,16 +345,18 @@
     "market": {
       "realReturn": "Implizite Realrendite nach Inflation",
       "averageROI": {
-        "label": "Durchschnittliche Rendite",
+        "label": "Rendite pro Jahr",
         "help": "Erwartete durchschnittliche jährliche Rendite deiner Anlagen"
       },
       "averageInflation": {
-        "label": "Durchschnittliche Inflation",
+        "label": "Inflation pro Jahr",
         "help": "Erwartete durchschnittliche jährliche Inflationsrate"
       },
       "simulationRuns": {
-        "label": "Simulationsläufe",
-        "help": "Mehr Läufe verringern die Stichprobenunsicherheit und verlängern die Rechenzeit."
+        "label": "Marktverläufe",
+        "help": "Mehr Läufe verringern die Stichprobenunsicherheit und verlängern die Rechenzeit.",
+        "same": "Vorschau und Plan nutzen alle {total} Verläufe.",
+        "sample": "Die Vorschau nutzt {preview} Verläufe. Der Plan rechnet mit {total}."
       }
     },
     "expenseTemplates": {
@@ -2566,6 +2568,7 @@
       "revertEntry": "Wieder {value} verwenden",
       "cancelEntry": "Eingabe zurücknehmen",
       "exactAgeError": "Ganze Jahre von {min} bis {max}. Im Plan {current}.",
+      "exactCountError": "Gib eine ganze Zahl von {min} bis {max} ein. Im Plan {current}.",
       "exactPrecisionError": "Maximal 2 Nachkommastellen. Im Plan {current}.",
       "exactRateError": "Gib {min} bis {max} % ein. Im Plan {current}.",
       "jump": "Bereiche",

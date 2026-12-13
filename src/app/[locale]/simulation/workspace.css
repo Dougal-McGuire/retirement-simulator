@@ -1515,7 +1515,7 @@ html .compare-choices button:focus-visible {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
-.ws-panel-body .ws-exact-value input {
+:is(.ws-panel-body, .setup-slider) .ws-exact-value input {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -1540,10 +1540,10 @@ html .compare-choices button:focus-visible {
   font-size: var(--ui-font-body);
   pointer-events: none;
 }
-.ws-panel-body .ws-exact-value input:enabled:hover {
+:is(.ws-panel-body, .setup-slider) .ws-exact-value input:enabled:hover {
   border-color: var(--ui-accent);
 }
-.ws-panel-body .ws-exact-value input[aria-invalid] {
+:is(.ws-panel-body, .setup-slider) .ws-exact-value input[aria-invalid] {
   border-color: var(--danger);
 }
 .ws-slider-heading:has(.ws-exact-error) {

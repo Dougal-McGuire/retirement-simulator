@@ -345,16 +345,18 @@
     "market": {
       "realReturn": "Implied real return after inflation",
       "averageROI": {
-        "label": "Average ROI (Return on Investment)",
+        "label": "Annual return",
         "help": "Expected average annual return on your investments"
       },
       "averageInflation": {
-        "label": "Average Inflation",
+        "label": "Annual inflation",
         "help": "Expected average annual inflation rate"
       },
       "simulationRuns": {
-        "label": "Simulation Runs",
-        "help": "More runs reduce sampling uncertainty and take longer to calculate."
+        "label": "Market paths",
+        "help": "More runs reduce sampling uncertainty and take longer to calculate.",
+        "same": "The preview and plan both use all {total} paths.",
+        "sample": "The preview uses {preview} paths. The plan uses {total}."
       }
     },
     "expenseTemplates": {
@@ -2566,6 +2568,7 @@
       "revertEntry": "Use {value} again",
       "cancelEntry": "Cancel this edit",
       "exactAgeError": "Enter {min}–{max} in whole years. Plan uses {current}.",
+      "exactCountError": "Enter a whole number from {min} to {max}. Plan uses {current}.",
       "exactPrecisionError": "Use up to 2 decimal places. Plan uses {current}.",
       "exactRateError": "Enter {min}–{max}%. Plan uses {current}.",
       "jump": "Sections",

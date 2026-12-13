@@ -10,7 +10,7 @@ push to main / PR to main
   │                  · E2E against a production build (`next build` + `next start`, Chromium)
   │                  · E2E render-isolation spec against `next dev`
   │                  · Playwright report + traces uploaded as an artifact (14 days)
-  ├─ webkit          E2E on iPad WebKit, production build — informational, never blocks
+  ├─ webkit          iPad WebKit E2E on two parallel runners, production build, informational
   ├─ deploy          needs verify; pushes and same-repo PRs only (fork PRs get no secrets)
   │                  vercel pull → env check → vercel build → vercel deploy --prebuilt
   │                  main: --prod, then smoke test of x-build-id · PRs: preview + one updated PR comment

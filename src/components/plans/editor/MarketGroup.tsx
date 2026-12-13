@@ -18,7 +18,8 @@ import {
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
-import { PlanSliderField, sliderPercent } from './PlanSliderField'
+import { sliderPercent } from '@/lib/utils/numberFormat'
+import { PlanSliderField } from './PlanSliderField'
 import { PanelGroupBody, PresetRow, useEditorFormat, useInvalidFields } from './shared'
 
 export const INVESTMENT_PRESETS = [

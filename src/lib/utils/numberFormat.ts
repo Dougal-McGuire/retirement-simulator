@@ -165,6 +165,12 @@ export function formatGroupedValue(
   return formatGroupedDraft(normalised, locale, separators, maximumFractionDigits)
 }
 
+/** Slider labels use at most two decimal places. Avoid exposing values
+ * such as 7.000000000000001 on the thumb when converting 0.07. */
+export function sliderPercent(rate: number) {
+  return Math.round(rate * 10_000) / 100
+}
+
 /** A signed percentage as typed or copied from a portfolio. No thousands grouping. */
 export function parsePercentInput(raw: string): number {
   const token = raw.trim().replace(/\s*%$/, '').replace(/^−/, '-').replace(',', '.')

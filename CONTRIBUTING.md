@@ -24,7 +24,7 @@ pnpm test:e2e        # Playwright, Chromium
 - `pnpm test:e2e` starts its own `next dev` on :3000 with placeholder Google OAuth env, so the auth specs run the signed-in code path (nothing reaches Google).
 - It refuses to reuse a server already listening on :3000: one started without that env would make the auth specs skip silently. To reuse your own running server on purpose, set `PW_REUSE=1`.
 - `CI=1 pnpm test:e2e` mirrors CI: it builds and runs `next start`, retries failures twice and writes `playwright-report/` and traces to `test-results/`. `tests/perf-render.spec.ts` needs the development build and skips there; run it with `CI=1 PW_DEV_SERVER=1 pnpm test:e2e tests/perf-render.spec.ts`.
-- `pnpm test:e2e:webkit` runs the suite on an iPad WebKit profile (`pnpm exec playwright install webkit` first). CI runs it as a non-blocking job.
+- `pnpm test:e2e:webkit` runs the suite on an iPad WebKit profile (`pnpm exec playwright install webkit` first). CI runs the same tests in two parallel, non-blocking jobs. Each uploads a separate report. To repeat one job, append `--shard=1/2` or `--shard=2/2` to the command.
 - A pre-installed Chromium can be used with `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
 - The accessibility checks in `tests/flow-switches.spec.ts` use the `axe-core` devDependency (`AXE_CORE_PATH` overrides it).
 

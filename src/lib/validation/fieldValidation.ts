@@ -10,7 +10,7 @@
  */
 
 import { parseWholeNumber } from '@/lib/utils/wholeNumber'
-import { parsePercentInput } from '@/lib/utils/numberFormat'
+import { getNumberSeparators, parsePercentInput } from '@/lib/utils/numberFormat'
 
 /** Why a typed value cannot become the field's value. */
 export type RangeIssue = 'invalid' | 'below' | 'above'
@@ -74,14 +74,30 @@ export function evaluateNumericDraft(
   return { issue, value: issue === null ? parsed.value : null }
 }
 
+// Accept an ungrouped count or one copied from the localised label.
+// A decimal in the same position in the other language is not a group.
+function parseRunCount(raw: string, locale: string) {
+  const text = raw.trim()
+  const grouped = /^[1-9]\d{0,2}[.,]\d{3}$/.test(text)
+  return parseWholeNumber(grouped ? text.replace(getNumberSeparators(locale).group, '') : text)
+}
+
+export type SliderEntryKind = 'age' | 'percent' | 'count'
+
 /** The typed value can fall between slider ticks. Reject extra precision
  * instead of silently rounding or applying the slider's step. */
 export function sliderEntryValue(
   raw: string,
   bounds: { min: number; max: number },
-  type: 'age' | 'percent'
+  type: SliderEntryKind,
+  locale = 'en'
 ): number | null {
-  const parse = type === 'age' ? parseWholeNumber : parsePercentInput
+  const parse =
+    type === 'age'
+      ? parseWholeNumber
+      : type === 'count'
+        ? (text: string) => parseRunCount(text, locale)
+        : parsePercentInput
   const { value } = evaluateNumericDraft(raw, bounds, parse)
   return value !== null && Math.round(value * 100) / 100 === value ? value : null
 }

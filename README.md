@@ -14,7 +14,10 @@ corridor looks like, and which levers move the result.
   budget and market assumptions. It remembers your place and the steps
   you finished. Inspect the preview by age as you edit. It uses up to 300
   simulated paths or all historical start years. The results page runs
-  the plan with your selected settings.
+  the plan with your selected settings. You can type the retirement age,
+  annual return, inflation and number of paths between the step buttons.
+  Rates accept up to two decimals. The path count accepts any whole number
+  between 100 and 10,000, including values between slider ticks.
   If an entry needs correcting, use the button beside the error to restore
   the last accepted number. Before you leave setup or switch languages,
   you can review any remaining invalid entries alongside the values the

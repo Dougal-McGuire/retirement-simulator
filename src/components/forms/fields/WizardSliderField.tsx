@@ -1,11 +1,13 @@
 'use client'
 
 import { Minus, Plus } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { InfoTip } from '@/components/ui/info-tip'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { cn } from '@/lib/utils'
+import type { SliderEntryKind } from '@/lib/validation/fieldValidation'
+import { useSliderEntry } from './useSliderEntry'
 
 interface WizardSliderFieldProps {
   id: string
@@ -28,17 +30,18 @@ interface WizardSliderFieldProps {
   disabled?: boolean
   /** For values that benefit from exact one-step changes on a touch screen. */
   stepControls?: { decrease: string; increase: string }
-  /** Optional typed value in the editor. */
-  entry?: { input: ReactNode; feedback: ReactNode }
+  kind: SliderEntryKind
+  /** Additional visible context to announce with the thumb and typed entry. */
+  detailId?: string
+  markInvalid?: (field: string, invalid: boolean) => void
+  /** Age limits can change around a previously selected year. */
+  range?: { entryBounds: { min: number; max: number }; accept: (n: number) => number }
   /** A saved position, its text equivalent and the control for returning to it. */
   reference?: { marker: ReactNode; descriptionId: string; control: ReactNode }
   className?: string
 }
 
-/**
- * Slider field used by the setup wizard: label with a value chip,
- * a framed slider with min/max bounds, an ⓘ for its help and an optional meta row.
- */
+/** Setup and the editor share the same exact value, step and drag behaviour. */
 export function WizardSliderField({
   id,
   label,
@@ -54,10 +57,44 @@ export function WizardSliderField({
   meta,
   disabled = false,
   stepControls,
-  entry,
+  kind,
+  detailId,
+  markInvalid,
+  range,
   reference,
   className,
 }: WizardSliderFieldProps) {
+  const entry = useSliderEntry({
+    id,
+    label,
+    type: kind,
+    detailId,
+    value,
+    valueLabel,
+    onValueChange,
+    bounds: range?.entryBounds ?? { min, max },
+    disabled,
+    helpText,
+    markInvalid,
+  })
+  // Snap the thumb and buttons to a feasible age, but allow Escape in
+  // the input to restore the value from before the edit.
+  const move = (next: number) => onValueChange(range?.accept(next) ?? next)
+  const stepBy = (ticks: number) => {
+    const next = Math.round((value + step * ticks) * 100) / 100
+    move(Math.min(max, Math.max(min, next)))
+  }
+  // Radix rounds a keyboard step onto the drag scale. Between ticks this
+  // would turn 2.51 → 2.6 → 2.5. Keep the same increment as the buttons.
+  function onStepKey(event: KeyboardEvent<HTMLSpanElement>) {
+    if (disabled || Math.round((value - min) * 100) % Math.round(step * 100) === 0) return
+    const { key } = event
+    const up = key === 'ArrowUp' || key === 'ArrowRight' || key === 'PageUp'
+    if (!up && key !== 'ArrowDown' && key !== 'ArrowLeft' && key !== 'PageDown') return
+    event.preventDefault()
+    const ticks = event.shiftKey || key.startsWith('Page') ? 10 : 1
+    stepBy(up ? ticks : -ticks)
+  }
   const helpId = helpText ? `${id}-help` : undefined
   return (
     <div
@@ -68,7 +105,7 @@ export function WizardSliderField({
         <span className="flex items-center gap-1.5">
           <Label
             id={`${id}-label`}
-            htmlFor={entry ? `${id}-input` : id}
+            htmlFor={`${id}-input`}
             className="text-[0.68rem] font-semibold   text-ink"
           >
             {label}
@@ -82,43 +119,32 @@ export function WizardSliderField({
               aria-label={stepControls.decrease}
               data-testid={`${id}-decrease`}
               disabled={disabled || value <= min}
-              onClick={() => onValueChange(Math.max(min, value - step))}
+              onClick={() => stepBy(-1)}
             >
               <Minus size={16} aria-hidden="true" />
             </button>
-            {entry?.input ?? (
-              <output htmlFor={id} aria-live="polite">
-                {valueLabel}
-              </output>
-            )}
+            {entry.input}
             <button
               type="button"
               aria-label={stepControls.increase}
               data-testid={`${id}-increase`}
               disabled={disabled || value >= max}
-              onClick={() => onValueChange(Math.min(max, value + step))}
+              onClick={() => stepBy(1)}
             >
               <Plus size={16} aria-hidden="true" />
             </button>
           </div>
         ) : (
-          (entry?.input ?? (
-            <output
-              htmlFor={id}
-              aria-live="off"
-              className="rounded-sm border border-border bg-secondary px-2.5 py-0.5 text-xs font-bold tabular-nums text-secondary-foreground shadow-sm"
-            >
-              {valueLabel}
-            </output>
-          ))
+          entry.input
         )}
-        {entry?.feedback}
+        {entry.feedback}
       </div>
       <div className="rounded-sm border border-border bg-field px-4 pb-3 pt-5 shadow-sm">
         <Slider
           id={id}
           value={[value]}
-          onValueChange={([next]) => onValueChange(next)}
+          onValueChange={([next]) => move(next)}
+          onKeyDown={onStepKey}
           min={min}
           max={max}
           step={step}
@@ -129,7 +155,7 @@ export function WizardSliderField({
           // value out formatted ("€3,200") instead of as a raw number.
           aria-labelledby={`${id}-label`}
           aria-describedby={
-            [helpId, reference?.descriptionId].filter(Boolean).join(' ') || undefined
+            [helpId, detailId, reference?.descriptionId].filter(Boolean).join(' ') || undefined
           }
           marker={reference?.marker}
           aria-valuetext={valueLabel}

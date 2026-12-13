@@ -208,3 +208,24 @@ describe('exact slider input', () => {
     expect(sliderEntryValue(raw, { min: 3, max: 12 }, 'percent')).toBe(value)
   })
 })
+describe('simulation count in setup', () => {
+  it.each([
+    ['100', 'en', 100],
+    [' 123 ', 'de', 123],
+    ['10,000', 'en', 10000],
+    ['10.000', 'de', 10000],
+    ['1.234', 'de', 1234],
+    ['1,234', 'en', 1234],
+    ['1.234', 'en', null],
+    ['1,234', 'de', null],
+    ['1,0,00', 'en', null],
+    ['99', 'de', null],
+    ['10001', 'en', null],
+    ['220.5', 'en', null],
+    ['200%', 'en', null],
+    ['2e2', 'de', null],
+    ['', 'en', null],
+  ] as const)('checks the entire count %s in %s', (raw, locale, expected) => {
+    expect(sliderEntryValue(raw, { min: 100, max: 10000 }, 'count', locale)).toBe(expected)
+  })
+})

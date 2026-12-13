@@ -13,7 +13,9 @@ import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { WizardProjection } from './WizardProjection'
 
 // The dashboard runs the full plan. Historical mode always uses the record.
-const PREVIEW_RUNS = 300
+export function setupPreviewRuns(runs: number) {
+  return Math.min(runs, 300)
+}
 const DEBOUNCE_MS = 450
 
 interface Preview {
@@ -69,7 +71,7 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
         if (cancelled) return
         const results = await runSimulationInClient({
           ...params,
-          simulationRuns: Math.min(params.simulationRuns, PREVIEW_RUNS),
+          simulationRuns: setupPreviewRuns(params.simulationRuns),
         })
         if (!cancelled) setPreview({ source: params, results })
       } catch {

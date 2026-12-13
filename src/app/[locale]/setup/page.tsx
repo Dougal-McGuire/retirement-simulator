@@ -14,7 +14,8 @@ import {
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
 import { LabeledNumberInput, LabeledRateInput } from '@/components/forms/fields/LabeledNumberInput'
 import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
-import { WizardLiveResult } from '@/components/forms/WizardLiveResult'
+import { sliderPercent } from '@/lib/utils/numberFormat'
+import { setupPreviewRuns, WizardLiveResult } from '@/components/forms/WizardLiveResult'
 import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { oneOffCreditLabel } from '@/lib/plans/flowWindow'
@@ -293,7 +294,7 @@ export default function SetupPage() {
     legalRetirementAge: params.legalRetirementAge,
     endAge: params.endAge,
   })
-  const timelineStale = ['currentAge', 'legalRetirementAge', 'endAge'].some(
+  const timelineStale = ['currentAge', 'legalRetirementAge', 'endAge', 'retirementAge'].some(
     (field) => invalidFields[field]
   )
 
@@ -301,7 +302,9 @@ export default function SetupPage() {
   const hasAgeError = ageIssues.some((issue) => issue.severity === 'error')
   const refused = Object.values(invalidFields).some(Boolean)
   const invalid = hasAgeError || refused
+  const previewRuns = setupPreviewRuns(params.simulationRuns)
   const usesHistory = params.marketModel === 'historical'
+  const showSample = !usesHistory && !invalidFields.simulationRuns
   const controls = (label: string) => ({
     decrease: tControls('sliderControls.decrease', { label }),
     increase: tControls('sliderControls.increase', { label }),
@@ -381,10 +384,13 @@ export default function SetupPage() {
             <WizardSliderField
               className="setup-slider"
               id="retirementAge"
+              kind="age"
+              markInvalid={markInvalid}
               stepControls={{ decrease: timing('earlier'), increase: timing('later') }}
               label={timing('retirementAge')}
               value={params.retirementAge}
-              onValueChange={(value) => updateParams({ retirementAge: ageRange.accept(value) })}
+              range={ageRange}
+              onValueChange={(value) => updateParams({ retirementAge: value })}
               min={ageRange.min}
               max={ageRange.max}
               disabled={ageRange.disabled}
@@ -580,15 +586,17 @@ export default function SetupPage() {
             <WizardSliderField
               className="setup-slider"
               id="averageROI"
+              kind="percent"
+              markInvalid={markInvalid}
               disabled={usesHistory}
               stepControls={controls(t('market.averageROI.label'))}
               label={t('market.averageROI.label')}
-              value={params.averageROI * 100}
+              value={sliderPercent(params.averageROI)}
               onValueChange={(value) => updateParams({ averageROI: value / 100 })}
               min={3}
               max={12}
-              step={0.5}
-              valueLabel={formatPercent(params.averageROI, 1)}
+              step={0.25}
+              valueLabel={formatPercent(params.averageROI, 2)}
               minLabel={formatPercent(0.03, 0)}
               maxLabel={formatPercent(0.12, 0)}
               helpText={t('market.averageROI.help')}
@@ -597,15 +605,17 @@ export default function SetupPage() {
             <WizardSliderField
               className="setup-slider"
               id="averageInflation"
+              kind="percent"
+              markInvalid={markInvalid}
               disabled={usesHistory}
               stepControls={controls(t('market.averageInflation.label'))}
               label={t('market.averageInflation.label')}
-              value={params.averageInflation * 100}
+              value={sliderPercent(params.averageInflation)}
               onValueChange={(value) => updateParams({ averageInflation: value / 100 })}
               min={1}
               max={6}
               step={0.1}
-              valueLabel={formatPercent(params.averageInflation, 1)}
+              valueLabel={formatPercent(params.averageInflation, 2)}
               minLabel={formatPercent(0.01, 0)}
               maxLabel={formatPercent(0.06, 0)}
               helpText={t('market.averageInflation.help')}
@@ -614,25 +624,47 @@ export default function SetupPage() {
             {!usesHistory && (
               <div className="setup-real-return">
                 <span>{t('market.realReturn')}</span>
-                <strong>{formatPercent(realReturn, 1)}</strong>
+                <strong>
+                  {invalidFields.averageROI || invalidFields.averageInflation
+                    ? '—'
+                    : formatPercent(realReturn, 2)}
+                </strong>
               </div>
             )}
 
             <WizardSliderField
               className="setup-slider"
               id="simulationRuns"
+              kind="count"
+              markInvalid={markInvalid}
               disabled={usesHistory}
               stepControls={controls(t('market.simulationRuns.label'))}
               label={t('market.simulationRuns.label')}
               value={params.simulationRuns}
               onValueChange={(value) => updateParams({ simulationRuns: value })}
               min={100}
-              max={5000}
+              max={10000}
               step={100}
               valueLabel={formatInteger(params.simulationRuns)}
               minLabel={formatInteger(100)}
-              maxLabel={formatInteger(5000)}
+              maxLabel={formatInteger(10000)}
               helpText={t('market.simulationRuns.help')}
+              detailId={showSample ? 'setup-run-count' : undefined}
+              meta={
+                showSample && (
+                  <p className="setup-run-count" id="setup-run-count" data-testid="setup-run-count">
+                    {t(
+                      previewRuns === params.simulationRuns
+                        ? 'market.simulationRuns.same'
+                        : 'market.simulationRuns.sample',
+                      {
+                        preview: formatInteger(previewRuns),
+                        total: formatInteger(params.simulationRuns),
+                      }
+                    )}
+                  </p>
+                )
+              }
             />
           </div>
         )
