@@ -1,3 +1,4 @@
+import { timelineIssues } from '@/lib/validation/fieldValidation'
 import { openingReturnPercent, resizeOpeningGain } from './openingReturn'
 import type { CashFlow, CashFlowFrequency, SimulationParams } from '@/types'
 import { applyCashFlows, isCashFlowEnabled, withCashFlowEnabled } from '@/lib/simulation/cashFlows'
@@ -311,15 +312,38 @@ export function buildDraftChanges(saved: SimulationParams, draft: SimulationPara
 export function restoreDraftSelection(
   saved: SimulationParams,
   draft: SimulationParams,
-  ids: ReadonlySet<string>
+  ids: ReadonlySet<string>,
+  changes: readonly DraftChange[] = buildDraftChanges(saved, draft)
 ): SimulationParams {
   if (!ids.size) return draft
-  const changes = buildDraftChanges(saved, draft)
   const take = changes.filter((change) => ids.has(change.id))
   if (!take.length) return draft
   if (take.length === changes.length) return saved
   const next = take.reduce((current, change) => ({ ...current, ...change.revert(current) }), draft)
   return applyCashFlows(next)
+}
+
+/** A one-click restore and the full review must recognise the same
+ * dependencies before changing anything in the working copy. */
+export function draftRestoration(
+  saved: SimulationParams,
+  draft: SimulationParams,
+  ids: ReadonlySet<string>,
+  changes: readonly DraftChange[]
+) {
+  const all = changes.every((change) => ids.has(change.id))
+  const params = all ? saved : restoreDraftSelection(saved, draft, ids, changes)
+  // Clearing an invested balance would also clear a separately edited
+  // return. Only do that when both edits have been selected.
+  const losesReturn =
+    params.currentAssets === 0 &&
+    !ids.has('field:initialUnrealizedGain') &&
+    changes.some((change) => change.id === 'field:initialUnrealizedGain')
+  const invalidDate =
+    !all && ids.size
+      ? timelineIssues(params).find((issue) => issue.severity === 'error')
+      : undefined
+  return { params, all, losesReturn, invalidDate }
 }
 
 /** Which column groups hold a change — the dots on the group headers. */

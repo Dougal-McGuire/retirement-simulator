@@ -33,6 +33,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Age selection, keyboard and touch, focus when moving between the chart, settings and table, saving a copy, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts`, `tests/age-variants.spec.ts` |
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |
+| Long change lists above Save, touch targets, focus after removal and access to related edits | `tests/quick-changes.spec.ts` |
 | Reviewing unsaved changes, previewing a selection, retry focus and short-screen controls | `tests/draft-review.spec.ts`, `tests/review-impact.spec.ts` |
 | Saving a variant, keyboard focus, a long change list and access to actions in phone landscape | `tests/save-variant.spec.ts` |
 | Switching, renaming and comparing plans on narrow screens, focus after actions and Ctrl/Cmd+Z inside the manager | `tests/plan-manager.spec.ts` |

@@ -1,10 +1,10 @@
 'use client'
 
-import { memo, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowLeftRight, Check, ChevronDown, CopyPlus, Download, Save, Undo2 } from 'lucide-react'
 import { MAX_PLANS, type Plan } from '@/types'
-import { FlowGuardContext, leaveFlowEditor } from '@/components/forms/fields/flowEditorGuard'
+import { useDraftReview, reviewIntent } from './DraftReviewProvider'
 import { useBudgetEditor } from './useBudgetEditor'
 import {
   useActivePlan,
@@ -18,7 +18,7 @@ import { planDisplayName } from '@/lib/plans/planName'
 import { GenerateReportButton, ReportProvider } from '@/components/GenerateReportButton'
 import { DashboardTools } from '@/components/simulation-compact/DashboardTools'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
-import { lazyComponent, preloadOnIntent } from '@/components/lazy/lazyComponent'
+import { lazyComponent } from '@/components/lazy/lazyComponent'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { clearPlanStatus, showPlanStatus } from '@/components/plans/planFeedback'
 import { EuroDisplay } from './EuroDisplay'
@@ -37,10 +37,6 @@ const PlanManagerDialog = lazyComponent(() =>
 const SaveDraftAsPlanDialog = lazyComponent(() =>
   import('@/components/plans/SaveDraftAsPlanDialog').then((module) => module.SaveDraftAsPlanDialog)
 )
-const DraftReview = lazyComponent(() =>
-  import('./DraftReview').then((module) => module.DraftReview)
-)
-
 /**
  * The bar's clusters are memoized and read their own narrow slices of the
  * store, so a keystroke, the run starting and the run landing each re-render
@@ -68,35 +64,24 @@ function latestOther(plans: Plan[], activeId: string): Plan | null {
 const DraftMarker = memo(function DraftMarker() {
   const t = useTranslations('workspace')
   const count = Math.max(1, useDraftChangeCount())
-  const budget = useContext(FlowGuardContext)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-  const show = () => setOpen(true)
-  const close = () => setOpen(false)
+  const review = useDraftReview()
   return (
-    <>
-      <button
-        type="button"
-        className="ws-bar-marker"
-        data-state="dirty"
-        data-testid="bar-dirty"
-        {...preloadOnIntent(DraftReview.preload)}
-        ref={trigger}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={t('review.open', { count })}
-        title={t('review.open', { count })}
-        onClick={() => leaveFlowEditor(budget, show)}
-      >
-        <span className="workspace-dirty-dot" aria-hidden="true" />
-        <span>{t('changes.count', { count })}</span>
-      </button>
-      {open && (
-        <SectionBoundary name="draft-review" variant="floating" onDismiss={close}>
-          <DraftReview trigger={trigger} close={close} />
-        </SectionBoundary>
-      )}
-    </>
+    <button
+      type="button"
+      className="ws-bar-marker"
+      data-state="dirty"
+      data-testid="bar-dirty"
+      {...reviewIntent}
+      onMouseDown={review.keepAmountFocus}
+      aria-haspopup="dialog"
+      aria-expanded={review.visible}
+      aria-label={t('review.open', { count })}
+      title={t('review.open', { count })}
+      onClick={(event) => review.open(event.currentTarget)}
+    >
+      <span className="workspace-dirty-dot" aria-hidden="true" />
+      <span>{t('changes.count', { count })}</span>
+    </button>
   )
 })
 

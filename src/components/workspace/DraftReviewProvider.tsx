@@ -1,0 +1,71 @@
+'use client'
+
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { useBudgetEditor } from './useBudgetEditor'
+import { SectionBoundary } from '@/components/errors/SectionBoundary'
+import { FlowGuardContext, leaveFlowEditor } from '@/components/forms/fields/flowEditorGuard'
+import { lazyComponent, preloadOnIntent } from '@/components/lazy/lazyComponent'
+import { useActivePlanId, usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
+
+const DraftReview = lazyComponent(() =>
+  import('./DraftReview').then((module) => module.DraftReview)
+)
+
+export const reviewIntent = preloadOnIntent(DraftReview.preload)
+
+interface Request {
+  source: HTMLButtonElement | null
+  selected?: string
+  planId: string
+}
+
+type OpenReview = (source: HTMLButtonElement | null, selected?: string) => void
+const ReviewContext = createContext<{
+  open: OpenReview
+  visible: boolean
+  pending: boolean
+  keepAmountFocus: ReturnType<typeof useBudgetEditor>['keepAmountFocus']
+} | null>(null)
+
+export function useDraftReview() {
+  const review = useContext(ReviewContext)
+  if (!review) throw new Error('Review actions require a DraftReviewProvider')
+  return review
+}
+
+/** The bar, the changes menu and an item that needs a related change
+ * all open the same review. Never carry a selection into another plan. */
+export function DraftReviewProvider({ children }: { children: ReactNode }) {
+  const budget = useContext(FlowGuardContext)
+  const { field, commitAmount, keepAmountFocus } = useBudgetEditor()
+  const activeId = useActivePlanId()
+  const dirty = usePlanIsDirty()
+  const [request, setRequest] = useState<Request | null>(null)
+  if (request && (!dirty || request.planId !== activeId)) setRequest(null)
+  const open = useCallback<OpenReview>(
+    (source, selected) => {
+      const planId = useSimulationStore.getState().activePlanId
+      if (!planId || !commitAmount()) return
+      leaveFlowEditor(budget, () => {
+        const current = useSimulationStore.getState()
+        if (current.isDirty && current.activePlanId === planId) {
+          setRequest({ source, selected, planId })
+        }
+      })
+    },
+    [budget, commitAmount]
+  )
+  const close = () => setRequest(null)
+  return (
+    <ReviewContext.Provider
+      value={{ open, visible: request !== null, pending: !!field, keepAmountFocus }}
+    >
+      {children}
+      {request && (
+        <SectionBoundary name="draft-review" variant="floating" onDismiss={close}>
+          <DraftReview trigger={request.source} initialSelection={request.selected} close={close} />
+        </SectionBoundary>
+      )}
+    </ReviewContext.Provider>
+  )
+}

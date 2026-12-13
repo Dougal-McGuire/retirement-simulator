@@ -38,6 +38,11 @@ corridor looks like, and which levers move the result.
   rate and median end assets before you confirm. Each row shows the age
   at which its projection ends. The amount and the on/off switch for an
   item can be restored separately.
+- **Take back one change** with the × beside it, then use Undo to
+  restore it. If other edits depend on it, the review opens with that
+  change selected. When you scroll down, the change count in the results
+  bar opens the same list. Undo stays beside the review button while
+  the list is open.
 - **Save a variant** from the arrow beside Save. Check each change against
   the saved plan and name the variant. The original stays active with its
   saved values. Open the copy or compare both from the confirmation.

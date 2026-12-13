@@ -45,12 +45,6 @@ export function useDraftChangeCount(): number {
   })
 }
 
-/** Takes one change back: writes the working copy, like any other edit. */
-export function revertDraftChange(change: DraftChange): void {
-  const state = useSimulationStore.getState()
-  state.updateParams(change.revert(state.params))
-}
-
 /** An amount with its time base: "1.850 €/Mon.", "12.000 €/Jahr", "125.000 € einmalig". */
 export function useAmountWithUnit(): (amount: number, frequency: CashFlowFrequency) => string {
   const t = useTranslations('workspace.units')

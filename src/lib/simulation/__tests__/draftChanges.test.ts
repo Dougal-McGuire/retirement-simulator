@@ -6,6 +6,7 @@ import {
   DRAFT_FIELD_KEYS,
   buildDraftChanges,
   changedGroups,
+  draftRestoration,
   restoreDraftSelection,
   type DraftChange,
 } from '@/lib/simulation/draftChanges'
@@ -338,5 +339,64 @@ describe('restoreDraftSelection', () => {
     expect(undo(...all)).toEqual(saved)
     expect(undo()).toBe(draft)
     expect(undo('flow:no-longer-here:added')).toBe(draft)
+  })
+})
+
+describe('draftRestoration', () => {
+  const assess = (plan: SimulationParams, draft: SimulationParams, ...keys: string[]) =>
+    draftRestoration(
+      plan,
+      draft,
+      new Set(keys.map((key) => 'field:' + key)),
+      buildDraftChanges(plan, draft)
+    )
+
+  it('distinguishes an unsafe single step from a valid pair, even while other edits remain', () => {
+    const draft = { ...saved, currentAge: 61, retirementAge: 62, endAge: 96 }
+    expect(assess(saved, draft, 'retirementAge').invalidDate).toMatchObject({ severity: 'error' })
+    const pair = assess(saved, draft, 'retirementAge', 'currentAge')
+    expect(pair.invalidDate).toBeUndefined()
+    expect(pair.params).toMatchObject({
+      currentAge: saved.currentAge,
+      retirementAge: saved.retirementAge,
+      endAge: 96,
+    })
+    expect(pair.all).toBe(false)
+    expect(assess(saved, draft, 'retirementAge', 'currentAge', 'endAge').params).toBe(saved)
+  })
+
+  it('cannot count an obsolete selection as taking back a different edit', () => {
+    const draft = { ...saved, retirementAge: 62, endAge: 96 }
+    const result = assess(saved, draft, 'currentAge', 'retirementAge')
+    expect(result.all).toBe(false)
+    expect(result.params.endAge).toBe(96)
+  })
+
+  const empty = { ...saved, currentAssets: 0, initialUnrealizedGain: 0 }
+  const invested = { ...saved, currentAssets: 150000, initialUnrealizedGain: 50000 }
+  it('requires both edits to clear the portfolio, but allows the return to be reset by itself', () => {
+    const draft = { ...invested, endAge: 96 }
+    expect(assess(empty, draft, 'currentAssets').losesReturn).toBe(true)
+    const justReturn = assess(empty, draft, 'initialUnrealizedGain')
+    expect(justReturn.losesReturn).toBe(false)
+    expect(justReturn.params).toMatchObject({
+      currentAssets: 150000,
+      initialUnrealizedGain: 0,
+      endAge: 96,
+    })
+    const both = assess(empty, draft, 'initialUnrealizedGain', 'currentAssets')
+    expect(both.losesReturn).toBe(false)
+    expect(both.params).toMatchObject({ currentAssets: 0, initialUnrealizedGain: 0, endAge: 96 })
+  })
+  it('restores a zeroed portfolio with its saved return, in one step', () => {
+    const draft = { ...empty, endAge: 96 }
+    expect(ids(buildDraftChanges(invested, draft))).toEqual(['field:endAge', 'field:currentAssets'])
+    const back = assess(invested, draft, 'currentAssets')
+    expect(back.losesReturn).toBe(false)
+    expect(back.params).toMatchObject({
+      currentAssets: 150000,
+      initialUnrealizedGain: 50000,
+      endAge: 96,
+    })
   })
 })

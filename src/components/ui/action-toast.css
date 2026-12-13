@@ -64,6 +64,7 @@
    space. Keep the notification available after the decision. */
 body:has(
     .ws-bar-save-menu[data-open],
+    .ws-change-menu[data-open],
     .workspace-plan-menu,
     .proposal-dialog,
     .rule-inspector,

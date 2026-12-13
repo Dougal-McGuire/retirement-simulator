@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useMemo, useRef, useState, type RefObject } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
@@ -9,8 +9,7 @@ import {
   useSimulationStore,
 } from '@/lib/stores/simulationStore'
 import { planDisplayName } from '@/lib/plans/planName'
-import { restoreDraftSelection, type DraftChange } from '@/lib/simulation/draftChanges'
-import { timelineIssues } from '@/lib/validation/fieldValidation'
+import { draftRestoration, type DraftChange } from '@/lib/simulation/draftChanges'
 import {
   Dialog,
   DialogContent,
@@ -47,9 +46,9 @@ function Value({
   )
 }
 
-type Props = { close: () => void; trigger: RefObject<HTMLButtonElement | null> }
+type Props = { close: () => void; trigger: HTMLButtonElement | null; initialSelection?: string }
 
-export function DraftReview({ close, trigger }: Props) {
+export function DraftReview({ close, trigger, initialSelection }: Props) {
   const t = useTranslations('workspace.review')
   const plans = useTranslations('plans')
   const other = useTranslations('workspace.changes')
@@ -63,25 +62,31 @@ export function DraftReview({ close, trigger }: Props) {
   const saved = plan?.params ?? draft
   const changes = useDraftChanges()
   const describe = useReviewRow(saved, draft)
-  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
+  const list = useRef<HTMLUListElement>(null)
+  const [picked, setPicked] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        initialSelection && changes.some((item) => item.id === initialSelection)
+          ? [initialSelection]
+          : []
+      )
+  )
   const [seen, setSeen] = useState({ saved, draft, updated: false })
   if (seen.draft !== draft || seen.saved !== saved) {
     setSeen({ saved, draft, updated: true })
     setPicked(new Set())
   }
 
-  const all = picked.size > 0 && picked.size === changes.length
-  const preview = useMemo(() => restoreDraftSelection(saved, draft, picked), [saved, draft, picked])
-  const ages = timelineIssues(preview).find((issue) => issue.severity === 'error')
-  const losesReturn =
-    preview.currentAssets === 0 &&
-    changes.some((change) => change.id === 'field:initialUnrealizedGain') &&
-    !picked.has('field:initialUnrealizedGain')
-  const issue = losesReturn
-    ? t('empty')
-    : ages && !all && picked.size
-      ? `${validation(ages.id)} ${t('ages')}`
-      : null
+  const {
+    params: preview,
+    all,
+    losesReturn,
+    invalidDate: ages,
+  } = useMemo(
+    () => draftRestoration(saved, draft, picked, changes),
+    [saved, draft, picked, changes]
+  )
+  const issue = losesReturn ? t('empty') : ages ? `${validation(ages.id)} ${t('ages')}` : null
   const toggle = (id: string) => {
     const next = new Set(picked)
     if (next.has(id)) next.delete(id)
@@ -98,7 +103,7 @@ export function DraftReview({ close, trigger }: Props) {
         message: t('done', { count }),
       },
       () => {
-        if (all || !changes.length) state.revertPlanDraft()
+        if (all) state.revertPlanDraft()
         else state.updateParams(preview)
       }
     )
@@ -115,15 +120,23 @@ export function DraftReview({ close, trigger }: Props) {
         className="draft-review"
         data-testid="draft-review"
         showCloseButton={false}
+        onOpenAutoFocus={(event) => {
+          if (!initialSelection) return
+          const checked = list.current?.querySelector<HTMLInputElement>('input:checked')
+          if (!checked) return
+          event.preventDefault()
+          checked.focus({ preventScroll: true })
+          checked.closest('.review-row')?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+        }}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           if (jump.current) {
-            openEditor(changeEditTarget(jump.current), trigger.current)
+            openEditor(changeEditTarget(jump.current), trigger)
           } else {
             const fallback = document.querySelector<HTMLElement>(
               '[data-testid="plan-menu-trigger"]'
             )
-            const target = trigger.current ?? fallback
+            const target = trigger?.getClientRects().length ? trigger : fallback
             target?.focus({ preventScroll: true })
           }
         }}
@@ -157,7 +170,7 @@ export function DraftReview({ close, trigger }: Props) {
             <span aria-hidden="true" />
             <span>{t('draft')}</span>
           </div>
-          <ul>
+          <ul ref={list}>
             {changes.map((change, index) => {
               const description = `${prefix}-row-${index}`
               const row = describe(change)
@@ -231,7 +244,7 @@ export function DraftReview({ close, trigger }: Props) {
           <ReviewImpact
             target={picked.size || !changes.length ? preview : null}
             issue={Boolean(issue)}
-            all={all || !changes.length}
+            all={all}
           />
           {seen.updated && <p role="status">{t('updated')}</p>}
           {issue && <p role="alert">{issue}</p>}

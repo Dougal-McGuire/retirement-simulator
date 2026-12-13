@@ -23,7 +23,7 @@ interface PopoverProps {
   /** Renders the button; spread `props` onto it (ref, aria, onClick, onKeyDown). */
   trigger: (props: PopoverTriggerProps, open: boolean) => ReactNode
   /** The floating content; `close` returns focus to the trigger. */
-  children: (close: () => void) => ReactNode
+  children: (close: () => HTMLButtonElement | null) => ReactNode
   /** Accessible name of the floating panel. */
   label: string
   /**
@@ -69,6 +69,7 @@ export function Popover({
   const close = useCallback(() => {
     setOpen(false)
     triggerRef.current?.focus({ preventScroll: true })
+    return triggerRef.current
   }, [])
 
   useEffect(() => {

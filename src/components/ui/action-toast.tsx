@@ -155,7 +155,7 @@ export function showActionToast({
         }),
     }
   )
-  if (undo) registerUndo(id, runUndo)
+  if (undo) registerUndo(id, runUndo, testId)
   open = [...open.filter((entry) => entry !== id), id]
   while (open.length > MAX_ACTION_TOASTS) {
     const oldest = open[0]

@@ -17,6 +17,7 @@ import { hardenPersistence } from '@/lib/storage/hardenPersistence'
 import { ResultAnnouncer } from '@/components/workspace/ResultAnnouncer'
 import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
 import { EditPanel } from '@/components/workspace/edit/EditPanel'
+import { DraftReviewProvider } from '@/components/workspace/DraftReviewProvider'
 import { PlanUndoProvider } from '@/components/workspace/PlanUndo'
 import { PlanSwitchProvider } from '@/components/workspace/PlanSwitchProvider'
 import { ResultBar } from '@/components/workspace/ResultBar'
@@ -277,7 +278,9 @@ export default function SimulationPage() {
       <WorkspaceProvider>
         <PlanSwitchProvider>
           <PlanUndoProvider>
-            <WorkspacePage />
+            <DraftReviewProvider>
+              <WorkspacePage />
+            </DraftReviewProvider>
           </PlanUndoProvider>
         </PlanSwitchProvider>
       </WorkspaceProvider>
