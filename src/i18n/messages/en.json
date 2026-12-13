@@ -48,6 +48,10 @@
     },
     "nav": {
       "appName": "Retirement Simulator",
+      "draft": "Open my draft",
+      "draftShort": "My draft",
+      "plan": "Open my plan",
+      "planShort": "My plan",
       "launch": "Launch app",
       "launchShort": "Simulator",
       "dashboard": "Go to my dashboard",
@@ -59,6 +63,8 @@
       "titleLine1": "Your retirement,",
       "titleLine2": "simulated {runs} times.",
       "subtitle": "Try a different retirement age, savings rate or monthly budget. See how your balance changes with market returns and inflation.",
+      "review": "Review my inputs",
+      "resume": "Continue at step {step} of {total}",
       "ctaPrimary": "Start planning for free",
       "note": "No sign-up needed. Without signing in, your plan data never leaves this browser — only page views are counted. If you sign in, your plans are stored in your account.",
       "lede": "How long could your savings last?"
@@ -95,7 +101,8 @@
       "yearEnd": "Year-end assets",
       "funded": "Success means covering at least {coverage} of spending each year through age {age}.",
       "bequest": "Success means covering at least {coverage} of spending each year and leaving {target} in today’s euros at {age}.",
-      "runs": "This preview uses {preview} paths. The simulator starts with {runs} and shows {rate}.",
+      "example": "Example with {preview} paths.",
+      "runs": "With the default {runs} paths, the success rate is {rate}.",
       "jump": "Choose an age on the chart",
       "milestones": {
         "retire": "Retire {age}",

@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useLocale, useTranslations } from 'next-intl'
+import { useGuestWork } from './LandingSetupLink'
 import { AuthMenu } from '@/components/auth/AuthMenu'
 import { useAuthEnabled } from '@/components/auth/AuthProvider'
 import { Button } from '@/components/ui/button'
@@ -58,9 +59,12 @@ function ReturningUserForward() {
   )
 }
 
-/** The header's primary button: "Launch app" for strangers, "Dashboard" for accounts. */
+/** Go straight to the working copy. Accounts keep their dashboard shortcut. */
 function PrimaryCta({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations('landing.nav')
+
+  const work = useGuestWork()
+  const label = work === 'draft' ? 'draft' : work === 'saved' ? 'plan' : 'launch'
 
   if (signedIn) {
     return (
@@ -77,8 +81,8 @@ function PrimaryCta({ signedIn }: { signedIn: boolean }) {
   return (
     <Button size="sm" asChild className="shrink-0" data-testid="landing-cta-launch">
       <Link href={DASHBOARD_PATH}>
-        <span className="sm:hidden">{t('launchShort')}</span>
-        <span className="hidden sm:inline">{t('launch')}</span>
+        <span className="sm:hidden">{t(`${label}Short`)}</span>
+        <span className="hidden sm:inline">{t(label)}</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </Button>

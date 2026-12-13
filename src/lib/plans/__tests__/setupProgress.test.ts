@@ -1,4 +1,4 @@
-import { parseSetupProgress, parseSetupProgressStep } from './setupProgress'
+import { parseSetupProgress, parseSetupProgressStep } from '../setupProgress'
 
 describe('parseSetupProgressStep', () => {
   const stepCount = 4

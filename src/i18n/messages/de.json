@@ -48,6 +48,10 @@
     },
     "nav": {
       "appName": "Ruhestandssimulator",
+      "draft": "Entwurf öffnen",
+      "draftShort": "Entwurf",
+      "plan": "Plan öffnen",
+      "planShort": "Mein Plan",
       "launch": "Zum Simulator",
       "launchShort": "Simulator",
       "dashboard": "Zu meinem Dashboard",
@@ -59,6 +63,8 @@
       "titleLine1": "Dein Ruhestand,",
       "titleLine2": "{runs}‑mal simuliert.",
       "subtitle": "Vergleiche, wie sich Rentenbeginn, Sparrate und Ausgaben auf dein Vermögen auswirken. Der Simulator berücksichtigt Rendite und Inflation.",
+      "review": "Eingaben prüfen",
+      "resume": "Weiter mit Schritt {step} von {total}",
       "ctaPrimary": "Jetzt kostenlos planen",
       "note": "Keine Registrierung nötig. Ohne Anmeldung verlassen deine Plandaten diesen Browser nicht – gezählt werden nur Seitenaufrufe. Meldest du dich an, werden deine Pläne in deinem Konto gespeichert.",
       "lede": "Wie lange reicht dein Erspartes?"
@@ -95,7 +101,8 @@
       "yearEnd": "Vermögen am Jahresende",
       "funded": "Ein Verlauf zählt als Erfolg, wenn er bis {age} jedes Jahr mindestens {coverage} der Ausgaben deckt.",
       "bequest": "Für einen Erfolg müssen jedes Jahr mindestens {coverage} der Ausgaben gedeckt sein und mit {age} noch {target} in heutiger Kaufkraft bleiben.",
-      "runs": "Die Vorschau nutzt {preview} Verläufe. Der Simulator startet mit {runs} und zeigt {rate}.",
+      "example": "Beispiel mit {preview} Verläufen.",
+      "runs": "Bei den voreingestellten {runs} Verläufen sind es {rate}.",
       "jump": "Alter im Diagramm wählen",
       "milestones": {
         "retire": "Ruhestand {age}",

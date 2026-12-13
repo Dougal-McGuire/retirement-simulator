@@ -317,3 +317,28 @@ test('changing between bottom and top navigation settles without a resize loop',
   }
   expect(errors).toEqual([])
 })
+
+test('a repeated settings link still opens when the browser already shows the section URL on close', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page, '/de/simulation#withdrawal:rule')
+  const header = groupHeader(page, 'rule')
+  await expect(header).toBeFocused()
+  await expect(page.locator('#planner-dsCeilingRate-input')).toBeVisible()
+  // The router can finish a previous URL replacement after a native hash
+  // jump. The section URL then matches the close action before the click.
+  // A replaceState does not dispatch a new navigation event.
+  await page.evaluate(() => window.history.replaceState(window.history.state, '', '#withdrawal'))
+  await expect(page).toHaveURL(/#withdrawal$/)
+  await expect(header).toHaveAttribute('aria-expanded', 'true')
+  await header.click()
+  await expect(header).toHaveAttribute('aria-expanded', 'false')
+  await page.evaluate(() => {
+    window.location.hash = '#withdrawal:rule'
+  })
+  await expect(page).toHaveURL(/#withdrawal:rule$/)
+  await expect(header).toHaveAttribute('aria-expanded', 'true')
+  await expect(header).toBeFocused()
+  await expect(page.locator('#planner-dsCeilingRate-input')).toBeVisible()
+})

@@ -60,6 +60,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Cent and rate precision in shortfalls, change labels, the comparison filter and PDF text | `tests/assumption-precision.spec.ts`, `src/lib/pdf-generator/__tests__/formatters.test.ts` |
 | Exact age and percentage entry, keyboard shortcuts, error recovery and short phone screens | `tests/slider-entry.spec.ts` |
 | Exact withdrawal rates, negative yearly limits, guardrail examples and saving after switching rules | `tests/rule-entry.spec.ts` |
+| Returning to a draft or saved plan from the home page, including step links across languages | `tests/landing-return.spec.ts` |
 | Typing exact ages, rates and path counts in setup, touch steps and preview feedback | `tests/setup-sliders.spec.ts` |
 | Comparing a setup draft before saving, returning to a saved plan and keeping the typed name | `tests/setup-review.spec.ts` |
 | Choosing the preview size, handling a late answer and retrying a failed full run | `tests/setup-sample.spec.ts` |

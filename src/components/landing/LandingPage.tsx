@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
-import { ArrowRight, ShieldCheck, Sunrise, ChartNoAxesCombined } from 'lucide-react'
+import { ShieldCheck, Sunrise, ChartNoAxesCombined } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { Link } from '@/navigation'
-import { Button } from '@/components/ui/button'
+import { LandingSetupLink } from './LandingSetupLink'
 import { ExamplePlanButton } from '@/components/plans/ExamplePlanButton'
 import { AppearanceSwitch } from '@/components/navigation/AppearanceSwitch'
 import { FanChartPreview } from './FanChartPreview'
@@ -56,12 +56,7 @@ export function LandingPage() {
             <p className="lp-text">{t('hero.subtitle')}</p>
           </div>
           <div className="lp-ctas">
-            <Button asChild className="lp-cta">
-              <Link href="/setup">
-                {t('hero.ctaPrimary')}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <LandingSetupLink />
             <ExamplePlanButton variant="outline" />
           </div>
 

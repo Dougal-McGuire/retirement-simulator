@@ -59,6 +59,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.lp-bar :is(a, button) {
+  min-height: 44px;
+  min-width: 44px;
+}
 .lp-actions [data-slot='select-trigger'] {
   min-width: 7rem;
 }
@@ -277,6 +281,10 @@
 }
 .lp-facts div:last-child dd {
   color: var(--ui-accent);
+}
+.lp-sample strong {
+  color: var(--ui-text);
+  font-weight: 600;
 }
 .lp-sample {
   margin: 2px 0 4px;
@@ -563,8 +571,13 @@
     font-size: 15px;
   }
 }
+/* Leave room for the full app name with either guest or account links. */
+@media (max-width: 414px) {
+  .lp-actions a svg {
+    display: none;
+  }
+}
 @media (max-width: 370px) {
-  .lp-actions a svg,
   .lp-name svg {
     display: none;
   }

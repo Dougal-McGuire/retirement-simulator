@@ -45,11 +45,11 @@ function PlanFacts({ plan }: { plan: LandingPreview }) {
         </div>
       </dl>
       <p className="lp-sample">
+        <strong>{t('example', { preview: format.number(plan.runs) })}</strong>{' '}
         {legacyTargetReal > 0
           ? t('bequest', { ...criteria, target: money.full(legacyTargetReal) })
           : t('funded', criteria)}{' '}
         {t('runs', {
-          preview: format.number(plan.runs),
           runs: format.number(dashboardRuns),
           rate: formatSimulationRate(dashboardRate, locale),
         })}

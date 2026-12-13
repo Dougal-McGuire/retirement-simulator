@@ -52,17 +52,13 @@ import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/storage/safeStor
 import { hardenPersistence } from '@/lib/storage/hardenPersistence'
 import { StorageNotice } from '@/components/errors/StorageNotice'
 import { useMoney } from '@/lib/hooks/useMoney'
-import { parseSetupProgress } from './setupProgress'
+import { parseSetupProgress, SETUP_PROGRESS_KEY, STEP_KEYS } from '@/lib/plans/setupProgress'
 import '../simulation/workspace.css'
 import './setup-shell.css'
 
 // Before any component can set state: a full quota must not throw out of a
 // store update (see `hardenPersistence`).
 hardenPersistence()
-
-const STEP_KEYS = ['personal', 'assets', 'expenses', 'market'] as const
-
-const STORAGE_KEY = 'retirement-setup-progress'
 
 function focusSetupStep(heading: HTMLHeadingElement | null) {
   heading?.focus({ preventScroll: true })
@@ -172,7 +168,11 @@ export default function SetupPage() {
   // to the plan it was visited on, including after a cloud plan switch.
   useEffect(() => {
     if (finished.current || activePlanId !== useSimulationStore.getState().activePlanId) return
-    const saved = parseSetupProgress(safeGetItem(STORAGE_KEY), STEP_KEYS.length, activePlanId)
+    const saved = parseSetupProgress(
+      safeGetItem(SETUP_PROGRESS_KEY),
+      STEP_KEYS.length,
+      activePlanId
+    )
     setCurrentStep(saved?.currentStep ?? 0)
     setCompleted(saved?.completed ?? [])
     setProgressPlan(activePlanId)
@@ -183,7 +183,7 @@ export default function SetupPage() {
     if (!progressLoaded || finished.current) return
 
     safeSetItem(
-      STORAGE_KEY,
+      SETUP_PROGRESS_KEY,
       JSON.stringify({
         planId: activePlanId,
         currentStep,
@@ -222,7 +222,7 @@ export default function SetupPage() {
   const finishSetup = () => {
     // Data is already in simulation store, just clear progress and navigate
     finished.current = true
-    safeRemoveItem(STORAGE_KEY)
+    safeRemoveItem(SETUP_PROGRESS_KEY)
     startNavigation(() => {
       router.push('/simulation')
     })

@@ -328,9 +328,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const writeHash = useCallback((hash: string) => {
     if (modeRef.current === 'compare') return
-    if (window.location.hash === hash) return
+    // A previous router update may already have put this hash in
+    // the address bar. Still remember the action, otherwise opening the
+    // same group again looks like the second event of an earlier jump.
     lastHashRef.current = hash
-    replaceHash(hash)
+    if (window.location.hash !== hash) replaceHash(hash)
   }, [])
 
   /** `#section`, or `#section:group` while the URL names a group. */

@@ -10,6 +10,10 @@ corridor looks like, and which levers move the result.
   and the example with part-time work, an inheritance and a bequest goal.
   Each shows the rate at the simulator's starting run count as well. Choose
   an age on the chart or compare nominal balances with today's euros.
+- **Pick up where you left off.** When you're signed out, the home page
+  links to your draft or saved plan. If you paused setup, the main button
+  shows which step opens next. Your plan name and numbers stay off the
+  home page.
 - **Guided setup** (`/de/setup`) walks through your timeline, savings,
   budget and market assumptions. It remembers your place and the steps
   you finished. Inspect the preview by age as you edit. It starts with up

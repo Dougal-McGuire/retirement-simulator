@@ -1,3 +1,7 @@
+export const STEP_KEYS = ['personal', 'assets', 'expenses', 'market'] as const
+
+export const SETUP_PROGRESS_KEY = 'retirement-setup-progress'
+
 type SetupProgress = {
   planId?: unknown
   currentStep?: unknown
