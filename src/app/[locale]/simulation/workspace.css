@@ -886,7 +886,7 @@ html .compare-choices button:focus-visible {
    plan settings always use the full width, including with three plans. */
 .compare-body {
   display: grid;
-  grid-template-areas: 'outcomes' 'chart' 'inputs';
+  grid-template-areas: 'outcomes' 'chart' 'spending' 'inputs';
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--ui-space-4);
@@ -906,7 +906,7 @@ html .compare-choices button:focus-visible {
 @container ws-viewport (min-width: 1010px) {
   .compare-body {
     grid-template-columns: minmax(0, 1fr) minmax(428px, 39%);
-    grid-template-areas: 'chart outcomes' 'inputs inputs';
+    grid-template-areas: 'chart outcomes' 'chart spending' 'inputs inputs';
     column-gap: var(--ui-space-6);
   }
   .compare-body[data-plans='1'] {
@@ -1009,6 +1009,132 @@ html .compare-choices button:focus-visible {
   }
   .compare-outcomes[data-count='3'] :is(th, td) {
     padding-inline: 3px;
+  }
+}
+/* The spending table follows the comparison's age picker. On tablets it
+   sits beside the chart so a change in assets and in spending can be read
+   at the same age without moving the working plan's cursor. */
+.compare-spending {
+  grid-area: spending;
+  container: compare-paid / inline-size;
+  min-width: 0;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.compare-spending-head,
+.compare-spending-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-inline: var(--ui-space-3);
+  gap: 0 var(--ui-space-2);
+}
+.compare-spending-head h3 {
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+  margin: 0;
+  padding-block: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.compare-spending-range {
+  display: flex;
+  gap: var(--ui-space-2);
+}
+.compare-spending button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  gap: 4px;
+  border: 0;
+  color: var(--ui-accent);
+  font-size: var(--ui-font-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  cursor: pointer;
+}
+.compare-spending-range button[aria-current] {
+  box-shadow: inset 0 -2px var(--ui-accent);
+}
+.compare-spending button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.compare-spending-foot button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.compare-spending table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: var(--ui-font-small);
+  font-variant-numeric: tabular-nums;
+}
+.compare-spending table :is(th, td) {
+  padding: 5px 8px;
+  line-height: 1.35;
+  border-block: 1px solid var(--ui-border);
+  text-align: right;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.compare-spending table th:first-child {
+  text-align: left;
+  width: 30%;
+}
+/* Keep the figures and the following controls in place when an age
+   moves outside a plan, or from saving into retirement. */
+.compare-spending tbody tr {
+  height: 44px;
+}
+.compare-spending th {
+  font-weight: 500;
+}
+.compare-spending thead th {
+  color: var(--ui-muted);
+  background: var(--ui-bg);
+}
+.compare-spending thead th:last-child {
+  width: 26%;
+}
+.compare-spending td span {
+  display: block;
+  color: var(--ui-muted);
+}
+.compare-spending td[colspan] {
+  color: var(--ui-muted);
+}
+.compare-spending-foot,
+#compare-spending-about {
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+}
+#compare-spending-about {
+  padding: 0 var(--ui-space-3) var(--ui-space-3);
+}
+#compare-spending-about p + p {
+  margin-top: var(--ui-space-2);
+}
+@container compare-paid (max-width:380px) {
+  .compare-spending-head,
+  .compare-spending-foot {
+    padding-inline: 8px;
+  }
+  .compare-spending table :is(th, td) {
+    padding-inline: 3px;
+  }
+  .compare-spending thead th:last-child {
+    width: 29%;
+  }
+  .compare-spending table th:first-child {
+    width: 26%;
+  }
+  .compare-spending-range {
+    gap: 4px;
   }
 }
 .compare-inputs-head {

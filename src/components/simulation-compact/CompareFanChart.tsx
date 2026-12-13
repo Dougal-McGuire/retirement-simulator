@@ -15,6 +15,8 @@ import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { FanAgePicker, FanPlot } from './FanTimeline'
+import type { ComparisonSpending } from './comparisonSpending'
+import { CompareSpending } from './CompareSpending'
 import { YearTable } from './FanYearTable'
 
 export interface CompareFanSeries {
@@ -25,6 +27,7 @@ export interface CompareFanSeries {
   p50: number[]
   p80: number[]
   retirementAge: number
+  spending: ComparisonSpending
   color: string
   base?: boolean
 }
@@ -109,74 +112,90 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
   )
 
   return (
-    <div className="ws-fan compare-fan" data-testid="compare-fan-chart">
-      <FanToolbar
-        id="compare-assets-title"
-        displayReal={displayReal}
-        range={range}
-        ages={timeline}
-        retirementAge={retirementAge}
-        tableOpen={table}
-        toggleTable={() => setTable((open) => !open)}
-        scaleMode={scale}
-        setScaleMode={setScale}
-      >
-        <span className="ws-fan-legend">{table ? t('tableMedian') : t('chartBand')}</span>
-      </FanToolbar>
-      <FanPlot
-        reader={reader}
-        label={t('chartLabel')}
-        valueText={valueText}
-        tableOpen={table}
-        geometry={geometry}
-        dots={dots}
-        details={details}
-      >
-        <ComparePaths lines={lines} geometry={geometry} ages={ages} />
-      </FanPlot>
-      <CompareYearTable
-        ages={ages}
-        lines={lines}
-        active={table ? reader.index : null}
-        onSelect={setPicked}
-      />
-      <div className="compare-reader">
-        <div className="compare-reader-head">
-          <FanAgePicker reader={reader} />
-          <span>{tt('medianShort')}</span>
-          {lines.length > 1 && <span>{t('difference')}</span>}
+    <>
+      <div className="compare-chart">
+        <div className="ws-fan compare-fan" data-testid="compare-fan-chart">
+          <FanToolbar
+            id="compare-assets-title"
+            displayReal={displayReal}
+            range={range}
+            ages={timeline}
+            retirementAge={retirementAge}
+            tableOpen={table}
+            toggleTable={() => setTable((open) => !open)}
+            scaleMode={scale}
+            setScaleMode={setScale}
+          >
+            <span className="ws-fan-legend">{table ? t('tableMedian') : t('chartBand')}</span>
+          </FanToolbar>
+          <FanPlot
+            reader={reader}
+            label={t('chartLabel')}
+            valueText={valueText}
+            tableOpen={table}
+            geometry={geometry}
+            dots={dots}
+            details={details}
+          >
+            <ComparePaths lines={lines} geometry={geometry} ages={ages} />
+          </FanPlot>
+          <CompareYearTable
+            ages={ages}
+            lines={lines}
+            active={table ? reader.index : null}
+            onSelect={setPicked}
+          />
+          <div className="compare-reader">
+            <div className="compare-reader-head">
+              <FanAgePicker reader={reader} />
+              <span>{tt('medianShort')}</span>
+              {lines.length > 1 && <span>{t('difference')}</span>}
+            </div>
+            <dl aria-live="polite" aria-atomic="true">
+              {lines.map((line, i) => {
+                const amount = line.median.get(age)
+                const delta =
+                  reference !== undefined && amount !== undefined ? amount - reference : null
+                return (
+                  <div key={line.id}>
+                    <dt>
+                      <span
+                        className="compare-line"
+                        style={{ borderColor: line.color, borderTopStyle: lineStyle(i) }}
+                        aria-hidden="true"
+                      />
+                      <span>{line.name}</span>
+                    </dt>
+                    <dd
+                      data-testid="compare-year-amount"
+                      title={amount === undefined ? t('outside') : undefined}
+                    >
+                      {amount === undefined ? '—' : money.full(amount)}
+                    </dd>
+                    {lines.length > 1 && (
+                      <dd>
+                        {line.base ? t('reference') : delta === null ? '—' : money.signed(delta)}
+                      </dd>
+                    )}
+                  </div>
+                )
+              })}
+            </dl>
+            {differentPeriods && <p className="ws-footnote">{t('missingYears')}</p>}
+          </div>
         </div>
-        <dl aria-live="polite" aria-atomic="true">
-          {lines.map((line, i) => {
-            const amount = line.median.get(age)
-            const delta =
-              reference !== undefined && amount !== undefined ? amount - reference : null
-            return (
-              <div key={line.id}>
-                <dt>
-                  <span
-                    className="compare-line"
-                    style={{ borderColor: line.color, borderTopStyle: lineStyle(i) }}
-                    aria-hidden="true"
-                  />
-                  <span>{line.name}</span>
-                </dt>
-                <dd
-                  data-testid="compare-year-amount"
-                  title={amount === undefined ? t('outside') : undefined}
-                >
-                  {amount === undefined ? '—' : money.full(amount)}
-                </dd>
-                {lines.length > 1 && (
-                  <dd>{line.base ? t('reference') : delta === null ? '—' : money.signed(delta)}</dd>
-                )}
-              </div>
-            )
-          })}
-        </dl>
-        {differentPeriods && <p className="ws-footnote">{t('missingYears')}</p>}
       </div>
-    </div>
+      {lines.length > 1 && (
+        <CompareSpending
+          plans={lines}
+          age={age}
+          first={ages[0]}
+          last={ages[ages.length - 1]}
+          real={displayReal}
+          onPick={setPicked}
+        />
+      )}
+    </>
   )
 }
 

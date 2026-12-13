@@ -95,6 +95,11 @@ corridor looks like, and which levers move the result.
   setup wizard accepts the same notation for savings growth. Use **±** to
   enter a loss or change the sign of a growth rate or bond return on a
   keyboard without a minus key.
+- **Compare spending at the same age.** Move along the comparison chart
+  or choose a year in its table. Each plan shows monthly spending at P10
+  and the median alongside the share of paths with no spending gap through
+  that year. The two age buttons jump to the first and last retirement
+  years all plans have in common within the visible range.
 - **Check the assumptions side by side.** The count beside Assumptions
   tells you how many rows differ. Each value in bold differs from the
   first plan. The plan names stay in view as you scroll. Choose a name

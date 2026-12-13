@@ -18,6 +18,7 @@ import {
 } from '@/lib/stores/simulationStore'
 import { useComparisonStore, useSetComparisonSelection } from '@/lib/stores/comparisonStore'
 import { buildCompactKpis, type CompactKpis } from './metrics'
+import { comparisonSpending } from './comparisonSpending'
 import { CompareFanChart, type CompareFanSeries } from './CompareFanChart'
 import { CompareInputs } from './CompareInputs'
 import { CompareOutcomes } from './CompareOutcomes'
@@ -226,6 +227,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
         p20: band.p20,
         p50: band.p50,
         p80: band.p80,
+        spending: comparisonSpending(run.results, displayReal),
         retirementAge: run.params.retirementAge,
         color: comparisonColor(selectedIds.indexOf(run.plan.id)),
         base: run === base,
@@ -332,19 +334,20 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
             displayReal={displayReal}
           />
         )}
-        <div className="compare-chart">
-          {chartSeries.length > 0 ? (
-            <CompareFanChart series={chartSeries} displayReal={displayReal} />
-          ) : baseFailed ? (
-            <p className="ws-callout">{t('baseChartFailed')}</p>
-          ) : (
-            <div className="ds-card ws-fan" style={{ padding: 16 }}>
-              <Skeleton height={40} width="16rem" />
-              <Skeleton variant="chart" height={266} style={{ marginTop: 12 }} />
-            </div>
-          )}
-        </div>
-
+        {chartSeries.length > 0 ? (
+          <CompareFanChart series={chartSeries} displayReal={displayReal} />
+        ) : (
+          <div className="compare-chart">
+            {baseFailed ? (
+              <p className="ws-callout">{t('baseChartFailed')}</p>
+            ) : (
+              <div className="ds-card ws-fan" style={{ padding: 16 }}>
+                <Skeleton height={40} width="16rem" />
+                <Skeleton variant="chart" height={266} style={{ marginTop: 12 }} />
+              </div>
+            )}
+          </div>
+        )}
         <CompareInputs ready={ready} onOpenPlanEditor={onOpenPlanEditor} />
       </div>
     </div>

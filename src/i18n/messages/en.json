@@ -731,6 +731,25 @@
         "more": "{count, plural, =1 {Show # more item} other {Show # more items}}",
         "less": "Show fewer items"
       },
+      "spending": {
+        "title": "Spending at {age}",
+        "table": "Monthly spending and coverage by plan at age {age}",
+        "plan": "Plan",
+        "median": "Median",
+        "nominal": "Nominal € per month",
+        "real": "Today’s € per month",
+        "covered": "No gap",
+        "coveredThrough": "No gap through age {age}",
+        "before": "Retires at {age}",
+        "sharedStart": "From {age}, first retirement year shared by all plans",
+        "sharedEnd": "To {age}, last retirement year shared by all plans",
+        "start": "From {age}",
+        "end": "To {age}",
+        "help": "Read the figures",
+        "about": "These monthly figures show what the plan paid that year. The median is the middle result. P10 marks the boundary of the lowest 10% of results.",
+        "coverage": "“No gap” counts paths where at least 99% of requested spending was paid every year through age {age}. It includes years before retirement and leaves out any bequest goal.",
+        "range": "The age buttons take you to the first and last retirement years that all plans share in the visible chart."
+      },
       "compactKpi": {
         "success": "Success",
         "lastsTo": "Lasts to",
