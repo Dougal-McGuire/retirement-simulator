@@ -10,18 +10,13 @@ import { isCashFlowEnabled } from '@/lib/simulation/cashFlows'
 import { selectUncertainFlows, toggleCashFlow } from '@/lib/simulation/uncertainFlows'
 import { useSimulationParams, useSimulationStore } from '@/lib/stores/simulationStore'
 import { useNearViewport } from '../useNearViewport'
-import { SaturatedCallout, WorstDecileUnit } from './SaturatedCallout'
+import { useDisplayReal } from '@/lib/stores/displayStore'
+import { SaturatedCallout } from './SaturatedCallout'
+import { impactSeries } from './impact'
+import { ImpactValue } from './ImpactValue'
 import { useWorkspace } from '../WorkspaceProvider'
-import {
-  impactMagnitude,
-  useFlowMeasurements,
-  type FlowImpact,
-  type FlowMeasurement,
-} from './useFlowMeasurements'
+import { impactMagnitude, useFlowMeasurements, type FlowMeasurement } from './useFlowMeasurements'
 import { useMoney } from '@/lib/hooks/useMoney'
-
-type Tone = 'ok' | 'danger' | 'neutral'
-const toneOf = (rounded: number): Tone => (rounded > 0 ? 'ok' : rounded < 0 ? 'danger' : 'neutral')
 
 /**
  * "Unsichere Posten": the plan's one-off, time-limited and extra items, each
@@ -66,12 +61,16 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
   const tl = useTranslations('workspace.levers')
   const tf = useTranslations('workspace.levers.flows')
   const tc = useTranslations('setup.cashFlows')
-  const tScenarios = useTranslations('planDashboard.scenarios')
   const format = useFormatter()
   const money = useMoney()
+  const displayReal = useDisplayReal()
   const { openEditor } = useWorkspace()
 
   const { flows, hidden } = useMemo(() => selectUncertainFlows(params), [params])
+
+  const saturated = measurement?.saturated ?? false
+  const series = impactSeries(measurement?.byId.values() ?? [], saturated, displayReal)
+  const impacts = new Map(series.rows.map((row) => [row.id, row]))
 
   // Largest effect first once measured. The order is kept while the same
   // items are listed, so a row never jumps away under the pointer after its
@@ -82,11 +81,11 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
     .sort()
     .join('|')
   if (orderRef.current && orderRef.current.key !== idKey) orderRef.current = null
-  if (!orderRef.current && measurement && flows.every((flow) => measurement.byId.has(flow.id))) {
+  if (!orderRef.current && measurement && flows.every((flow) => impacts.has(flow.id))) {
     const ranked = [...flows].sort(
       (a, b) =>
-        impactMagnitude(measurement.byId.get(b.id)!, measurement.saturated) -
-        impactMagnitude(measurement.byId.get(a.id)!, measurement.saturated)
+        impactMagnitude(impacts.get(b.id)!, measurement.saturated) -
+        impactMagnitude(impacts.get(a.id)!, measurement.saturated)
     )
     orderRef.current = { key: idKey, ids: ranked.map((flow) => flow.id) }
   }
@@ -103,40 +102,10 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
           : null
 
   const formatCurrency = money.full
-  const formatPercent = (value: number) =>
-    format.number(value / 100, {
-      style: 'percent',
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    })
-  const sign = (rounded: number) => (rounded > 0 ? '+' : rounded < 0 ? '−' : '±')
-
   const nameOf = (flow: CashFlow) => cashFlowDisplayName(flow, (key) => tc(`defaults.${key}`))
 
   const formatMonth = monthFormatter(format)
   const periodOf = (flow: CashFlow) => flowWindowLabel(flow, params, tc, { formatMonth })
-
-  const effectOf = (impact: FlowImpact, saturated: boolean) => {
-    if (saturated) {
-      const rounded = Math.round(impact.worstDecileDelta)
-      return {
-        tone: toneOf(rounded),
-        delta: `${sign(rounded)}${money.compact(Math.abs(rounded))}`,
-        result: formatCurrency(impact.worstDecileEnd),
-      }
-    }
-    const rounded = Math.round(impact.delta * 10) / 10
-    return {
-      tone: toneOf(rounded),
-      delta: tScenarios('deltaPoints', {
-        value: `${sign(rounded)}${format.number(Math.abs(rounded), {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        })}`,
-      }),
-      result: formatPercent(impact.successRate),
-    }
-  }
 
   // Read at click time: the switch always acts on the current draft, even
   // while the numbers beside it are being re-measured.
@@ -149,12 +118,6 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
     openEditor({ panel: 'flows', fieldId: `cashflow-switch-${flow.id}` }, event.currentTarget)
 
   const state = measurement ? (fresh ? 'ready' : 'stale') : 'pending'
-  const saturated = measurement?.saturated ?? false
-  // Each row's reading for assistive tech: points and a rate, or — once the
-  // plan is saturated — the worst decile's end assets in euros.
-  const ariaKey = (on: boolean) =>
-    saturated ? (on ? 'withoutAriaAssets' : 'withAriaAssets') : on ? 'withoutAria' : 'withAria'
-
   return (
     <section
       ref={rootRef}
@@ -174,7 +137,11 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
       <p className="ws-levers-lede">{tf('description')}</p>
 
       {saturated && measurement && flows.length > 0 && (
-        <SaturatedCallout rate={measurement.base.successRate} testId="uncertain-flows-saturated" />
+        <SaturatedCallout
+          base={measurement.base}
+          real={series.real}
+          testId="uncertain-flows-saturated"
+        />
       )}
 
       {flows.length === 0 ? (
@@ -195,11 +162,10 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
           {rows.map((flow) => {
             const on = isCashFlowEnabled(flow)
             const name = nameOf(flow)
-            const impact = measurement?.byId.get(flow.id)
+            const impact = impacts.get(flow.id)
             // A number measured for the other switch position answers the
             // other question; until re-measured the row shows a placeholder.
             const usable = impact && impact.measuredEnabled === on ? impact : null
-            const effect = usable ? effectOf(usable, saturated) : null
             const perPayment = `${flow.kind === 'expense' ? '−' : '+'}${formatCurrency(flow.amount)}`
             return (
               <li
@@ -221,45 +187,30 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
                 >
                   <span aria-hidden="true" className="ws-switch-track" />
                 </button>
-                <div className="ws-levers-flow-text">
-                  <p className="ws-levers-flow-name">
-                    <button
-                      type="button"
-                      className="ws-levers-flow-open"
-                      aria-label={tf('open', { name })}
-                      data-testid="uncertain-flow-open"
-                      onClick={(event) => openFlow(flow, event)}
-                    >
-                      {name}
-                    </button>
+                <button
+                  type="button"
+                  className="ws-levers-flow-open"
+                  aria-description={tf('open', { name })}
+                  title={tf('open', { name })}
+                  data-testid="uncertain-flow-open"
+                  onClick={(event) => openFlow(flow, event)}
+                >
+                  <span className="ws-levers-flow-name">
+                    <span>{name}</span>
                     {!on && <span className="ws-levers-flow-off">{tc('switch.off')}</span>}
-                  </p>
-                  <p className="ws-levers-flow-detail">
+                  </span>
+                  <span className="ws-levers-flow-detail">
                     {perPayment} · {tc(`frequency.${flow.frequency}`)} · {periodOf(flow)}
-                  </p>
-                </div>
+                  </span>
+                </button>
                 <div className="ws-levers-effect ws-levers-flow-effect">
-                  {effect ? (
-                    <>
-                      <span
-                        className={`ds-delta ds-delta--${effect.tone}`}
-                        data-testid="uncertain-flow-delta"
-                        data-value={usable!.delta}
-                        aria-hidden="true"
-                      >
-                        {on
-                          ? tf('without', { delta: effect.delta })
-                          : tf('with', { delta: effect.delta })}
-                      </span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                      <span className="ws-levers-effect-result" aria-hidden="true">
-                        {effect.result}
-                        {saturated && <WorstDecileUnit />}
-                      </span>
-                      <span className="sr-only">
-                        {tf(ariaKey(on), { name, delta: effect.delta, value: effect.result })}
-                      </span>
-                    </>
+                  {usable ? (
+                    <ImpactValue
+                      impact={usable}
+                      saturated={saturated}
+                      bounds={series.bounds}
+                      flow={{ on, name }}
+                    />
                   ) : (
                     <span className="ws-skeleton ws-levers-effect-skeleton" aria-hidden="true" />
                   )}

@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { worstDecileEnds } from '@/lib/insights/leverEffects'
+import { measureImpact, type Impact } from './impact'
 import type { SimulationResults } from '@/types'
 import { runInBackgroundSlot } from '@/lib/simulation/backgroundQueue'
 import { simulationFingerprint } from '@/lib/simulation/context'
@@ -30,14 +32,8 @@ export const LEVER_SETTLE_MS = 800
  */
 export const LEVER_SATURATION = 99
 
-export interface LeverResult {
+export interface LeverResult extends Impact {
   id: ScenarioId
-  successRate: number
-  /** Success-rate points against the base result. */
-  delta: number
-  /** P10 terminal assets. */
-  worstDecileEnd: number
-  worstDecileDelta: number
 }
 
 export interface LeverMeasurement {
@@ -45,7 +41,7 @@ export interface LeverMeasurement {
   fingerprint: string
   /** The result every delta is measured against — the hero's own run. */
   base: SimulationResults
-  /** Sorted: biggest effect first. */
+  /** Sorted in the view according to the displayed euro unit. */
   levers: LeverResult[]
   saturated: boolean
 }
@@ -104,8 +100,7 @@ function useColumnHold(): boolean {
 export const isLeverSaturated = (successRate: number) => successRate >= LEVER_SATURATION
 
 /** P10 end assets — the constraint that still moves once success saturates. */
-export const terminalP10 = (results: SimulationResults) =>
-  results.assetPercentiles.p10[Math.max(0, results.ages.length - 1)] ?? 0
+export const terminalP10 = (results: SimulationResults) => worstDecileEnds(results).nominal
 
 /** One lever's effect: its run against the base result (same paths, same count). */
 export function measureLever(
@@ -113,14 +108,7 @@ export function measureLever(
   base: SimulationResults,
   scenario: SimulationResults
 ): LeverResult {
-  const worstDecileEnd = terminalP10(scenario)
-  return {
-    id,
-    successRate: scenario.successRate,
-    delta: scenario.successRate - base.successRate,
-    worstDecileEnd,
-    worstDecileDelta: worstDecileEnd - terminalP10(base),
-  }
+  return { id, ...measureImpact(base, scenario) }
 }
 
 /** Biggest effect first: by success-rate delta, or by worst-decile delta once saturated. */
@@ -260,7 +248,7 @@ export function useLeverMeasurements({ near }: { near: boolean }): LeverMeasurem
         setMeasurement({
           fingerprint,
           base: settled,
-          levers: sortLeverResults([...cache.byId.values()], saturated),
+          levers: [...cache.byId.values()],
           saturated,
         })
       } catch {

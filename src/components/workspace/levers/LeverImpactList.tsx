@@ -1,7 +1,7 @@
 'use client'
 
 import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { useRateFormat } from '../ResultFigures'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { SimulationParams } from '@/types'
 import { useScenarioPlan } from '@/components/plans/useScenarioPlan'
@@ -19,8 +19,12 @@ import { simulationContextOf } from '@/lib/stores/useSimulationContext'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { ScenarioPlanDialog } from '@/components/plans/ScenarioPlanDialog'
 import { useNearViewport } from '../useNearViewport'
-import { SaturatedCallout, WorstDecileUnit } from './SaturatedCallout'
+import { useDisplayReal } from '@/lib/stores/displayStore'
+import { SaturatedCallout } from './SaturatedCallout'
+import { impactSeries } from './impact'
+import { ImpactValue } from './ImpactValue'
 import {
+  sortLeverResults,
   useLeverMeasurements,
   type LeverMeasurement,
   type LeverResult,
@@ -29,9 +33,6 @@ import { useMoney } from '@/lib/hooks/useMoney'
 
 /** The lever rows in their unmeasured order (names are known before any run). */
 const SCENARIO_IDS = Object.keys(SCENARIO_APPLY_KEYS) as ScenarioId[]
-
-type Tone = 'ok' | 'danger' | 'neutral'
-const toneOf = (rounded: number): Tone => (rounded > 0 ? 'ok' : rounded < 0 ? 'danger' : 'neutral')
 
 /**
  * "Was am meisten bewirkt": the three stress levers, each measured against the
@@ -77,22 +78,15 @@ const LeverImpactView = memo(function LeverImpactView({
   const tl = useTranslations('workspace.levers')
   const format = useFormatter()
   const money = useMoney()
+  const displayReal = useDisplayReal()
   const updateParams = useUpdateParams()
   const results = useUsableResults()
   const { activePlan, atPlanLimit, limitMessage, sourceName, saveScenario } = useScenarioPlan()
 
   // ---- Formatting -------------------------------------------------------------
 
-  // One decimal always, as in the result bar: the resulting rates read as one
-  // aligned column, and the baseline is the bar's figure character for character.
-  const formatPercent = (value: number) =>
-    format.number(value / 100, {
-      style: 'percent',
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    })
+  const formatPercent = useRateFormat()
   const formatCurrency = money.full
-  const sign = (rounded: number) => (rounded > 0 ? '+' : rounded < 0 ? '−' : '±')
 
   const nameOf = (id: ScenarioId, before?: number, after?: number) => {
     if (id === 'laterRetirement' && before !== undefined && after !== undefined) {
@@ -137,28 +131,6 @@ const LeverImpactView = memo(function LeverImpactView({
       )
     if (scheduled) changes.push(tl('scheduledPreview', { count: scheduled }))
     return { text: changes.join(' · ') || tl('noSpendingChange'), enabled: changes.length > 0 }
-  }
-
-  const effectOf = (lever: LeverResult, saturated: boolean) => {
-    if (saturated) {
-      const rounded = Math.round(lever.worstDecileDelta)
-      return {
-        tone: toneOf(rounded),
-        delta: `${sign(rounded)}${money.compact(Math.abs(rounded))}`,
-        result: formatCurrency(lever.worstDecileEnd),
-      }
-    }
-    const rounded = Math.round(lever.delta * 10) / 10
-    return {
-      tone: toneOf(rounded),
-      delta: t('deltaPoints', {
-        value: `${sign(rounded)}${format.number(Math.abs(rounded), {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        })}`,
-      }),
-      result: formatPercent(lever.successRate),
-    }
   }
 
   // ---- Übernehmen (with undo) ----------------------------------------------------
@@ -221,8 +193,9 @@ const LeverImpactView = memo(function LeverImpactView({
       ?.focus({ preventScroll: true })
   }, [refocusLever, state])
 
+  const series = impactSeries(measurement?.levers ?? [], saturated, displayReal)
   const rows: Array<{ id: ScenarioId; lever: LeverResult | null }> = measurement
-    ? measurement.levers.map((lever) => ({ id: lever.id, lever }))
+    ? sortLeverResults(series.rows, saturated).map((lever) => ({ id: lever.id, lever }))
     : SCENARIO_IDS.map((id) => ({ id, lever: null }))
   const status =
     measuring || state === 'pending' ? tl('measuring') : state === 'stale' ? tl('waiting') : null
@@ -268,12 +241,15 @@ const LeverImpactView = memo(function LeverImpactView({
         )}
 
         {saturated && measurement && (
-          <SaturatedCallout rate={measurement.base.successRate} testId="stress-lever-saturated" />
+          <SaturatedCallout
+            base={measurement.base}
+            real={series.real}
+            testId="stress-lever-saturated"
+          />
         )}
 
         <ul className="ws-levers-list">
           {rows.map(({ id, lever }) => {
-            const effect = lever ? effectOf(lever, saturated) : null
             const nameId = `stress-lever-${id}-name`
             const next = scenarios.find((entry) => entry.id === id)?.params
             const name = nameOf(id, base?.retirementAge, next?.retirementAge)
@@ -296,21 +272,8 @@ const LeverImpactView = memo(function LeverImpactView({
                 <div className="ws-levers-effect">
                   {preview && !preview.enabled ? (
                     <span aria-hidden="true">—</span>
-                  ) : effect ? (
-                    <>
-                      <span
-                        className={`ds-delta ds-delta--${effect.tone}`}
-                        data-testid="stress-lever-delta"
-                      >
-                        {effect.delta}
-                      </span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                      <span className="ws-levers-effect-result">
-                        <span className="sr-only">{tl('leadsTo')} </span>
-                        {effect.result}
-                        {saturated && <WorstDecileUnit />}
-                      </span>
-                    </>
+                  ) : lever ? (
+                    <ImpactValue impact={lever} saturated={saturated} bounds={series.bounds} />
                   ) : (
                     <span className="ws-skeleton ws-levers-effect-skeleton" aria-hidden="true" />
                   )}

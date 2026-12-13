@@ -2255,6 +2255,7 @@
       "description": "Wechseln, anlegen, umbenennen, duplizieren oder löschen."
     },
     "levers": {
+      "basis": "Ausgangswert mit {age}",
       "impactTitle": "Drei Änderungen im Vergleich",
       "later": "Später in Rente",
       "oneYearLater": "1 Jahr später in Rente",

@@ -8,6 +8,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
 - **Expanded charts** move focus to the return button in a named dialog. Tab stays in the chart. Escape closes the chart options first, then returns focus to the expand button in the plan. The cash flow link takes you directly to the selected year.
 - **Loading a view** leaves the section or tab controls available and announces progress to screen readers. A failed view offers its own retry. Choosing a different view while waiting keeps the current year and draft.
+- **Impact** shows a signed value and the resulting figure for each bar. The buttons for uncertain items include their name, amount and dates. A separate switch changes whether the plan counts the item.
 - **Funding gaps** opens below the pinned results. The slider announces the selected age, first gaps that year and total paths affected so far. Arrow keys move one year, Page Up and Page Down move five, Home and End reach the limits. A native age picker, step buttons and links to the earliest and most frequent first gaps also support touch.
 - **Spending corridor** follows the chosen retirement year across assets and cash flow. Tap an age, use the native year picker or move the slider with arrows, Page Up, Page Down, Home or End. The table opens on that year, with sticky age buttons and one keyboard stop among the rows. The chart menu provides two range controls and a choice of scales. Text readouts include all amounts and the withdrawal rate.
 - **Withdrawal comparisons** share one keyboard slider across five spending charts. Arrow keys move one year, Page Up and Page Down move five, and Home and End go to the first and last year. The slider announces the selected age and all five monthly medians. Opening an alternative’s success rate gives a two-rule comparison. Its slider reads both spending amounts and the signed difference at the selected percentile. The age labels are direct tap targets.
@@ -24,6 +25,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | --- | --- |
 | axe-core (WCAG 2.0/2.1 A and AA rules) on the edit panel and the levers group, at 1366 px and 390 px, light and dark | `tests/flow-switches.spec.ts` ("accessibility"), runs in every E2E run (`axe-core` devDependency) |
 | Contrast of the text and graphic token pairs in both schemes | `src/lib/__tests__/contrast.test.ts` (Jest) |
+| Impact units, signed bars, touch targets and button names | `tests/flow-switches.spec.ts`, `src/components/workspace/levers/__tests__/useLeverMeasurements.test.ts` |
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |
 | Section links, keyboard navigation, phone touch targets and focus on short screens | `tests/section-navigation.spec.ts` |
 | Keyboard navigation during a slow download and recovery after a failed download | `tests/view-loading.spec.ts` |

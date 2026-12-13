@@ -1,31 +1,34 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import type { SimulationResults } from '@/types'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { worstDecileEnds } from '@/lib/insights/leverEffects'
+import { useRateFormat } from '../ResultFigures'
 
 interface SaturatedCalloutProps {
-  /** The base success rate, in percent. */
-  rate: number
+  base: SimulationResults
+  real: boolean
   testId: string
 }
 
-/**
- * Said once above a measured list whose plan already succeeds (nearly) always:
- * its figures then compare the worst decile's end assets in euros, not points
- * of success rate. Shared by the stress levers and "Unsichere Posten".
- */
-export function SaturatedCallout({ rate, testId }: SaturatedCalloutProps) {
+/** State the baseline for the figures that replace points of success rate. */
+export function SaturatedCallout({ base, real, testId }: SaturatedCalloutProps) {
   const t = useTranslations('planDashboard.scenarios')
-  const format = useFormatter()
+  const tl = useTranslations('workspace.levers')
+  const unit = useTranslations('simulationCompact.chart')
+  const money = useMoney()
+  const rate = useRateFormat()
+  const ends = worstDecileEnds(base)
+  const amount = real ? (ends.real ?? ends.nominal) : ends.nominal
   return (
-    <p className="ws-levers-callout" data-testid={testId}>
-      {t('saturated', {
-        rate: format.number(rate / 100, {
-          style: 'percent',
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        }),
-      })}
-    </p>
+    <div className="ws-levers-callout">
+      <span data-testid={testId}>{t('saturated', { rate: rate(base.successRate) })}</span>
+      <span data-testid="impact-basis" className="ws-impact-basis">
+        {tl('basis', { age: base.params.endAge })} · {unit(real ? 'real' : 'nominal')}
+        <strong>{money.full(amount)}</strong>
+      </span>
+    </div>
   )
 }
 

@@ -1,4 +1,6 @@
 import { DEFAULT_PARAMS, type SimulationResults } from '@/types'
+import { measureFlowImpact } from '../useFlowMeasurements'
+import { impactInEuros, impactSeries, impactBar } from '../impact'
 import {
   isLeverSaturated,
   LEVER_SATURATION,
@@ -110,5 +112,68 @@ describe('lever results', () => {
     const copy = [...levers]
     sortLeverResults(levers, false)
     expect(levers).toEqual(copy)
+  })
+})
+
+describe('the euro unit in impact comparisons', () => {
+  const withReal = (nominal: number, today: number) => {
+    const run = results(100, nominal)
+    run.assetPercentilesReal = { ...run.assetPercentiles, p10: [95, 40, today] }
+    return run
+  }
+  const base = withReal(1_000_000, 550_000)
+  const next = withReal(1_350_000, 615_600)
+
+  it('uses the measured real percentile for both ends of a change, leaving nominal intact', () => {
+    const lever = measureLever('laterRetirement', base, next)
+    const flow = measureFlowImpact('medical', true, base, next)
+    for (const change of [lever, flow]) {
+      expect(impactInEuros(change, true)).toMatchObject({
+        worstDecileEnd: 615_600,
+        worstDecileDelta: 65_600,
+      })
+      expect(impactInEuros(change, false)).toMatchObject({
+        worstDecileEnd: 1_350_000,
+        worstDecileDelta: 350_000,
+      })
+      expect(change.worstDecileEnd).toBe(1_350_000)
+    }
+  })
+
+  it('keeps a true zero and ranks changes by their effect in the displayed unit', () => {
+    const first = measureLever('laterRetirement', base, next)
+    const second = measureLever('lowerSpending', base, withReal(1_400_000, 0))
+    const displayed = [first, second].map((change) => impactInEuros(change, true))
+    expect(displayed[1]).toMatchObject({ worstDecileEnd: 0, worstDecileDelta: -550_000 })
+    expect(sortLeverResults(displayed, true).map((change) => change.id)).toEqual([
+      'laterRetirement',
+      'lowerSpending',
+    ])
+  })
+
+  it('keeps legacy results together in nominal euros when either side lacks real values', () => {
+    const legacy = results(100, 1_000_000)
+    const old = measureLever('moreSavings', legacy, next)
+    const missing = measureFlowImpact('trip', false, next, legacy)
+    expect(old.real).toBeUndefined()
+    expect(missing.real).toBeUndefined()
+    expect(impactInEuros(old, true).worstDecileDelta).toBe(350_000)
+    expect(impactInEuros(missing, true).worstDecileDelta).toBe(-350_000)
+  })
+})
+
+describe('the shared change scale', () => {
+  const lever = (rate: number) => measureLever('moreSavings', results(88, 0), results(rate, 0))
+
+  it('aligns increases and decreases on opposite sides of one zero', () => {
+    const { bounds } = impactSeries([lever(87), lever(92), lever(89)], false, false)
+    expect(impactBar(-1, bounds)).toEqual({ zero: 20, left: 0, width: 20 })
+    expect(impactBar(4, bounds)).toEqual({ zero: 20, left: 20, width: 80 })
+    expect(impactBar(1, bounds)).toEqual({ zero: 20, left: 20, width: 20 })
+  })
+
+  it('hides the scale for no visible effect', () => {
+    const { bounds } = impactSeries([lever(88.01), lever(88)], false, false)
+    expect(impactBar(0, bounds)).toBeNull()
   })
 })

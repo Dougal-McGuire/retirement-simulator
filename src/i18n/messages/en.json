@@ -2255,6 +2255,7 @@
       "description": "Switch, create, rename, duplicate or delete plans."
     },
     "levers": {
+      "basis": "Baseline at age {age}",
       "impactTitle": "Compare three changes",
       "later": "Retire later",
       "oneYearLater": "Retire 1 year later",

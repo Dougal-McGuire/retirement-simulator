@@ -1,29 +1,19 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { measureImpact, type Impact } from './impact'
 import type { SimulationResults } from '@/types'
 import { simulationFingerprint } from '@/lib/simulation/context'
 import { isCashFlowEnabled } from '@/lib/simulation/cashFlows'
 import { areSimulationParamsEqual } from '@/lib/simulation/planInsights'
 import { buildFlowToggleParams, selectUncertainFlows } from '@/lib/simulation/uncertainFlows'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
-import {
-  isLeverSaturated,
-  runInBackgroundSlot,
-  terminalP10,
-  useSettledBase,
-} from './useLeverMeasurements'
+import { isLeverSaturated, runInBackgroundSlot, useSettledBase } from './useLeverMeasurements'
 
-export interface FlowImpact {
+export interface FlowImpact extends Impact {
   id: string
   /** The flow's state when measured: the run switched it the other way. */
   measuredEnabled: boolean
-  /** Success rate of the plan with the flow switched. */
-  successRate: number
-  /** Points against the base result: "without" for an on flow, "with" for an off one. */
-  delta: number
-  worstDecileEnd: number
-  worstDecileDelta: number
 }
 
 export interface FlowMeasurement {
@@ -39,15 +29,7 @@ export function measureFlowImpact(
   base: SimulationResults,
   scenario: SimulationResults
 ): FlowImpact {
-  const worstDecileEnd = terminalP10(scenario)
-  return {
-    id,
-    measuredEnabled,
-    successRate: scenario.successRate,
-    delta: scenario.successRate - base.successRate,
-    worstDecileEnd,
-    worstDecileDelta: worstDecileEnd - terminalP10(base),
-  }
+  return { id, measuredEnabled, ...measureImpact(base, scenario) }
 }
 
 /** Largest effect first — by points, or by worst-decile euros once saturated. */

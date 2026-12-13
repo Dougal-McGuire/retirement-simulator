@@ -143,6 +143,11 @@ corridor looks like, and which levers move the result.
   original remains open and you can compare the two plans immediately.
 - **Wirkung** shows the inputs each proposed change would affect alongside
   its measured effect. Apply a change to the draft or save a separate plan.
+  The bars compare changes against one zero line in each list. At success
+  rates of 99% or higher, both lists compare end assets at the 10th
+  percentile. The baseline, changes and outcomes follow the euro switch
+  without another simulation. Tap an uncertain item's name, amount or
+  dates to edit it.
 - **Risk details** below the asset chart separate unfunded expenses, missed
   lifestyle budgets and paths that miss only their bequest goal. The result
   includes the number of successful paths and Monte Carlo sampling uncertainty.

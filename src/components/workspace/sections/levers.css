@@ -1,12 +1,7 @@
 /*
  * Wirkung (#levers): measured levers, uncertain items, recommendations.
- * Co-located styles — every class is `ws-levers-*` and every colour is a
- * token from interface.css (motion via the --ws-motion-* aliases that
- * ws-page.css sets on .ws-page).
- *
- * Surfaces: the lists are the only boxed blocks; rows inside them are split
- * by hairlines. Status colour appears only on the delta chips (ds-delta) and
- * the saturation note.
+ * The lists share a signed scale within each group. The result and the
+ * signed figure are also readable independently of the colour or scale.
  */
 
 .ws-levers {
@@ -63,11 +58,42 @@
   color: var(--ui-text);
 }
 .ws-levers-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
   margin: 0 0 var(--ui-space-4);
   padding: var(--ui-space-2) var(--ui-space-3);
   color: var(--ui-text);
   background: color-mix(in srgb, var(--ui-accent) 8%, var(--ui-surface));
   border-radius: var(--ui-radius);
+}
+.ws-impact-basis {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  font-size: var(--ui-font-small);
+  color: var(--ui-muted);
+}
+.ws-impact-basis strong {
+  font-size: var(--ui-font-body);
+  color: var(--ui-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 529px) {
+  .ws-levers-callout {
+    display: block;
+    font-size: var(--ui-font-small);
+  }
+  .ws-impact-basis {
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+  }
 }
 .ws-levers-empty {
   margin: 0;
@@ -143,8 +169,8 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   column-gap: var(--ui-space-6);
-  row-gap: var(--ui-space-3);
-  padding: var(--ui-space-4) var(--ui-space-6);
+  row-gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
 }
 @supports (grid-template-columns: subgrid) {
   .ws-levers-row {
@@ -174,8 +200,35 @@
   white-space: nowrap;
 }
 .ws-levers-effect .ds-delta {
-  padding: 1px var(--ui-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 100px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
   font-size: var(--ui-font-small);
+}
+.ws-levers-flow-effect .ds-delta {
+  min-width: 124px;
+}
+.ws-impact-track {
+  display: block;
+  position: relative;
+  height: 4px;
+  background: var(--ui-border);
+}
+.ws-impact-track span,
+.ws-impact-track i {
+  position: absolute;
+  inset-block: 0;
+  background: currentColor;
+}
+.ws-impact-track i {
+  width: 1px;
+  inset-block: -2px;
+  background: var(--ui-muted);
 }
 .ws-levers-effect-result {
   min-width: 5ch;
@@ -191,6 +244,7 @@
   white-space: normal;
 }
 .ws-levers-effect-unit {
+  display: block;
   font-size: var(--ui-font-small);
   font-weight: 400;
   white-space: nowrap;
@@ -295,12 +349,11 @@
 .ws-levers-flows[data-stale] .ws-levers-flow-effect {
   opacity: 0.55;
 }
-.ws-levers-flow-switch {
+.ws-levers-flow .ws-levers-flow-switch {
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   padding: 0 var(--ui-space-1);
-}
-.ws-levers-flow-text {
-  min-width: 0;
 }
 .ws-levers-flow-name {
   display: flex;
@@ -311,20 +364,24 @@
 }
 /* The name opens its row in the flow list: a quiet, underlined link. */
 .ws-levers-flow-open {
+  min-width: 0;
+  min-height: 44px;
   padding: 0;
   font: inherit;
   font-weight: 600;
   text-align: left;
   color: var(--ui-text);
-  text-decoration: underline;
-  text-decoration-color: var(--ui-border);
-  text-underline-offset: 3px;
   overflow-wrap: anywhere;
   background: none;
   border: 0;
   cursor: pointer;
 }
-.ws-levers-flow-open:hover {
+.ws-levers-flow-name > span:first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--ui-border);
+  text-underline-offset: 3px;
+}
+.ws-levers-flow-open:hover .ws-levers-flow-name > span:first-child {
   color: var(--ui-accent);
   text-decoration-color: currentColor;
 }
@@ -334,8 +391,10 @@
   outline-offset: 2px;
 }
 .ws-levers-flow-detail {
+  display: block;
   margin: 2px 0 0;
   font-size: var(--ui-font-small);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--ui-muted);
 }
@@ -355,27 +414,27 @@
 
 /* ---- Narrow containers ---------------------------------------------- */
 
-/* Lever rows stack: the text above, effect and actions on one line below. */
-@container (max-width: 719px) {
+/* Below tablet width, give the effect and the actions a line each
+   whenever their actual labels no longer fit together. */
+@container (max-width: 819px) {
   .ws-levers-impact .ws-levers-list {
     display: block;
   }
   .ws-levers-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--ui-space-3);
   }
   .ws-levers-row-text {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
-  .ws-levers-effect {
-    grid-column: 1;
+  .ws-levers-row .ws-levers-effect {
+    flex: 1 1 auto;
     justify-content: flex-start;
   }
   .ws-levers-effect-result {
     min-width: 0;
     text-align: left;
-  }
-  .ws-levers-actions {
-    grid-column: 2;
   }
 }
 /* Phones: effect, then the actions on a row of their own. */
@@ -383,13 +442,9 @@
   .ws-levers-row,
   .ws-levers-rec,
   .ws-levers-row-skeleton {
-    padding: var(--ui-space-4);
-  }
-  .ws-levers-row {
-    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ui-space-3);
   }
   .ws-levers-actions {
-    grid-column: 1;
     justify-content: flex-start;
   }
   /* A worst-decile figure and its unit drop under the delta if need be. */
@@ -427,6 +482,18 @@
   .ws-levers-flows .ws-levers-effect-result {
     min-width: 0;
     text-align: left;
+  }
+}
+@container (max-width: 389px) {
+  .ws-levers-flows .ws-levers-flow {
+    padding-inline: var(--ui-space-3);
+  }
+  .ws-levers-flows .ws-levers-flow-effect {
+    grid-column: 1 / -1;
+    column-gap: 4px;
+  }
+  .ws-levers-flow-effect .ds-delta {
+    min-width: 108px;
   }
 }
 

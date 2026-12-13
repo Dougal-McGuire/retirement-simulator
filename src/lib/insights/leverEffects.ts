@@ -43,7 +43,7 @@ export type RunSimulation = (params: SimulationParams) => Promise<SimulationResu
 const last = (values: readonly number[] | undefined): number | null =>
   values && values.length > 0 ? values[values.length - 1] : null
 
-const worstDecileEnds = (results: SimulationResults) => ({
+export const worstDecileEnds = (results: SimulationResults) => ({
   nominal: last(results.assetPercentiles.p10) ?? 0,
   real: last(results.assetPercentilesReal?.p10),
 })

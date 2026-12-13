@@ -323,6 +323,11 @@ test.describe('Stellschrauben: uncertain items', () => {
     // The four events of the example, not its living costs or state pension.
     const rows = list.getByTestId('uncertain-flow')
     await expect(rows).toHaveCount(4)
+    for (const control of [rows.first().getByRole('button'), rows.first().getByRole('switch')]) {
+      const area = await control.boundingBox()
+      expect(area!.width).toBeGreaterThanOrEqual(44)
+      expect(area!.height).toBeGreaterThanOrEqual(44)
+    }
     const ids = await rows.evaluateAll((items) =>
       items.map((item) => item.getAttribute('data-flow-id'))
     )
@@ -347,7 +352,10 @@ test.describe('Stellschrauben: uncertain items', () => {
     await expect(inheritance.getByTestId('uncertain-flow-delta')).toHaveText(/^mit: /)
 
     // The name opens the item's row in the flow list, on its switch.
-    await inheritance.getByTestId('uncertain-flow-open').click()
+    const open = inheritance.getByTestId('uncertain-flow-open')
+    await expect(open).toHaveAccessibleName(/Erbschaft.*€.*70/)
+    await expect(open).toHaveAccessibleDescription(/Einnahmen & Ausgaben/)
+    await open.click()
     await expect(groupHeader(page, 'flows')).toHaveAttribute('aria-expanded', 'true')
     await expect(flowSwitch(page, 'demo-inheritance')).toBeFocused()
   })
@@ -416,6 +424,30 @@ test.describe('Stellschrauben: uncertain items', () => {
     await levers.scrollIntoViewIfNeeded()
     await expect(levers).toHaveAttribute('data-measure', 'ready', { timeout: 60000 })
     await expect(levers.getByTestId('stress-lever-saturated')).toHaveText(await callout.innerText())
+
+    // The global euro switch changes the measured P10 comparisons in
+    // both lists. No new run or draft edit is needed to change units.
+    const currency = page.getByTestId('display-toggle').getByRole('radio')
+    const amounts = page.locator('#levers .ws-levers-effect-result')
+    const badges = page.locator('#levers .ws-levers-effect .ds-delta')
+    const nominal = await amounts.allTextContents()
+    const originalDeltas = await badges.allTextContents()
+    expect(nominal).toHaveLength(7)
+    await currency.nth(1).click()
+    await expect(currency.nth(1)).toHaveAttribute('aria-checked', 'true')
+    for (const [index, before] of nominal.entries()) {
+      await expect(amounts.nth(index)).not.toHaveText(before)
+      await expect(badges.nth(index)).not.toHaveText(originalDeltas[index])
+    }
+    for (const block of [list, levers]) {
+      await expect(block.getByTestId('impact-basis')).toContainText('Heutige €')
+      await expect(block.getByTestId('impact-basis')).toContainText('92')
+      await expect(block).toHaveAttribute('data-measure', 'ready')
+    }
+    await currency.nth(0).click()
+    await expect(amounts).toHaveText(nominal)
+    await expect(badges).toHaveText(originalDeltas)
+    await expect(levers.getByTestId('impact-basis')).toContainText('Nominale €')
 
     // Labelled figures still fit a phone (polled: charts re-measure after a resize).
     for (const width of [390, 320]) {
