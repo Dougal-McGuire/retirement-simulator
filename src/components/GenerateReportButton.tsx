@@ -3,7 +3,6 @@
 import { createContext, useContext, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Download, Loader2 } from 'lucide-react'
-import { FlowGuardContext } from '@/components/forms/fields/flowEditorGuard'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -48,8 +47,7 @@ export function ReportProvider({ children }: { children: ReactNode }) {
   const displayReal = useDisplayReal()
   const status = useSimulationStore(availability)
   const planId = useActivePlanId()
-  const editor = useContext(FlowGuardContext)
-  const { field, commit, commitAmount, keepAmountFocus } = useBudgetEditor()
+  const { field, commit, commitAmount, keepAmountFocus, pendingItem } = useBudgetEditor()
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
   const [error, setError] = useState<string | null>(null)
@@ -90,7 +88,7 @@ export function ReportProvider({ children }: { children: ReactNode }) {
 
   function request(button: HTMLButtonElement, onItemPrompt?: () => void) {
     if (status !== 'ready' || inFlight.current || !commitAmount()) return
-    const name = editor?.current?.pendingName()
+    const name = pendingItem()?.name
     if (!name) {
       void generate()
       return

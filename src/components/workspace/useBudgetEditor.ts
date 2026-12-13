@@ -42,5 +42,6 @@ export function useBudgetEditor() {
     [field, guard]
   )
 
-  return { field, incomplete, commit, leave, keepAmountFocus, commitAmount }
+  const pendingItem = useCallback(() => guard?.current?.pendingItem() ?? null, [guard])
+  return { field, incomplete, commit, leave, keepAmountFocus, commitAmount, pendingItem }
 }

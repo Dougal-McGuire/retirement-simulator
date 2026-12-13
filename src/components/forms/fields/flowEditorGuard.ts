@@ -1,10 +1,12 @@
 'use client'
 
 import { createContext, useCallback, useContext, type RefObject } from 'react'
+import type { CashFlow } from '@/types'
 
 interface FlowEditor {
-  /** Read on demand without broadcasting every keystroke. */
-  pendingName: () => string | null
+  /** Read on demand without broadcasting keystrokes. The name is available
+   * even when a validation error prevents previewing the payment. */
+  pendingItem: () => { name: string; flow: CashFlow | null } | null
   /** Navigation asks what to do with an unfinished item. */
   leave: (proceed: () => void, reason?: 'language') => void
   /** Explicit Save includes the item. On failure return the first invalid field. */
@@ -18,7 +20,7 @@ export const FlowGuardContext = createContext<FlowEditorGuard | null>(null)
 /** A notice can be used after the reader starts typing in another item. */
 export function useHasPendingItem() {
   const guard = useContext(FlowGuardContext)
-  return useCallback(() => Boolean(guard?.current?.pendingName()), [guard])
+  return useCallback(() => Boolean(guard?.current?.pendingItem()), [guard])
 }
 
 export type PendingFlow = { field: string; invalid: boolean }

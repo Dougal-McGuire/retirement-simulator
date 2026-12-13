@@ -22,7 +22,9 @@ import { useNearViewport } from '../useNearViewport'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { SaturatedCallout } from './SaturatedCallout'
 import { impactSeries } from './impact'
-import { ImpactStatus } from './ImpactStatus'
+import { useBudgetEditor } from '../useBudgetEditor'
+import { SpendingPendingDialog, type PendingSpending } from './SpendingPendingDialog'
+import { ImpactStatus, RankingPlaceholder } from './ImpactStatus'
 import { ImpactValue } from './ImpactValue'
 import {
   sortLeverResults,
@@ -128,6 +130,24 @@ const LeverImpactView = memo(function LeverImpactView({
   // ---- Übernehmen (with undo) ----------------------------------------------------
 
   const runWithUndo = usePlanUndo()
+  const editor = useBudgetEditor()
+  const [cut, setCut] = useState<PendingSpending | null>(null)
+  if (cut && (cut.planId !== activePlan?.id || !editor.field)) setCut(null)
+
+  function requestApply(id: ScenarioId, source: HTMLButtonElement) {
+    if (!editor.commitAmount()) return
+    const item = id === 'lowerSpending' ? editor.pendingItem() : null
+    if (item && activePlan) {
+      if (!item.flow) {
+        // Reveal and focus the first error, even in a folded Inputs pane.
+        editor.commit()
+        return
+      }
+      setCut({ name: item.name, flow: item.flow, source, planId: activePlan.id })
+      return
+    }
+    apply(id)
+  }
 
   // Applying a lever re-measures the list, which goes `inert` meanwhile: the
   // focused "Übernehmen" would drop focus to <body>. Focus waits on the
@@ -167,6 +187,7 @@ const LeverImpactView = memo(function LeverImpactView({
 
   // ---- Rows -----------------------------------------------------------------------
 
+  const ranking = state === 'pending'
   const baseResults = measurement?.base ?? results
   const base = baseResults?.params
   const scenarios = useMemo(() => (base ? buildScenarioParams(base) : []), [base])
@@ -208,7 +229,7 @@ const LeverImpactView = memo(function LeverImpactView({
         className="ws-levers-impact"
         data-stale={state === 'stale' || undefined}
         aria-busy={state === 'pending' || state === 'stale'}
-        inert={state === 'stale'}
+        inert={ranking || state === 'stale'}
       >
         {/* The reference every delta is measured against, stated in full: the
             result bar's figure verbatim, at its run count. */}
@@ -234,7 +255,7 @@ const LeverImpactView = memo(function LeverImpactView({
           />
         )}
 
-        <ul className="ws-levers-list">
+        <ul className="ws-levers-list" data-ranking={ranking || undefined}>
           {rows.map(({ id, lever }) => {
             const nameId = `stress-lever-${id}-name`
             const next = scenarios.find((entry) => entry.id === id)?.params
@@ -243,6 +264,7 @@ const LeverImpactView = memo(function LeverImpactView({
             const previewId = `stress-lever-${id}-preview`
             return (
               <li key={id} className="ws-levers-row" data-testid="stress-lever" data-lever={id}>
+                {ranking && <RankingPlaceholder />}
                 <div className="ws-levers-row-text">
                   <p id={nameId} className="ws-levers-row-name">
                     {name}
@@ -272,7 +294,8 @@ const LeverImpactView = memo(function LeverImpactView({
                     aria-describedby={previewId}
                     disabled={!preview?.enabled}
                     data-testid="stress-lever-apply"
-                    onClick={() => apply(id)}
+                    onMouseDown={editor.keepAmountFocus}
+                    onClick={(event) => requestApply(id, event.currentTarget)}
                   >
                     {tl('apply')}
                   </button>
@@ -283,7 +306,9 @@ const LeverImpactView = memo(function LeverImpactView({
                     disabled={atPlanLimit || !preview?.enabled}
                     title={t('savedHint')}
                     data-testid="stress-lever-save"
+                    onMouseDown={editor.keepAmountFocus}
                     onClick={(event) => {
+                      if (!editor.commitAmount()) return
                       saveInvokerRef.current = event.currentTarget
                       setPending({ id, base: useSimulationStore.getState().params })
                     }}
@@ -297,6 +322,14 @@ const LeverImpactView = memo(function LeverImpactView({
         </ul>
       </div>
 
+      {cut && (
+        <SpendingPendingDialog
+          request={cut}
+          close={() => setCut(null)}
+          apply={() => apply('lowerSpending')}
+          heading={headingRef}
+        />
+      )}
       <ScenarioPlanDialog
         open={pending !== null}
         onOpenChange={(open) => {

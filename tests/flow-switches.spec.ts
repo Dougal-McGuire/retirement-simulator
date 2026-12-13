@@ -5,6 +5,7 @@ import {
   expectNoHorizontalOverflow,
   gotoWorkspace,
   groupHeader,
+  holdRun,
   openPanel,
   openPlanMenu,
   openSaveAsVariant,
@@ -953,4 +954,82 @@ test('direct amount edits on a phone keep switched-off items off and the list in
   expect(await storedFlow(page, 'health')).toEqual({ ...off, amount: 2600 })
   await expect(page.getByTestId('result-dock')).toBeInViewport()
   await expect(row).toBeInViewport()
+})
+
+test('saving an open item after using its Impact switch keeps both changes', async ({ page }) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await openDemoPlan(page)
+  await openSection(page, 'levers')
+  const id = 'demo-inheritance'
+  const item = page.getByTestId('uncertain-flows').locator('[data-flow-id="demo-inheritance"]')
+  await flowRow(page, id).locator('[data-row-action=edit]').click()
+  const name = page.locator('#cashflow-name-demo-inheritance')
+  await name.fill('Neue Erbschaft')
+  await item.getByTestId('uncertain-flow-switch').click()
+  await expect(item).toHaveAttribute('data-enabled', 'false')
+  await expect(name).toHaveValue('Neue Erbschaft')
+  await page.getByTestId('cashflow-save-demo-inheritance').click()
+  await expect(item).toContainText('Neue Erbschaft')
+  await expect(item).toHaveAttribute('data-enabled', 'false')
+  expect(await storedFlow(page, id)).toMatchObject({
+    name: 'Neue Erbschaft',
+    enabled: false,
+    amount: 80000,
+  })
+})
+
+test('the spending preview explains when a pending one-off payment stays the same', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await openDemoPlan(page)
+  await openSection(page, 'levers')
+  const rows = page.getByTestId('lever-list')
+  await expect(rows).toHaveAttribute('data-measure', 'ready', { timeout: 45000 })
+  const id = 'demo-roof'
+  await flowRow(page, id).locator('[data-row-action=edit]').click()
+  await page.locator('#cashflow-amount-demo-roof').fill('24000')
+  await rows.locator('[data-lever="lowerSpending"]').getByTestId('stress-lever-apply').click()
+  const prompt = page.getByTestId('spending-pending')
+  await expect(prompt).toContainText('24.000 €')
+  await expect(prompt).toContainText('Keine Kürzung')
+  await expect(prompt).not.toContainText('21.600')
+  await prompt.getByRole('button', { name: 'Beides übernehmen' }).click()
+  await expect(page.getByTestId('lever-applied-toast')).toBeVisible()
+  expect(await storedFlow(page, id)).toMatchObject({ amount: 24000, frequency: 'once' })
+  expect(await storedFlow(page, 'demo-care')).toMatchObject({ amount: 1980 })
+})
+
+test('the first ranking cannot move an active target under a tap', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 1366, height: 890 })
+  await openDemoPlan(page)
+  // Suspend one real worker job. Neither list has finished ranking yet.
+  const first = await holdRun(page, 64)
+  await openSection(page, 'levers')
+  await first.held()
+  const list = page.getByTestId('uncertain-flows')
+  const impact = page.getByTestId('lever-list')
+  const event = list.locator('[data-flow-id="demo-inheritance"]')
+  const toggle = event.getByTestId('uncertain-flow-switch')
+  const apply = impact.getByTestId('stress-lever-apply').first()
+  await expect(list).toHaveAttribute('data-measure', 'pending')
+  await expect(toggle).toBeHidden()
+  await expect(event.getByTestId('uncertain-flow-open')).toBeHidden()
+  await expect(apply).toBeHidden()
+  await first.release()
+  await list.scrollIntoViewIfNeeded()
+  await expect(list).toHaveAttribute('data-measure', 'ready', { timeout: 45000 })
+  const order = () =>
+    list.getByTestId('uncertain-flow').evaluateAll((rows) => rows.map((row) => row.dataset.flowId))
+  const initial = await order()
+  await expect(toggle).toBeVisible()
+  await toggle.click()
+  await expect(event).toHaveAttribute('data-enabled', 'false')
+  // Later recalculations must leave the switches available and in place.
+  await expect(toggle).toBeVisible()
+  await expect(list).toHaveAttribute('data-measure', 'ready', { timeout: 45000 })
+  expect(await order()).toEqual(initial)
+  expect(await storedFlow(page, 'demo-inheritance')).toMatchObject({ enabled: false })
+  expect((await storedFlow(page, 'demo-parttime'))?.enabled).not.toBe(false)
 })

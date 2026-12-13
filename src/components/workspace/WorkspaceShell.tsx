@@ -65,7 +65,7 @@ export function WorkspaceSettings({
         <LocaleSwitcher
           choices
           beforeChange={(navigate) => {
-            if (!guard?.current?.pendingName()) return navigate()
+            if (!guard?.current?.pendingItem()) return navigate()
             onPending()
             leaveFlowEditor(guard, navigate, 'language')
           }}

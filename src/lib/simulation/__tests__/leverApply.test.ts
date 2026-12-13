@@ -3,6 +3,7 @@ import {
   buildScenarioParams,
   buildScenarioPatch,
   isScenarioId,
+  lowerRecurringExpense,
   pickScenarioKeys,
   SCENARIO_APPLY_KEYS,
   type ScenarioId,
@@ -58,6 +59,31 @@ describe('stress lever "Übernehmen": apply keys, patch and undo snapshot', () =
       const scaled = flow.kind === 'expense' && flow.frequency !== 'once'
       expect(next.amount).toBe(scaled ? Math.max(0, Math.round(flow.amount * 0.9)) : flow.amount)
     })
+  })
+
+  it('previews the same rounded expense as Apply and leaves non-recurring or excluded amounts alone', () => {
+    const bill = {
+      id: 'care',
+      name: 'Care',
+      kind: 'expense',
+      frequency: 'monthly',
+      amount: 995,
+      startAge: 80,
+    } as const
+    const entries = [
+      bill,
+      { ...bill, id: 'disabled', enabled: false },
+      { ...bill, id: 'once', frequency: 'once' as const },
+      { ...bill, id: 'pension', kind: 'pension' as const },
+      { ...bill, id: 'income', kind: 'income' as const },
+    ]
+    const preview = entries.map(lowerRecurringExpense)
+    expect(preview[0]).toEqual({ ...bill, amount: 896 })
+    expect(preview.slice(1)).toEqual(entries.slice(1))
+    expect(
+      buildScenarioPatch('lowerSpending', { ...DEFAULT_PARAMS, cashFlows: entries }).cashFlows
+    ).toEqual(preview)
+    expect(bill.amount).toBe(995)
   })
 
   it('keeps later retirement inside the horizon', () => {

@@ -2268,6 +2268,14 @@
       "noSpendingChange": "No recurring expenses would change.",
       "apply": "Apply",
       "applyAria": "Apply “{name}” to your draft",
+      "pending": {
+        "title": "Apply the item and cut spending?",
+        "description": "First apply your edits. Then reduce recurring expenses by 10%. One-off and switched-off items are exempt.",
+        "payment": "{before} → {after}",
+        "unchanged": "{amount} · No reduction",
+        "edit": "Keep editing",
+        "confirm": "Apply both"
+      },
       "appliedToast": "Applied “{name}” – not saved yet.",
       "baseline": "Baseline {rate} · Each change tested separately on the same {runs} market paths.",
       "baselineHistorical": "Baseline {rate} · Each change tested separately over the same {runs} historical start years.",

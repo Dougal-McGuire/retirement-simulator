@@ -96,7 +96,7 @@ export function CashFlowList({
   useImperativeHandle(
     outside,
     () => ({
-      pendingName: () => guard.current?.pendingName() ?? null,
+      pendingItem: () => guard.current?.pendingItem() ?? null,
       leave: (proceed, reason) =>
         leaveFlowEditor(
           guard,

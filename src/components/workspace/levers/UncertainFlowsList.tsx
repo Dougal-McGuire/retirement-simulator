@@ -13,8 +13,9 @@ import { useNearViewport } from '../useNearViewport'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { SaturatedCallout } from './SaturatedCallout'
 import { impactSeries } from './impact'
-import { ImpactStatus } from './ImpactStatus'
+import { ImpactStatus, RankingPlaceholder } from './ImpactStatus'
 import { ImpactValue } from './ImpactValue'
+import { useBudgetEditor } from '../useBudgetEditor'
 import { useWorkspace } from '../WorkspaceProvider'
 import { impactMagnitude, useFlowMeasurements, type FlowImpact } from './useFlowMeasurements'
 import type { Measurements } from './useLeverMeasurements'
@@ -31,7 +32,7 @@ import { useMoney } from '@/lib/hooks/useMoney'
  */
 export const UncertainFlowsList = memo(function UncertainFlowsList() {
   const rootRef = useRef<HTMLElement>(null)
-  const near = useNearViewport(rootRef, '100px 0px', { once: false })
+  const near = useNearViewport(rootRef, '480px 0px', { once: false })
   const batch = useFlowMeasurements({ near })
   const params = useSimulationParams()
   return <UncertainFlowsView rootRef={rootRef} params={params} {...batch} />
@@ -57,6 +58,7 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
   const money = useMoney()
   const displayReal = useDisplayReal()
   const { openEditor } = useWorkspace()
+  const { keepAmountFocus, commitAmount } = useBudgetEditor()
 
   const { flows, hidden } = useMemo(() => selectUncertainFlows(params), [params])
 
@@ -73,7 +75,17 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
     .sort()
     .join('|')
   if (orderRef.current && orderRef.current.key !== idKey) orderRef.current = null
-  if (!orderRef.current && measurement && flows.every((flow) => impacts.has(flow.id))) {
+  // A failed measurement offers real switches in plan order. On retry
+  // keep those positions too, just as after a normal switch change.
+  if (!orderRef.current && (retry || flows.length < 2)) {
+    orderRef.current = { key: idKey, ids: flows.map((flow) => flow.id) }
+  }
+  if (
+    !orderRef.current &&
+    state === 'ready' &&
+    measurement &&
+    flows.every((flow) => impacts.has(flow.id))
+  ) {
     const ranked = [...flows].sort(
       (a, b) =>
         impactMagnitude(impacts.get(b.id)!, measurement.saturated) -
@@ -82,6 +94,7 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
     orderRef.current = { key: idKey, ids: ranked.map((flow) => flow.id) }
   }
   const order = orderRef.current?.ids
+  const ranking = !order
   const rows = order ? [...flows].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : flows
 
   const formatCurrency = money.full
@@ -93,6 +106,7 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
   // Read at click time: the switch always acts on the current draft, even
   // while the numbers beside it are being re-measured.
   const toggle = (id: string) => {
+    if (!commitAmount()) return
     const { params: current, updateParams } = useSimulationStore.getState()
     updateParams({ cashFlows: toggleCashFlow(current.cashFlows ?? [], id) })
   }
@@ -140,7 +154,12 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
           </button>
         </p>
       ) : (
-        <ul className="ws-levers-list ws-levers-flows">
+        <ul
+          className="ws-levers-list ws-levers-flows"
+          data-ranking={ranking || undefined}
+          inert={ranking}
+          aria-busy={ranking}
+        >
           {rows.map((flow) => {
             const on = isCashFlowEnabled(flow)
             const name = nameOf(flow)
@@ -158,6 +177,7 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
                 data-flow-id={flow.id}
                 data-enabled={on ? 'true' : 'false'}
               >
+                {ranking && <RankingPlaceholder />}
                 <button
                   type="button"
                   role="switch"
@@ -166,6 +186,7 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
                   title={on ? tc('switch.label') : tc('switch.offHint')}
                   className="ws-switch ws-levers-flow-switch"
                   data-testid="uncertain-flow-switch"
+                  onMouseDown={keepAmountFocus}
                   onClick={() => toggle(flow.id)}
                 >
                   <span aria-hidden="true" className="ws-switch-track" />

@@ -174,6 +174,39 @@
   height: 12px;
 }
 
+/* Measurements establish the first rank. Keep the final geometry
+   without presenting temporary names, switches or tap targets. */
+.ws-levers-list[data-ranking] > li {
+  position: relative;
+}
+.ws-levers-list[data-ranking] > li > :not(.ws-ranking-placeholder) {
+  visibility: hidden;
+}
+.ws-ranking-placeholder {
+  position: absolute;
+  inset: 12px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(56px, 22%);
+  align-content: center;
+  align-items: center;
+  gap: 8px 16px;
+}
+.ws-ranking-placeholder .ws-skeleton {
+  height: 12px;
+}
+.ws-ranking-placeholder .ws-skeleton:first-child {
+  width: min(60%, 12rem);
+}
+.ws-ranking-placeholder .ws-skeleton:nth-child(2) {
+  grid-column: 1;
+  width: min(94%, 21rem);
+}
+.ws-ranking-placeholder .ws-skeleton:last-child {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  height: 22px;
+}
+
 /* Lever rows: name · effect · actions, the last two columns aligned across
    rows (subgrid), so the deltas read as one column. */
 .ws-levers-group[data-measure='stale'] :is(.ws-levers-baseline, .ws-levers-callout) {
@@ -513,5 +546,14 @@
   }
   .ws-levers-flow-effect .ds-delta {
     min-width: 108px;
+  }
+}
+
+/* Keep the amount and both decisions in view on a landscape phone.
+   The header can still scroll with larger type or a longer item name. */
+@media (max-height: 420px), (max-width: 440px) {
+  html .ws-spending-choice[data-slot='dialog-content'] {
+    padding: var(--ui-space-3) var(--ui-space-4);
+    gap: var(--ui-space-2);
   }
 }

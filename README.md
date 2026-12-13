@@ -149,6 +149,10 @@ corridor looks like, and which levers move the result.
   without another simulation. Tap an uncertain item's name, amount or
   dates to edit it. Each list shows its own calculation progress. If a
   run fails, retrying finishes the missing comparisons for the same draft.
+  The switches appear in their measured order and stay in place as you test items.
+  If a budget item is still open, its switch and any new amounts stay in
+  sync. Before a spending cut affects unfinished edits, you can keep
+  editing or apply both. Undo restores the amount you entered.
 - **Risk details** below the asset chart separate unfunded expenses, missed
   lifestyle budgets and paths that miss only their bequest goal. The result
   includes the number of successful paths and Monte Carlo sampling uncertainty.

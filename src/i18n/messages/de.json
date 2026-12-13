@@ -2268,6 +2268,14 @@
       "noSpendingChange": "Keine laufende Ausgabe ändert sich.",
       "apply": "Übernehmen",
       "applyAria": "„{name}“ in den Entwurf übernehmen",
+      "pending": {
+        "title": "Posten übernehmen und Ausgaben senken?",
+        "description": "Zuerst übernimmst du den Posten. Dann sinken die regelmäßigen Ausgaben um 10 %. Einmalige und ausgeschaltete Posten sind ausgenommen.",
+        "payment": "{before} → {after}",
+        "unchanged": "{amount} · Keine Kürzung",
+        "edit": "Weiter bearbeiten",
+        "confirm": "Beides übernehmen"
+      },
       "appliedToast": "„{name}“ übernommen – noch nicht gespeichert.",
       "baseline": "Ausgangswert {rate} · Jede Änderung einzeln über dieselben {runs} Marktverläufe gerechnet.",
       "baselineHistorical": "Ausgangswert {rate} · Jede Änderung einzeln über dieselben {runs} historischen Startjahre gerechnet.",

@@ -45,3 +45,15 @@ export function ImpactStatus({
     </>
   )
 }
+
+/** The first set of results determines the order. Preserve the final row
+ * height, but do not expose targets that could move under a finger. */
+export function RankingPlaceholder() {
+  return (
+    <span className="ws-ranking-placeholder" aria-hidden="true">
+      <span className="ws-skeleton" />
+      <span className="ws-skeleton" />
+      <span className="ws-skeleton" />
+    </span>
+  )
+}

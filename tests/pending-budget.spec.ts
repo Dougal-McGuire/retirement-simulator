@@ -6,9 +6,11 @@ import {
   gotoWorkspace,
   nudgeLever,
   openPanel,
+  openSection,
   openPlanMenu,
   readPersistedState,
   test,
+  waitForLeversMeasured,
 } from './helpers/workspace'
 
 const grocery = (page: Page) => page.getByTestId('cashflow-row-food')
@@ -368,4 +370,160 @@ test('a saved rule explains which changes it includes and keeps the open item in
     withdrawalStrategy: 'fixedReal',
     cashFlows: expect.arrayContaining([expect.objectContaining({ id: 'food', amount: 1200 })]),
   })
+})
+
+test('an open budget item follows a spending cut and Undo without losing its other fields', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await openSection(page, 'levers')
+  const rows = await waitForLeversMeasured(page)
+  await grocery(page).locator('[data-row-action=edit]').click()
+  await expect(detail(page)).toHaveValue('1,200')
+  const apply = rows.locator('[data-lever="lowerSpending"]').getByTestId('stress-lever-apply')
+  await apply.click()
+  await expect(detail(page)).toHaveValue('1,080')
+  await page.getByTestId('lever-applied-toast-undo').click()
+  await expect(detail(page)).toHaveValue('1,200')
+  await waitForLeversMeasured(page)
+  await apply.click()
+  await page.locator('#cashflow-name-food').fill('Meals')
+  await page.getByTestId('cashflow-save-food').click()
+  expect((await readPersistedState(page))?.working?.cashFlows).toContainEqual(
+    expect.objectContaining({ id: 'food', name: 'Meals', amount: 1080 })
+  )
+})
+
+test('spending cuts validate a pending item first and Undo keeps the newly entered amount', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await openSection(page, 'levers')
+  const rows = await waitForLeversMeasured(page)
+  const apply = rows.locator('[data-lever="lowerSpending"]').getByTestId('stress-lever-apply')
+  const prompt = page.getByTestId('spending-pending')
+  const initial = await readPersistedState(page)
+  await editFood(page, '0')
+  await apply.click()
+  await expect(prompt).toHaveCount(0)
+  await expect(detail(page)).toHaveAttribute('aria-invalid', 'true')
+  await expect(detail(page)).toBeFocused()
+  expect(await readPersistedState(page)).toEqual(initial)
+  await detail(page).fill('900')
+  await apply.click()
+  await expect(prompt).toContainText('Groceries')
+  await expect(prompt).toContainText('€900 → €810')
+  await expect(prompt).toContainText('Monthly')
+  await prompt.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(prompt).toHaveCount(0)
+  await expect(detail(page)).toHaveValue('900')
+  expect(await readPersistedState(page)).toEqual(initial)
+  await apply.click()
+  await prompt.getByRole('button', { name: 'Apply both' }).click()
+  const undo = page.getByTestId('lever-applied-toast-undo')
+  await expect(undo).toBeVisible()
+  await expect(detail(page)).toHaveCount(0)
+  expect((await readPersistedState(page))?.working?.cashFlows).toContainEqual(
+    expect.objectContaining({ id: 'food', amount: 810 })
+  )
+  await undo.click()
+  const state = await readPersistedState(page)
+  expect(state?.working?.cashFlows).toContainEqual(
+    expect.objectContaining({ id: 'food', amount: 900 })
+  )
+  expect(state?.storedPlan).toEqual(initial?.storedPlan)
+  await expectNoHorizontalOverflow(page)
+})
+
+test('a spending action preserves an invalid quick amount and uses a valid one just once', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page)
+  await openSection(page, 'levers')
+  const rows = await waitForLeversMeasured(page)
+  const lever = rows.locator('[data-lever="lowerSpending"]')
+  const apply = lever.getByTestId('stress-lever-apply')
+  const save = lever.getByTestId('stress-lever-save')
+  const initial = await readPersistedState(page)
+  await amountButton(page).click()
+  const editor = grocery(page).getByRole('textbox')
+  await editor.fill('0')
+  for (const button of [apply, save]) {
+    if (test.info().project.use.hasTouch) await button.tap()
+    else await button.click()
+    await expect(editor).toHaveAttribute('aria-invalid', 'true')
+    await expect(editor).toBeFocused()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await readPersistedState(page)).toEqual(initial)
+  }
+  await editor.fill('840')
+  if (test.info().project.use.hasTouch) await apply.tap()
+  else await apply.click()
+  await expect(page.getByTestId('lever-applied-toast')).toBeVisible()
+  expect((await readPersistedState(page))?.working?.cashFlows).toContainEqual(
+    expect.objectContaining({ id: 'food', amount: 756 })
+  )
+  await page.getByTestId('lever-applied-toast-undo').click()
+  await expect(amountButton(page)).toContainText('840')
+})
+
+test('spending actions return to a folded invalid item and allow Escape without committing', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await gotoWorkspace(page)
+  await editFood(page, '0')
+  await openSection(page, 'levers')
+  const rows = await waitForLeversMeasured(page)
+  const apply = rows.locator('[data-lever="lowerSpending"]').getByTestId('stress-lever-apply')
+  const prompt = page.getByTestId('spending-pending')
+  const initial = await readPersistedState(page)
+  await apply.click()
+  await expect(prompt).toHaveCount(0)
+  await expect(detail(page)).toHaveAttribute('aria-invalid', 'true')
+  await expect(detail(page)).toBeFocused()
+  await expect(detail(page)).toBeInViewport()
+  await detail(page).fill('995')
+  await waitForLeversMeasured(page)
+  await apply.click()
+  await expect(prompt).toBeInViewport({ ratio: 0.99 })
+  await expect(prompt).toContainText('€995 → €896')
+  await expectNoHorizontalOverflow(page)
+  await page.keyboard.press('Escape')
+  await expect(apply).toBeFocused()
+  await apply.press('Enter')
+  await prompt.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(page.locator('#cashflow-name-food')).toBeFocused()
+  await expect(detail(page)).toHaveValue('995')
+  expect(await readPersistedState(page)).toEqual(initial)
+})
+
+test('both spending choices remain above the fold in landscape with a long item name', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 })
+  await gotoWorkspace(page, '/de/simulation')
+  await openPanel(page, 'flows')
+  await grocery(page).locator('[data-row-action=edit]').click()
+  await page.locator('#cashflow-name-food').fill('Budget ' + 'a'.repeat(78))
+  await detail(page).fill('1000')
+  await openSection(page, 'levers')
+  const rows = await waitForLeversMeasured(page)
+  const apply = rows.locator('[data-lever="lowerSpending"]').getByTestId('stress-lever-apply')
+  await apply.click()
+  const prompt = page.getByTestId('spending-pending')
+  await expect(prompt.getByText('1.000 € → 900 €', { exact: true })).toBeInViewport({ ratio: 0.99 })
+  for (const name of ['Weiter bearbeiten', 'Beides übernehmen']) {
+    const button = prompt.getByRole('button', { name })
+    await expect(button).toBeInViewport({ ratio: 0.99 })
+    expect(await button.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(
+      44
+    )
+  }
+  await expectNoHorizontalOverflow(page)
+  await page.keyboard.press('Escape')
+  await expect(apply).toBeFocused()
 })

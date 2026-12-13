@@ -84,13 +84,24 @@ export function CashFlowForm({
   const t = useTranslations('setup.cashFlows')
   const format = useFormatter()
   const amountField = useGroupedNumber(0)
-  const [initial] = useState(() => flowDraft(flow, name, amountField.format, kind))
-  const [draft, setDraft] = useState(initial)
+  // The working copy can also change through Impact, Undo and other plan
+  // actions while this form stays open. Own only the fields being edited.
+  // Never write a captured amount or enabled flag back over a later change.
+  const initial = flowDraft(flow, name, amountField.format, kind)
+  const [edits, setEdits] = useState<Partial<FlowDraft>>({})
+  const draft = { ...initial, ...edits }
   const [advanced, setAdvanced] = useState(false)
   const [attempted, setAttempted] = useState(false)
   const [pending, setPending] = useState<{ proceed: () => void; reason?: 'language' } | null>(null)
   const changeLanguage = pending?.reason === 'language'
-  const patch = (change: Partial<FlowDraft>) => setDraft({ ...draft, ...change })
+  const patch = (change: Partial<FlowDraft>) => {
+    const next = { ...edits, ...change }
+    // Returning a field to its original value releases it to the plan again.
+    for (const key of Object.keys(next) as Array<keyof FlowDraft>) {
+      if (next[key] === initial[key]) delete next[key]
+    }
+    setEdits(next)
+  }
   const dirty = (Object.keys(initial) as Array<keyof FlowDraft>).some(
     (key) => draft[key] !== initial[key]
   )
@@ -187,7 +198,15 @@ export function CashFlowForm({
     else proceed()
   }
   useImperativeHandle(guard, () => ({
-    pendingName: () => (dirty ? draft.name.trim() || name || t(`kind.${draft.kind}`) : null),
+    pendingItem: () =>
+      dirty
+        ? {
+            name: draft.name.trim() || name || t(`kind.${draft.kind}`),
+            // An uncommitted item has no permanent id yet. Only save()
+            // allocates one, even if the preview is opened several times.
+            flow: incomplete ? null : saveFlowDraft(draft, amount, key),
+          }
+        : null,
     leave,
     commit: (restoreFocus) => (dirty ? save(undefined, restoreFocus) : null),
   }))

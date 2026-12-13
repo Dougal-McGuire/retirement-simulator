@@ -63,10 +63,12 @@ const comparableNumericParamKeys = [
   'simulationRuns',
 ] as const satisfies readonly (keyof SimulationParams)[]
 
-const scaleExpenses = (expenses: CustomExpense[], multiplier: number) =>
+const reducedAmount = (value: number) => Math.max(0, Math.round(value * 0.9))
+
+const scaleExpenses = (expenses: CustomExpense[]) =>
   expenses.map((expense) => ({
     ...expense,
-    amount: Math.max(0, Math.round(expense.amount * multiplier)),
+    amount: reducedAmount(expense.amount),
   }))
 
 /**
@@ -76,12 +78,11 @@ const scaleExpenses = (expenses: CustomExpense[], multiplier: number) =>
  * to live more modestly. Switched-off flows are left alone too: the lever is
  * measured on what the plan counts, and applying it must change only that.
  */
-const scaleExpenseFlows = (flows: CashFlow[], multiplier: number) =>
-  flows.map((flow) =>
-    flow.kind === 'expense' && flow.frequency !== 'once' && isCashFlowEnabled(flow)
-      ? { ...flow, amount: Math.max(0, Math.round(flow.amount * multiplier)) }
-      : flow
-  )
+export function lowerRecurringExpense(flow: CashFlow): CashFlow {
+  return flow.kind === 'expense' && flow.frequency !== 'once' && isCashFlowEnabled(flow)
+    ? { ...flow, amount: reducedAmount(flow.amount) }
+    : flow
+}
 
 /**
  * Normalised parameter sets by object identity. The store hands out a new
@@ -299,8 +300,8 @@ export function buildScenarioParams(params: SimulationParams) {
       id: 'lowerSpending',
       params: {
         ...params,
-        customExpenses: scaleExpenses(params.customExpenses, 0.9),
-        cashFlows: scaleExpenseFlows(params.cashFlows ?? [], 0.9),
+        customExpenses: scaleExpenses(params.customExpenses),
+        cashFlows: (params.cashFlows ?? []).map(lowerRecurringExpense),
         simulationRuns: previewRuns,
       },
     },
