@@ -61,6 +61,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Exact age and percentage entry, keyboard shortcuts, error recovery and short phone screens | `tests/slider-entry.spec.ts` |
 | Exact withdrawal rates, negative yearly limits, guardrail examples and saving after switching rules | `tests/rule-entry.spec.ts` |
 | Typing exact ages, rates and path counts in setup, touch steps and preview feedback | `tests/setup-sliders.spec.ts` |
+| Comparing a setup draft before saving, returning to a saved plan and keeping the typed name | `tests/setup-review.spec.ts` |
 | Setup corrections, leaving with invalid numbers, language changes and focus on return | `tests/setup-entry.spec.ts` |
 | Age entry by keyboard, invalid punctuation, pasted text, setup and one-time income | `tests/age-entry.spec.ts` |
 | Restoring saved slider values, keyboard focus, touch targets and related edits | `tests/slider-restoration.spec.ts` |

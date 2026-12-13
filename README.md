@@ -22,6 +22,9 @@ corridor looks like, and which levers move the result.
   the last accepted number. Before you leave setup or switch languages,
   you can review any remaining invalid entries alongside the values the
   draft will keep. Other edits stay in place.
+  Before saving you can review each change against the example or the
+  saved plan. A plan you have already edited and saved offers both Update
+  and Save as new plan even when you kept its original name.
 - **Read the timeline** in setup or under Zeit. Each age counts as a full
   budget year, so retirement from 60 through 90 covers 31 budgets. The gap
   before the main pension is part of that period. If the pension has its

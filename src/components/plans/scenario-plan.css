@@ -20,7 +20,7 @@ html .proposal-dialog[data-slot='dialog-content'] {
 .proposal-dialog [data-slot='dialog-title'] {
   line-height: 1.25;
 }
-.proposal-dialog [data-slot='dialog-close'] {
+.proposal-dialog > [data-slot='dialog-close'] {
   top: 8px;
   right: 8px;
   display: grid;
@@ -30,7 +30,7 @@ html .proposal-dialog[data-slot='dialog-content'] {
   opacity: 1;
   color: var(--ui-muted);
 }
-.proposal-dialog [data-slot='dialog-close']:hover {
+.proposal-dialog > [data-slot='dialog-close']:hover {
   background: var(--ui-subtle);
   color: var(--ui-text);
 }
@@ -153,7 +153,7 @@ html .proposal-dialog[data-slot='dialog-content'] {
   .proposal-dialog [data-slot='dialog-header'] {
     padding-block: 16px;
   }
-  .proposal-dialog [data-slot='dialog-close'] {
+  .proposal-dialog > [data-slot='dialog-close'] {
     right: 4px;
     top: 4px;
   }
@@ -190,7 +190,7 @@ html .proposal-dialog[data-slot='dialog-content'] {
     justify-content: center;
     padding-block: var(--ui-space-2);
   }
-  .proposal-dialog [data-slot='dialog-close'] {
+  .proposal-dialog > [data-slot='dialog-close'] {
     right: 2px;
     top: 0;
   }

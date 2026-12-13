@@ -373,6 +373,10 @@
       "hint": "Your answers stay in a working copy until you save them at the end."
     },
     "finish": {
+      "example": "Example",
+      "reviewExample": "Compare the example values with your entries.",
+      "reviewPlan": "Compare your saved plan with the draft.",
+      "backToSave": "Back to options",
       "title": "Save changes",
       "descriptionNamed": "Update “{name}” with your changes or save them as a new plan.",
       "descriptionClean": "Your plan is unchanged. You can go straight to your results.",

@@ -192,7 +192,7 @@ function paramsKey(plan: Plan): string {
 let starterParamsKeys: Set<string> | undefined
 
 /** The starter plan exactly as every device creates it: nothing of the user's. */
-function isUntouchedStarter(plan: Plan): boolean {
+export function isUntouchedStarter(plan: Plan): boolean {
   if (plan.id !== DEFAULT_PLAN_ID) return false
   if (plan.nameKey !== DEFAULT_PLAN_NAME_KEY && plan.name !== DEFAULT_PLAN_NAME) return false
   starterParamsKeys ??= new Set(
@@ -681,8 +681,7 @@ export function baseAfterPush(
   serverNow?: number
 ): PlanStamps {
   const kept = new Set(cloudKept.map((plan) => plan.id))
-  const hasServerNow =
-    typeof serverNow === 'number' && Number.isFinite(serverNow) && serverNow > 0
+  const hasServerNow = typeof serverNow === 'number' && Number.isFinite(serverNow) && serverNow > 0
   const next: PlanStamps = {}
 
   sent.plans.forEach((plan) => {

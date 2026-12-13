@@ -34,6 +34,7 @@ import {
 import { createFlowId, removeFlow, toggleFlow } from '@/lib/plans/flowOps'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import { buildCashFlowTemplates } from '@/components/forms/fields/cashFlowTemplates'
+import { isUntouchedStarter } from '@/lib/stores/planSync'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 import {
   setupCorrections,
@@ -95,9 +96,14 @@ export default function SetupPage() {
 
   const activePlan = plans.find((plan) => plan.id === activePlanId) ?? plans[0]
   const activePlanName = activePlan ? planDisplayName(activePlan, tPlans) : ''
-  // First run: the untouched built-in plan is the only one, so the wizard just
-  // needs a name for it instead of a save/update/discard decision.
-  const isFirstRun = plans.length === 1 && Boolean(activePlan?.nameKey)
+  // The default name survives a save. Only offer first-time naming
+  // while the saved starter is untouched, independent of draft edits.
+  const isFirstRun = Boolean(
+    plans.length === 1 &&
+    activePlan?.nameKey &&
+    activePlan.createdAt === activePlan.updatedAt &&
+    isUntouchedStarter(activePlan)
+  )
 
   const [currentStep, setCurrentStep] = useState(0)
   const [progressPlan, setProgressPlan] = useState<string | null>(null)

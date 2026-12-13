@@ -13,6 +13,7 @@ import {
   useRevertPlanDraft,
   useSavePlanDraft,
 } from '@/lib/stores/simulationStore'
+import { WizardChanges } from './WizardChanges'
 import { PlanNameDialog } from '@/components/plans/PlanNameDialog'
 import { MAX_PLAN_NAME_LENGTH } from '@/lib/plans/planName'
 import { Button } from '@/components/ui/button'
@@ -117,6 +118,7 @@ export function WizardFinishDialog({
               />
             </div>
           )}
+          {dirty && <WizardChanges firstRun={firstRun} disabled={pending} />}
           {atLimit && !firstRun && (
             <p className="setup-info" id="wizard-plan-limit">
               {tp('switcher.limit', { max: MAX_PLANS })}

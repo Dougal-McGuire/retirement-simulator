@@ -373,6 +373,10 @@
       "hint": "Deine Angaben bleiben im Arbeitsstand, bis du sie am Ende speicherst."
     },
     "finish": {
+      "example": "Beispiel",
+      "reviewExample": "Vergleiche die Beispielwerte mit deinen Eingaben.",
+      "reviewPlan": "Vergleiche den gespeicherten Plan mit deinem Entwurf.",
+      "backToSave": "Zurück zur Auswahl",
       "title": "Änderungen speichern",
       "descriptionNamed": "Übernimm deine Änderungen in „{name}“ oder speichere sie als neuen Plan.",
       "descriptionClean": "Dein Plan ist unverändert. Du kannst direkt zu den Ergebnissen gehen.",

@@ -1,7 +1,6 @@
 'use client'
 
 import { useContext, useRef, useState, type RefObject } from 'react'
-import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { FlowPendingContext } from '@/components/forms/fields/flowEditorGuard'
 import { usePlanName } from './usePlanName'
@@ -19,8 +18,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { draftChangesFor } from '@/components/workspace/useDraftChanges'
-import { useReviewRow } from '@/components/workspace/useReviewRow'
-import './scenario-plan.css'
+import { PlanChanges } from './PlanChanges'
 
 interface ScenarioPlanDialogProps {
   open: boolean
@@ -37,50 +35,6 @@ interface ScenarioPlanDialogProps {
   blockedReason?: string
   variant?: 'scenario' | 'draft'
   returnFocusRef?: RefObject<HTMLElement | null>
-}
-
-function PlanValues({ label, lines }: { label: string; lines: string[] }) {
-  return (
-    <span className="proposal-values">
-      <span className="sr-only">{label}</span>
-      {lines.map((line, index) => (
-        <span key={index}>{line}</span>
-      ))}
-    </span>
-  )
-}
-
-function PlanChanges({ saved, proposal }: { saved: SimulationParams; proposal: SimulationParams }) {
-  const review = useTranslations('workspace.review')
-  const t = useTranslations('plans.dialogs.scenario')
-  const changes = draftChangesFor(saved, proposal)
-  const describe = useReviewRow(saved, proposal, true)
-  if (!changes.length) return <p className="proposal-empty">{t('noChanges')}</p>
-  return (
-    <>
-      <div className="proposal-head" aria-hidden="true">
-        <span>{review('field')}</span>
-        <span>{review('saved')}</span>
-        <span>{t('newPlan')}</span>
-      </div>
-      <ul data-testid="scenario-plan-changes" className="proposal-rows">
-        {changes.map((change) => {
-          const row = describe(change)
-          return (
-            <li key={change.id}>
-              <span className="proposal-field">
-                {row.name}
-                {row.detail && <small>{row.detail}</small>}
-              </span>
-              <PlanValues label={review('saved')} lines={row.saved} />
-              <ArrowRight size={15} aria-hidden="true" />
-              <PlanValues label={t('newPlan')} lines={row.draft} />
-            </li>
-          )
-        })}
-      </ul>
-    </>
-  )
 }
 
 /** Mounted afresh for each opening so that the prefilled name is ready before focus lands. */
