@@ -209,7 +209,12 @@ corridor looks like, and which levers move the result.
   the selector or via a success rate in the full table. The comparison
   shows the change in success rate and supported monthly spending relative
   to your plan's age. The table shows the gain for one extra working year.
-  “Test ändern” lets you try other assumptions. “Zurück zu Planwerten”
+  “Test ändern” accepts a monthly budget with cents and a whole percent
+  target. It shows the yearly cost and the minimum number of paths or
+  historical start years that must succeed. The last age tested follows
+  the horizon until you set a limit. If a shorter horizon
+  leaves your choice outside the range, tap the new limit to follow it
+  again. Escape restores the current field. “Zurück zu Planwerten”
   resets the test. Applying an age changes only the draft’s retirement
   age and offers Undo. “Als Plan speichern” makes a copy of the draft
   with that age, including earlier edits. The test budget, income choice,

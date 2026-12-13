@@ -1,12 +1,9 @@
 import { useEffect, useReducer, useState } from 'react'
 import type { RetirementAgeComparison } from '@/lib/simulation/retirementFrontier'
+import type { AgeTargetSettings } from '@/lib/validation/ageTargets'
 import { useWorkspaceUiStore } from '../useWorkspaceUiStore'
 
-interface AgeSettings {
-  budgetOverride: string | null
-  probability: string
-  endOverride: string | null
-  maxOverride: string | null
+interface AgeSettings extends AgeTargetSettings {
   final: boolean
   includeIncome: boolean
 }

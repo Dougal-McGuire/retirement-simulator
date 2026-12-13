@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import { parseWholeNumber, stepWholeNumber } from '@/lib/utils/wholeNumber'
 
-interface WholeNumberField {
+interface UnitStepField {
   raw: string
   current: number
   min?: number
@@ -11,8 +11,13 @@ interface WholeNumberField {
 
 /** Named spinbutton behaviour on a text field. Retain the actual string
  * instead of letting the browser silently delete part of an age. */
-export function wholeNumberField({ raw, current, min, max, onEdit }: WholeNumberField) {
-  const entered = parseWholeNumber(raw)
+export function wholeNumberField(props: UnitStepField) {
+  return unitStepField(props, parseWholeNumber(props.raw))
+}
+
+/** Reuse the same keyboard and ARIA behaviour for whole-unit steps
+ * over an already parsed field, including a budget entered with cents. */
+export function unitStepField({ raw, current, min, max, onEdit }: UnitStepField, entered: number) {
   const usable =
     Number.isFinite(entered) &&
     (min === undefined || entered >= min) &&

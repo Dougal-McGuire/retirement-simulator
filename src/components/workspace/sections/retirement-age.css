@@ -20,6 +20,15 @@
 }
 .ws-age-targets {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+.ws-age-target {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-items: start;
+  min-width: 0;
+  row-gap: var(--ui-space-1);
 }
 .ws-age-form label {
   display: grid;
@@ -28,6 +37,38 @@
   font-size: var(--ui-font-small);
   font-weight: 500;
   color: var(--ui-muted);
+}
+.ws-age-target label {
+  align-self: end;
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  overflow-wrap: anywhere;
+}
+.ws-age-target input[aria-invalid] {
+  border-color: var(--danger);
+}
+.ws-age-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-1);
+  overflow-wrap: anywhere;
+  font-size: var(--ui-font-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-muted);
+}
+.ws-age-note [role='alert'] {
+  flex: 1 1 110px;
+  color: var(--danger);
+  font-size: var(--ui-font-body);
+}
+.ws-age-note button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: var(--ui-font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ws-age-form :is(input, select) {
   min-height: 44px;

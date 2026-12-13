@@ -1987,6 +1987,18 @@
   },
   "workspace": {
     "agePlanner": {
+      "input": {
+        "amount": "Ab 0 Euro, höchstens zwei Nachkommastellen.",
+        "target": "Ganze Zahl von 1 bis 100 eingeben.",
+        "blocked": "Prüfe die markierten Werte vor dem Vergleich.",
+        "year": "Ganze Jahre von {min} bis {max} eingeben.",
+        "annual": "{amount} im Jahr",
+        "paths": "Mind. {hits, number} von {paths, number} Pfaden",
+        "history": "Mind. {hits, number} von {paths, number} Startjahren",
+        "years": "{count, plural, one {# Jahr} other {# Jahre}} insgesamt",
+        "range": "Alter {from}–{to}",
+        "useLatest": "{age} übernehmen"
+      },
       "explore": {
         "variant": "Als Plan speichern",
         "suggested": "Ruhestand mit {age}",

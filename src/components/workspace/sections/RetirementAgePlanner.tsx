@@ -6,10 +6,14 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { useNearViewport } from '../useNearViewport'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { ageTargets } from '@/lib/validation/ageTargets'
+import { revealWorkspaceRegion } from '../workspaceNav'
+import { AgeTargetFields } from './AgeTargetFields'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import {
   comparisonRunCount,
+  effectiveRunCount,
   formatSamplingInterval95,
   simulationFingerprint,
 } from '@/lib/simulation/context'
@@ -41,6 +45,17 @@ import './retirement-age.css'
 
 const monthlyAmount = (flow: CashFlow) =>
   flow.frequency === 'annual' ? flow.amount / 12 : flow.frequency === 'once' ? 0 : flow.amount
+
+/** Start at the label, so it stays above the field and below the pinned
+ * results even when a failed submission scrolls back up the page. */
+function revealTarget(input: HTMLElement, through?: HTMLElement | null) {
+  const field = input.closest<HTMLElement>('.ws-age-target')
+  if (field)
+    revealWorkspaceRegion(
+      field,
+      through ?? field.querySelector<HTMLElement>('.ws-age-note') ?? field
+    )
+}
 
 /** The plan's income the comparison counts, summarised for the line above the form. */
 function planIncome(params: SimulationParams, horizonEnd: number) {
@@ -92,7 +107,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
     setRun,
     autoStart,
   } = useAgeTrial(scope)
-  const { budgetOverride, probability, endOverride, maxOverride, final, includeIncome } = settings
+  const { final, includeIncome } = settings
   const [restart, setRestart] = useState(0)
   const answer = useRef<HTMLElement>(null)
   const selection = useRef<HTMLSelectElement>(null)
@@ -101,16 +116,24 @@ function AgeComparisonForm({ scope }: { scope: string }) {
   const worker = useRef<Worker | null>(null)
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const runToken = useRef(0)
-  const budget =
-    budgetOverride ??
-    String(Math.round(calculateCombinedExpenses(params.customExpenses).combinedMonthly))
-  const end = endOverride ?? String(params.endAge)
-  const horizonEnd =
-    Number.isFinite(Number(end)) && Number(end) >= params.currentAge ? Number(end) : params.endAge
+  const targets = ageTargets(
+    settings,
+    {
+      currentAge: params.currentAge,
+      endAge: params.endAge,
+      monthlyBudget: Math.round(calculateCombinedExpenses(params.customExpenses).combinedMonthly),
+    },
+    locale
+  )
+  const {
+    budget: { value: budget },
+    probability: { value: probability },
+    end: { value: end },
+    maxAge: { value: maxAge },
+  } = targets
+  const horizonEnd = targets.end.valid ? end : params.endAge
   const income = planIncome(params, horizonEnd)
   const hasIncome = income.pensionMonthly > 0 || income.otherMonthly > 0 || income.oneOffCount > 0
-  const maximumAge = Math.min(100, Number(end))
-  const maxAge = maxOverride ?? String(maximumAge)
   const historical = params.marketModel === 'historical'
   // The frontier simulates every retirement age. Choosing one of those
   // rows doesn't change its inputs; any other plan edit invalidates it.
@@ -119,7 +142,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
     [params]
   )
   const inputs = [baseline, budget, probability, end, maxAge, final, includeIncome].join('|')
-  const visible = run?.inputs === inputs ? run : null
+  const visible = targets.valid && run?.inputs === inputs ? run : null
   const data = visible?.result
   const running = visible?.status === 'running'
   const selected =
@@ -149,12 +172,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
           format.number
         )
       : null
-  const money = (value: number) =>
-    format.number(value, {
-      style: 'currency',
-      currency: 'EUR',
-      maximumFractionDigits: 0,
-    })
+  const { full: money } = useMoney()
   const percent = (value: number) =>
     format.number(value / 100, { style: 'percent', maximumFractionDigits: 1 })
   const cancelPending = () => {
@@ -196,6 +214,14 @@ function AgeComparisonForm({ scope }: { scope: string }) {
   function compare(event: FormEvent) {
     event.preventDefault()
     fieldAnchor.current = null
+    if (!targets.valid) {
+      const field = form.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')
+      if (field && !initialRequest.current) {
+        field.focus({ preventScroll: true })
+        revealTarget(field)
+      }
+      return
+    }
     cancelPending()
     const token = runToken.current
     const automatic = initialRequest.current
@@ -203,11 +229,11 @@ function AgeComparisonForm({ scope }: { scope: string }) {
     revealAnswer.current = !automatic
     setInspected(null)
     const state = { inputs }
-    const targets = {
-      monthlyBudget: Number(budget),
-      probability: Number(probability),
-      endAge: Number(end),
-      maxRetirementAge: Number(maxAge),
+    const request = {
+      monthlyBudget: budget,
+      probability,
+      endAge: end,
+      maxRetirementAge: maxAge,
       final,
       includeIncome: hasIncome ? includeIncome : true,
     }
@@ -222,7 +248,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
         fallbackTimer.current = null
         if (runToken.current !== token) return
         try {
-          const data = compareRetirementAges(params, targets)
+          const data = compareRetirementAges(params, request)
           if (runToken.current !== token) return
           setRun({ ...state, status: 'done', result: data })
         } catch {
@@ -266,7 +292,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
         }
         setRun({ ...state, status: 'error' })
       }
-      active.postMessage({ params, targets })
+      active.postMessage({ params, targets: request })
     } catch {
       worker.current?.terminate()
       worker.current = null
@@ -288,8 +314,9 @@ function AgeComparisonForm({ scope }: { scope: string }) {
         top: anchor.field.getBoundingClientRect().top - anchor.top,
         behavior: 'instant',
       })
+      if (document.activeElement === anchor.field) revealTarget(anchor.field)
     }
-  }, [inputs, data])
+  })
   useLayoutEffect(() => {
     if (!running || !revealAnswer.current) return
     revealAnswer.current = false
@@ -307,11 +334,16 @@ function AgeComparisonForm({ scope }: { scope: string }) {
     resetSettings()
     setRestart((version) => version + 1)
   }
+  function beginEdit(field: HTMLElement) {
+    untouched.current = false
+    rememberField(field)
+  }
   function showSettings() {
     const field = form.current?.querySelector('input')
     field?.focus({ preventScroll: true })
     field?.scrollIntoView({ block: 'center', behavior: 'instant' })
     field?.select()
+    if (field) revealTarget(field, form.current?.querySelector<HTMLElement>('.ws-age-compute'))
   }
   function showTable(age: number) {
     const region = table.current
@@ -368,19 +400,21 @@ function AgeComparisonForm({ scope }: { scope: string }) {
         <div className="ws-age-status-row">
           <div className="ws-age-answer">
             <p role="status" aria-live="polite" className="ws-age-status">
-              {running
-                ? visible.progress
-                  ? t('progress', visible.progress)
-                  : t('running')
-                : visible?.status === 'error'
-                  ? t('error')
-                  : (headline ?? (run ? t('explore.outdated') : null))}
+              {!targets.valid
+                ? t('input.blocked')
+                : running
+                  ? visible.progress
+                    ? t('progress', visible.progress)
+                    : t('running')
+                  : visible?.status === 'error'
+                    ? t('error')
+                    : (headline ?? (run ? t('explore.outdated') : null))}
               {earliest && (
                 <>
                   <span aria-hidden="true"> · </span>
                   <span className="sr-only">. {t('explore.success')} </span>
                   <strong data-testid="age-result-rate">
-                    {formatSimulationRate(earliest.successRate, locale, Number(probability))}
+                    {formatSimulationRate(earliest.successRate, locale, probability)}
                   </strong>
                 </>
               )}
@@ -396,9 +430,9 @@ function AgeComparisonForm({ scope }: { scope: string }) {
             {data && (
               <p className="ws-age-result">
                 {t('explore.caption', {
-                  budget: money(Number(budget)),
-                  goal: percent(Number(probability)),
-                  end: Number(end),
+                  budget: money(budget, { cents: !Number.isInteger(budget) }),
+                  goal: percent(probability),
+                  end,
                 })}
                 {hasIncome && !includeIncome && <> · {t('explore.withoutIncome')}</>}
               </p>
@@ -420,7 +454,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
       {data && selected !== undefined && (
         <AgeComparison
           data={data}
-          goal={Number(probability)}
+          goal={probability}
           selected={selected}
           planned={params.retirementAge}
           onSelect={setInspected}
@@ -438,9 +472,9 @@ function AgeComparisonForm({ scope }: { scope: string }) {
         ref={form}
         className="ws-age-form"
         onSubmit={compare}
-        onInputCapture={(event) => rememberField(event.target)}
-        onInput={() => {
-          untouched.current = false
+        noValidate
+        onInputCapture={(event) => {
+          if (event.target instanceof HTMLElement) beginEdit(event.target)
         }}
       >
         <p className="ws-withdrawal-muted">{t('intro')}</p>
@@ -453,8 +487,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
               className="ws-switch"
               data-testid="age-planner-include-income"
               onClick={(event) => {
-                rememberField(event.currentTarget)
-                untouched.current = false
+                beginEdit(event.currentTarget)
                 edit({ includeIncome: !includeIncome })
               }}
             >
@@ -483,59 +516,14 @@ function AgeComparisonForm({ scope }: { scope: string }) {
             </p>
           </div>
         )}
-        <div className="ws-age-targets">
-          <label>
-            {t('budget')}
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              step={1}
-              required
-              value={budget}
-              onChange={(e) => edit({ budgetOverride: e.target.value })}
-            />
-          </label>
-          <label>
-            {t('probability')}
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={100}
-              step={1}
-              required
-              value={probability}
-              onChange={(e) => edit({ probability: e.target.value })}
-            />
-          </label>
-          <label>
-            {t('end')}
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={params.currentAge}
-              max={120}
-              step={1}
-              required
-              value={end}
-              onChange={(e) => edit({ endOverride: e.target.value })}
-            />
-          </label>
-          <label>
-            {t('maxAge')}
-            <Input
-              type="number"
-              inputMode="numeric"
-              min={params.currentAge}
-              max={maximumAge}
-              step={1}
-              required
-              value={maxAge}
-              onChange={(e) => edit({ maxOverride: e.target.value })}
-            />
-          </label>
-        </div>
+        <AgeTargetFields
+          targets={targets}
+          settings={settings}
+          edit={edit}
+          beforeEdit={beginEdit}
+          paths={historical ? effectiveRunCount(params) : comparisonRunCount([params], final)}
+          historical={historical}
+        />
         <div className="ws-age-compute">
           {!historical && (
             <label>
@@ -581,7 +569,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
           <RetirementAgeTable
             data={data}
             params={params}
-            goal={Number(probability)}
+            goal={probability}
             selected={selected}
             tableRef={table}
             inspectAge={(age) => {
@@ -600,8 +588,8 @@ function AgeComparisonForm({ scope }: { scope: string }) {
               paths: data.paths,
             })}{' '}
             {t('sample', {
-              end: Number(end),
-              probability: percent(Number(probability)),
+              end,
+              probability: percent(probability),
             })}
             {interval && (
               <>

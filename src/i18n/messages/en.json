@@ -1987,6 +1987,18 @@
   },
   "workspace": {
     "agePlanner": {
+      "input": {
+        "amount": "Enter €0 or more with up to two decimals.",
+        "target": "Enter a whole percentage from 1 to 100.",
+        "blocked": "Check the highlighted values before comparing ages.",
+        "year": "Enter an age from {min} to {max} in whole years.",
+        "annual": "{amount} per year",
+        "paths": "At least {hits, number} of {paths, number} paths",
+        "history": "At least {hits, number} of {paths, number} start years",
+        "years": "{count, plural, one {# year} other {# years}} in total",
+        "range": "Ages {from}–{to}",
+        "useLatest": "Use {age}"
+      },
       "explore": {
         "variant": "Save variant",
         "suggested": "Retire at {age}",
