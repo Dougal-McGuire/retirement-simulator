@@ -74,6 +74,10 @@ corridor looks like, and which levers move the result.
   withdrawal rate and funding sources for that year. Open the annual
   table at the same age or follow the link to Geldfluss. Chart options
   adjust the age window and show the full planned ceiling.
+- **Expand either chart** with the diagonal arrows beside the chart
+  options. The selected age, zoom, scale and table view carry over.
+  Use the inward arrows or Escape to return to the plan, or open
+  Geldfluss directly at that age.
 - **Explore funding gaps** by opening “Ausgabenlücken im Detail” below
   the asset chart. Each path is counted at its first gap. Choose an age
   to see both the new cases that year and the total through that age.

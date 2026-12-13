@@ -666,6 +666,9 @@
       "columns": "Columns alongside the median",
       "medianShort": "P50 · Median",
       "tableHint": "Pick an age for details. P50 is the middle path.",
+      "expandChart": "Expand {name}",
+      "collapseChart": "Back to plan",
+      "showSpendingChart": "Show spending chart",
       "showChart": "Show asset chart"
     },
     "compare": {

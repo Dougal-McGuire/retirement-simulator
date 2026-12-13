@@ -154,13 +154,19 @@ export function stickyOverlap(target?: DOMRect): number {
  * enough to show it. For a popover, keep the trigger in sight as well. */
 export function revealWorkspaceRegion(start: HTMLElement, end: HTMLElement = start) {
   if (!end.offsetHeight) return
+  // Expanded charts scroll inside a modal above the workspace chrome.
+  const panel = start.closest<HTMLElement>('.ws-chart-dialog')
   const style = getComputedStyle(document.documentElement)
-  const top = parseFloat(style.getPropertyValue('--ws-scroll-pad-top')) || 0
-  const bottom = parseFloat(style.getPropertyValue('--ws-scroll-pad-bottom')) || 0
-  const overflow = end.getBoundingClientRect().bottom + bottom + 8 - window.innerHeight
+  const top = panel
+    ? panel.getBoundingClientRect().top
+    : parseFloat(style.getPropertyValue('--ws-scroll-pad-top')) || 0
+  const bottom = panel
+    ? panel.getBoundingClientRect().bottom
+    : window.innerHeight - (parseFloat(style.getPropertyValue('--ws-scroll-pad-bottom')) || 0)
+  const overflow = end.getBoundingClientRect().bottom + 8 - bottom
   const room = start.getBoundingClientRect().top - top - 8
   const distance = Math.min(room, Math.max(0, overflow))
-  if (Math.abs(distance) > 1) window.scrollBy({ top: distance, behavior: 'instant' })
+  if (Math.abs(distance) > 1) (panel ?? window).scrollBy({ top: distance, behavior: 'instant' })
 }
 
 /** Signed distance from the section's top to its landing position below the pinned chrome. */

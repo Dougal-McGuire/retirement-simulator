@@ -70,6 +70,7 @@ body:has(
     .rule-inspector,
     .recover-dialog,
     .draft-review,
+    .ws-chart-dialog,
     .plan-manager,
     .plan-prompt,
     .plan-switch-guard

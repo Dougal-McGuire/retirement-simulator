@@ -666,6 +666,9 @@
       "columns": "Spalten neben dem Median",
       "medianShort": "P50 · Median",
       "tableHint": "Wähle ein Alter für die Details. P50 ist der mittlere Verlauf.",
+      "expandChart": "{name} vergrößern",
+      "collapseChart": "Zurück zum Plan",
+      "showSpendingChart": "Entnahmekorridor als Diagramm anzeigen",
       "showChart": "Vermögen als Diagramm anzeigen"
     },
     "compare": {

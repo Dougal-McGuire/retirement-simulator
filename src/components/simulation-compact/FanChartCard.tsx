@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { ChartViewport } from '@/components/workspace/ChartViewport'
 import { FanYearReader } from './FanYearReader'
 import { differencesByAge } from '@/components/workspace/differencesByAge'
 import { useFanRange } from './FanRange'
@@ -159,195 +160,197 @@ export function FanChartCard({
   const band = columns === 'saved' && !changes ? 'outer' : columns
 
   return (
-    <div
-      className="ws-fan"
-      data-testid="fan-chart"
-      data-ghost={ghost ? 'true' : undefined}
-      data-columns={band}
-    >
-      <FanToolbar
-        id="result-assets-title"
-        displayReal={displayReal}
-        ages={results.ages}
-        retirementAge={retirementAge}
-        range={range}
-        tableOpen={tableOpen}
-        toggleTable={() => setTableOpen((open) => !open)}
-        scaleMode={scaleMode}
-        setScaleMode={setScaleMode}
+    <ChartViewport title={t('title')}>
+      <div
+        className="ws-fan"
+        data-testid="fan-chart"
+        data-ghost={ghost ? 'true' : undefined}
+        data-columns={band}
       >
-        {tableOpen ? (
-          <div className="ws-fan-legend ws-fan-hint">
-            <span>{t('tableHint')}</span>
-            <div className="ws-fan-columns" role="group" aria-label={t('columns')}>
-              {(['outer', 'inner', 'saved'] as const).map((key) =>
-                key === 'saved' && !changes ? null : (
-                  <button
-                    type="button"
-                    key={key}
-                    aria-pressed={band === key}
-                    onClick={() => setColumns(key)}
-                  >
-                    {key === 'outer' ? 'P10–P90' : key === 'inner' ? 'P20–P80' : t('saved')}
-                  </button>
-                )
-              )}
+        <FanToolbar
+          id="result-assets-title"
+          displayReal={displayReal}
+          ages={results.ages}
+          retirementAge={retirementAge}
+          range={range}
+          tableOpen={tableOpen}
+          toggleTable={() => setTableOpen((open) => !open)}
+          scaleMode={scaleMode}
+          setScaleMode={setScaleMode}
+        >
+          {tableOpen ? (
+            <div className="ws-fan-legend ws-fan-hint">
+              <span>{t('tableHint')}</span>
+              <div className="ws-fan-columns" role="group" aria-label={t('columns')}>
+                {(['outer', 'inner', 'saved'] as const).map((key) =>
+                  key === 'saved' && !changes ? null : (
+                    <button
+                      type="button"
+                      key={key}
+                      aria-pressed={band === key}
+                      onClick={() => setColumns(key)}
+                    >
+                      {key === 'outer' ? 'P10–P90' : key === 'inner' ? 'P20–P80' : t('saved')}
+                    </button>
+                  )
+                )}
+              </div>
             </div>
-          </div>
-        ) : (
-          <ul className="ws-fan-legend" data-testid="fan-legend">
-            <li>
-              <span className="ws-fan-key" data-key="now" aria-hidden="true" />
-              {ghost ? t('now') : t('median')}
-            </li>
-            {ghost && (
-              <li data-testid="fan-legend-saved">
-                <span className="ws-fan-key" data-key="saved" aria-hidden="true" />
-                {t('saved')}
+          ) : (
+            <ul className="ws-fan-legend" data-testid="fan-legend">
+              <li>
+                <span className="ws-fan-key" data-key="now" aria-hidden="true" />
+                {ghost ? t('now') : t('median')}
               </li>
-            )}
-            <li>
-              <span className="ws-fan-key" data-key="outer" aria-hidden="true" />
-              {t('bandOuter')}
-            </li>
-            <li className="ws-fan-legend-inner">
-              <span className="ws-fan-key" data-key="inner" aria-hidden="true" />
-              {t('bandInner')}
-            </li>
-          </ul>
-        )}
-      </FanToolbar>
+              {ghost && (
+                <li data-testid="fan-legend-saved">
+                  <span className="ws-fan-key" data-key="saved" aria-hidden="true" />
+                  {t('saved')}
+                </li>
+              )}
+              <li>
+                <span className="ws-fan-key" data-key="outer" aria-hidden="true" />
+                {t('bandOuter')}
+              </li>
+              <li className="ws-fan-legend-inner">
+                <span className="ws-fan-key" data-key="inner" aria-hidden="true" />
+                {t('bandInner')}
+              </li>
+            </ul>
+          )}
+        </FanToolbar>
 
-      <FanYearReader
-        selectedAge={range.picked}
-        setSelection={range.setSelection}
-        tableOpen={tableOpen}
-        changes={changes}
-        ages={visibleAges}
-        values={visible}
-        height={height}
-        geometry={geometry}
-        retirementAge={retirementAge}
-        pensionAge={pensionAge}
-      >
-        <svg viewBox={`0 0 ${FAN_W} ${FAN_H}`} preserveAspectRatio="none" aria-hidden="true">
-          {geometry.gridLines.map((grid) => (
-            <line
-              key={grid.value}
-              x1={0}
-              x2={FAN_W}
-              y1={grid.y}
-              y2={grid.y}
-              stroke="var(--gray-200)"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-          <path d={geometry.band(visible.p10, visible.p90)} fill="var(--viz-seq-1)" />
-          <path d={geometry.band(visible.p20, visible.p80)} fill="var(--viz-seq-2)" />
-          {pensionAge !== undefined && inRange(pensionAge) && pensionAge !== retirementAge && (
-            <line
-              x1={geometry.ageX(pensionAge)}
-              x2={geometry.ageX(pensionAge)}
-              y1={0}
-              y2={FAN_H}
-              stroke="var(--line-strong)"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-          {savedRetirementAge !== null && inRange(savedRetirementAge) && (
-            <line
-              x1={geometry.ageX(savedRetirementAge)}
-              x2={geometry.ageX(savedRetirementAge)}
-              y1={0}
-              y2={FAN_H}
-              stroke="var(--viz-ghost)"
-              strokeWidth={1}
-              strokeDasharray="3 4"
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-          {inRange(retirementAge) && (
-            <line
-              x1={geometry.ageX(retirementAge)}
-              x2={geometry.ageX(retirementAge)}
-              y1={0}
-              y2={FAN_H}
-              stroke="var(--viz-seq-5)"
-              strokeWidth={1.5}
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-          {ghost && ghostPercentiles && (
-            <g data-testid="fan-ghost">
-              {(['p10', 'p90'] as const).map((key) => (
-                <path
-                  key={key}
-                  d={geometry.lineByAge(ghost.ages, ghostPercentiles[key])}
-                  fill="none"
-                  stroke="var(--viz-ghost)"
-                  strokeWidth={1}
-                  strokeDasharray="2 4"
-                  opacity={GHOST_OUTLINE_OPACITY}
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-              <path
-                data-testid="fan-ghost-median"
-                d={geometry.lineByAge(ghost.ages, ghostPercentiles.p50)}
-                fill="none"
-                stroke="var(--viz-ghost)"
-                strokeWidth={2}
-                strokeDasharray="7 5"
+        <FanYearReader
+          selectedAge={range.picked}
+          setSelection={range.setSelection}
+          tableOpen={tableOpen}
+          changes={changes}
+          ages={visibleAges}
+          values={visible}
+          height={height}
+          geometry={geometry}
+          retirementAge={retirementAge}
+          pensionAge={pensionAge}
+        >
+          <svg viewBox={`0 0 ${FAN_W} ${FAN_H}`} preserveAspectRatio="none" aria-hidden="true">
+            {geometry.gridLines.map((grid) => (
+              <line
+                key={grid.value}
+                x1={0}
+                x2={FAN_W}
+                y1={grid.y}
+                y2={grid.y}
+                stroke="var(--gray-200)"
+                strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
               />
-            </g>
+            ))}
+            <path d={geometry.band(visible.p10, visible.p90)} fill="var(--viz-seq-1)" />
+            <path d={geometry.band(visible.p20, visible.p80)} fill="var(--viz-seq-2)" />
+            {pensionAge !== undefined && inRange(pensionAge) && pensionAge !== retirementAge && (
+              <line
+                x1={geometry.ageX(pensionAge)}
+                x2={geometry.ageX(pensionAge)}
+                y1={0}
+                y2={FAN_H}
+                stroke="var(--line-strong)"
+                strokeWidth={1}
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {savedRetirementAge !== null && inRange(savedRetirementAge) && (
+              <line
+                x1={geometry.ageX(savedRetirementAge)}
+                x2={geometry.ageX(savedRetirementAge)}
+                y1={0}
+                y2={FAN_H}
+                stroke="var(--viz-ghost)"
+                strokeWidth={1}
+                strokeDasharray="3 4"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {inRange(retirementAge) && (
+              <line
+                x1={geometry.ageX(retirementAge)}
+                x2={geometry.ageX(retirementAge)}
+                y1={0}
+                y2={FAN_H}
+                stroke="var(--viz-seq-5)"
+                strokeWidth={1.5}
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {ghost && ghostPercentiles && (
+              <g data-testid="fan-ghost">
+                {(['p10', 'p90'] as const).map((key) => (
+                  <path
+                    key={key}
+                    d={geometry.lineByAge(ghost.ages, ghostPercentiles[key])}
+                    fill="none"
+                    stroke="var(--viz-ghost)"
+                    strokeWidth={1}
+                    strokeDasharray="2 4"
+                    opacity={GHOST_OUTLINE_OPACITY}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+                <path
+                  data-testid="fan-ghost-median"
+                  d={geometry.lineByAge(ghost.ages, ghostPercentiles.p50)}
+                  fill="none"
+                  stroke="var(--viz-ghost)"
+                  strokeWidth={2}
+                  strokeDasharray="7 5"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+            )}
+            <path
+              d={geometry.line(visible.p50)}
+              fill="none"
+              stroke="var(--viz-seq-5)"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          {geometry.gridLines.map((grid) => (
+            <span
+              key={grid.value}
+              className="ws-chart-ylabel"
+              data-top={grid.y < 26 ? 'true' : undefined}
+              style={{ top: grid.topPct }}
+            >
+              {money.axis(grid.value)}
+            </span>
+          ))}
+          {/* Markers on the age axis, named at the top of the plot. */}
+          {inRange(retirementAge) && (
+            <span
+              className="ws-fan-marker"
+              data-marker="retirement"
+              {...markerPosition(retirementAge)}
+            >
+              {t('retirementMarker', { age: retirementAge })}
+            </span>
           )}
-          <path
-            d={geometry.line(visible.p50)}
-            fill="none"
-            stroke="var(--viz-seq-5)"
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        {geometry.gridLines.map((grid) => (
-          <span
-            key={grid.value}
-            className="ws-chart-ylabel"
-            data-top={grid.y < 26 ? 'true' : undefined}
-            style={{ top: grid.topPct }}
-          >
-            {money.axis(grid.value)}
-          </span>
-        ))}
-        {/* Markers on the age axis, named at the top of the plot. */}
-        {inRange(retirementAge) && (
-          <span
-            className="ws-fan-marker"
-            data-marker="retirement"
-            {...markerPosition(retirementAge)}
-          >
-            {t('retirementMarker', { age: retirementAge })}
-          </span>
-        )}
-        {savedRetirementAge !== null && inRange(savedRetirementAge) && (
-          <span
-            className="ws-fan-marker"
-            data-marker="saved"
-            {...markerPosition(savedRetirementAge)}
-          >
-            {t('savedMarker', { age: savedRetirementAge })}
-          </span>
-        )}
-        {pensionAge !== undefined && inRange(pensionAge) && (
-          <span className="ws-fan-marker" data-marker="pension" {...markerPosition(pensionAge)}>
-            {t('pensionMarker', { age: pensionAge })}
-          </span>
-        )}
-      </FanYearReader>
-    </div>
+          {savedRetirementAge !== null && inRange(savedRetirementAge) && (
+            <span
+              className="ws-fan-marker"
+              data-marker="saved"
+              {...markerPosition(savedRetirementAge)}
+            >
+              {t('savedMarker', { age: savedRetirementAge })}
+            </span>
+          )}
+          {pensionAge !== undefined && inRange(pensionAge) && (
+            <span className="ws-fan-marker" data-marker="pension" {...markerPosition(pensionAge)}>
+              {t('pensionMarker', { age: pensionAge })}
+            </span>
+          )}
+        </FanYearReader>
+      </div>
+    </ChartViewport>
   )
 }

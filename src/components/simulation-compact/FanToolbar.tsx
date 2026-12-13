@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { ChartSpline, SlidersHorizontal, Table2, X } from 'lucide-react'
+import { ChartSizeButton } from '@/components/workspace/ChartViewport'
 import { Popover } from '@/components/workspace/Popover'
 import { FanRange, type FanRangeProps } from './FanRange'
 
@@ -99,6 +100,7 @@ export function ChartActions({
   const t = useTranslations('simulationCompact.chart')
   const tAssets = useTranslations('assetsChart')
   const tSimulation = useTranslations('simulationChart')
+  const showChart = chart === 'fan' ? t('showChart') : t('showSpendingChart')
   const showTable =
     chart === 'fan' ? tSimulation('assetTable.toggle') : tSimulation('spendingTable.toggle')
   return (
@@ -107,8 +109,8 @@ export function ChartActions({
         type="button"
         className="ws-icon-button ws-fan-view"
         data-testid={`${chart}-table-toggle`}
-        title={tableOpen ? t('showChart') : showTable}
-        aria-label={tableOpen ? t('showChart') : showTable}
+        title={tableOpen ? showChart : showTable}
+        aria-label={tableOpen ? showChart : showTable}
         onClick={toggleTable}
       >
         {tableOpen ? (
@@ -117,6 +119,7 @@ export function ChartActions({
           <Table2 size={18} aria-hidden="true" />
         )}
       </button>
+      <ChartSizeButton chart={chart} />
       <Popover
         reveal
         label={t('options')}

@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from 'react'
+import { useRef, useLayoutEffect } from 'react'
 import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useTranslations } from 'next-intl'
 import type { SpendingCorridorPoint } from '@/lib/simulation/spendingCorridor'
@@ -11,7 +11,7 @@ const groups = {
   limits: ['median', 'floor', 'ceiling'],
   funding: ['income', 'portfolio', 'rate'],
 }
-type Group = keyof typeof groups
+export type CorridorGroup = keyof typeof groups
 
 /** A narrow table shows three values and the pinned age. On rotation
  * the complete table reappears without replacing the selected row. */
@@ -19,10 +19,14 @@ export function CorridorTable({
   columns,
   points,
   reader,
+  picked,
+  setPicked,
 }: {
   columns: CorridorColumn[]
   points: SpendingCorridorPoint[]
   reader: YearCursor
+  picked: CorridorGroup
+  setPicked: (group: CorridorGroup) => void
 }) {
   const t = useTranslations('withdrawalPlanner.corridor')
   const chart = useTranslations('simulationCompact.chart')
@@ -32,8 +36,7 @@ export function CorridorTable({
     // row visible even if both bars take up most of a landscape phone.
     if (view.current) revealWorkspaceRegion(view.current)
   }, [])
-  const [picked, setPicked] = useState<Group>('spending')
-  const available = (Object.keys(groups) as Group[]).filter(
+  const available = (Object.keys(groups) as CorridorGroup[]).filter(
     (group) =>
       group === 'spending' ||
       columns.some((col) => col.key !== 'median' && groups[group].includes(col.key))

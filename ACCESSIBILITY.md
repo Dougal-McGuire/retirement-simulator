@@ -6,6 +6,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 
 - **Skip links** (`src/components/navigation/SkipLinks.tsx`) and a correct `<html lang>` per locale.
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
+- **Expanded charts** move focus to the return button in a named dialog. Tab stays in the chart. Escape closes the chart options first, then returns focus to the expand button in the plan. The cash flow link takes you directly to the selected year.
 - **Loading a view** leaves the section or tab controls available and announces progress to screen readers. A failed view offers its own retry. Choosing a different view while waiting keeps the current year and draft.
 - **Funding gaps** opens below the pinned results. The slider announces the selected age, first gaps that year and total paths affected so far. Arrow keys move one year, Page Up and Page Down move five, Home and End reach the limits. A native age picker, step buttons and links to the earliest and most frequent first gaps also support touch.
 - **Spending corridor** follows the chosen retirement year across assets and cash flow. Tap an age, use the native year picker or move the slider with arrows, Page Up, Page Down, Home or End. The table opens on that year, with sticky age buttons and one keyboard stop among the rows. The chart menu provides two range controls and a choice of scales. Text readouts include all amounts and the withdrawal rate.
@@ -28,6 +29,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Keyboard navigation during a slow download and recovery after a failed download | `tests/view-loading.spec.ts` |
 | Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
+| Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |
 | Spending comparisons, shared age slider, small-screen chart positions and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-inspector.spec.ts` |
 | Age selection, keyboard and touch, focus when moving between the chart, settings and table, saving a copy, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts`, `tests/age-variants.spec.ts` |

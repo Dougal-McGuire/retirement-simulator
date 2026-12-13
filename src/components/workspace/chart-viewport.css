@@ -1,0 +1,145 @@
+/* A single set of controls for the inline and expanded views. */
+.ws-chart-slot {
+  min-width: 0;
+}
+.ws-fan .ws-chart-size {
+  margin-inline-end: calc(-1 * var(--ui-space-4));
+}
+@container ws-head (max-width:710px) {
+  .ws-fan .ws-chart-size {
+    margin-inline-end: calc(-1 * var(--ui-space-3));
+  }
+}
+@container ws-head (max-width:345px) {
+  .ws-fan .ws-fan-head {
+    column-gap: 0;
+  }
+  .ws-fan :is(.ws-fan-view, .ws-chart-size) {
+    margin-inline: 0;
+  }
+}
+@container corridor (max-width:350px) {
+  .ws-corridor-toolbar .ws-withdrawal-heading {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: center;
+    column-gap: 2px;
+  }
+}
+html .ws-chart-dialog[data-slot='dialog-content'] {
+  --ws-sticky-top: 0px;
+  --ws-bottom-inset: 0px;
+  --ui-control-height: 44px;
+  --ws-fan-plot-h: 60dvh;
+  --ws-withdrawal-chart-h: 55dvh;
+  container: ws-head ws-viewport ws-withdrawal-outcome / inline-size;
+  inset: 0;
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  line-height: 1.5;
+  padding: max(8px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scroll-padding: 96px 8px 8px;
+}
+.ws-chart-dialog .ws-chart-size {
+  background: var(--ui-tint-accent);
+  color: var(--ui-accent);
+}
+.ws-chart-dialog :is(.ws-fan, .ws-corridor) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.ws-chart-dialog :is(.ws-fan-head, .ws-corridor-toolbar) {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 4;
+  background: var(--ui-surface);
+}
+.ws-chart-dialog :is(.ws-fan, .ws-corridor) > * {
+  flex: none;
+}
+/* Leave the same eight pixels for the outer axis labels and the
+   options target as in the embedded chart. */
+.ws-chart-dialog .ws-fan {
+  padding-inline: 8px;
+  margin-inline: -8px;
+}
+.ws-chart-dialog .ws-fan .ws-chart-plot,
+.ws-chart-dialog .ws-fan .ws-chart-table {
+  flex: 1 0 170px;
+  min-height: 0;
+  height: auto;
+}
+.ws-chart-dialog .ws-corridor :is(.ws-corridor-frame, .ws-corridor-annual) {
+  flex: 1 0 225px;
+  min-height: 0;
+  height: auto;
+}
+.ws-chart-dialog .ws-corridor .ws-chart-table {
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  flex: 1 1 0;
+}
+.ws-chart-dialog .ws-corridor .ws-corridor-notes {
+  margin-top: 4px;
+}
+@media (max-width: 760px), (max-height: 490px) {
+  html .ws-chart-dialog[data-slot='dialog-content'] {
+    padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+}
+@media (max-height: 490px) {
+  .ws-chart-dialog .ws-fan .ws-chart-plot,
+  .ws-chart-dialog .ws-fan .ws-chart-table {
+    flex-basis: 96px;
+  }
+  .ws-chart-dialog .ws-fan .ws-fan-legend {
+    min-height: 24px;
+    height: auto;
+    padding-bottom: 4px;
+  }
+  .ws-chart-dialog .ws-fan .ws-year-reader {
+    padding-top: 2px;
+    row-gap: 0;
+    margin-top: 2px;
+  }
+  .ws-chart-dialog .ws-corridor {
+    gap: 2px;
+  }
+  .ws-chart-dialog .ws-corridor .ws-corridor-reader {
+    row-gap: 2px;
+  }
+  .ws-chart-dialog .ws-corridor :is(.ws-corridor-annual, .ws-corridor-frame) {
+    flex-basis: max(140px, calc(100dvh - 150px));
+  }
+}
+@media (max-height: 490px) and (min-width: 540px) {
+  .ws-chart-dialog .ws-fan .ws-year-reader:not([data-compare]) {
+    grid-template-columns: max-content auto minmax(0, 1fr) max-content;
+    column-gap: 8px;
+  }
+  .ws-chart-dialog .ws-fan .ws-year-median strong {
+    font-size: var(--ui-font-body);
+  }
+  .ws-chart-dialog .ws-year-reader:not([data-compare]) .ws-year-median > button {
+    align-items: flex-start;
+  }
+}

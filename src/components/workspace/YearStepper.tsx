@@ -1,5 +1,6 @@
 'use client'
 
+import { useChartNavigation } from './ChartViewport'
 import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -69,6 +70,7 @@ export function YearCashflowLink({
   testId?: string
 }) {
   const t = useTranslations('workspace.year')
+  const navigate = useChartNavigation()
   const { scrollToSection } = useWorkspace()
   const { setSelection } = useYearSelection()
   return (
@@ -79,7 +81,7 @@ export function YearCashflowLink({
       aria-label={t('cashflow', { age })}
       onClick={() => {
         setSelection(age)
-        scrollToSection('cashflow', { focus: true })
+        navigate(() => scrollToSection('cashflow', { focus: true }))
       }}
     >
       <span>{t('cashflow', { age })}</span>

@@ -5,8 +5,9 @@ import { useTranslations } from 'next-intl'
 import type { SpendingCorridorPoint } from '@/lib/simulation/spendingCorridor'
 import { FanAgePicker } from '@/components/simulation-compact/FanTimeline'
 import { useFanRange } from '@/components/simulation-compact/FanRange'
+import { ChartViewport } from '@/components/workspace/ChartViewport'
 import { ChartActions, RangeReset } from '@/components/simulation-compact/FanToolbar'
-import { CorridorTable } from './CorridorTable'
+import { CorridorTable, type CorridorGroup } from './CorridorTable'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { useYearSelection, YearCashflowLink } from '@/components/workspace/YearStepper'
 import { corridorPlot, corridorRate, type CorridorScale } from './corridorPlot'
@@ -48,6 +49,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
   const visible = useMemo(() => points.slice(start, end + 1), [points, start, end])
   const [scaleMode, setScaleMode] = useState<CorridorScale>('focus')
   const [tableOpen, setTableOpen] = useState(false)
+  const [columns, setColumns] = useState<CorridorGroup>('spending')
   const rate = corridorRate(points)
   const plot = useMemo(() => corridorPlot(visible, rate, scaleMode), [visible, rate, scaleMode])
   const reader = useYearCursor(years, range.picked, retirementAge, setSelection)
@@ -59,74 +61,88 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
   if (!selected) return <p>{t('empty')}</p>
 
   return (
-    <div className="ws-withdrawal-chart ws-corridor" data-testid="spending-corridor-chart">
-      <div className="ws-corridor-toolbar">
-        {title}
-        <div className="ws-corridor-actions">
-          <ChartActions
-            chart="corridor"
-            ages={ages}
-            retirementAge={retirementAge}
-            range={range}
-            tableOpen={tableOpen}
-            toggleTable={() => {
-              reader.cancel()
-              setTableOpen((open) => !open)
-            }}
-            scaleMode={scaleMode}
-            setScaleMode={setScaleMode}
-            focusHint={t('reader.focusHint')}
-          />
-        </div>
-      </div>
-      <div className="ws-corridor-reader" data-large={largeAmounts || undefined}>
-        <FanAgePicker reader={reader} pensionAge={pensionAge} />
-        <CorridorReadings columns={primary} point={selected} />
-        <YearCashflowLink age={selected.age} testId="corridor-cashflow" />
-      </div>
-      {range.zoomed && (
-        <div className="ws-corridor-zoom">
-          <RangeReset chart="corridor" ages={ages} range={range} />
-        </div>
-      )}
-      {tableOpen ? (
-        <CorridorTable columns={all} points={visible} reader={reader} />
-      ) : (
-        <CorridorGraph
-          plot={plot}
-          reader={reader}
-          points={visible}
-          rate={rate}
-          columns={all}
-          pensionAge={pensionAge}
-        />
-      )}
-      <CorridorReadings columns={detail} point={selected} />
-      <div className="ws-corridor-notes">
-        {!tableOpen && plot.clipped && (
-          <button
-            type="button"
-            className="ws-corridor-clipped"
-            data-testid="corridor-clipped"
-            onClick={() => setScaleMode('full')}
-          >
-            {t('reader.clipped')}
-          </button>
-        )}
-        <details className="ws-withdrawal-disclosure">
-          <summary>{t('reader.explain')}</summary>
-          <p className="ws-withdrawal-caption">
-            {t('reader.band')}
-            {detail.some((col) => col.key === 'income') && <> {t('reader.means')}</>}
-          </p>
-          {!hasFloor && <p className="ws-withdrawal-caption">{t('noFloorHint')}</p>}
-          {primary.some((col) => col.key === 'rate') && (
-            <p className="ws-withdrawal-caption">
-              {rate === 'ruleWithdrawalRate' ? spending('note') : t('reader.grossNote')}
-            </p>
+    <ChartViewport title={t('title')}>
+      <div className="ws-withdrawal-chart ws-corridor" data-testid="spending-corridor-chart">
+        <div className="ws-corridor-toolbar">
+          {title}
+          {range.zoomed && (
+            <div className="ws-corridor-zoom">
+              <RangeReset chart="corridor" ages={ages} range={range} />
+            </div>
           )}
-        </details>
+          <div className="ws-corridor-actions">
+            <ChartActions
+              chart="corridor"
+              ages={ages}
+              retirementAge={retirementAge}
+              range={range}
+              tableOpen={tableOpen}
+              toggleTable={() => {
+                reader.cancel()
+                setTableOpen((open) => !open)
+              }}
+              scaleMode={scaleMode}
+              setScaleMode={setScaleMode}
+              focusHint={t('reader.focusHint')}
+            />
+          </div>
+        </div>
+        <div className="ws-corridor-reader" data-large={largeAmounts || undefined}>
+          <FanAgePicker reader={reader} pensionAge={pensionAge} />
+          <CorridorReadings columns={primary} point={selected} />
+          <YearCashflowLink age={selected.age} testId="corridor-cashflow" />
+        </div>
+        {tableOpen ? (
+          <CorridorTable
+            columns={all}
+            points={visible}
+            reader={reader}
+            picked={columns}
+            setPicked={setColumns}
+          />
+        ) : (
+          <CorridorGraph
+            plot={plot}
+            reader={reader}
+            points={visible}
+            rate={rate}
+            columns={all}
+            pensionAge={pensionAge}
+          />
+        )}
+        <CorridorReadings columns={detail} point={selected} />
+        <div className="ws-corridor-notes">
+          {!tableOpen && plot.clipped && (
+            <button
+              type="button"
+              className="ws-corridor-clipped"
+              data-testid="corridor-clipped"
+              onClick={() => setScaleMode('full')}
+            >
+              {t('reader.clipped')}
+            </button>
+          )}
+          <details
+            className="ws-withdrawal-disclosure"
+            onToggle={({ currentTarget }) => {
+              if (currentTarget.open)
+                currentTarget.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+            }}
+          >
+            <summary>{t('reader.explain')}</summary>
+            <p className="ws-withdrawal-caption">
+              {t('reader.band')}
+              {detail.some((col) => col.key === 'income') && <> {t('reader.means')}</>}
+            </p>
+            {!hasFloor && <p className="ws-withdrawal-caption">{t('noFloorHint')}</p>}
+            {primary.some((col) => col.key === 'rate') && (
+              <p className="ws-withdrawal-caption">
+                {rate === 'ruleWithdrawalRate' ? spending('note') : t('reader.grossNote')}
+              </p>
+            )}
+          </details>
+        </div>
       </div>
-    </div>
+    </ChartViewport>
   )
 })

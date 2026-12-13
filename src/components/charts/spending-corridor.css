@@ -60,6 +60,19 @@
   justify-content: flex-end;
   font-size: var(--ui-font-small);
 }
+@container corridor (max-width:415px) {
+  .ws-corridor-toolbar {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .ws-corridor-toolbar .ws-withdrawal-heading {
+    flex: 1 1 0;
+  }
+  .ws-corridor-zoom {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
 .ws-corridor-values {
   display: grid;
   grid-auto-flow: column;
