@@ -651,6 +651,7 @@
       "saveButton": "Speichern"
     },
     "chart": {
+      "bandSelection": "Spanne im gewählten Jahr",
       "bandOuter": "8 von 10 Verläufen",
       "bandInner": "6 von 10",
       "median": "mittlerer Verlauf",
@@ -2343,7 +2344,7 @@
       "follow": "Ruhestart folgen · {age}",
       "change": "Änderung",
       "changeAt": "Änderung {amount} gegenüber dem gespeicherten Median mit {age}",
-      "rangeShort": "8 von 10",
+      "rangeShort": "{count} von 10",
       "savedChange": "Gespeichert {saved}. Änderung {amount}.",
       "outside": "Dieses Alter liegt außerhalb des gespeicherten Plans.",
       "missingAt": "Mit {age} gibt es keinen gespeicherten Vergleichswert.",
@@ -2356,9 +2357,9 @@
       "missingYears": "Schraffierte Jahre liegen außerhalb des gespeicherten Plans.",
       "noOverlap": "Der gespeicherte Plan enthält keines der angezeigten Jahre.",
       "same": "Der Median bleibt in allen vergleichbaren Jahren gleich.",
-      "value": "Mit {age}, mittleres Vermögen {median}. 8 von 10 Verläufen liegen zwischen {low} und {high}.",
+      "value": "Mit {age}, mittleres Vermögen {median}. {count} von 10 Verläufen liegen zwischen {low} und {high}.",
       "median": "Median",
-      "range": "8 von 10 Verläufen",
+      "range": "{count} von 10 Verläufen",
       "cashflow": "Geldfluss mit {age}",
       "shortLink": "Geldfluss"
     },

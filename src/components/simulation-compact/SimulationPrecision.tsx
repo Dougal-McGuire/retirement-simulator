@@ -30,9 +30,16 @@ export function SimulationPrecision({ results }: { results: SimulationResults })
   }
   const interval = formatSamplingInterval95(successCount, effectiveRuns, format.number)
   return (
-    <span data-testid="simulation-precision">
-      {t('monteCarlo', counts)} · {t('interval', interval)}{' '}
-      <InfoTip label={t('intervalLabel')} content={t('intervalDetail')} />
+    <span data-testid="simulation-precision" className="ws-precision-groups">
+      <span>{t('monteCarlo', counts)}</span>
+      <span className="ws-precision-separator" aria-hidden="true">
+        {' '}
+        ·{' '}
+      </span>
+      <span className="ws-precision-interval">
+        <span>{t('interval', interval)}</span>{' '}
+        <InfoTip label={t('intervalLabel')} content={t('intervalDetail')} />
+      </span>
     </span>
   )
 }

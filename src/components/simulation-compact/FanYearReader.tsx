@@ -6,14 +6,17 @@ import { ChevronDown } from 'lucide-react'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { Popover } from '@/components/workspace/Popover'
 import { YearCashflowLink } from '@/components/workspace/YearStepper'
-import type { FanGeometry } from './fanGeometry'
+import { FAN_H, type FanGeometry } from './fanGeometry'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { FanAgePicker, FanPlot } from './FanTimeline'
 import { FanYearTable, type FanPercentiles } from './FanYearTable'
 import type { YearDifferences } from '@/components/workspace/differencesByAge'
 import { YearChanges } from './YearChanges'
 
+export type AssetBand = 'outer' | 'inner'
+
 interface FanYearReaderProps {
+  band: AssetBand
   ages: readonly number[]
   selectedAge: number | null
   setSelection: (age: number | null) => void
@@ -30,6 +33,7 @@ interface FanYearReaderProps {
 /** The plot and the accessible table are expensive to format. Pointer
  * previews stay here, so neither of them nor the ledger redraws on hover. */
 export function FanYearReader({
+  band,
   ages,
   selectedAge,
   setSelection,
@@ -50,9 +54,16 @@ export function FanYearReader({
   if (ages.length === 0) return null
   const { age, index } = reader
   const median = money.full(values.p50[index])
-  const low = values.p10[index]
-  const high = values.p90[index]
-  const value = t('value', { age, median, low: money.full(low), high: money.full(high) })
+  const count = band === 'inner' ? 6 : 8
+  const lower = band === 'inner' ? values.p20 : values.p10
+  const upper = band === 'inner' ? values.p80 : values.p90
+  const low = lower[index]
+  const high = upper[index]
+  const value = t('value', { age, median, count, low: money.full(low), high: money.full(high) })
+  // Hover previews the band at the cursor. The values in the reader only
+  // follow a selected age, just like the median and the cash-flow link.
+  const top = geometry.y(upper[reader.cursor])
+  const bottom = geometry.y(lower[reader.cursor])
   const saved = changes?.saved[index] ?? null
   const delta = changes?.amounts[index] ?? null
   const difference =
@@ -104,6 +115,18 @@ export function FanYearReader({
         dots={[{ value: values.p50[reader.cursor] }]}
       >
         {children}
+        {bottom > top && (
+          <span
+            className="ws-asset-whisker"
+            data-testid="fan-band-marker"
+            aria-hidden="true"
+            style={{
+              left: geometry.agePct(ages[reader.cursor]),
+              top: (100 * top) / FAN_H + '%',
+              height: (100 * (bottom - top)) / FAN_H + '%',
+            }}
+          />
+        )}
       </FanPlot>
       <FanYearTable
         ages={ages}
@@ -129,9 +152,9 @@ export function FanYearReader({
         >
           {() => details(index)}
         </Popover>
-        <span className="ws-year-range">
-          <span className="ws-year-full-label">{t('range')}</span>
-          {changes && <span className="ws-year-short-label">{t('rangeShort')}</span>}
+        <span className="ws-year-range" data-testid="year-range">
+          <span className="ws-year-full-label">{t('range', { count })}</span>
+          {changes && <span className="ws-year-short-label">{t('rangeShort', { count })}</span>}
           <strong>
             {money.compact(low)} – {money.compact(high)}
           </strong>

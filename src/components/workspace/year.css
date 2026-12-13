@@ -33,6 +33,10 @@
 }
 .ws-year-picker {
   position: relative;
+  /* WebKit can include the invisible select's full “follow retirement”
+     option in the stepper's scroll width. Keep the native control inside
+     the visible age label. The focus outline is drawn inside it too. */
+  overflow: clip;
   display: inline-flex;
   justify-content: center;
   align-items: center;

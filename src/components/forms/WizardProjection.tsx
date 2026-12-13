@@ -36,7 +36,7 @@ export function WizardProjection({ results }: { results: SimulationResults }) {
         reader={reader}
         tableOpen={false}
         label={year('slider')}
-        valueText={year('value', { age, median, low, high })}
+        valueText={year('value', { age, median, low, high, count: 8 })}
         geometry={geometry}
         dots={[{ value: p50[reader.cursor] }]}
         details={(i) => (
@@ -100,7 +100,7 @@ export function WizardProjection({ results }: { results: SimulationResults }) {
         </div>
       </div>
       <div className="setup-year-range">
-        <span>{year('range')}</span>
+        <span>{year('range', { count: 8 })}</span>
         <span>
           {money.compact(p10[index])} – {money.compact(p90[index])}
         </span>

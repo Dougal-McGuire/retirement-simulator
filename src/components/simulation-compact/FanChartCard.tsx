@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ChartViewport } from '@/components/workspace/ChartViewport'
-import { FanYearReader } from './FanYearReader'
+import { FanYearReader, type AssetBand } from './FanYearReader'
 import { differencesByAge } from '@/components/workspace/differencesByAge'
 import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
@@ -78,6 +78,7 @@ export function FanChartCard({
   holdScale = false,
 }: FanChartCardProps) {
   const t = useTranslations('simulationCompact.chart')
+  const year = useTranslations('workspace.year')
   const money = useMoney()
 
   const percentiles = percentilesOf(results, displayReal)
@@ -95,7 +96,14 @@ export function FanChartCard({
   const { start, end } = range
   const [scaleMode, setScaleMode] = useState<ScaleMode>('full')
   const [tableOpen, setTableOpen] = useState(false)
-  const [columns, setColumns] = useState<'outer' | 'inner' | 'saved'>('outer')
+  const [band, setBand] = useState<AssetBand>('outer')
+  const [showSaved, setShowSaved] = useState(false)
+  function chooseColumns(key: AssetBand | 'saved') {
+    // Checking the saved median in the compact table leaves the chosen
+    // percentile range intact for the age reader and the plot.
+    setShowSaved(key === 'saved')
+    if (key !== 'saved') setBand(key)
+  }
 
   const visibleAges = useMemo(() => results.ages.slice(start, end + 1), [results.ages, start, end])
   const visible = useMemo(() => {
@@ -157,7 +165,7 @@ export function FanChartCard({
         : null,
     [visibleAges, visible, ghost, ghostPercentiles, results]
   )
-  const band = columns === 'saved' && !changes ? 'outer' : columns
+  const columns = showSaved && changes ? 'saved' : band
 
   return (
     <ChartViewport title={t('title')}>
@@ -165,7 +173,7 @@ export function FanChartCard({
         className="ws-fan"
         data-testid="fan-chart"
         data-ghost={ghost ? 'true' : undefined}
-        data-columns={band}
+        data-columns={columns}
       >
         <FanToolbar
           id="result-assets-title"
@@ -187,8 +195,8 @@ export function FanChartCard({
                     <button
                       type="button"
                       key={key}
-                      aria-pressed={band === key}
-                      onClick={() => setColumns(key)}
+                      aria-pressed={columns === key}
+                      onClick={() => chooseColumns(key)}
                     >
                       {key === 'outer' ? 'P10–P90' : key === 'inner' ? 'P20–P80' : t('saved')}
                     </button>
@@ -197,10 +205,11 @@ export function FanChartCard({
               </div>
             </div>
           ) : (
-            <ul className="ws-fan-legend" data-testid="fan-legend">
+            <ul className="ws-fan-legend ws-asset-legend" data-testid="fan-legend">
               <li>
                 <span className="ws-fan-key" data-key="now" aria-hidden="true" />
-                {ghost ? t('now') : t('median')}
+                <span className="ws-asset-line">{ghost ? t('now') : t('median')}</span>
+                {!ghost && <span className="ws-asset-line-short">{year('median')}</span>}
               </li>
               {ghost && (
                 <li data-testid="fan-legend-saved">
@@ -208,19 +217,38 @@ export function FanChartCard({
                   {t('saved')}
                 </li>
               )}
-              <li>
-                <span className="ws-fan-key" data-key="outer" aria-hidden="true" />
-                {t('bandOuter')}
-              </li>
-              <li className="ws-fan-legend-inner">
-                <span className="ws-fan-key" data-key="inner" aria-hidden="true" />
-                {t('bandInner')}
+              <li className="ws-asset-bands">
+                <span className="ws-asset-band-label" aria-hidden="true">
+                  {t('bandSelection')}
+                </span>
+                <div role="group" aria-label={t('bandSelection')}>
+                  {(['outer', 'inner'] as const).map((key) => {
+                    const count = key === 'inner' ? 6 : 8
+                    const label =
+                      year('range', { count }) + (key === 'inner' ? ' · P20–P80' : ' · P10–P90')
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={band === key}
+                        aria-label={label}
+                        title={label}
+                        data-testid={'fan-band-' + key}
+                        onClick={() => chooseColumns(key)}
+                      >
+                        <span className="ws-fan-key" data-key={key} aria-hidden="true" />
+                        {year('rangeShort', { count })}
+                      </button>
+                    )
+                  })}
+                </div>
               </li>
             </ul>
           )}
         </FanToolbar>
 
         <FanYearReader
+          band={band}
           selectedAge={range.picked}
           setSelection={range.setSelection}
           tableOpen={tableOpen}

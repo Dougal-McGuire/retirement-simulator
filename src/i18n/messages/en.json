@@ -651,6 +651,7 @@
       "saveButton": "Save"
     },
     "chart": {
+      "bandSelection": "Range at the selected age",
       "bandOuter": "8 of 10 paths",
       "bandInner": "6 of 10",
       "median": "middle path",
@@ -2343,7 +2344,7 @@
       "follow": "Follow retirement age · {age}",
       "change": "Change",
       "changeAt": "Change {amount} from the saved median at age {age}",
-      "rangeShort": "8 in 10",
+      "rangeShort": "{count} in 10",
       "savedChange": "Saved {saved}. Change {amount}.",
       "outside": "This age falls outside the saved plan.",
       "missingAt": "No saved value at age {age}.",
@@ -2356,9 +2357,9 @@
       "missingYears": "Hatched years fall outside the saved plan.",
       "noOverlap": "The saved plan covers none of the years shown.",
       "same": "The median is unchanged at every shared age.",
-      "value": "Age {age}, median assets {median}. 8 in 10 paths fall between {low} and {high}.",
+      "value": "Age {age}, median assets {median}. {count} in 10 paths fall between {low} and {high}.",
       "median": "Median",
-      "range": "8 in 10 paths",
+      "range": "{count} in 10 paths",
       "cashflow": "Cash flow at {age}",
       "shortLink": "Cash flow"
     },

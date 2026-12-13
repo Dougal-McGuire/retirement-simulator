@@ -148,6 +148,9 @@ corridor looks like, and which levers move the result.
   the selected age. Choose “Ruhestart folgen” to track the planned
   retirement age again. The chart options let you focus on working years,
   retirement or a range of ages you choose.
+  Choose “8 von 10” or “6 von 10” to read the middle 80% or 60% of balances.
+  The vertical marker and amounts follow the selected band. The compact
+  table opens at the same age with the matching columns.
 - **Explore spending by age** under Entnahme. Tap the chart, select the
   pension marker or use the arrow keys to see monthly spending, the
   withdrawal rate and funding sources for that year. Open the annual

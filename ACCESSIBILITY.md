@@ -14,6 +14,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 - **Percentage inputs** for savings growth, bonds and taxes include the unit in their accessible description. Use a comma or decimal point and an optional percent sign. A mix of separators is rejected and the previous value remains available.
 - **Changing the sign** of an opening gain, savings rate, bond return, payment growth rate or yearly spending cut works with the ± button, including on decimal keyboards without a minus key. The button names the field, returns focus to it and keeps selected digits selected. Recurring payments include the one-year growth example in the rate’s accessible description.
 - **Input sliders** announce the current value and any help text. Changed sliders also announce the saved value. The next button restores it and returns focus to the thumb. Rotating the screen keeps the focused slider in view. Incompatible dates or an unfinished expense open the review first. On phones, Undo and Close stay in the Inputs header so the next field remains accessible.
+- **Asset ranges** have pressed buttons for the middle 80% and 60% of balances. The chart slider reads both ends of the selected range at the chosen age. Checking saved amounts in the table keeps the selected range.
 - **Expanded charts** move focus to the return button in a named dialog. Tab stays in the chart. Escape closes the chart options first, then returns focus to the expand button in the plan. The cash flow link takes you directly to the selected year.
 - **Loading a view** leaves the section or tab controls available and announces progress to screen readers. A failed view offers its own retry. Choosing a different view while waiting keeps the current year and draft.
 - **Spending by age** follows the plan comparison's chart slider and table. The two age shortcuts select the first and last shared retirement years. Opening the definitions keeps the button visible. Escape closes them while the button has focus.
@@ -67,6 +68,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Spending coverage through a selected age, touch at both ends, keyboard focus, saved comparisons and stale results | `tests/spending-coverage.spec.ts` |
 | Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
+| Asset range buttons, spoken endpoints, shared table columns and interval labels | `tests/asset-bands.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |
 | Spending gaps and budget counts by rule, switching strategies, focus and unfinished entries | `tests/strategy-breakdown.spec.ts`, `src/lib/simulation/__tests__/budgetBreakdown.test.ts` |
