@@ -45,6 +45,17 @@ corridor looks like, and which levers move the result.
   two ages. The comparison shows both endings and calculates the
   differences at the last age the plans share. Switching between nominal
   and today’s euros updates both the comparison and the workspace.
+- **Check spending coverage** by tapping the age under “Reicht bis”.
+  Pick a year to see how many paths covered spending every year through
+  that age, including the years before retirement. The curve counts the
+  spending requested under the selected rule. A separate legacy goal can
+  lower the success rate. With a draft open, compare the curves only
+  where the plan years overlap. “Geldfluss” opens the selected year.
+  Closing the chart leaves your earlier selection alone.
+- **Return to your active plan** from a comparison. The miniature chart
+  opens Results. The coverage chart opens Cash flow at the selected age.
+  A field in the change list or its pencil in the review takes you to
+  the matching input. Each shortcut keeps the current draft.
 - **Review changes** by tapping the change count next to the plan name.
   Compare saved and draft values, jump to the exact field with its pencil
   or select several changes to take back together. Preview the success

@@ -137,6 +137,11 @@ test('the tablet retains the median age beside the miniature chart and keeps the
   await openSection(page, 'cashflow')
   await expect(figure(page)).toBeVisible()
   const chart = page.getByTestId('dock-chart')
+  // A visible dock can still be sliding into place. Compare exact chart
+  // coordinates only once the initial transition from Results has ended.
+  const dock = page.getByTestId('result-dock')
+  await expect(dock).toHaveAttribute('data-pinned', 'true')
+  await expect(dock).toHaveCSS('transform', 'none')
   const saved = await chart.boundingBox()
   await nudgeLever(page)
   await ready(page)

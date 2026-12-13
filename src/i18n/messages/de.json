@@ -2449,7 +2449,7 @@
     "head": {
       "lastsTo": "Reicht bis",
       "lastsToP10": "In 9 von 10 bis {age}",
-      "lastsToP10Hint": "Das Alter, in dem das Geld in einem von zehn simulierten Verläufen aufgebraucht ist – in den anderen neun reicht es bis dahin.",
+      "lastsToP10Hint": "Das erste Alter, bis zu dem mindestens 10 % der Verläufe eine Ausgabenlücke hatten. Ein Plus bedeutet, dass es bis zum Planende weniger waren.",
       "atEnd": "Endvermögen",
       "afterTax": "nach Steuer ≈ {value}",
       "afterTaxHint": "Geschätzter Medianwert nach vollständiger Abgeltungsteuer bei Verkauf.",
@@ -2594,6 +2594,33 @@
         "pensionTaxRate": "Steuersatz auf die Rente",
         "legacyTargetReal": "Vermögensziel"
       }
+    },
+    "coverage": {
+      "open": "Reicht bis {age}. Ausgaben nach Alter prüfen",
+      "title": "Wie lange reicht dein Geld?",
+      "chart": "Anteil der Verläufe ohne Ausgabenlücke nach Alter",
+      "reading": "Mit {age} noch ohne Lücke in {count, number} von {paths, number} Verläufen ({rate})",
+      "plan": "Dein Plan",
+      "count": "{count, number} von {paths, number}",
+      "through": "Alle Jahre gedeckt",
+      "outside": "Kein Wert mit {age}",
+      "difference": "{change} gegenüber dem gespeicherten Plan",
+      "shared": "Beide Pläne mit {age} vergleichen",
+      "noShared": "Die Pläne haben kein gemeinsames Alter.",
+      "noBaseline": "Der gespeicherte Plan enthält keine Jahreswerte zur Deckung.",
+      "retirement": "Ruhestand",
+      "first": "Erste Lücke",
+      "end": "Planende",
+      "gaps": "Mit Lücke bis {age}",
+      "beyond": "{age}+ bedeutet, dass mehr als die Hälfte der Verläufe bis einschließlich {age} ohne Lücke blieb. Spätere Jahre wurden nicht berechnet.",
+      "median": "Mit {age} erreicht der Anteil der Verläufe mit mindestens einer Lücke zum ersten Mal 50 % oder mehr.",
+      "definition": "Eine Lücke zählt, wenn in einem Jahr mehr als 1 % der vorgesehenen Ausgaben fehlen. Auch nach einer Erholung bleibt sie mitgezählt. Deine Entnahmeregel kann die Ausgaben im Ruhestand unter dein ursprüngliches Budget senken.",
+      "bequest": "Dein Ziel, {goal} zu vererben, zählt für die Erfolgsquote. Hier geht es nur um die Ausgaben.",
+      "missing": "Für dieses Ergebnis fehlen die Jahreswerte zur Deckung.",
+      "retry": "Neu berechnen",
+      "tenth": "≥ 10 % mit Lücke bis {age}",
+      "newGaps": "Davon neu mit {age}",
+      "unchanged": "Gleicher Anteil wie im gespeicherten Plan."
     }
   }
 }

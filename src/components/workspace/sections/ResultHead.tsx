@@ -8,6 +8,7 @@ import { useMoney } from '@/lib/hooks/useMoney'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useActivePlanId, usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
 import { simulationContextOf } from '@/lib/stores/useSimulationContext'
+import { CoverageFigure } from '../CoverageFigure'
 import { ChangeRow } from '../ChangeChips'
 import {
   EndDelta,
@@ -119,31 +120,7 @@ const HeadNumbers = memo(function HeadNumbers() {
         data-testid="kpi-strip"
         data-running={status === 'running' ? 'true' : undefined}
       >
-        <div data-fact="lasts">
-          <dt>{t('head.lastsTo')}</dt>
-          <dd className="ws-head-fact">
-            {kpis ? (
-              kpis.lastsToMedian === null ? (
-                `${horizon}+`
-              ) : (
-                String(kpis.lastsToMedian)
-              )
-            ) : (
-              <Skeleton width={36} height={16} />
-            )}
-          </dd>
-          {kpis && (
-            <dd
-              className="ws-head-fact-sub"
-              data-testid="lasts-p10"
-              title={t('head.lastsToP10Hint')}
-            >
-              {t('head.lastsToP10', {
-                age: kpis.lastsToP10 === null ? `${horizon}+` : String(kpis.lastsToP10),
-              })}
-            </dd>
-          )}
-        </div>
+        <CoverageFigure surface="head" results={results} />
         <div data-fact="end">
           <dt>{t('head.atEnd')}</dt>
           <dd className="ws-head-fact ws-head-fact-row">

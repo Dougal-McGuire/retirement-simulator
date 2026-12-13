@@ -55,6 +55,8 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |
 | Section links, keyboard navigation, phone touch targets and focus on short screens | `tests/section-navigation.spec.ts` |
 | Keyboard navigation during a slow download and recovery after a failed download | `tests/view-loading.spec.ts` |
+| Focus after leaving a comparison via the miniature chart, coverage, the quick list or review | `tests/compare-shortcuts.spec.ts` |
+| Spending coverage through a selected age, touch at both ends, keyboard focus, saved comparisons and stale results | `tests/spending-coverage.spec.ts` |
 | Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |

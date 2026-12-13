@@ -11,6 +11,11 @@ const DraftReview = lazyComponent(() =>
   import('./DraftReview').then((module) => module.DraftReview)
 )
 
+const CoverageDetails = lazyComponent(() =>
+  import('./CoverageDetails').then((module) => module.CoverageDetails)
+)
+export const coverageIntent = preloadOnIntent(CoverageDetails.preload)
+
 const OutcomeDetails = lazyComponent(() =>
   import('./OutcomeDetails').then((module) => module.OutcomeDetails)
 )
@@ -20,7 +25,7 @@ export const reviewIntent = preloadOnIntent(DraftReview.preload)
 interface Request {
   source: HTMLButtonElement | null
   selected?: string
-  view: 'outcome' | 'changes'
+  view: 'outcome' | 'changes' | 'coverage'
   planId: string
 }
 
@@ -50,14 +55,15 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
   const activeId = useActivePlanId()
   const dirty = usePlanIsDirty()
   const [request, setRequest] = useState<Request | null>(null)
-  if (request && (!dirty || request.planId !== activeId)) setRequest(null)
+  if (request && ((!dirty && request.view !== 'coverage') || request.planId !== activeId))
+    setRequest(null)
   const open = useCallback<OpenReview>(
     (source, selected, view = 'changes') => {
       const planId = useSimulationStore.getState().activePlanId
       if (!planId || !commitAmount()) return
       leaveFlowEditor(budget, () => {
         const current = useSimulationStore.getState()
-        if (current.isDirty && current.activePlanId === planId) {
+        if ((current.isDirty || view === 'coverage') && current.activePlanId === planId) {
           setRequest({ source, selected, planId, view })
         }
       })
@@ -67,12 +73,19 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
   const close = () => setRequest(null)
   return (
     <ReviewContext.Provider
-      value={{ open, visible: request !== null, pending: !!field, keepAmountFocus }}
+      value={{
+        open,
+        visible: request !== null && request.view !== 'coverage',
+        pending: !!field,
+        keepAmountFocus,
+      }}
     >
       {children}
       {request && (
         <SectionBoundary name="draft-review" variant="floating" onDismiss={close}>
-          {request.view === 'outcome' ? (
+          {request.view === 'coverage' ? (
+            <CoverageDetails trigger={request.source} close={close} />
+          ) : request.view === 'outcome' ? (
             <OutcomeDetails
               trigger={request.source}
               close={close}

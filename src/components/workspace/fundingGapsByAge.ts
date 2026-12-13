@@ -12,18 +12,17 @@ export interface FundingGapTimeline {
  * includes bequest misses and cannot be used to reconstruct these counts.
  * Older results may lack the series. Incomplete data still gets the summary.
  */
-export function fundingGapsByAge(
+export function fundingCountsByAge(
   ages: readonly number[],
   cumulative: readonly number[] | undefined,
   paths: number,
-  affected: number
-): FundingGapTimeline | null {
+  affected?: number
+): FundingGapTimeline['rows'] | null {
   if (
     !Number.isSafeInteger(paths) ||
     paths < 1 ||
-    !Number.isSafeInteger(affected) ||
-    affected < 1 ||
-    affected > paths ||
+    (affected !== undefined &&
+      (!Number.isSafeInteger(affected) || affected < 0 || affected > paths)) ||
     ages.length < 2 ||
     !Array.isArray(cumulative) ||
     cumulative.length !== ages.length
@@ -32,14 +31,11 @@ export function fundingGapsByAge(
 
   const rows: FundingGapTimeline['rows'] = []
   let previous = 0
-  let firstAge: number | undefined
-  let peakAge = ages[0]
-  let peakCount = 0
   for (let i = 0; i < ages.length; i++) {
     const age = ages[i]
     const fraction = cumulative[i]
     if (
-      !Number.isInteger(age) ||
+      !Number.isSafeInteger(age) ||
       age !== ages[0] + i ||
       !Number.isFinite(fraction) ||
       fraction < 0 ||
@@ -51,13 +47,21 @@ export function fundingGapsByAge(
     if (Math.abs(raw - byAge) > 1e-6 || byAge < previous) return null
     const first = byAge - previous
     rows.push({ age, first, byAge })
-    if (first > 0) firstAge ??= age
-    if (first > peakCount) {
-      peakCount = first
-      peakAge = age
-    }
     previous = byAge
   }
-  if (previous !== affected || firstAge === undefined) return null
-  return { rows, firstAge, peakAge, peakCount }
+  return affected === undefined || previous === affected ? rows : null
+}
+
+export function fundingGapsByAge(
+  ages: readonly number[],
+  cumulative: readonly number[] | undefined,
+  paths: number,
+  affected: number
+): FundingGapTimeline | null {
+  if (!Number.isSafeInteger(affected) || affected < 1) return null
+  const rows = fundingCountsByAge(ages, cumulative, paths, affected)
+  if (!rows) return null
+  const firstAge = rows.find((row) => row.first > 0)!.age
+  const peak = rows.reduce((best, row) => (row.first > best.first ? row : best))
+  return { rows, firstAge, peakAge: peak.age, peakCount: peak.first }
 }

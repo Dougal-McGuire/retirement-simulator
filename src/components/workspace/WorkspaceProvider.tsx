@@ -53,6 +53,8 @@ export interface ExitCompareOptions {
   section?: WorkspaceSectionId
   /** With `section`: focus its heading (default true). */
   focus?: boolean
+  /** Return directly to a specific field from the comparison's change list. */
+  editor?: { target: EditTarget; invoker?: HTMLElement | null }
   /** Land in the control column instead: unfold it and focus it ("edit this plan"). */
   column?: boolean
 }
@@ -186,8 +188,13 @@ function previousEntryIsOurs(): boolean | null {
   ).navigation
   const current = navigation?.currentEntry
   if (!navigation || !current || typeof navigation.entries !== 'function') return null
+  // Some WebKit sessions still report the original document after both
+  // pushState and replaceState. Only trust the index if it describes this
+  // URL. Otherwise the session knows whether we pushed #compare ourselves.
+  const entries = navigation.entries()
+  if (entries[current.index]?.url !== window.location.href) return null
   if (current.index <= 0) return false
-  const previous = navigation.entries()[current.index - 1]
+  const previous = entries[current.index - 1]
   if (!previous?.sameDocument || !previous.url) return false
   return parseWorkspaceHash(new URL(previous.url).hash)?.compare !== true
 }
@@ -446,6 +453,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       lastHashRef.current = nextHash
       const hashMovedElsewhere = session === null || nextHash !== session.prevHash
       afterPaint(() => {
+        if (opts.editor) {
+          openEditor(opts.editor.target, opts.editor.invoker)
+          return
+        }
         if (opts.column) {
           beginProgrammaticScroll()
           window.scrollTo({ top: 0, behavior: 'instant' })
@@ -468,7 +479,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         target?.focus({ preventScroll: true })
       })
     },
-    [scrollToSection, setColumnOpen]
+    [openEditor, scrollToSection, setColumnOpen]
   )
 
   /**
@@ -642,11 +653,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     () => ({
       mode,
       panelMode,
-      openEditor,
+      // The pinned results are still interactive in a comparison. The
+      // canvas and inputs are hidden until the comparison has finished
+      // leaving, including the Back navigation for an in-page entry.
+      openEditor: (target, invoker) => {
+        if (modeRef.current === 'compare') exitCompare({ editor: { target, invoker } })
+        else openEditor(target, invoker)
+      },
       closeEditor,
       toggleGroup,
       setColumnOpen,
-      scrollToSection: navigateToSection,
+      scrollToSection: (id, opts) => {
+        if (modeRef.current === 'compare') exitCompare({ section: id, focus: opts?.focus })
+        else navigateToSection(id, opts)
+      },
       enterCompare: (invoker?: HTMLElement | null) => enterCompare(invoker),
       exitCompare,
     }),

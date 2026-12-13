@@ -54,7 +54,7 @@ export function DraftReview({ close, trigger, initialSelection }: Props) {
   const other = useTranslations('workspace.changes')
   const validation = useTranslations('setup.validation')
   const prefix = useId()
-  const { mode, openEditor } = useWorkspace()
+  const { openEditor } = useWorkspace()
   const jump = useRef<DraftChange | null>(null)
   const runWithUndo = usePlanUndo()
   const plan = useActivePlan()
@@ -176,7 +176,7 @@ export function DraftReview({ close, trigger, initialSelection }: Props) {
               const description = `${prefix}-row-${index}`
               const row = describe(change)
               const selected = picked.has(change.id)
-              const editable = mode === 'plan' && change.type !== 'flowRemoved'
+              const editable = change.type !== 'flowRemoved'
               const label = row.detail ? `${row.name} · ${row.detail}` : row.name
               return (
                 <li

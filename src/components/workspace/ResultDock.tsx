@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useEffect } from 'react'
+import { CoverageFigure } from './CoverageFigure'
 import { useTranslations } from 'next-intl'
 import { SetupLink } from './SetupLink'
 import { ArrowRight } from 'lucide-react'
@@ -99,10 +100,9 @@ const FoldedExample = memo(function FoldedExample() {
 /** The dock's figures: only this re-renders when a run lands. */
 const DockFigures = memo(function DockFigures() {
   const t = useTranslations('workspace.dock')
-  const { results, kpis, rate, end } = useResultFigures()
+  const { results, rate, end } = useResultFigures()
   const { status, needsRun, busy } = useRunStatus()
   const issue = useProjectionNotice()
-  const horizon = results?.params.endAge
   const retirementAge = useSimulationStore((state) =>
     state.isDirty ? null : state.params.retirementAge
   )
@@ -122,11 +122,6 @@ const DockFigures = memo(function DockFigures() {
       </>
     )
   }
-  const lastsTo = kpis
-    ? kpis.lastsToMedian === null
-      ? `${horizon}+`
-      : String(kpis.lastsToMedian)
-    : '—'
   return (
     <>
       <div className="ws-dock-rate" data-running={status === 'running' ? 'true' : undefined}>
@@ -142,11 +137,7 @@ const DockFigures = memo(function DockFigures() {
         <EndFigure surface="dock" end={end} />
         <EndDelta surface="dock" end={end} />
       </div>
-      <div className="ws-dock-lasts">
-        <span className="ws-dock-heading">{t('duration')}</span>
-        <span className="ws-dock-age">{lastsTo}</span>
-        <span className="ws-dock-until">{kpis ? t('lastsTo', { age: lastsTo }) : null}</span>
-      </div>
+      <CoverageFigure surface="dock" results={results} />
       {retirementAge !== null && (
         <div className="ws-dock-context">
           {example ? (

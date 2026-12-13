@@ -2449,7 +2449,7 @@
     "head": {
       "lastsTo": "Lasts to",
       "lastsToP10": "9 in 10 to {age}",
-      "lastsToP10Hint": "The age at which one in ten simulated runs has run out of money – in the other nine it lasts until then.",
+      "lastsToP10Hint": "The first age by which at least 10% of paths had a spending gap. A plus means fewer did by the end of the plan.",
       "atEnd": "End assets",
       "afterTax": "after tax ≈ {value}",
       "afterTaxHint": "Estimated median value after full liquidation capital gains tax.",
@@ -2594,6 +2594,33 @@
         "pensionTaxRate": "Tax rate on pension",
         "legacyTargetReal": "Legacy goal"
       }
+    },
+    "coverage": {
+      "open": "Lasts to {age}. Check spending coverage by age",
+      "title": "How long will your money last?",
+      "chart": "Share of paths with no spending gap by age",
+      "reading": "At age {age}, {count, number} of {paths, number} paths still have no gap ({rate})",
+      "plan": "Your plan",
+      "count": "{count, number} of {paths, number}",
+      "through": "Spending covered",
+      "outside": "No result at {age}",
+      "difference": "{change} compared with the saved plan",
+      "shared": "Compare both plans at {age}",
+      "noShared": "The plans have no ages in common.",
+      "noBaseline": "The saved plan has no annual coverage data.",
+      "retirement": "Retirement",
+      "first": "First gap",
+      "end": "Plan end",
+      "gaps": "Gap by age {age}",
+      "beyond": "{age}+ means more than half of the paths had no gap through age {age}. The simulation ends there.",
+      "median": "Age {age} is the first point when at least half the paths have had a spending gap.",
+      "definition": "A gap counts when more than 1% of the year’s planned spending goes unfunded. It stays in the count after a recovery. Your withdrawal rule can reduce spending below your original budget.",
+      "bequest": "Your goal to leave {goal} counts towards the success rate. This chart covers spending only.",
+      "missing": "Annual spending coverage is unavailable for this result.",
+      "retry": "Run again",
+      "tenth": "≥10% with gaps by {age}",
+      "newGaps": "First gap at {age}",
+      "unchanged": "Same share as in the saved plan."
     }
   }
 }
