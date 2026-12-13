@@ -31,40 +31,84 @@ export function FanToolbar({
   children,
 }: FanToolbarProps) {
   const t = useTranslations('simulationCompact.chart')
-  const tAssets = useTranslations('assetsChart')
-  const tSimulation = useTranslations('simulationChart')
-  const firstAge = ages[range.start]
-  const lastAge = ages[range.end]
   return (
     <div className="ws-fan-head">
       <div className="ws-fan-heading">
         <h3 id={id} className="ws-fan-title">
           {t('title')}
         </h3>
-        {range.zoomed && (
-          <button
-            type="button"
-            data-testid="fan-range-reset"
-            className="ws-fan-reset"
-            aria-label={t('resetPeriod', { from: firstAge, to: lastAge })}
-            title={tAssets('reset')}
-            onClick={() => range.chooseWindow('all')}
-          >
-            {firstAge}–{lastAge} <X size={15} aria-hidden="true" />
-          </button>
-        )}
+        <RangeReset chart="fan" ages={ages} range={range} />
       </div>
       {children}
       {/* Which euros the axis shows; follows the bar's switch. */}
       <span className="ws-fan-unit" data-testid="fan-unit">
         {displayReal ? t('real') : t('nominal')}
       </span>
+      <ChartActions
+        chart="fan"
+        {...{ range, ages, retirementAge, tableOpen, toggleTable, scaleMode, setScaleMode }}
+        focusHint={t('focusedScale')}
+      />
+    </div>
+  )
+}
+
+type Chart = 'fan' | 'corridor'
+
+export function RangeReset({
+  chart,
+  ages,
+  range,
+}: { chart: Chart } & Pick<FanRangeProps, 'ages' | 'range'>) {
+  const t = useTranslations('simulationCompact.chart')
+  const tAssets = useTranslations('assetsChart')
+  const firstAge = ages[range.start]
+  const lastAge = ages[range.end]
+  if (!range.zoomed) return null
+  return (
+    <button
+      type="button"
+      data-testid={`${chart}-range-reset`}
+      className="ws-fan-reset"
+      aria-label={t('resetPeriod', { from: firstAge, to: lastAge })}
+      title={tAssets('reset')}
+      onClick={() => range.chooseWindow('all')}
+    >
+      {firstAge}–{lastAge} <X size={15} aria-hidden="true" />
+    </button>
+  )
+}
+
+interface ActionsProps extends Omit<FanToolbarProps, 'id' | 'displayReal' | 'children'> {
+  chart: Chart
+  focusHint: string
+}
+
+/** Both year charts offer the same scale, period and table controls. */
+export function ChartActions({
+  chart,
+  focusHint,
+  range,
+  ages,
+  retirementAge,
+  tableOpen,
+  toggleTable,
+  scaleMode,
+  setScaleMode,
+}: ActionsProps) {
+  const t = useTranslations('simulationCompact.chart')
+  const tAssets = useTranslations('assetsChart')
+  const tSimulation = useTranslations('simulationChart')
+  const showTable =
+    chart === 'fan' ? tSimulation('assetTable.toggle') : tSimulation('spendingTable.toggle')
+  return (
+    <>
       <button
         type="button"
         className="ws-icon-button ws-fan-view"
-        data-testid="fan-table-toggle"
-        title={tableOpen ? t('showChart') : tSimulation('assetTable.toggle')}
-        aria-label={tableOpen ? t('showChart') : tSimulation('assetTable.toggle')}
+        data-testid={`${chart}-table-toggle`}
+        title={tableOpen ? t('showChart') : showTable}
+        aria-label={tableOpen ? t('showChart') : showTable}
         onClick={toggleTable}
       >
         {tableOpen ? (
@@ -74,14 +118,15 @@ export function FanToolbar({
         )}
       </button>
       <Popover
+        reveal
         label={t('options')}
         className="ws-fan-options"
-        testId="fan-options"
+        testId={`${chart}-options`}
         trigger={(props) => (
           <button
             {...props}
             className="ws-icon-button"
-            data-testid="fan-options-trigger"
+            data-testid={`${chart}-options-trigger`}
             aria-label={t('options')}
             title={t('options')}
           >
@@ -91,7 +136,12 @@ export function FanToolbar({
       >
         {() => (
           <div className="ws-fan-menu">
-            <FanRange range={range} ages={ages} retirementAge={retirementAge} />
+            <FanRange
+              range={range}
+              ages={ages}
+              retirementAge={retirementAge}
+              phases={chart === 'fan'}
+            />
             {!tableOpen && (
               <fieldset className="ws-fan-scale">
                 <legend>{t('scale')}</legend>
@@ -107,12 +157,12 @@ export function FanToolbar({
                     </button>
                   ))}
                 </div>
-                {scaleMode === 'focus' && <p>{t('focusedScale')}</p>}
+                {scaleMode === 'focus' && <p>{focusHint}</p>}
               </fieldset>
             )}
           </div>
         )}
       </Popover>
-    </div>
+    </>
   )
 }

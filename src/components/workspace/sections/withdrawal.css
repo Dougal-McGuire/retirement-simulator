@@ -10,7 +10,7 @@
  */
 
 .ws-withdrawal {
-  --ws-withdrawal-chart-h: 320px;
+  --ws-withdrawal-chart-h: clamp(178px, min(26dvh, 100dvh - 544px), 316px);
   /* Toolbar + plot + caption + table toggle: what the corridor needs once mounted. */
   --ws-withdrawal-chart-reserve: 500px;
   container: ws-withdrawal / inline-size;
@@ -21,7 +21,7 @@
 }
 @container ws-canvas (max-width: 640px) {
   .ws-withdrawal {
-    --ws-withdrawal-chart-h: 272px;
+    --ws-withdrawal-chart-h: clamp(194px, 27dvh, 260px);
     --ws-withdrawal-chart-reserve: 470px;
   }
 }
@@ -85,6 +85,7 @@
 }
 .ws-withdrawal-outcome {
   container: ws-withdrawal-outcome / inline-size;
+  reading-flow: flex-visual;
   gap: var(--ui-space-4);
 }
 .ws-withdrawal-step {
@@ -279,10 +280,14 @@
   border-top: 1px solid var(--ui-border);
 }
 @container ws-withdrawal-outcome (min-width: 640px) {
+  /* Show the results beside the settings while tuning a rule. On a
+     narrow canvas the plot and picker come first. */
   .ws-withdrawal-stats {
+    order: -1;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .ws-withdrawal-stats > div:nth-child(n) {
+    padding-block: var(--ui-space-2);
     padding-left: var(--ui-space-4);
     border-top: 0;
     border-left: 1px solid var(--ui-border);
@@ -404,18 +409,15 @@
 /* ---- 4. The corridor: the section's one chart surface ----------------- */
 
 .ws-withdrawal-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-4);
   min-width: 0;
-  padding: var(--ui-space-4);
+  padding: 4px var(--ui-space-3);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius);
 }
-@container ws-canvas (max-width: 640px) {
+@container ws-withdrawal-outcome (max-width: 420px) {
   .ws-withdrawal-card {
-    padding: var(--ui-space-4);
+    padding-inline: var(--ui-space-2);
   }
 }
 .ws-withdrawal-chart {
@@ -424,75 +426,11 @@
   gap: var(--ui-space-3);
   min-width: 0;
 }
-.ws-withdrawal-chart-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-2) var(--ui-space-4);
-}
-/* Legend words in the page's label style rather than the chart kit's bold micro type. */
-.ws-withdrawal-chart .ws-withdrawal-chart-legend {
-  column-gap: var(--ui-space-4);
-}
-.ws-withdrawal-chart-legend li > span:last-child {
-  font-size: var(--ui-font-small);
-  font-weight: 500;
-}
-.ws-withdrawal-chart-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-2);
-  margin-left: auto;
-}
-.ws-withdrawal-segmented {
-  display: inline-flex;
-  padding: 2px;
-  background: var(--ui-subtle);
-  border-radius: var(--ui-radius);
-}
-.ws-withdrawal-segmented button,
-.ws-withdrawal-quiet-button {
-  min-height: 28px;
-  padding: 0 var(--ui-space-3);
-  font: inherit;
-  font-size: var(--ui-font-small);
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--ui-muted);
-  background: transparent;
-  border: 0;
-  border-radius: var(--ui-radius);
-  cursor: pointer;
-}
-.ws-withdrawal-segmented button:hover,
-.ws-withdrawal-quiet-button:hover {
-  color: var(--ui-text);
-}
-.ws-withdrawal-segmented button[aria-pressed='true'] {
-  color: var(--ui-text);
-  background: var(--ui-surface);
-  box-shadow: 0 0 0 1px var(--ui-border);
-}
-.ws-withdrawal-quiet-button {
-  color: var(--ui-accent);
-}
-@media (pointer: coarse) {
-  .ws-withdrawal-segmented button,
-  .ws-withdrawal-quiet-button {
-    min-height: 36px;
-  }
-}
 .ws-withdrawal-chart-frame {
   position: relative;
   width: 100%;
   min-width: 0;
   height: var(--ws-withdrawal-chart-h);
-}
-/* The wrapper is capped at the plot width inline; the card follows it. */
-.ws-withdrawal-chart-frame .recharts-tooltip-wrapper > div {
-  min-width: 0;
-  max-width: 100%;
 }
 .ws-withdrawal-chart-placeholder {
   display: flex;
@@ -545,29 +483,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.ws-withdrawal-table-scroll {
-  max-height: 360px;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.ws-withdrawal-data-table {
-  font-variant-numeric: tabular-nums;
-}
-.ws-withdrawal-data-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--ui-surface);
-}
-.ws-withdrawal-data-table tbody th {
-  font-size: var(--ui-font-body);
-  font-weight: 500;
-  color: var(--ui-text);
-}
-.ws-withdrawal-strong {
-  font-weight: 600;
-}
-
 /* Keep the active rule and action beside the section title. */
 #withdrawal .ws-section-header {
   grid-template-columns: auto minmax(0, 1fr);

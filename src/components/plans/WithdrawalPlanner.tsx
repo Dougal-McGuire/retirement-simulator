@@ -58,14 +58,8 @@ const tabIntent = {
   age: preloadOnIntent(RetirementAgePlanner.preload),
 }
 
-/**
- * The corridor chart, code-split: it is the only Recharts chart on the page's
- * first screen path (below the fold, inside a `LazyMount`), and statically
- * importing it put all of Recharts into the workspace's first-load JS. The
- * placeholder is the chart's own frame at its final height, so nothing moves
- * when it arrives; a chunk that does not arrive throws to the chart's
- * `SectionBoundary`.
- */
+/** Reserve the chart frame before the user opens Withdrawal. The
+ * chart's own boundary keeps a failed download local to this tab. */
 const SpendingCorridorChart = lazyComponent<SpendingCorridorChartProps>(
   () =>
     import('@/components/charts/SpendingCorridorChart').then(
@@ -323,7 +317,7 @@ export function WithdrawalOutcome() {
   const params = useSimulationParams()
   const results = useUsableResults()
   const displayReal = useDisplayReal()
-  const { formatCurrency, formatCurrencyShort } = useChartFormatters()
+  const { formatCurrency } = useChartFormatters()
   const { formatPercent, formatRatio } = useWithdrawalFormat()
 
   // The corridor always follows the *results'* own parameter set: drawing the
@@ -456,24 +450,6 @@ export function WithdrawalOutcome() {
         className="ws-withdrawal-outcome"
         hidden={activeTab !== 'corridor'}
       >
-        <dl className="ws-withdrawal-stats" data-testid="withdrawal-planner-stats">
-          {stats.map((item) => (
-            <div key={item.key} data-testid={`withdrawal-stat-${item.key}`}>
-              <dt>
-                {item.label}
-                {item.tip && <InfoTip content={item.tip} label={item.label} side="bottom" />}
-              </dt>
-              <dd className="ws-withdrawal-stat-value">
-                <AnimatedNumber
-                  value={item.value}
-                  format={item.format}
-                  placeholder={item.placeholder}
-                />
-              </dd>
-              <dd className="ws-withdrawal-stat-hint">{item.hint}</dd>
-            </div>
-          ))}
-        </dl>
         <section className="ws-withdrawal-card" aria-labelledby="withdrawal-corridor-title">
           <LazyMount
             minHeight="var(--ws-withdrawal-chart-reserve)"
@@ -497,8 +473,6 @@ export function WithdrawalOutcome() {
                   pensionAge={mainPension(results?.params ?? params)?.startAge}
                   hasFloor={corridor.paths.hasFloor}
                   hasCeiling={corridor.paths.hasCeiling}
-                  formatCurrency={formatCurrency}
-                  formatCurrencyShort={formatCurrencyShort}
                 />
               </SectionBoundary>
             ) : (
@@ -511,6 +485,24 @@ export function WithdrawalOutcome() {
             )}
           </LazyMount>
         </section>
+        <dl className="ws-withdrawal-stats" data-testid="withdrawal-planner-stats">
+          {stats.map((item) => (
+            <div key={item.key} data-testid={`withdrawal-stat-${item.key}`}>
+              <dt>
+                {item.label}
+                {item.tip && <InfoTip content={item.tip} label={item.label} side="bottom" />}
+              </dt>
+              <dd className="ws-withdrawal-stat-value">
+                <AnimatedNumber
+                  value={item.value}
+                  format={item.format}
+                  placeholder={item.placeholder}
+                />
+              </dd>
+              <dd className="ws-withdrawal-stat-hint">{item.hint}</dd>
+            </div>
+          ))}
+        </dl>
         {metrics && results && (
           <WithdrawalBreakdown results={results} metrics={metrics} displayReal={displayReal} />
         )}

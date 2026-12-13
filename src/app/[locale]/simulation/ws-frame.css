@@ -893,7 +893,7 @@
 }
 .ws-fan-options .ws-popover-panel {
   max-width: min(328px, 100cqi - 16px);
-  max-height: min(410px, 100dvh - var(--ws-sticky-top) - var(--ws-bottom-inset, 0px) - 72px);
+  max-height: min(410px, 100dvh - var(--ws-sticky-top) - var(--ws-bottom-inset, 0px) - 66px);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -935,6 +935,43 @@
   margin-top: var(--ui-space-2);
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
+}
+/* A short screen can fit both 44px handles and every setting side by
+ * side. Keep the explanation scrollable below the controls. */
+@media (max-height: 460px) {
+  @container (min-width: 460px) {
+    .ws-fan-options .ws-popover-panel {
+      max-width: min(578px, 100cqi - 16px);
+    }
+    .ws-fan-menu {
+      width: 568px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 0 4px;
+      align-items: start;
+    }
+    .ws-fan-period {
+      grid-row: 1 / span 2;
+    }
+    .ws-fan-period:only-child {
+      grid-column: 1 / -1;
+    }
+    .ws-fan-menu legend {
+      line-height: 18px;
+      margin-bottom: 0;
+    }
+    .ws-fan-menu .ws-chart-brush {
+      margin-top: 0;
+    }
+    .ws-fan-menu > .ws-segmented + .ws-fan-scale legend {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  }
 }
 .ws-fan .ws-chart-plot {
   height: var(--ws-fan-plot-h);
@@ -989,7 +1026,7 @@
 .ws-fan :is(.ws-chart-table, .ws-chart-plot, .ws-chart-axis)[hidden] {
   display: none;
 }
-.ws-fan .ws-chart-table {
+:is(.ws-fan, .ws-corridor) .ws-chart-table {
   position: relative;
   height: calc(var(--ws-fan-plot-h) + 20px);
   margin-top: 0;
@@ -998,26 +1035,26 @@
   border-top: 1px solid var(--ui-border);
   scroll-padding: 44px 0 0 44px;
 }
-.ws-fan .ws-chart-table th {
+:is(.ws-fan, .ws-corridor) .ws-chart-table th {
   position: sticky;
   background: var(--ui-surface);
   z-index: 1;
 }
-.ws-fan .ws-chart-table thead th {
+:is(.ws-fan, .ws-corridor) .ws-chart-table thead th {
   top: 0;
   box-shadow: 0 1px var(--ui-border);
 }
-.ws-fan .ws-chart-table thead th:first-child {
+:is(.ws-fan, .ws-corridor) .ws-chart-table thead th:first-child {
   left: 0;
   z-index: 2;
 }
-.ws-fan .ws-chart-table tbody th {
+:is(.ws-fan, .ws-corridor) .ws-chart-table tbody th {
   left: 0;
   width: 44px;
   padding: 0;
   box-shadow: 1px 0 var(--ui-border);
 }
-.ws-fan .ws-chart-table th button {
+:is(.ws-fan, .ws-corridor) .ws-chart-table th button {
   width: 100%;
   min-width: 44px;
   min-height: 44px;
@@ -1026,14 +1063,14 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.ws-fan .ws-chart-table th button:focus-visible {
+:is(.ws-fan, .ws-corridor) .ws-chart-table th button:focus-visible {
   outline-offset: -2px;
 }
-.ws-fan .ws-chart-table [aria-current] > * {
+:is(.ws-fan, .ws-corridor) .ws-chart-table [aria-current] > * {
   background: var(--ui-tint-accent);
   font-weight: 600;
 }
-.ws-fan .ws-chart-table [aria-current] button {
+:is(.ws-fan, .ws-corridor) .ws-chart-table [aria-current] button {
   text-decoration: none;
 }
 .ws-chart-table-strong {
@@ -1043,7 +1080,7 @@
 .ws-fan-columns {
   display: none;
 }
-.ws-fan .ws-chart-table .ds-num {
+:is(.ws-fan, .ws-corridor) .ws-chart-table .ds-num {
   padding-inline: var(--ui-space-2);
 }
 .ws-fan .ws-chart-ylabel {

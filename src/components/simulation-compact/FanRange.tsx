@@ -46,7 +46,12 @@ export interface FanRangeProps {
   retirementAge: number
 }
 
-export function FanRange({ range, ages, retirementAge }: FanRangeProps) {
+export function FanRange({
+  range,
+  ages,
+  retirementAge,
+  phases = true,
+}: FanRangeProps & { phases?: boolean }) {
   const t = useTranslations('simulationCompact.chart')
   const { view, chooseWindow, start, end } = range
   const first = ages[0]
@@ -56,51 +61,55 @@ export function FanRange({ range, ages, retirementAge }: FanRangeProps) {
   if (ages.length < 3) return null
 
   return (
-    <fieldset className="ws-fan-period">
-      <legend>{t('period')}</legend>
-      <div className="ws-segmented">
-        {(['all', 'work', 'retirement'] as const).map((phase) => {
-          const unavailable =
-            (phase === 'work' && retirementAge <= first + 1) ||
-            (phase === 'retirement' && retirementAge >= last)
-          return (
-            <button
-              type="button"
-              key={phase}
-              disabled={unavailable}
-              aria-pressed={view === phase}
-              onClick={() => chooseWindow(phase)}
-            >
-              {t(phase)}
-            </button>
-          )
-        })}
-      </div>
-      <div className="ws-chart-brush">
-        {(['from', 'to'] as const).map((edge) => (
-          <label key={edge}>
-            {t(edge)}
-            <input
-              type="range"
-              min={first}
-              max={last}
-              aria-label={t(edge === 'from' ? 'fromAge' : 'toAge')}
-              aria-valuemin={edge === 'from' ? first : from + 1}
-              aria-valuemax={edge === 'to' ? last : to - 1}
-              value={edge === 'from' ? from : to}
-              onChange={(event) => {
-                const value = Number(event.target.value)
-                chooseWindow(
-                  edge === 'from'
-                    ? { from: Math.min(value, to - 1), to }
-                    : { from, to: Math.max(value, from + 1) }
-                )
-              }}
-            />
-            <strong aria-hidden="true">{edge === 'from' ? from : to}</strong>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <>
+      <fieldset className="ws-fan-period">
+        <legend>{t('period')}</legend>
+        <div className="ws-chart-brush">
+          {(['from', 'to'] as const).map((edge) => (
+            <label key={edge}>
+              {t(edge)}
+              <input
+                type="range"
+                min={first}
+                max={last}
+                aria-label={t(edge === 'from' ? 'fromAge' : 'toAge')}
+                aria-valuemin={edge === 'from' ? first : from + 1}
+                aria-valuemax={edge === 'to' ? last : to - 1}
+                value={edge === 'from' ? from : to}
+                onChange={(event) => {
+                  const value = Number(event.target.value)
+                  chooseWindow(
+                    edge === 'from'
+                      ? { from: Math.min(value, to - 1), to }
+                      : { from, to: Math.max(value, from + 1) }
+                  )
+                }}
+              />
+              <strong aria-hidden="true">{edge === 'from' ? from : to}</strong>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {phases && (
+        <div className="ws-segmented" role="group" aria-label={t('period')}>
+          {(['all', 'work', 'retirement'] as const).map((phase) => {
+            const unavailable =
+              (phase === 'work' && retirementAge <= first + 1) ||
+              (phase === 'retirement' && retirementAge >= last)
+            return (
+              <button
+                type="button"
+                key={phase}
+                disabled={unavailable}
+                aria-pressed={view === phase}
+                onClick={() => chooseWindow(phase)}
+              >
+                {t(phase)}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </>
   )
 }

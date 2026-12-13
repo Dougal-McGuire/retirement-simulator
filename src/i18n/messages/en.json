@@ -1283,7 +1283,7 @@
   "spendingChart": {
     "explanation": {
       "readingLabel": "How to read it",
-      "reading": "The solid line is the median monthly spending that was actually paid (the rule plus scheduled items); the shaded band spans the 10th to 90th percentile. Once a path’s portfolio is used up it shows only what pensions and income still cover. Hover any age to see the rule’s withdrawal rate: the part of regular spending the portfolio pays, divided by the portfolio value the rule measures — before capital gains tax and without scheduled items.",
+      "reading": "Tap an age or move the marker with the arrow keys. The line shows median monthly spending actually paid, including scheduled items. The band runs from P10 to P90. When a portfolio runs out, that path shows only the spending covered by pensions and regular income.",
       "strategies": {
         "fixedReal": "Fixed real spending keeps the planned budget on an inflation path. Portfolio returns decide whether the portfolio lasts, but they never change the budget the plan asks for.",
         "vanguardDynamic": "The Vanguard guardrails start from the planned first retirement-year budget. After that, what counts as affordable is pensions and recurring income plus {withdrawalRate} of the prior year-end portfolio — capped at {ceiling} above and {floor} below last year’s inflation-adjusted spending. Spending is not cut below what pensions and income cover anyway.",
@@ -1635,6 +1635,24 @@
     },
     "corridor": {
       "title": "Spending corridor",
+      "reader": {
+        "spending": "Spending",
+        "limits": "Limits",
+        "funding": "Funding",
+        "description": "Age {age}. Monthly spending between {low} and {high} in the middle 80% of paths. Median {median}. Withdrawal rate {rate}.",
+        "floor": "Floor",
+        "ceiling": "Ceiling",
+        "income": "Avg. income",
+        "portfolio": "Avg. portfolio",
+        "rate": "Rule rate",
+        "gross": "Gross rate",
+        "explain": "About the figures",
+        "clipped": "Show full ceiling",
+        "focusHint": "The table shows ceilings above the chart scale.",
+        "band": "The P10–P90 band covers the middle 80% of simulated monthly spending. The solid line shows the median.",
+        "means": "Avg. income shows how much pensions and recurring income cover. Avg. portfolio covers the rest. These add up to mean spending, which can differ from the median.",
+        "grossNote": "The right axis shows mean gross sales including taxes divided by the mean opening portfolio."
+      },
       "legend": {
         "band": "8 in 10 paths",
         "median": "Median",

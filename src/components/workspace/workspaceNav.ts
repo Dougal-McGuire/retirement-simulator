@@ -150,6 +150,19 @@ export function stickyOverlap(target?: DOMRect): number {
   )
 }
 
+/** Reveal a newly opened control between the pinned bars, moving only
+ * enough to show it. For a popover, keep the trigger in sight as well. */
+export function revealWorkspaceRegion(start: HTMLElement, end: HTMLElement = start) {
+  if (!end.offsetHeight) return
+  const style = getComputedStyle(document.documentElement)
+  const top = parseFloat(style.getPropertyValue('--ws-scroll-pad-top')) || 0
+  const bottom = parseFloat(style.getPropertyValue('--ws-scroll-pad-bottom')) || 0
+  const overflow = end.getBoundingClientRect().bottom + bottom + 8 - window.innerHeight
+  const room = start.getBoundingClientRect().top - top - 8
+  const distance = Math.min(room, Math.max(0, overflow))
+  if (Math.abs(distance) > 1) window.scrollBy({ top: distance, behavior: 'instant' })
+}
+
 /** Signed distance from the section's top to its landing position below the pinned chrome. */
 export function scrollDistanceToElement(el: HTMLElement, extraOffset = 16): number {
   const rect = el.getBoundingClientRect()

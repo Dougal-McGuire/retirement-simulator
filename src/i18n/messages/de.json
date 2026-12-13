@@ -1283,7 +1283,7 @@
   "spendingChart": {
     "explanation": {
       "readingLabel": "Lesart",
-      "reading": "Die durchgezogene Linie sind die medianen Monatsausgaben, die tatsächlich bezahlt wurden (Regel plus geplante Sonderposten); das schattierte Band umfasst das 10. bis 90. Perzentil. Ist das Depot in einem Verlauf aufgebraucht, zeigt er nur noch, was Renten und Einkommen decken. Beim Überfahren eines Alters erscheint die Entnahmerate der Regel: der Teil der laufenden Ausgaben, den das Depot trägt, geteilt durch den Depotwert, an dem die Regel misst — vor Kapitalertragsteuer und ohne Sonderposten.",
+      "reading": "Tippe auf ein Alter oder bewege die Markierung mit den Pfeiltasten. Die Linie zeigt die tatsächlich bezahlten Monatsausgaben im Median, einschließlich geplanter Sonderposten. Das Band reicht von P10 bis P90. Ist das Depot in einem Verlauf leer, bleiben darin nur Ausgaben, die Renten und laufende Einnahmen decken.",
       "strategies": {
         "fixedReal": "Feste Kaufkraft hält das geplante Budget auf einem Inflationspfad. Die Marktrenditen entscheiden, ob das Depot durchhält, ändern aber nie das Budget, das der Plan ansetzt.",
         "vanguardDynamic": "Die Vanguard-Leitplanken starten mit dem geplanten Budget des ersten Ruhestandsjahres. Danach gilt als leistbar: Renten und laufendes Einkommen plus {withdrawalRate} des Depotwerts zum Vorjahresende — begrenzt auf {ceiling} über und {floor} unter den inflationsbereinigten Vorjahresausgaben. Unter das, was Renten und Einkommen ohnehin decken, wird nicht gekürzt.",
@@ -1635,6 +1635,24 @@
     },
     "corridor": {
       "title": "Entnahmekorridor",
+      "reader": {
+        "spending": "Ausgaben",
+        "limits": "Grenzen",
+        "funding": "Finanzierung",
+        "description": "Mit {age}. Monatlich zwischen {low} und {high} in den mittleren 80 % der Verläufe. Median {median}. Entnahmerate {rate}.",
+        "floor": "Untergrenze",
+        "ceiling": "Obergrenze",
+        "income": "Ø Einnahmen",
+        "portfolio": "Ø Depot",
+        "rate": "Rate",
+        "gross": "Brutto",
+        "explain": "Zahlen erklärt",
+        "clipped": "Obergrenze ganz zeigen",
+        "focusHint": "Die Tabelle zeigt auch Obergrenzen außerhalb der Skala.",
+        "band": "Das Band von P10 bis P90 umfasst die mittleren 80 % der simulierten Monatsausgaben. Die durchgezogene Linie zeigt den Median.",
+        "means": "Ø Einnahmen zeigt den Anteil, den Renten und laufende Einnahmen decken. Ø Depot zeigt den Rest. Zusammen ergeben sie die durchschnittlichen Ausgaben. Der Median kann davon abweichen.",
+        "grossNote": "Die rechte Achse zeigt den mittleren Bruttoverkauf einschließlich Steuern geteilt durch den mittleren Depotwert zu Jahresbeginn."
+      },
       "legend": {
         "band": "8 von 10 Verläufen",
         "median": "Median",

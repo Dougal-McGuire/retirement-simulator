@@ -1,0 +1,466 @@
+/* Spending follows the year chosen in the ledger or the asset chart.
+ * Reserve space for the values so the plot does not move while scrubbing. */
+.ws-corridor {
+  container: corridor / inline-size;
+  --corridor-median: var(--viz-purple);
+  --corridor-rate: var(--viz-5);
+  --corridor-band: rgb(var(--viz-purple-rgb) / 0.18);
+  --corridor-income: rgb(var(--viz-teal-rgb) / 0.18);
+  --corridor-limits: var(--ui-accent);
+  --ws-fan-plot-h: calc(var(--ws-withdrawal-chart-h) - 20px);
+  font-variant-numeric: tabular-nums;
+}
+.ws-withdrawal-chart.ws-corridor {
+  gap: 6px;
+}
+.ws-corridor-toolbar,
+.ws-corridor-actions,
+.ws-corridor-notes {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ws-corridor-actions {
+  margin-inline-start: auto;
+  gap: 0;
+}
+.ws-corridor-actions .ws-icon-button {
+  color: var(--ui-accent);
+  margin-inline: 0;
+}
+.ws-corridor .ws-year-picker select {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.ws-corridor-actions .ws-fan-options {
+  margin-right: 0;
+}
+.ws-corridor .ws-withdrawal-heading {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  column-gap: 6px;
+  row-gap: 0;
+}
+.ws-corridor .ws-withdrawal-chart-unit {
+  line-height: 1.3;
+}
+.ws-corridor-reader {
+  display: grid;
+  grid-template-columns: minmax(168px, max-content) minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ws-corridor .ws-year-link {
+  font-size: var(--ui-font-small);
+  min-width: 44px;
+}
+.ws-corridor-zoom {
+  display: flex;
+  justify-content: flex-end;
+  font-size: var(--ui-font-small);
+}
+.ws-corridor-values {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  font-size: var(--ui-font-small);
+  line-height: 1.3;
+  text-align: center;
+}
+.ws-corridor-values dt {
+  color: var(--ui-muted);
+  font-weight: 500;
+}
+.ws-corridor-values dd {
+  text-align: center;
+  margin: 2px 0 0;
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.ws-corridor-values > div {
+  align-content: center;
+  padding-inline: 2px;
+  min-width: 0;
+}
+.ws-corridor-values > div + div {
+  border-left: 1px solid var(--ui-border);
+}
+.ws-corridor > .ws-corridor-values {
+  padding-block: 6px;
+  background: var(--ui-subtle);
+}
+.ws-corridor > .ws-corridor-values dd {
+  font-size: var(--ui-font-small);
+}
+.ws-corridor [data-series='median'] dd {
+  color: var(--corridor-median);
+}
+.ws-corridor [data-series='rate'] dd {
+  color: var(--corridor-rate);
+}
+.ws-corridor-values dt::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+  width: 12px;
+}
+.ws-corridor [data-series='median'] dt::before {
+  border-top: 3px solid var(--corridor-median);
+}
+.ws-corridor [data-series='rate'] dt::before {
+  border-top: 2px solid var(--corridor-rate);
+}
+.ws-corridor [data-series='floor'] dt::before {
+  border-top: 2px dashed var(--corridor-limits);
+}
+.ws-corridor [data-series='ceiling'] dt::before {
+  border-top: 2px dotted var(--corridor-limits);
+}
+.ws-corridor [data-series='income'] dt::before {
+  background: var(--corridor-income);
+  height: 10px;
+}
+.ws-corridor :is([data-series='high'], [data-series='low']) dt::before {
+  background: var(--corridor-band);
+  height: 10px;
+}
+.ws-corridor [data-series='portfolio'] dt::before {
+  display: none;
+}
+
+@container corridor (max-width:760px) {
+  .ws-corridor .ws-year-link span:first-child {
+    display: none;
+  }
+  .ws-corridor .ws-year-link span:nth-child(2) {
+    display: inline;
+  }
+}
+@container corridor (max-width:584px) {
+  .ws-corridor-reader {
+    grid-template-columns: minmax(168px, max-content) minmax(0, 1fr);
+  }
+  .ws-corridor-reader .ws-corridor-values {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .ws-corridor .ws-withdrawal-heading {
+    grid-template-columns: max-content auto;
+  }
+  .ws-corridor .ws-withdrawal-chart-unit {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .ws-corridor .ws-withdrawal-h3 {
+    font-size: var(--ui-font-body);
+  }
+}
+@container corridor (max-width:414px) {
+  .ws-corridor-reader[data-large] .ws-corridor-values,
+  .ws-corridor > .ws-corridor-values {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+  .ws-corridor-reader[data-large] .ws-corridor-values > div:nth-child(odd),
+  .ws-corridor > .ws-corridor-values > div:nth-child(odd) {
+    border: 0;
+  }
+  .ws-corridor-values dd {
+    font-size: var(--ui-font-small);
+  }
+}
+@container corridor (max-width:310px) {
+  .ws-corridor-values dt::before {
+    display: none;
+  }
+  .ws-corridor-toolbar {
+    gap: 0;
+  }
+  .ws-corridor .ws-withdrawal-heading {
+    column-gap: 2px;
+  }
+  .ws-corridor .ws-year-stepper {
+    font-size: var(--ui-font-small);
+  }
+  .ws-corridor-reader {
+    grid-template-columns: minmax(150px, max-content) minmax(0, 1fr);
+    column-gap: 4px;
+  }
+}
+
+.ws-corridor-frame {
+  --marker-h: 28px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 10px;
+  padding-block: var(--marker-h) 24px;
+  isolation: isolate;
+}
+.ws-corridor-frame[data-stacked] {
+  --marker-h: 42px;
+}
+.ws-corridor-axis {
+  display: flex;
+  align-items: end;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--ui-muted);
+  font-weight: 500;
+  font-size: var(--ui-font-small);
+  margin-block: -8px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.ws-corridor-axis[data-rate] {
+  align-items: start;
+  color: var(--corridor-rate);
+}
+.ws-corridor-plot {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ws-corridor-plot[role='img'] {
+  cursor: default;
+}
+.ws-corridor-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ws-corridor-grid {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-top: 1px solid var(--ui-border);
+  opacity: 0.72;
+}
+.ws-corridor-plot path[data-series='band'] {
+  fill: var(--corridor-band);
+}
+.ws-corridor-plot path[data-series='income'] {
+  fill: var(--corridor-income);
+}
+.ws-corridor-plot path[data-series='median'] {
+  stroke: var(--corridor-median);
+  stroke-width: 2.5;
+}
+.ws-corridor-plot path[data-series='rate'] {
+  stroke: var(--corridor-rate);
+  stroke-width: 1.75;
+}
+.ws-corridor-plot path[data-series='floor'] {
+  stroke: var(--corridor-limits);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 3;
+}
+.ws-corridor-plot path[data-series='ceiling'] {
+  stroke: var(--corridor-limits);
+  stroke-width: 2;
+  stroke-dasharray: 2 4;
+}
+.ws-corridor-marker,
+.ws-corridor-cursor,
+.ws-corridor-pinned,
+.ws-corridor-plot .ws-bar-column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+}
+.ws-corridor-marker {
+  border-left: 1px dashed var(--ui-muted);
+  color: var(--ui-muted);
+}
+.ws-corridor-marker > span {
+  width: max-content;
+  position: absolute;
+  left: 0;
+  top: -23px;
+  white-space: nowrap;
+  font-size: var(--ui-font-small);
+  line-height: 16px;
+  font-weight: 500;
+}
+.ws-corridor-marker > [data-end] {
+  left: auto;
+  right: 0;
+}
+.ws-corridor-frame[data-stacked] .ws-corridor-marker > :not([data-pension]) {
+  top: -39px;
+}
+.ws-corridor-cursor,
+.ws-corridor-pinned {
+  border-left: 1px solid var(--ui-accent);
+  pointer-events: none;
+}
+.ws-corridor-pinned {
+  opacity: 0.5;
+}
+.ws-corridor-cursor > span {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  transform: translate(calc(-50% - 0.5px), -50%);
+  background: var(--corridor-median);
+  border: 1.5px solid var(--ui-surface);
+}
+.ws-corridor-cursor [data-series='rate'] {
+  background: var(--corridor-rate);
+}
+.ws-corridor-single {
+  position: absolute;
+  left: 46%;
+  width: 8%;
+  background: var(--corridor-band);
+}
+.ws-corridor-preview {
+  position: absolute;
+  top: -16px;
+  z-index: 2;
+  width: max-content;
+  max-width: min(310px, 100% + 70px);
+  padding: 10px;
+  border: 1px solid var(--ui-border);
+  pointer-events: none;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-size: var(--ui-font-small);
+  box-shadow: 0 4px 16px rgb(var(--ink-rgb) / 0.12);
+}
+.ws-corridor-preview[data-side='right'] {
+  right: -32px;
+}
+.ws-corridor-preview[data-side='left'] {
+  left: -36px;
+}
+.ws-corridor-preview .ws-corridor-values {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 4px;
+  margin-top: 4px;
+}
+.ws-corridor-preview .ws-corridor-values > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: baseline;
+  border: 0;
+}
+.ws-corridor-preview .ws-corridor-values dd {
+  text-align: center;
+  margin: 0;
+  font-size: var(--ui-font-small);
+  white-space: nowrap;
+}
+.ws-corridor-notes {
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--ui-muted);
+  border-top: 1px solid var(--ui-border);
+  font-size: var(--ui-font-small);
+  gap: 0 8px;
+}
+.ws-corridor .ws-withdrawal-disclosure {
+  border: 0;
+}
+.ws-corridor .ws-withdrawal-disclosure[open] {
+  flex-basis: 100%;
+}
+.ws-corridor .ws-withdrawal-caption {
+  margin-bottom: var(--ui-space-2);
+}
+.ws-corridor-clipped {
+  min-height: 44px;
+  color: var(--ui-accent);
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ws-corridor-clipped:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ws-corridor-clipped::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  margin-right: 6px;
+  border-top: 2px dotted currentColor;
+}
+.ws-corridor .ws-chart-table .ds-num {
+  padding-inline: 4px;
+}
+.ws-corridor .ws-chart-table thead th {
+  max-width: 9rem;
+  padding: 4px;
+  line-height: 1.3;
+  white-space: normal;
+}
+.ws-corridor .ws-chart-table tbody td {
+  white-space: nowrap;
+}
+@container corridor (max-width:414px) {
+  .ws-corridor-frame {
+    gap: 10px;
+  }
+  .ws-corridor-axis,
+  .ws-corridor-marker > span {
+    font-size: 11px;
+  }
+  .ws-corridor-preview {
+    max-width: min(260px, 100% + 46px);
+  }
+  .ws-corridor-preview[data-side='right'] {
+    right: -22px;
+  }
+  .ws-corridor-preview[data-side='left'] {
+    left: -24px;
+  }
+}
+
+.ws-corridor .ws-corridor-columns {
+  display: none;
+}
+@container corridor (max-width:609px) {
+  .ws-corridor .ws-corridor-columns {
+    display: flex;
+  }
+  .ws-corridor-columns button {
+    flex: auto;
+    padding-inline: 4px;
+    min-height: 44px;
+    font-size: var(--ui-font-small);
+  }
+  .ws-corridor .ws-chart-table [data-extra] {
+    display: none;
+  }
+}
+
+.ws-corridor-annual {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ws-corridor-annual .ws-chart-table {
+  max-height: max(76px, calc(100dvh - var(--ws-sticky-top) - var(--ws-bottom-inset, 0px) - 72px));
+}
+@container corridor (max-width:349px) {
+  .ws-corridor .ws-chart-table .ds-num {
+    padding-inline: 2px;
+  }
+}

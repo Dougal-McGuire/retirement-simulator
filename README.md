@@ -62,6 +62,11 @@ corridor looks like, and which levers move the result.
   the selected age. Choose “Ruhestart folgen” to track the planned
   retirement age again. The chart options let you focus on working years,
   retirement or a range of ages you choose.
+- **Explore spending by age** under Entnahme. Tap the chart, select the
+  pension marker or use the arrow keys to see monthly spending, the
+  withdrawal rate and funding sources for that year. Open the annual
+  table at the same age or follow the link to Geldfluss. Chart options
+  adjust the age window and show the full planned ceiling.
 - **Explore funding gaps** by opening “Ausgabenlücken im Detail” below
   the asset chart. Each path is counted at its first gap. Choose an age
   to see both the new cases that year and the total through that age.
@@ -152,7 +157,7 @@ corridor looks like, and which levers move the result.
 
 - Node.js 24.14.0, pnpm 10, TypeScript 5
 - Next.js 16.4 (App Router) with Turbopack, React 19
-- Tailwind CSS 4 + shadcn/ui, Recharts
+- Tailwind CSS 4 + shadcn/ui, interactive SVG charts with keyboard and touch controls
 - Zustand, zod, next-intl
 - Auth.js (next-auth v5) + Upstash Redis REST, both optional
 - React PDF (`@react-pdf/renderer`) for report generation

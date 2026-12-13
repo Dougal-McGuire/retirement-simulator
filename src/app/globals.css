@@ -65,32 +65,6 @@
   }
 }
 
-/* Range navigator (Recharts brush) — styled as a deliberate control rather
-   than the default grey scrollbar. */
-.chart-range-navigator .recharts-brush-slide {
-  fill: rgb(var(--accent-rgb) / 0.16);
-  fill-opacity: 1;
-  stroke: rgb(var(--accent-rgb) / 0.55);
-  stroke-width: 1;
-  cursor: grab;
-}
-.chart-range-navigator:active .recharts-brush-slide {
-  cursor: grabbing;
-}
-.chart-range-navigator .recharts-brush-texts text,
-.chart-range-navigator text {
-  fill: var(--accent);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-/* Chart milestone labels ("RETIREMENT", "PENSION STARTS") are uppercased by an
-   inline style on the Recharts reference line, which only !important can
-   reach. The interface reads in sentence case throughout. */
-html text.recharts-label {
-  text-transform: none !important;
-  letter-spacing: 0.03em !important;
-}
 /* Setup wizard: step content transition */
 @keyframes wizard-step-in {
   from {

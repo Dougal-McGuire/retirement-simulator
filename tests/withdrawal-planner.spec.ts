@@ -150,11 +150,12 @@ test.describe('withdrawal planner', () => {
     // Age-marker labels overlap neither each other nor the axis ticks.
     const markerLabels = planner.getByTestId('corridor-marker-label')
     await expect(markerLabels.first()).toBeVisible()
+    await expect(planner.locator('[data-corridor-tick]')).toHaveCount(10)
     const collisions = await planner.getByTestId('spending-corridor-chart').evaluate((chart) => {
       const boxes = (selector: string) =>
         [...chart.querySelectorAll(selector)].map((el) => el.getBoundingClientRect())
       const labels = boxes('[data-testid="corridor-marker-label"]')
-      const ticks = boxes('.recharts-cartesian-axis-tick-value')
+      const ticks = boxes('[data-corridor-tick]')
       const hit = (a: DOMRect, b: DOMRect) =>
         a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
       return labels.flatMap((label, i) => [
@@ -362,9 +363,9 @@ test.describe('withdrawal planner', () => {
       await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5)
       await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.5, { steps: 4 })
       // Scoped to the tooltip: the table's rate column carries the same name.
-      await expect(
-        corridor.locator('.recharts-tooltip-wrapper').getByText('Rule withdrawal rate')
-      ).toBeVisible({ timeout: 1000 })
+      await expect(corridor.getByRole('tooltip').getByText('Rule withdrawal rate')).toBeVisible({
+        timeout: 1000,
+      })
     }).toPass({ timeout: 10000 })
   })
 })

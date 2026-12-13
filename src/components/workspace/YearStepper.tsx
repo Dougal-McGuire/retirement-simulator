@@ -92,19 +92,23 @@ export function YearCashflowLink({
 /** Keep the cursor first, then the end labels, then five- or ten-year ticks.
  * A label pinned to the edge needs more clearance on its inside than a
  * centered label. Allow nine pixels per tabular digit plus the padding. */
-function yearLabels(ages: readonly number[], cursor: number, width: number) {
-  const column = width / ages.length
+function yearLabels(ages: readonly number[], cursor: number, width: number, points: boolean) {
   const last = ages.length - 1
+  const column = width / (points && last > 0 ? last : ages.length)
   const step = Math.max(5, Math.ceil(35 / column / 5) * 5)
   const labels = new Map<number, 'start' | 'center' | 'end'>()
   const used: { left: number; right: number }[] = []
   function place(i: number) {
     if (i < 0 || i > last || labels.has(i)) return
     const size = String(ages[i]).length * 9 + 4
-    const center = (i + 0.5) * column
+    const center = (i + (points && last > 0 ? 0 : 0.5)) * column
     const align = center < size / 2 ? 'start' : center + size / 2 > width ? 'end' : 'center'
     const left =
-      align === 'start' ? i * column : align === 'end' ? (i + 1) * column - size : center - size / 2
+      align === 'start'
+        ? i * column
+        : align === 'end'
+          ? (points ? i : i + 1) * column - size
+          : center - size / 2
     const right = left + size
     if (used.some((tick) => tick.right + 3 > left && tick.left < right + 3)) return
     labels.set(i, align)
@@ -124,9 +128,12 @@ function yearLabels(ages: readonly number[], cursor: number, width: number) {
 export function YearColumns({
   reader,
   children,
+  points = false,
 }: {
   reader: YearCursor
-  children: (index: number) => ReactNode
+  /** Point charts put their first and last samples on the edges. */
+  points?: boolean
+  children?: (index: number) => ReactNode
 }) {
   const { ages, cursor, index } = reader
   const [width, setWidth] = useState(180)
@@ -138,10 +145,15 @@ export function YearColumns({
     observer.observe(first.parentElement)
     return () => observer.disconnect()
   }, [])
-  const labels = yearLabels(ages, cursor, width)
+  const labels = yearLabels(ages, cursor, width, points)
   return ages.map((year, i) => (
     <span
       className="ws-bar-column"
+      style={
+        points
+          ? { left: ages.length === 1 ? '50%' : `${(i * 100) / (ages.length - 1)}%` }
+          : undefined
+      }
       key={year}
       ref={i === 0 ? measure : undefined}
       aria-hidden="true"
@@ -149,7 +161,7 @@ export function YearColumns({
       data-pinned={(i === index && cursor !== index) || undefined}
       data-edge={labels.get(i)}
     >
-      {children(i)}
+      {children?.(i)}
       {labels.has(i) && (
         <span className="cf-axis-label" data-target-age={year}>
           {year}

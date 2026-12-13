@@ -42,7 +42,7 @@ This is a Next.js 16.4 retirement planning simulator using React 19, TypeScript,
 - **UI**: React 19, Tailwind CSS 4, shadcn/ui components (Radix UI)
 - **State**: Zustand with localStorage persistence (namespaced per signed-in account)
 - **Validation**: zod (API request bodies; the report schema in tests)
-- **Charts**: Recharts for interactive visualizations; the cash-flow Sankey uses its own layout (`cashflowSankeyLayout.ts`) so item labels never collide
+- **Charts** use responsive SVG and HTML. `useYearCursor` and `useYearSelection` link a chosen age across assets, paid spending and cash flow. `corridorPlot.ts` keeps the monthly and rate axes separate and uses a single rate series across every zoom level. The cash-flow Sankey has a dedicated layout in `cashflowSankeyLayout.ts`.
 - **Auth / sync**: Auth.js (`next-auth` v5) with Google; optional cloud plan sync via Upstash Redis REST
 - **Theming**: color-scheme tokens in `src/app/interface.css` (System/Light/Dark, `src/lib/colorScheme.ts`)
 - **i18n**: next-intl (locales: en, de)

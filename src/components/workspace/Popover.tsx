@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -12,6 +13,7 @@ import {
   type RefObject,
 } from 'react'
 import { cn } from '@/lib/utils'
+import { revealWorkspaceRegion } from './workspaceNav'
 
 export interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref: RefObject<HTMLButtonElement | null>
@@ -31,6 +33,9 @@ interface PopoverProps {
   kind?: 'menu' | 'dialog'
   /** Which edge of the trigger the panel lines up with. */
   align?: 'start' | 'end'
+  /** For a chart in scrolling content, leave the trigger and the panel
+   * together between the pinned bars. The fixed toolbar never needs it. */
+  reveal?: boolean
   className?: string
   testId?: string
 }
@@ -51,6 +56,7 @@ export function Popover({
   label,
   kind = 'dialog',
   align = 'end',
+  reveal = false,
   className,
   testId,
 }: PopoverProps) {
@@ -80,6 +86,22 @@ export function Popover({
       document.removeEventListener('focusin', onFocusIn)
     }
   }, [open])
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    const button = triggerRef.current
+    if (!open || !reveal || !panel || !button) return
+    const fit = () => revealWorkspaceRegion(button, panel)
+    fit()
+    // Rotation and a change of scale can alter the available height.
+    const observer = new ResizeObserver(fit)
+    observer.observe(panel)
+    window.addEventListener('resize', fit)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', fit)
+    }
+  }, [open, reveal])
 
   // A menu hands focus to its first item; a dialog keeps it on the trigger
   // (Tab then walks into the content, which follows it in the DOM).
