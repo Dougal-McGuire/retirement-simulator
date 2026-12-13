@@ -2274,7 +2274,10 @@
         "payment": "{before} → {after}",
         "unchanged": "{amount} · No reduction",
         "edit": "Keep editing",
-        "confirm": "Apply both"
+        "confirm": "Apply both",
+        "includeTitle": "Include this item in the draft?",
+        "includeInfo": "The comparison starts from your draft. Include this item first to see how the changes affect it. Your saved plan stays the same.",
+        "include": "Include in draft"
       },
       "appliedToast": "Applied “{name}” – not saved yet.",
       "baseline": "Baseline {rate} · Each change tested separately on the same {runs} market paths.",
@@ -2300,6 +2303,37 @@
         "empty": "No one-off or time-limited items in the plan.",
         "emptyAction": "Add an item",
         "more": "{count, plural, =1 {# more item} other {# more items}} under “Income & spending”"
+      },
+      "combine": {
+        "open": "Try together",
+        "title": "Try changes together",
+        "intro": "The checked changes run together. Your draft stays the same until you apply them.",
+        "choices": "Changes to test",
+        "outcome": "Outcome at age {age}",
+        "draft": "Current",
+        "proposed": "Selection",
+        "difference": "Change",
+        "success": "Success rate",
+        "median": "Median balance",
+        "p10": "Lower balance (P10)",
+        "explain": "P10 marks the cut-off for the 10% of paths with the lowest final balances.",
+        "calculating": "Calculating the selection…",
+        "failed": "The comparison was interrupted.",
+        "retry": "Try again",
+        "empty": "Select a change to see its effect.",
+        "unavailable": "None of these changes would affect the inputs in this plan.",
+        "apply": "Apply to draft",
+        "save": "Save as plan",
+        "applied": "{count, plural, one {# change applied to your draft.} other {# changes applied to your draft.}}",
+        "name": {
+          "laterRetirement": "Retire at {age}",
+          "moreSavings": "Savings +10%",
+          "lowerSpending": "Spending −10%"
+        },
+        "paths": "{runs} shared market paths",
+        "historical": "{runs} historical start years",
+        "toChoices": "Choices",
+        "toOutcome": "Outcome"
       }
     },
     "meta": {

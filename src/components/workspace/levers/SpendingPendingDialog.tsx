@@ -31,11 +31,13 @@ export interface PendingSpending {
  * This makes the item's new value the one that Undo brings back. */
 export function SpendingPendingDialog({
   request,
+  purpose = 'cut',
   close,
   apply,
   heading,
 }: {
   request: PendingSpending
+  purpose?: 'cut' | 'trial'
   close: () => void
   apply: () => void
   heading: RefObject<HTMLHeadingElement | null>
@@ -43,11 +45,13 @@ export function SpendingPendingDialog({
   const t = useTranslations('workspace.levers.pending')
   const frequency = useTranslations('setup.cashFlows.frequency')
   const money = useMoney()
+  const trial = purpose === 'trial'
+  const title = t(trial ? 'includeTitle' : 'title')
   const before = request.flow.amount
-  const after = lowerRecurringExpense(request.flow).amount
+  const after = trial ? before : lowerRecurringExpense(request.flow).amount
   const { field, commit } = useBudgetEditor()
   const { openEditor } = useWorkspace()
-  const destination = useRef<'source' | 'item' | 'heading'>('source')
+  const destination = useRef<'source' | 'item' | 'heading' | 'trial'>('source')
   const samePlan = () => useSimulationStore.getState().activePlanId === request.planId
 
   function finish() {
@@ -57,7 +61,7 @@ export function SpendingPendingDialog({
       destination.current = 'item'
       return
     }
-    destination.current = 'heading'
+    destination.current = trial ? 'trial' : 'heading'
     apply()
   }
 
@@ -74,7 +78,8 @@ export function SpendingPendingDialog({
         showCloseButton={false}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
-          if (destination.current === 'item' || !samePlan()) return
+          if (destination.current === 'item' || destination.current === 'trial' || !samePlan())
+            return
           const target =
             destination.current === 'source' &&
             request.source.isConnected &&
@@ -90,23 +95,25 @@ export function SpendingPendingDialog({
         <DialogHeader
           className="min-h-0 overflow-y-auto text-left"
           role="region"
-          aria-label={t('title')}
+          aria-label={title}
           tabIndex={0}
         >
-          <DialogTitle className="leading-snug">{t('title')}</DialogTitle>
+          <DialogTitle className="leading-snug">{title}</DialogTitle>
           <DialogDescription className="wrap-anywhere">
             <span className="mb-2 block border-s-2 border-primary bg-muted px-3 py-2 text-foreground">
               <span className="flex flex-wrap gap-x-2 tabular-nums">
                 <span>{frequency(request.flow.frequency)}</span>
                 <span className="font-semibold">
-                  {after !== before
-                    ? t('payment', { before: money.full(before), after: money.full(after) })
-                    : t('unchanged', { amount: money.full(before) })}
+                  {trial
+                    ? money.full(before)
+                    : after !== before
+                      ? t('payment', { before: money.full(before), after: money.full(after) })
+                      : t('unchanged', { amount: money.full(before) })}
                 </span>
               </span>
               <strong className="block font-medium">{request.name}</strong>
             </span>
-            {t('description')}
+            {t(trial ? 'includeInfo' : 'description')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:justify-end">
@@ -124,7 +131,7 @@ export function SpendingPendingDialog({
             {t('edit')}
           </Button>
           <Button type="button" onClick={finish}>
-            {t('confirm')}
+            {t(trial ? 'include' : 'confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

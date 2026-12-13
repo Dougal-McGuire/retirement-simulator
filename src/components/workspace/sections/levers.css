@@ -557,3 +557,95 @@
     gap: var(--ui-space-2);
   }
 }
+
+/* The comparison action stays beside the section title at phone widths. */
+#levers .ws-section-header {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--ui-space-2);
+}
+#levers .ws-section-actions {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+.ws-combine-trigger {
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--ui-accent);
+  border-color: currentColor;
+  white-space: normal;
+}
+.ws-combine-trigger:hover:not(:disabled) {
+  background: var(--ui-tint-accent);
+}
+html .ws-combination[data-slot='dialog-content'] {
+  --ui-control-height: 44px;
+  --combine-inset: var(--ui-space-6);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-width: min(43rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ws-combination [data-slot='dialog-header'] {
+  text-align: left;
+  padding: var(--ui-space-4) calc(var(--combine-inset) + 32px) var(--ui-space-4)
+    var(--combine-inset);
+  gap: var(--ui-space-1);
+  border-bottom: 1px solid var(--ui-border);
+}
+.ws-combination [data-slot='dialog-title'] {
+  line-height: 1.3;
+}
+.ws-combination [data-slot='dialog-title']:focus {
+  outline: none;
+}
+.ws-combination [data-slot='dialog-description'] {
+  color: var(--ui-muted);
+}
+.ws-combination [data-slot='dialog-close'] {
+  display: grid;
+  place-items: center;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  color: var(--ui-text);
+  opacity: 1;
+}
+.ws-combination [data-slot='dialog-close']:hover {
+  background: var(--ui-subtle);
+}
+.ws-combine-loading,
+.ws-combination .ws-section-error {
+  min-height: 0;
+  overflow: auto;
+  padding: var(--combine-inset);
+}
+@media (max-width: 600px), (max-height: 440px) {
+  html .ws-combination[data-slot='dialog-content'] {
+    --combine-inset: var(--ui-space-4);
+  }
+  .ws-combination [data-slot='dialog-header'] {
+    padding-block: var(--ui-space-3);
+  }
+}
+@media (max-width: 380px) {
+  #levers .ws-combine-trigger {
+    padding-inline: var(--ui-space-2);
+  }
+}
+@media (max-height: 680px) {
+  .ws-combination [data-slot='dialog-description'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

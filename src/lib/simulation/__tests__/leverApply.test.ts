@@ -2,6 +2,7 @@ import { DEFAULT_PARAMS, type SimulationParams } from '@/types'
 import {
   buildScenarioParams,
   buildScenarioPatch,
+  buildScenarioSelection,
   isScenarioId,
   lowerRecurringExpense,
   pickScenarioKeys,
@@ -128,5 +129,28 @@ describe('stress lever "Übernehmen": apply keys, patch and undo snapshot', () =
       expect(undone).toEqual(before)
       expect(undone.averageROI).toBe(0.05)
     }
+  })
+
+  it('combines only the checked edits and keeps the original simulation settings', () => {
+    const base = { ...DEFAULT_PARAMS, retirementAge: 63, endAge: 65, simulationRuns: 3500 }
+    const subset = buildScenarioSelection(base, ['lowerSpending', 'laterRetirement'])
+    expect(subset).toEqual({
+      ...buildScenarioPatch('laterRetirement', base),
+      ...buildScenarioPatch('lowerSpending', base),
+    })
+    expect(subset.retirementAge).toBe(64)
+    expect(subset).not.toHaveProperty('simulationRuns')
+    expect({ ...base, ...subset }).toMatchObject({
+      simulationRuns: 3500,
+      annualSavings: base.annualSavings,
+    })
+    expect(
+      buildScenarioSelection(base, ['laterRetirement', 'lowerSpending', 'laterRetirement'])
+    ).toEqual(subset)
+    expect(buildScenarioSelection(base, [])).toEqual({})
+    const all = buildScenarioSelection(base, ids)
+    expect(all).toEqual({ ...subset, ...buildScenarioPatch('moreSavings', base) })
+    expect(all.cashFlows).not.toBe(base.cashFlows)
+    expect(all.customExpenses).not.toBe(base.customExpenses)
   })
 })

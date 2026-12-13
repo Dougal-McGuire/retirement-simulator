@@ -6,6 +6,7 @@ import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { lazyComponent, preloadOnIntent } from '@/components/lazy/lazyComponent'
 import { ViewLoading } from '../ViewLoading'
 import { LazyMount } from '../LazyMount'
+import { TryTogether } from '../levers/TryTogether'
 import { WorkspaceSection } from './WorkspaceSection'
 import './levers.css'
 
@@ -50,7 +51,7 @@ function LeversSkeleton() {
 export const LeversSection = memo(function LeversSection() {
   const t = useTranslations('workspace')
   return (
-    <WorkspaceSection id="levers" title={t('sections.levers.title')}>
+    <WorkspaceSection id="levers" title={t('sections.levers.title')} actions={<TryTogether />}>
       <LazyMount minHeight={520} fallback={<LeversSkeleton />}>
         <SectionBoundary name="impact-list">
           <ImpactPanel />

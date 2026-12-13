@@ -357,6 +357,18 @@ export function buildScenarioPatch(
   id: ScenarioId,
   base: SimulationParams
 ): Partial<SimulationParams> {
-  const scenario = buildScenarioParams(base).find((entry) => entry.id === id)
-  return scenario ? pickScenarioKeys(id, scenario.params) : {}
+  return buildScenarioSelection(base, [id])
+}
+
+/** Each lever acts on distinct keys in the same draft. Apply each at most
+ * once. The combined projection uses the draft's original full run count. */
+export function buildScenarioSelection(
+  base: SimulationParams,
+  ids: readonly ScenarioId[]
+): Partial<SimulationParams> {
+  const patch: Partial<SimulationParams> = {}
+  for (const { id, params } of buildScenarioParams(base)) {
+    if (ids.includes(id)) Object.assign(patch, pickScenarioKeys(id, params))
+  }
+  return patch
 }

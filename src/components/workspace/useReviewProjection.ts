@@ -10,8 +10,8 @@ import { useSimulationStore } from '@/lib/stores/simulationStore'
 const busy = (state: SimulationStore) =>
   state.isLoading || (state.pendingRun && !state.autoRunSuspended)
 
-/** Only partial selections need an extra run. Use the same input and full
- * run count as taking the changes back. Previews never enter the plan store
+/** A selection of changes to try or undo uses the exact inputs and run
+ * count that applying it would use. Previews never enter the plan store
  * or displace one of the recent results used by Undo and plan switching. */
 export function useReviewProjection(params: SimulationParams | null) {
   const waiting = useSimulationStore(busy)

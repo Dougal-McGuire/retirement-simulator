@@ -153,6 +153,12 @@ corridor looks like, and which levers move the result.
   If a budget item is still open, its switch and any new amounts stay in
   sync. Before a spending cut affects unfinished edits, you can keep
   editing or apply both. Undo restores the amount you entered.
+- **Gemeinsam testen** in Wirkung lets you try retiring later, saving
+  more and spending less in any combination. The checked changes run
+  together with your plan’s settings. Compare the success rate, median
+  balance and lower balance (P10) with your current draft. Apply the
+  selection in one step or save it as a new plan. Undo restores the
+  previous draft, including edits made before the test.
 - **Risk details** below the asset chart separate unfunded expenses, missed
   lifestyle budgets and paths that miss only their bequest goal. The result
   includes the number of successful paths and Monte Carlo sampling uncertainty.

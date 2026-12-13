@@ -2274,7 +2274,10 @@
         "payment": "{before} → {after}",
         "unchanged": "{amount} · Keine Kürzung",
         "edit": "Weiter bearbeiten",
-        "confirm": "Beides übernehmen"
+        "confirm": "Beides übernehmen",
+        "includeTitle": "Posten in den Entwurf übernehmen?",
+        "includeInfo": "Der Vergleich geht von deinem Entwurf aus. Übernimm den Posten zuerst, damit er mitgerechnet wird. Dein gespeicherter Plan bleibt gleich.",
+        "include": "Übernehmen"
       },
       "appliedToast": "„{name}“ übernommen – noch nicht gespeichert.",
       "baseline": "Ausgangswert {rate} · Jede Änderung einzeln über dieselben {runs} Marktverläufe gerechnet.",
@@ -2300,6 +2303,37 @@
         "empty": "Keine einmaligen oder befristeten Posten im Plan.",
         "emptyAction": "Posten hinzufügen",
         "more": "{count, plural, =1 {# weiterer Posten} other {# weitere Posten}} unter „Einnahmen & Ausgaben“"
+      },
+      "combine": {
+        "open": "Gemeinsam testen",
+        "title": "Änderungen gemeinsam testen",
+        "intro": "Die Auswahl wird zusammen berechnet. Dein Entwurf ändert sich erst mit „Übernehmen“.",
+        "choices": "Änderungen auswählen",
+        "outcome": "Ergebnis mit {age}",
+        "draft": "Aktuell",
+        "proposed": "Auswahl",
+        "difference": "Änderung",
+        "success": "Erfolgsquote",
+        "median": "Vermögen im Median",
+        "p10": "Schwacher Verlauf (P10)",
+        "explain": "P10 markiert die Grenze zu den niedrigsten 10 % der Endvermögen.",
+        "calculating": "Auswahl wird berechnet …",
+        "failed": "Der Vergleich wurde unterbrochen.",
+        "retry": "Erneut versuchen",
+        "empty": "Wähle eine Änderung, um ihre Wirkung zu sehen.",
+        "unavailable": "Keine dieser Änderungen wirkt sich auf die Eingaben in deinem Plan aus.",
+        "apply": "Übernehmen",
+        "save": "Als Plan speichern",
+        "applied": "{count, plural, one {# Änderung im Entwurf übernommen.} other {# Änderungen im Entwurf übernommen.}}",
+        "name": {
+          "laterRetirement": "Rente ab {age}",
+          "moreSavings": "Sparen +10 %",
+          "lowerSpending": "Ausgaben −10 %"
+        },
+        "paths": "{runs} gemeinsame Marktverläufe",
+        "historical": "{runs} historische Startjahre",
+        "toChoices": "Auswahl",
+        "toOutcome": "Ergebnis"
       }
     },
     "meta": {
