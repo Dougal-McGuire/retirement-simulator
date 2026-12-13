@@ -1988,11 +1988,33 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   min-height: 44px;
 }
 .ws-panel-body span[data-orientation='horizontal']:has([role='slider']) {
+  --ws-thumb: 24px;
   min-height: 44px;
 }
 .ws-panel-body span[data-orientation='horizontal'] [role='slider'] {
-  width: 24px;
-  height: 24px;
+  width: var(--ws-thumb);
+  height: var(--ws-thumb);
+}
+/* Radix places the thumb's centre half a thumb inside either end. Keep
+   the saved position on the same scale, even at the limits. */
+.ws-slider-reference {
+  position: absolute;
+  inset-inline: calc(var(--ws-thumb) / 2);
+  height: calc(var(--ws-thumb) + 6px);
+  pointer-events: none;
+}
+.ws-slider-reference > span {
+  position: absolute;
+  height: 100%;
+  width: 2px;
+  transform: translateX(-1px);
+  background: var(--warn);
+  box-shadow: 0 0 0 1px var(--ui-surface);
+}
+@media (forced-colors: active) {
+  .ws-slider-reference > span {
+    border-left: 2px solid CanvasText;
+  }
 }
 /* A row's edit and delete: only those two (the row's inline form has
    buttons of its own shape). */

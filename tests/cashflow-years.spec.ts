@@ -228,10 +228,13 @@ test('the selected closing balance stays in view after rotating the tablet', asy
   for (const viewport of [
     { width: 834, height: 1194 },
     { width: 1194, height: 834 },
+    { width: 768, height: 1024 },
+    { width: 1180, height: 800 },
   ]) {
     await page.setViewportSize(viewport)
     await waitForScrollSettled(page)
     await expect(selected.getByRole('cell').last()).toBeInViewport({ ratio: 0.95 })
+    await expect(selected.getByRole('button')).toBeFocused()
     await expect(selected.getByRole('button')).toHaveText('81')
     await expect(selected.getByRole('button')).toBeInViewport({ ratio: 0.95 })
     await expectNoHorizontalOverflow(page)

@@ -100,6 +100,7 @@ export function DraftReview({ close, trigger, initialSelection }: Props) {
     runWithUndo(
       {
         testId: 'review-restored-toast',
+        inInputs: true,
         message: t('done', { count }),
       },
       () => {

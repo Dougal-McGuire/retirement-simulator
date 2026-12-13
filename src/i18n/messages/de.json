@@ -2268,6 +2268,9 @@
     },
     "guidedSetup": "Geführte Einrichtung",
     "editPanel": {
+      "meanReturn": "Rendite pro Jahr",
+      "returnVolatility": "Volatilität",
+      "meanInflation": "Inflation pro Jahr",
       "liveResult": "Erfolgsquote jetzt {rate}",
       "liveDelta": "{delta} gegenüber dem gespeicherten Plan",
       "toFlows": "Zu Einnahmen & Ausgaben",
@@ -2490,6 +2493,8 @@
       "flowChanged": "{name} geändert",
       "jump": "Zur Einstellung springen: {change}",
       "revert": "Änderung zurücknehmen: {change}",
+      "savedSlider": "Gespeichert",
+      "restoreSlider": "Gespeichert {value} – „{label}“ zurücksetzen",
       "more": "+{count}",
       "less": "Weniger zeigen",
       "other": "Weitere Änderungen",

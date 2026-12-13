@@ -16,6 +16,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Table2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { AnnualCashFlow } from '@/types'
 import { YearColumns, YearStepper } from '@/components/workspace/YearStepper'
+import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import {
   RETIREMENT_SUM,
@@ -358,46 +359,44 @@ export const AllYearsTable = memo(function AllYearsTable({
   const viewport = useRef<HTMLDivElement>(null)
   const focusRow = useRef(false)
 
-  const reveal = useCallback(
-    (resized = false) => {
-      const region = viewport.current
-      if (!region?.clientWidth) return
-      const row =
-        region.querySelector<HTMLTableRowElement>('tr[data-selected]') ??
-        region.querySelector<HTMLTableRowElement>('tbody tr')
-      if (!row) return
-      const { count, width, age } = tablePage(region)
-      region.style.setProperty('--cf-column', `${width}px`)
-      region.style.setProperty('--cf-age', `${age}px`)
-      const header = region.querySelector('thead')?.offsetHeight ?? 0
-      region.scrollTop = row.offsetTop - (region.clientHeight + header - row.offsetHeight) / 2
-      const first = Math.min(
-        columns.length - count,
-        Math.max(0, columns.indexOf(measure) - Math.floor((count - 1) / 2))
-      )
-      region.scrollLeft = row.cells[first + 1].offsetLeft - age
-      if (focusRow.current) {
-        focusRow.current = false
-        row.querySelector('button')?.focus({ preventScroll: true })
-        disclosure.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-      } else if (resized && row.contains(document.activeElement)) {
-        // A rotation can move the whole table as the diagram above reflows.
-        // Moving the page is only appropriate while the user is in this row.
-        const bounds = row.getBoundingClientRect()
-        if (bounds.bottom > window.innerHeight || bounds.top < 0) {
-          disclosure.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-        }
-      }
-    },
-    [measure]
-  )
+  const reveal = useCallback(() => {
+    const region = viewport.current
+    if (!region?.clientWidth) return
+    const row =
+      region.querySelector<HTMLTableRowElement>('tr[data-selected]') ??
+      region.querySelector<HTMLTableRowElement>('tbody tr')
+    if (!row) return
+    const { count, width, age } = tablePage(region)
+    region.style.setProperty('--cf-column', `${width}px`)
+    region.style.setProperty('--cf-age', `${age}px`)
+    const header = region.querySelector('thead')?.offsetHeight ?? 0
+    region.scrollTop = row.offsetTop - (region.clientHeight + header - row.offsetHeight) / 2
+    const first = Math.min(
+      columns.length - count,
+      Math.max(0, columns.indexOf(measure) - Math.floor((count - 1) / 2))
+    )
+    region.scrollLeft = row.cells[first + 1].offsetLeft - age
+    if (focusRow.current) {
+      focusRow.current = false
+      row.querySelector('button')?.focus({ preventScroll: true })
+      disclosure.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }, [measure])
 
   useLayoutEffect(() => {
     const region = viewport.current
     if (!open || !region) return
     reveal()
-    const observer = new ResizeObserver(() => reveal(true))
+    const observer = new ResizeObserver((entries) => {
+      if (entries.some((entry) => entry.target === region)) reveal()
+      // The diagram can finish reflowing after the table on rotation. Keep
+      // the focused row clear of pinned bars without resetting panned columns.
+      const row = region.querySelector<HTMLTableRowElement>('tr[data-selected]')
+      if (row?.contains(document.activeElement)) revealWorkspaceRegion(row)
+    })
     observer.observe(region)
+    const cashflow = region.closest('.ws-cashflow')
+    if (cashflow) observer.observe(cashflow)
     return () => observer.disconnect()
   }, [open, selectedIndex, series, reveal])
 

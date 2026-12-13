@@ -1301,6 +1301,144 @@ html .compare-choices button:focus-visible {
   text-align: center;
 }
 
+/* Match label and track rows, including when a translated label wraps.
+   Each pair follows the existing switch between one and two grid columns. */
+.ws-panel-body .ws-slider-pair > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: var(--ui-space-2);
+}
+.ws-panel-body .ws-slider-pair > div:has(> p) {
+  grid-row: span 3;
+}
+.ws-panel-body .ws-slider-pair > div > * {
+  margin-block: 0;
+}
+.ws-panel-body #plan-editor-market .ws-slider-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--ui-space-3);
+}
+.ws-panel-body #plan-editor-market .ws-slider-heading label {
+  line-height: 1.35;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.ws-panel-body #plan-editor-market .ws-slider-heading output {
+  min-width: 7ch;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Leave the bounds and the next field in place when the reset appears.
+   Use the existing space between fields for the bottom of the touch area. */
+.ws-panel-body .ws-slider-bounds {
+  container: slider-bounds / inline-size;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: -12px;
+}
+.ws-slider-restore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: var(--ui-space-1);
+  padding-inline: var(--ui-space-2);
+  font-size: var(--ui-font-small);
+  font-weight: 600;
+  color: var(--ui-accent);
+  white-space: nowrap;
+  border-radius: var(--ui-radius);
+}
+.ws-slider-restore:is(:hover, :focus-visible) {
+  background: var(--ui-subtle);
+}
+@container slider-bounds (max-width: 260px) {
+  .ws-slider-prefix {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* A persistent Undo in phone Inputs uses the header, never the controls
+   below it. The message remains available to assistive technology even
+   where there is room only for the two actions and group navigation. */
+.ws-panel-top .input-undo-notice:empty {
+  display: none;
+}
+.ws-panel-top .input-undo-notice:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  min-width: 0;
+}
+.input-undo-notice .ui-input-notice {
+  min-width: 0;
+  font-size: 14px;
+}
+.input-undo-notice .ui-action-toast button[aria-keyshortcuts] {
+  background: var(--ui-subtle);
+  color: var(--ui-accent);
+  border-color: transparent;
+}
+.input-undo-notice .ui-action-toast button[aria-keyshortcuts]:hover {
+  border-color: var(--ui-accent);
+}
+@container ws-viewport (width < 620px) {
+  .input-undo-notice .ui-action-toast p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}
+@container ws-viewport (width < 410px) {
+  .ws-panel-top:has(.input-undo-notice:not(:empty)) h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ws-panel-top .input-undo-notice:not(:empty) {
+    justify-content: flex-start;
+  }
+}
+
+/* A 320px-high phone has room for only 100px of fields once Save is
+   visible. Keep the two steppers, track and saved position side by side. */
+@media (max-height: 520px) {
+  @container ws-viewport (500px <= width < 761px) {
+    .ws-panel-body .ws-retirement-slider {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--ui-space-4);
+      align-items: center;
+    }
+    .ws-panel-body .ws-retirement-slider .ws-slider-heading {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-block: 0;
+    }
+    .ws-panel-body .ws-retirement-slider > div:last-child {
+      padding-block: 0;
+    }
+    .ws-panel-body .ws-retirement-slider .ws-slider-bounds {
+      margin-bottom: 0;
+    }
+  }
+}
+
 /* Einnahmen & Ausgaben: "+ Posten" leads the group; its form opens here. */
 .ws-flow-amount {
   display: inline-flex;

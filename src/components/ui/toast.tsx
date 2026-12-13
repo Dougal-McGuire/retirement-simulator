@@ -99,28 +99,41 @@ function isTextEntry(target: EventTarget | null): boolean {
   return false
 }
 
-const DialogNoticeContext = createContext<{
-  setInDialog: (value: boolean) => void
+type NoticeHost = {
+  register: (active: boolean) => void
   notices: ReactNode
-} | null>(null)
+}
 
-/** A modal traps focus. Put its actions inside that trap and move them back
- * to the page on close, sharing their lifetime and Undo handler throughout. */
-export function DialogNotices({
-  returnFocusRef,
+const DialogNoticeContext = createContext<NoticeHost | null>(null)
+const InputNoticeContext = createContext<NoticeHost | null>(null)
+type NoticeProps = { returnFocusRef: RefObject<HTMLElement | null> }
+
+/** Keep these actions inside a modal's focus trap. */
+export function DialogNotices({ returnFocusRef, label }: NoticeProps & { label: string }) {
+  const host = useContext(DialogNoticeContext)
+  return <InlineNotices host={host} label={label} returnFocusRef={returnFocusRef} />
+}
+
+/** In a short phone viewport a floating Undo can hide the entire next
+ * control. Route just the restoration into the existing Inputs header. */
+export function InputUndoNotice({ returnFocusRef }: NoticeProps) {
+  const host = useContext(InputNoticeContext)
+  return <InlineNotices host={host} returnFocusRef={returnFocusRef} />
+}
+
+function InlineNotices({
+  host,
   label,
-}: {
-  label: string
-  returnFocusRef: RefObject<HTMLElement | null>
-}) {
-  const { setInDialog, notices } = useContext(DialogNoticeContext) ?? {}
+  returnFocusRef,
+}: NoticeProps & { host: NoticeHost | null; label?: string }) {
+  const { register, notices } = host ?? {}
   const focused = useRef(false)
   const root = useRef<HTMLDivElement>(null)
   // A second notice can overflow on a short screen. Only introduce a
   // separate Tab stop if keyboard scrolling is actually needed.
   useLayoutEffect(() => {
     const box = root.current
-    if (!box) return
+    if (!box || !label) return
     const update = () => {
       if (box.scrollHeight > box.clientHeight) box.tabIndex = 0
       else box.removeAttribute('tabindex')
@@ -130,22 +143,22 @@ export function DialogNotices({
     for (const child of box.children) observer.observe(child)
     update()
     return () => observer.disconnect()
-  }, [notices])
+  }, [notices, label])
   useLayoutEffect(() => {
-    setInDialog?.(true)
-    return () => setInDialog?.(false)
-  }, [setInDialog])
+    register?.(true)
+    return () => register?.(false)
+  }, [register])
   useLayoutEffect(() => {
     if (focused.current && !root.current?.contains(document.activeElement)) {
       focused.current = false
-      returnFocusRef.current?.focus()
+      returnFocusRef.current?.focus({ preventScroll: !label })
     }
-  }, [notices, returnFocusRef])
+  }, [notices, returnFocusRef, label])
   return (
     <div
       ref={root}
-      className="dialog-notices"
-      role="region"
+      className={label ? 'dialog-notices' : 'input-undo-notice'}
+      role={label ? 'region' : undefined}
       aria-label={label}
       onFocus={() => {
         focused.current = true
@@ -162,6 +175,7 @@ export function DialogNotices({
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [inDialog, setInDialog] = useState(false)
+  const [inInputs, setInInputs] = useState(false)
   const { toasts, handlers } = useToaster(TOAST_OPTIONS)
   const { startPause, endPause, calculateOffset, updateHeight } = handlers
   const hovered = useRef(false)
@@ -208,6 +222,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const routed = inDialog
     ? toasts.filter((item) => item.className?.includes('ui-dialog-notice'))
     : []
+  // The restoration notice has a single lifetime and shortcut. Change
+  // where it is mounted rather than copying the action or its handler.
+  const inputUndo = inInputs
+    ? toasts.find((item) => item.visible && item.className?.includes('ui-input-notice'))
+    : undefined
+  const inputNotice = inputUndo && (
+    <div key={inputUndo.id} className={inputUndo.className} {...inputUndo.ariaProps}>
+      {resolveValue(inputUndo.message, inputUndo)}
+    </div>
+  )
   // ToastBar otherwise starts transparent until the floating stack measures
   // its height. An inline notice is already in flow and needs no positioning.
   const notices = routed
@@ -216,8 +240,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <ToastBar key={item.id} toast={item} style={{ opacity: 1, animation: 'none' }} />
     ))
   return (
-    <DialogNoticeContext.Provider value={{ setInDialog, notices }}>
-      {children}
+    <DialogNoticeContext.Provider value={{ register: setInDialog, notices }}>
+      <InputNoticeContext.Provider value={{ register: setInInputs, notices: inputNotice }}>
+        {children}
+      </InputNoticeContext.Provider>
       <div
         data-rht-toaster=""
         // `--toast-bottom` / `--toast-right` let a page with chrome at an edge
@@ -250,7 +276,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         }}
       >
         {toasts.map((item) => {
-          if (routed.includes(item)) return null
+          if (
+            routed.includes(item) ||
+            inputUndo === item ||
+            (inInputs && !item.visible && item.className?.includes('ui-input-notice'))
+          )
+            return null
           const offset = calculateOffset(item, { reverseOrder: false, gutter: GUTTER })
           const style: CSSProperties = {
             position: 'absolute',

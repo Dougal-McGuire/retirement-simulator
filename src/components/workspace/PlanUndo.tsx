@@ -34,6 +34,7 @@ type Notice = {
   undoLabel?: string
   confirmation?: string
   inDialog?: boolean
+  inInputs?: boolean
 }
 
 type Undoable = (notice: Notice, action: () => void) => void
@@ -113,6 +114,7 @@ export function PlanUndoProvider({ children }: { children: ReactNode }) {
           testId,
           message: notice.message,
           inDialog: notice.inDialog,
+          inInputs: notice.inInputs,
           undo: {
             label: notice.undoLabel ?? t('undo'),
             testId: undoTestId,

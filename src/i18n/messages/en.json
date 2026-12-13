@@ -2268,6 +2268,9 @@
     },
     "guidedSetup": "Guided setup",
     "editPanel": {
+      "meanReturn": "Average return",
+      "returnVolatility": "Volatility",
+      "meanInflation": "Average inflation",
       "liveResult": "Success rate now {rate}",
       "liveDelta": "{delta} against the saved plan",
       "toFlows": "Go to Income & spending",
@@ -2490,6 +2493,8 @@
       "flowChanged": "{name} changed",
       "jump": "Jump to setting: {change}",
       "revert": "Take back this change: {change}",
+      "savedSlider": "Saved",
+      "restoreSlider": "Saved {value} – restore {label}",
       "more": "+{count}",
       "less": "Show fewer",
       "other": "Other changes",

@@ -252,7 +252,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const active = document.activeElement
     const editing =
       (panelModeRef.current === 'sheet' && ui.columnOpen) ||
-      Boolean(active?.closest('#edit-panel-body') && active.matches('input, textarea, select'))
+      Boolean(
+        active?.closest('#edit-panel-body') &&
+        active.matches(
+          'input, textarea, select, [role="slider"], .ws-slider-steps button, .ws-slider-restore'
+        )
+      )
     panelModeRef.current = panelMode
     refoldOnEscape.current = false
     const open =

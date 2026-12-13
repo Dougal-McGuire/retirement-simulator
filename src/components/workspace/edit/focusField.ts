@@ -15,9 +15,12 @@ export function revealFocusedField(body: HTMLElement) {
   if (!target || !body.contains(target) || !target.closest('.ws-group-body')) return
   const panel = body.getBoundingClientRect()
   if (!panel.height) return
-  const field = target.getBoundingClientRect()
   const top = panel.top + stickyHeadingHeight(target) + 6
   const bottom = panel.bottom - 6
+  // Save can appear a frame after the first edit. The thumb alone may
+  // still fit while the step buttons and saved value drop below the bar.
+  const age = target.closest('.ws-retirement-slider')?.getBoundingClientRect()
+  const field = age && age.height <= bottom - top ? age : target.getBoundingClientRect()
   if (field.top >= top && field.bottom <= bottom) return
   body.scrollTop += field.top - top - Math.max(0, (bottom - top - field.height) / 2)
 }

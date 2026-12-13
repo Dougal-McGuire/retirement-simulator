@@ -96,6 +96,8 @@ export interface ShowActionToastOptions {
   replaceId?: string
   /** Keep this Undo keyboard reachable inside a dialog with a notice area. */
   inDialog?: boolean
+  /** In phone Inputs the most recent restoration shares the section header. */
+  inInputs?: boolean
   /** The Undo: first, primary, and on Ctrl/Cmd+Z while the toast is up. */
   undo?: { label: string; testId?: string; run: () => void }
   /** Further actions; each receives `dismiss` to close the toast. */
@@ -114,6 +116,7 @@ export function showActionToast({
   actions = [],
   replaceId,
   inDialog,
+  inInputs,
 }: ShowActionToastOptions) {
   let id = ''
   const dismiss = () => {
@@ -150,7 +153,11 @@ export function showActionToast({
       }),
       ...(undo &&
         actions.length === 0 && {
-          className: cn('ui-undo-notice', inDialog && 'ui-dialog-notice'),
+          className: cn(
+            'ui-undo-notice',
+            inDialog && 'ui-dialog-notice',
+            inInputs && 'ui-input-notice'
+          ),
           style: { padding: '6px 6px 6px 12px', maxWidth: 'min(30rem, 100%)' },
         }),
     }

@@ -3,22 +3,16 @@
 import { memo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronDown, Undo2, X } from 'lucide-react'
-import {
-  buildDraftChanges,
-  draftRestoration,
-  type DraftChange,
-} from '@/lib/simulation/draftChanges'
+import type { DraftChange } from '@/lib/simulation/draftChanges'
 import { latestUndoNotice, runLatestUndo, subscribeToUndos } from '@/components/ui/undoRegistry'
-import { usePlanUndo } from './PlanUndo'
+import { undoNotice, useTakeBackChange } from './useTakeBackChange'
 import { reviewIntent, useDraftReview } from './DraftReviewProvider'
-import { usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
+import { usePlanIsDirty } from '@/lib/stores/simulationStore'
 import { Popover } from './Popover'
 import { changeEditTarget } from './changeTarget'
 import type { PanelMode } from './usePanelMode'
 import { useChangeLabel, useDraftChanges } from './useDraftChanges'
 import { useWorkspace } from './WorkspaceProvider'
-
-const undoNotice = 'review-restored-toast'
 
 /**
  * How many chips the head shows before it folds the rest into "+n": three
@@ -59,39 +53,6 @@ function focusAfterRestore(button: HTMLButtonElement) {
   })
 }
 
-function useTakeBackChange(review: ReturnType<typeof useDraftReview>) {
-  const t = useTranslations('workspace.review')
-  const runWithUndo = usePlanUndo()
-  return (
-    button: HTMLButtonElement,
-    change: DraftChange,
-    close?: () => HTMLButtonElement | null
-  ) => {
-    const state = useSimulationStore.getState()
-    const saved = state.plans.find((plan) => plan.id === state.activePlanId)?.params
-    if (!saved) return
-    const changes = buildDraftChanges(saved, state.params)
-    if (!changes.some((item) => item.id === change.id)) return
-    const { params, all, losesReturn, invalidDate } = draftRestoration(
-      saved,
-      state.params,
-      new Set([change.id]),
-      changes
-    )
-    // An unfinished budget item could supply a newer amount while the
-    // prompt is open. Let the reader confirm the actual selection then.
-    if (review.pending || losesReturn || invalidDate) {
-      review.open(close?.() ?? button, change.id)
-      return
-    }
-    focusAfterRestore(button)
-    runWithUndo({ testId: undoNotice, message: t('done', { count: 1 }) }, () => {
-      if (all) state.revertPlanDraft()
-      else state.updateParams(params)
-    })
-  }
-}
-
 /** One change with a jump button and its ✕: taking it back writes the working copy, like any edit. */
 function ChangeChip({
   change,
@@ -105,7 +66,7 @@ function ChangeChip({
   const t = useTranslations('workspace.changes')
   const { openEditor } = useWorkspace()
   const review = useDraftReview()
-  const takeBack = useTakeBackChange(review)
+  const takeBack = useTakeBackChange(review, focusAfterRestore)
   return (
     <li className="ws-chip" data-testid="change-chip" data-change={change.id}>
       <button

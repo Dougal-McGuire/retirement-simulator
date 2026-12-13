@@ -28,6 +28,8 @@ interface WizardSliderFieldProps {
   disabled?: boolean
   /** For values that benefit from exact one-step changes on a touch screen. */
   stepControls?: { decrease: string; increase: string }
+  /** A saved position, its text equivalent and the control for returning to it. */
+  reference?: { marker: ReactNode; descriptionId: string; control: ReactNode }
   className?: string
 }
 
@@ -50,6 +52,7 @@ export function WizardSliderField({
   meta,
   disabled = false,
   stepControls,
+  reference,
   className,
 }: WizardSliderFieldProps) {
   const helpId = helpText ? `${id}-help` : undefined
@@ -58,7 +61,7 @@ export function WizardSliderField({
       className={cn('space-y-2', disabled && 'opacity-55', className)}
       aria-disabled={disabled || undefined}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="ws-slider-heading flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5">
           <Label
             id={`${id}-label`}
@@ -117,11 +120,15 @@ export function WizardSliderField({
           // the visible label rather than repeating the string, and reads its
           // value out formatted ("€3,200") instead of as a raw number.
           aria-labelledby={`${id}-label`}
-          aria-describedby={helpId}
+          aria-describedby={
+            [helpId, reference?.descriptionId].filter(Boolean).join(' ') || undefined
+          }
+          marker={reference?.marker}
           aria-valuetext={valueLabel}
         />
-        <div className="mt-2.5 flex items-center justify-between text-[0.65rem] font-medium tabular-nums text-muted-foreground">
+        <div className="ws-slider-bounds mt-2.5 flex items-center justify-between text-[0.65rem] font-medium tabular-nums text-muted-foreground">
           <span>{minLabel}</span>
+          {reference?.control}
           <span>{maxLabel}</span>
         </div>
       </div>

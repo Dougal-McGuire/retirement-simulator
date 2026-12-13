@@ -5,7 +5,6 @@ import { ArrowRight } from 'lucide-react'
 import { HOUSEHOLD_TYPES, MARKET_MODELS } from '@/types'
 import { InfoTip } from '@/components/ui/info-tip'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
-import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { EquityGlideSparkline } from '@/components/charts/EquityGlideSparkline'
 import { mainPension } from '@/lib/insights/ledger'
 import { pensionYearAmounts } from '@/lib/simulation/planInsights'
@@ -18,7 +17,14 @@ import {
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
+import { PlanSliderField } from './PlanSliderField'
 import { PanelGroupBody, PresetRow, isClose, useEditorFormat } from './shared'
+
+/** Slider labels use at most two decimal places. Avoid exposing values
+ * such as 7.000000000000001 on the thumb when converting 0.07. */
+function sliderPercent(rate: number) {
+  return Math.round(rate * 10_000) / 100
+}
 
 export const INVESTMENT_PRESETS = [
   { key: 'defensive', values: { averageROI: 0.055, roiVolatility: 0.1 } },
@@ -171,18 +177,18 @@ export function MarketGroup() {
         }}
       />
 
-      <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
-        <WizardSliderField
-          id="editor-averageROI"
+      <div className="ws-slider-pair grid gap-x-5 gap-y-6 @md:grid-cols-2">
+        <PlanSliderField
+          field="averageROI"
           disabled={usesHistory}
           label={
             glideOn
               ? tControls('fields.glidePath.equitySleeveLabel', {
-                  label: tSetup('market.averageROI.label'),
+                  label: tWorkspace('meanReturn'),
                 })
-              : tSetup('market.averageROI.label')
+              : tWorkspace('meanReturn')
           }
-          value={params.averageROI * 100}
+          value={sliderPercent(params.averageROI)}
           onValueChange={(value) => updateParams({ averageROI: value / 100 })}
           min={3}
           max={12}
@@ -200,17 +206,17 @@ export function MarketGroup() {
             </p>
           }
         />
-        <WizardSliderField
-          id="editor-roiVolatility"
+        <PlanSliderField
+          field="roiVolatility"
           disabled={usesHistory}
           label={
             glideOn
               ? tControls('fields.glidePath.equitySleeveLabel', {
-                  label: tControls('fields.roiVolatility.label'),
+                  label: tWorkspace('returnVolatility'),
                 })
-              : tControls('fields.roiVolatility.label')
+              : tWorkspace('returnVolatility')
           }
-          value={params.roiVolatility * 100}
+          value={sliderPercent(params.roiVolatility)}
           onValueChange={(value) => updateParams({ roiVolatility: value / 100 })}
           min={2}
           max={25}
@@ -247,11 +253,11 @@ export function MarketGroup() {
       />
 
       <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
-        <WizardSliderField
-          id="editor-averageInflation"
+        <PlanSliderField
+          field="averageInflation"
           disabled={usesHistory}
-          label={tSetup('market.averageInflation.label')}
-          value={params.averageInflation * 100}
+          label={tWorkspace('meanInflation')}
+          value={sliderPercent(params.averageInflation)}
           onValueChange={(value) => updateParams({ averageInflation: value / 100 })}
           min={1}
           max={6}
@@ -318,9 +324,9 @@ export function MarketGroup() {
 
           {glideOn && (
             <div className="ws-module-card-body">
-              <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
-                <WizardSliderField
-                  id="editor-equityAllocationStart"
+              <div className="ws-slider-pair grid gap-x-5 gap-y-6 @md:grid-cols-2">
+                <PlanSliderField
+                  field="equityAllocationStart"
                   label={tControls('fields.glidePath.start')}
                   value={Math.round(params.equityAllocationStart * 100)}
                   onValueChange={(value) => updateParams({ equityAllocationStart: value / 100 })}
@@ -331,8 +337,8 @@ export function MarketGroup() {
                   minLabel={formatPercent(0, 0)}
                   maxLabel={formatPercent(1, 0)}
                 />
-                <WizardSliderField
-                  id="editor-equityAllocationEnd"
+                <PlanSliderField
+                  field="equityAllocationEnd"
                   label={tControls('fields.glidePath.end')}
                   value={Math.round(params.equityAllocationEnd * 100)}
                   onValueChange={(value) => updateParams({ equityAllocationEnd: value / 100 })}
@@ -471,8 +477,8 @@ export function MarketGroup() {
               </p>
             </div>
 
-            <WizardSliderField
-              id="editor-equityFundExemption"
+            <PlanSliderField
+              field="equityFundExemption"
               label={tTax('exemption.label')}
               value={Math.round(params.equityFundExemption * 100)}
               onValueChange={(value) => updateParams({ equityFundExemption: value / 100 })}
@@ -550,11 +556,11 @@ export function MarketGroup() {
             </span>
           </summary>
           <div className="ws-module-card-body">
-            <WizardSliderField
-              id="editor-inflationVolatility"
+            <PlanSliderField
+              field="inflationVolatility"
               disabled={usesHistory}
               label={tControls('fields.inflationVolatility.label')}
-              value={params.inflationVolatility * 100}
+              value={sliderPercent(params.inflationVolatility)}
               onValueChange={(value) => updateParams({ inflationVolatility: value / 100 })}
               min={0.1}
               max={3}

@@ -7,6 +7,7 @@ import { ArrowRight, ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-rea
 import { COLUMN_GROUPS, type ColumnGroup } from '@/components/plans/planSections'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { changedGroups } from '@/lib/simulation/draftChanges'
+import { InputUndoNotice } from '@/components/ui/toast'
 import { PristineSetupBanner } from '../PristineSetupBanner'
 import { GroupJump } from './GroupJump'
 import { useRouter } from '@/navigation'
@@ -146,6 +147,7 @@ export function EditPanel() {
   const { mode, panelMode, setColumnOpen, closeEditor } = useWorkspace()
   const { focusRequest, forgetInvoker } = useWorkspaceInternals()
   const columnOpen = useColumnOpen()
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const scrollPosition = useRef(0)
   const rememberPosition = () => {
@@ -247,10 +249,13 @@ export function EditPanel() {
       }}
     >
       <div className="ws-panel-top">
-        <h2 id="edit-panel-title" data-testid="edit-panel-title" tabIndex={-1}>
+        <h2 ref={titleRef} id="edit-panel-title" data-testid="edit-panel-title" tabIndex={-1}>
           {t('title')}
         </h2>
         {(!folded || panelMode !== 'docked') && <PristineSetupBanner />}
+        {mode === 'plan' && panelMode === 'sheet' && columnOpen && (
+          <InputUndoNotice returnFocusRef={titleRef} />
+        )}
         <GroupJump />
         {/* Keep one toggle and its keyboard focus as the pane folds. */}
         <button

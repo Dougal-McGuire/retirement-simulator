@@ -6,6 +6,8 @@ import * as SliderPrimitive from '@radix-ui/react-slider'
 import { cn } from '@/lib/utils'
 
 interface SliderProps extends React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> {
+  /** Optional, non-interactive reference behind the thumb. */
+  marker?: React.ReactNode
   /** Reads the value out as text ("€3,200 / month") instead of the raw number. */
   'aria-valuetext'?: string
 }
@@ -20,7 +22,9 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
   (
     {
       className,
+      marker,
       'aria-label': ariaLabel,
+      'aria-describedby': ariaDescribedBy,
       'aria-labelledby': ariaLabelledBy,
       'aria-valuetext': ariaValueText,
       ...props
@@ -35,9 +39,11 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
       <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden bg-muted">
         <SliderPrimitive.Range className="absolute h-full bg-accent" />
       </SliderPrimitive.Track>
+      {marker}
       <SliderPrimitive.Thumb
         aria-label={ariaLabelledBy ? undefined : ariaLabel}
         aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
         aria-valuetext={ariaValueText}
         className="block h-5 w-4 rounded-sm border-2 border-accent bg-card shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:pointer-events-none disabled:opacity-50"
       />

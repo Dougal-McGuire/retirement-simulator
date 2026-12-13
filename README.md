@@ -59,6 +59,11 @@ corridor looks like, and which levers move the result.
   change selected. When you scroll down, the change count in the results
   bar opens the same list. Undo stays beside the review button while
   the list is open.
+- **Restore a slider** by tapping the saved value between its limits.
+  The tick marks the saved position while you try a different retirement
+  age or market setting. Undo brings back the value you just tried. On a
+  phone, find Undo at the top of Inputs while you edit. Saving the plan
+  sets a new reference for each slider.
 - **Save a variant** from the arrow beside Save. Check each change against
   the saved plan and name the variant. The original stays active with its
   saved values. Open the copy or compare both from the confirmation.

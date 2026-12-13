@@ -7,9 +7,9 @@ import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
 import { useBudgetEditor } from '@/components/workspace/useBudgetEditor'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
-import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
+import { PlanSliderField } from './PlanSliderField'
 import { PanelGroupBody, useEditorFormat, useInvalidFields } from './shared'
 
 /** Panel `person`: Person & Zeitachse. */
@@ -109,8 +109,9 @@ export function PersonalGroup() {
         />
       </div>
 
-      <WizardSliderField
-        id="editor-retirementAge"
+      <PlanSliderField
+        field="retirementAge"
+        className="ws-retirement-slider"
         stepControls={{ decrease: timing('earlier'), increase: timing('later') }}
         label={timing('retirementAge')}
         value={params.retirementAge}
