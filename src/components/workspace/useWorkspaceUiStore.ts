@@ -16,6 +16,15 @@ export interface StrategyView {
   expanded: boolean
 }
 
+export const initialStrategyView: StrategyView = {
+  order: null,
+  pickedAge: null,
+  budgetView: false,
+  historyView: false,
+  custom: null,
+  expanded: false,
+}
+
 /**
  * View state of the one-page workspace that is neither a plan input nor
  * worth a re-render of the page: where the reader is, which groups of the

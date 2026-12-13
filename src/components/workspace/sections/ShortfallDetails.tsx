@@ -7,6 +7,7 @@ import type { ShortfallSummary } from '@/types'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useUsableResults } from '../useUsableResults'
 import { useWorkspace } from '../WorkspaceProvider'
+import { useOpenStrategyBudget } from '../useOpenStrategyBudget'
 import { fundingGapsByAge } from '../fundingGapsByAge'
 import { FundingGapChart } from './FundingGapChart'
 import './shortfallDetails.css'
@@ -55,6 +56,8 @@ export function ShortfallDetails() {
   const t = useTranslations('workspace.shortfalls')
   const money = useMoney()
   const { openEditor, scrollToSection } = useWorkspace()
+  const openBudget = useOpenStrategyBudget()
+  const coverage = useTranslations('workspace.coverage')
   const results = useUsableResults()
   const details = results?.shortfallDetails
   if (!results || !details) return null
@@ -130,18 +133,28 @@ export function ShortfallDetails() {
           ) : (
             <p>{t('noFloor')}</p>
           )}
-          <button
-            type="button"
-            className="ws-text-link"
-            onClick={(event) =>
-              openEditor(
-                { section: 'withdrawal', fieldId: 'planner-lifestyleFloorMonthlyReal' },
-                event.currentTarget
-              )
-            }
-          >
-            {t(lifestyle ? 'editFloor' : 'setFloor')} <ArrowRight size={14} aria-hidden="true" />
-          </button>
+          <div className="ws-shortfall-actions">
+            <button
+              type="button"
+              className="ws-text-link"
+              data-testid="shortfall-budget"
+              onClick={openBudget}
+            >
+              {coverage('budget')} <ArrowRight size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ws-text-link"
+              onClick={(event) =>
+                openEditor(
+                  { section: 'withdrawal', fieldId: 'planner-lifestyleFloorMonthlyReal' },
+                  event.currentTarget
+                )
+              }
+            >
+              {t(lifestyle ? 'editFloor' : 'setFloor')} <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
         </section>
         {(funding.affectedPaths > 0 || (lifestyle?.affectedPaths ?? 0) > 0) && (
           <p className="ws-shortfalls-method">{t('method')}</p>

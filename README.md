@@ -52,6 +52,10 @@ corridor looks like, and which levers move the result.
   lower the success rate. With a draft open, compare the curves only
   where the plan years overlap. “Geldfluss” opens the selected year.
   Closing the chart leaves your earlier selection alone.
+  Choose **Test budget with 5 rules** here or in the spending gap
+  details to see how often each rule sustains a monthly amount. This
+  opens your last test for the plan, including any unfinished entry.
+  It keeps your selected chart year and leaves the plan unchanged.
 - **Return to your active plan** from a comparison. The miniature chart
   opens Results. The coverage chart opens Cash flow at the selected age.
   A field in the change list or its pencil in the review takes you to

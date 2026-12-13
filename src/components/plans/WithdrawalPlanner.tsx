@@ -334,12 +334,11 @@ export function WithdrawalRuleGroup() {
  */
 export function WithdrawalOutcome() {
   const activeTab = useWorkspaceUiStore((state) => state.withdrawalTab)
-  // Mount on first selection and keep the calculated rows across tab changes.
-  const [comparisonOpened, setComparisonOpened] = useState(activeTab === 'compare')
-  const [ageOpened, setAgeOpened] = useState(activeTab === 'age')
+  // The result and coverage shortcuts can open a tab without clicking
+  // its button. Remember every visited panel, including its unfinished input.
+  const [visited, setVisited] = useState<WithdrawalTab[]>([activeTab])
+  if (!visited.includes(activeTab)) setVisited([...visited, activeTab])
   function selectTab(tab: WithdrawalTab) {
-    if (tab === 'compare') setComparisonOpened(true)
-    if (tab === 'age') setAgeOpened(true)
     useWorkspaceUiStore.setState({ withdrawalTab: tab })
   }
   const t = useTranslations('withdrawalPlanner')
@@ -545,7 +544,7 @@ export function WithdrawalOutcome() {
         aria-labelledby="withdrawal-tab-compare"
         hidden={activeTab !== 'compare'}
       >
-        {comparisonOpened && (
+        {visited.includes('compare') && (
           <SectionBoundary name="strategy-comparison">
             <StrategyComparison params={params} visible={activeTab === 'compare'} />
           </SectionBoundary>
@@ -558,7 +557,7 @@ export function WithdrawalOutcome() {
         aria-labelledby="withdrawal-tab-age"
         hidden={activeTab !== 'age'}
       >
-        {ageOpened && (
+        {visited.includes('age') && (
           <SectionBoundary name="retirement-age">
             <RetirementAgePlanner />
           </SectionBoundary>

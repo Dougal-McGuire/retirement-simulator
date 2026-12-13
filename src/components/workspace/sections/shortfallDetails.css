@@ -62,6 +62,15 @@
   max-width: 76ch;
   color: var(--ui-muted);
 }
+.ws-shortfall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-4);
+}
+.ws-shortfall-actions button {
+  max-width: 100%;
+  text-align: start;
+}
 .ws-shortfalls button {
   min-height: 44px;
 }

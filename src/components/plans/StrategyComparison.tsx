@@ -14,7 +14,11 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
-import { useWorkspaceUiStore, type StrategyView } from '@/components/workspace/useWorkspaceUiStore'
+import {
+  initialStrategyView,
+  useWorkspaceUiStore,
+  type StrategyView,
+} from '@/components/workspace/useWorkspaceUiStore'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
 import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
@@ -34,15 +38,6 @@ import './strategy-history.css'
 
 export type StrategyComparisonProps = { params: SimulationParams; visible: boolean }
 
-const initialView: StrategyView = {
-  order: null,
-  pickedAge: null,
-  budgetView: false,
-  historyView: false,
-  custom: null,
-  expanded: false,
-}
-
 export function StrategyComparison(props: StrategyComparisonProps) {
   const planId = useSimulationStore((state) => state.activePlanId)
   return <CompareRules key={planId} planId={planId} {...props} />
@@ -52,7 +47,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   const t = useTranslations('withdrawalPlanner.compare')
   const money = useMoney()
   const view = useWorkspaceUiStore(({ strategyView }) =>
-    strategyView?.planId === planId ? strategyView : initialView
+    strategyView?.planId === planId ? strategyView : initialStrategyView
   )
   const { pickedAge, budgetView, historyView, custom, expanded } = view
   const updateView = (change: Partial<StrategyView>) => {

@@ -15,6 +15,7 @@ import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/si
 import { useMoney } from '@/lib/hooks/useMoney'
 import type { SimulationResults } from '@/types'
 import { useWorkspace } from './WorkspaceProvider'
+import { useOpenStrategyBudget } from './useOpenStrategyBudget'
 import { selectProjectionIssue, selectResultsStale } from './useRunStatus'
 import { useUsableStoreResults } from './useUsableResults'
 import { useSavedComparison } from './useSavedPlanResults'
@@ -28,6 +29,7 @@ interface Inspection {
   current: Coverage
   results: SimulationResults
   close: () => void
+  budget: () => void
   cashflow: (age: number) => void
 }
 
@@ -67,7 +69,7 @@ function Reading({
   )
 }
 
-function InspectCoverage({ current, results, close, cashflow }: Inspection) {
+function InspectCoverage({ current, results, close, cashflow, budget }: Inspection) {
   const locale = useLocale()
   const t = useTranslations('workspace.coverage')
   const labels = useTranslations('workspace.review')
@@ -218,6 +220,14 @@ function InspectCoverage({ current, results, close, cashflow }: Inspection) {
               {t('bequest', { goal: money.full(legacyTargetReal, { cents: 'auto' }) })}
             </p>
           )}
+          <button
+            type="button"
+            className="ws-text-link"
+            data-testid="coverage-budget"
+            onClick={budget}
+          >
+            {t('budget')} <ArrowRight size={14} aria-hidden="true" />
+          </button>
         </div>
       </div>
       <div className="coverage-footer">
@@ -254,7 +264,8 @@ export function CoverageDetails({
   const outcome = useTranslations('workspace.outcome')
   const { scrollToSection } = useWorkspace()
   const { setSelection } = useYearSelection()
-  const follow = useRef<number | null>(null)
+  const openBudget = useOpenStrategyBudget()
+  const follow = useRef<number | 'budget' | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const results = useUsableStoreResults()
   const stale = useSimulationStore(selectResultsStale)
@@ -281,6 +292,10 @@ export function CoverageDetails({
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
+          if (follow.current === 'budget') {
+            openBudget()
+            return
+          }
           if (follow.current !== null) {
             setSelection(follow.current)
             scrollToSection('cashflow', { focus: true })
@@ -303,6 +318,10 @@ export function CoverageDetails({
             results={results}
             current={series}
             close={close}
+            budget={() => {
+              follow.current = 'budget'
+              close()
+            }}
             cashflow={(age) => {
               follow.current = age
               close()

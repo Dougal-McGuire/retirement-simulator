@@ -2648,6 +2648,7 @@
       "beyond": "{age}+ bedeutet, dass mehr als die Hälfte der Verläufe bis einschließlich {age} ohne Lücke blieb. Spätere Jahre wurden nicht berechnet.",
       "median": "Mit {age} erreicht der Anteil der Verläufe mit mindestens einer Lücke zum ersten Mal 50 % oder mehr.",
       "definition": "Eine Lücke zählt, wenn in einem Jahr mehr als 1 % der vorgesehenen Ausgaben fehlen. Auch nach einer Erholung bleibt sie mitgezählt. Deine Entnahmeregel kann die Ausgaben im Ruhestand unter dein ursprüngliches Budget senken.",
+      "budget": "Budget mit 5 Regeln prüfen",
       "bequest": "Dein Ziel, {goal} zu vererben, zählt für die Erfolgsquote. Hier geht es nur um die Ausgaben.",
       "missing": "Für dieses Ergebnis fehlen die Jahreswerte zur Deckung.",
       "retry": "Neu berechnen",

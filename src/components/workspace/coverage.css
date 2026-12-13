@@ -275,6 +275,12 @@ html .coverage-dialog[data-slot='dialog-content'] {
   color: var(--ui-muted);
   font-size: 13px;
 }
+.coverage-explanation .ws-text-link {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: start;
+  font-size: var(--ui-font-body);
+}
 .coverage-explanation p:first-child {
   color: var(--ui-text);
   font-size: var(--ui-font-body);

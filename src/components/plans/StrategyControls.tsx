@@ -107,6 +107,7 @@ export function StrategyBudget({
         <input
           ref={field.inputRef}
           value={value}
+          id="strategy-budget-target"
           data-testid="strategy-budget-target"
           aria-label={t('monthlyTarget')}
           inputMode="decimal"

@@ -23,7 +23,12 @@ import { DRAWER_OPEN_MIN_WIDTH, usePanelMode, workspaceWidth, type PanelMode } f
 import { useStickyOffset } from './useStickyOffset'
 import { useWorkspaceHash, type WorkspaceHashApi } from './useWorkspaceHash'
 import { beginProgrammaticScroll, useWorkspaceUiStore } from './useWorkspaceUiStore'
-import { formatWorkspaceHash, parseWorkspaceHash, type WorkspaceSectionId } from './workspaceNav'
+import {
+  formatWorkspaceHash,
+  parseWorkspaceHash,
+  revealWorkspaceRegion,
+  type WorkspaceSectionId,
+} from './workspaceNav'
 
 export type { AssumptionPanel, ColumnGroup } from '@/components/plans/planSections'
 export type { PanelMode } from './usePanelMode'
@@ -42,6 +47,8 @@ export type WorkspaceMode = 'plan' | 'compare'
 export interface ScrollToSectionOptions {
   /** Focus the section heading (for keyboard and screen-reader users). */
   focus?: boolean
+  /** After the section opens, follow its lazily loaded field while the heading still owns focus. */
+  fieldId?: string
   behavior?: ScrollBehavior
   /** The URL already names the section and any editor group. Let the
    * hash handler apply them together without replacing that URL. */
@@ -53,6 +60,7 @@ export interface ExitCompareOptions {
   section?: WorkspaceSectionId
   /** With `section`: focus its heading (default true). */
   focus?: boolean
+  fieldId?: string
   /** Return directly to a specific field from the comparison's change list. */
   editor?: { target: EditTarget; invoker?: HTMLElement | null }
   /** Land in the control column instead: unfold it and focus it ("edit this plan"). */
@@ -163,6 +171,32 @@ function whenPresent<T>(find: () => T | null, then: (found: T) => void, timeout 
     else if (performance.now() - started < timeout) window.requestAnimationFrame(tick)
   }
   window.requestAnimationFrame(tick)
+}
+
+function focusSection(heading: HTMLElement, fieldId?: string) {
+  if (!heading.getClientRects().length || heading.closest('[inert]')) return
+  heading.focus({ preventScroll: true })
+  if (!fieldId || document.activeElement !== heading) return
+  // The field's chunk can arrive long after the tab switch. Leave the user
+  // wherever they went next, even if they later return to this same section.
+  const section = heading.closest('section')
+  if (!section) return
+  const follow = () => {
+    if (document.activeElement !== heading) return true
+    const input = document.getElementById(fieldId)
+    if (!input?.getClientRects().length || !section.contains(input) || input.closest('[inert]'))
+      return false
+    input.focus({ preventScroll: true })
+    const hint = input.getAttribute('aria-describedby')?.split(' ')[0]
+    revealWorkspaceRegion(input, (hint && document.getElementById(hint)) || input)
+    return true
+  }
+  if (follow()) return
+  const watch = new MutationObserver(() => {
+    if (follow()) watch.disconnect()
+  })
+  watch.observe(section, { childList: true, subtree: true })
+  heading.addEventListener('blur', () => watch.disconnect(), { once: true })
 }
 
 /** Replaces the URL hash without a history entry; `''` removes it. */
@@ -360,10 +394,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       useWorkspaceUiStore.getState().setActiveSection(id)
       if (!opts.fromHash) writeHash(sectionHash(id))
       window.scrollTo({ top: 0, behavior: 'instant' })
-      if (opts.focus) {
+      if (opts.focus || opts.fieldId) {
         whenPresent(
           () => document.getElementById(`${id}-title`),
-          (heading) => heading.focus({ preventScroll: true }),
+          (heading) => focusSection(heading, opts.fieldId),
           1500
         )
       }
@@ -465,7 +499,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           return
         }
         if (opts.section) {
-          scrollToSection(opts.section, { focus: opts.focus ?? true, behavior: 'instant' })
+          scrollToSection(opts.section, {
+            focus: opts.focus ?? true,
+            fieldId: opts.fieldId,
+            behavior: 'instant',
+          })
           return
         }
         if (onExited && hashMovedElsewhere) {
@@ -664,7 +702,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       toggleGroup,
       setColumnOpen,
       scrollToSection: (id, opts) => {
-        if (modeRef.current === 'compare') exitCompare({ section: id, focus: opts?.focus })
+        if (modeRef.current === 'compare')
+          exitCompare({ section: id, focus: opts?.focus, fieldId: opts?.fieldId })
         else navigateToSection(id, opts)
       },
       enterCompare: (invoker?: HTMLElement | null) => enterCompare(invoker),
