@@ -20,6 +20,7 @@ import {
 import { isOnceIncomeFlow } from '@/lib/simulation/cashFlows'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { cn } from '@/lib/utils'
+import { CashflowGap } from './CashflowGap'
 import {
   CATEGORY_COLOR,
   CashflowSankey,
@@ -380,6 +381,15 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
             onCollapse={(category) => collapse(category)}
             controls={controls}
             footer={disabledLine}
+            gap={
+              !selected.sum && (
+                <CashflowGap
+                  details={results?.shortfallDetails}
+                  age={selected.fromAge}
+                  real={displayReal}
+                />
+              )
+            }
             note={t('method')}
           />
           <CashflowTable

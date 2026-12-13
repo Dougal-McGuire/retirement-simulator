@@ -1959,7 +1959,12 @@
     "summary": "{period}: {sources} {count, plural, one {funds} other {fund}} {uses}.",
     "summaryPeriodAge": "At age {age}",
     "summaryPeriodSum": "Across retirement (ages {from}–{to})",
-    "summaryUnfunded": "{amount} of the budget stays unfunded.",
+    "yearGap": {
+      "affected": "Gap in {count, number} of {paths, number} paths",
+      "monthly": "Avg. <money>{amount}</money>/month in those paths",
+      "explain": "At age {age}, these paths missed more than 1% of planned spending. Their average annual gap divided by 12 gives the monthly figure. Cash flow shows the average across all {paths, number} paths."
+    },
+    "summaryUnfunded": "{amount} stays unfunded on average across all paths.",
     "summaryEmpty": "No money moves in this year.",
     "share": "Share of all money in",
     "amount": "Amount",
@@ -2038,7 +2043,7 @@
       "net": "Net",
       "netDetail": "{grossLabel} {gross} − tax {tax}"
     },
-    "summaryUncovered": "{period} the full {amount} of planned spending goes unfunded.",
+    "summaryUncovered": "{period} all planned spending goes unfunded, an average of {amount}.",
     "shareRequired": "Share of total needed",
     "required": "Total needed",
     "plannedUses": "Planned spending and deposits"

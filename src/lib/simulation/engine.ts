@@ -1638,7 +1638,7 @@ export function runMonteCarloSimulation(
       )
       const age = ages[index]
       if (isUnderfunded(row.shortfall, row.expenses)) {
-        fundingGaps.recordYear(age, realRow.shortfall / 12, index === lastIndex)
+        fundingGaps.recordYear(age, realRow.shortfall / 12, index === lastIndex, row.shortfall / 12)
       }
       if (lifestyleGaps && age >= schedule.effectiveRetirementAge) {
         // Reserve the year's scheduled items first. An expensive one-off must

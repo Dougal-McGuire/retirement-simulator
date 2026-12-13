@@ -385,3 +385,47 @@
     transition: none;
   }
 }
+
+/* A path count explains a small mean shortfall before the diagram. */
+.cf-gap {
+  margin-top: var(--ui-space-2);
+  background: var(--ui-tint-warn);
+  color: var(--ui-text);
+  border-inline-start: 2px solid var(--warn);
+  font-size: var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.cf-gap summary {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-height: 44px;
+  padding: 6px 10px 6px 30px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.cf-gap summary::-webkit-details-marker {
+  display: none;
+}
+.cf-gap summary:hover,
+.cf-gap[open] summary {
+  background: var(--ui-subtle);
+}
+.cf-gap summary svg {
+  position: absolute;
+  left: 8px;
+  color: var(--ui-accent);
+}
+.cf-gap[open] summary svg {
+  transform: rotate(90deg);
+}
+.cf-gap p {
+  max-width: 76ch;
+  line-height: 1.55;
+  padding: 8px 12px;
+  margin: 0;
+}

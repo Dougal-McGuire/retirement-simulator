@@ -52,6 +52,10 @@ it('counts only underfunded years, including a gap that returns in the final yea
     medianFirstAge: 60,
     medianAffectedYears: 2,
     medianMonthlyGapReal: 100,
+    byAge: {
+      60: { affectedPaths: 1, meanMonthlyGapReal: 100, meanMonthlyGapNominal: 100 },
+      63: { affectedPaths: 1, meanMonthlyGapReal: 100, meanMonthlyGapNominal: 337.5 },
+    },
   })
 })
 
@@ -134,6 +138,7 @@ it('ignores working years for lifestyle, respects the funding tolerance and dist
     medianFirstAge: 59,
     medianAffectedYears: 1,
     medianMonthlyGapReal: 75,
+    byAge: { 59: { affectedPaths: 1, meanMonthlyGapReal: 75, meanMonthlyGapNominal: 75 } },
   })
   expect(result.shortfallDetails?.lifestyle?.affectedPaths).toBe(0)
   expect(runMonteCarloSimulation(plan()).shortfallDetails?.lifestyle).toBeNull()
@@ -152,4 +157,40 @@ it('gives equal weight to a path with one bad year and a path with three', () =>
   const funding = result.shortfallDetails?.funding
   expect(funding).toMatchObject({ affectedPaths: 2, medianFirstAge: 61, medianAffectedYears: 2 })
   expect(funding?.medianMonthlyGapReal).toBeCloseTo(((50 + 100 + 100) / 3 + 100) / 2)
+})
+
+it('keeps the affected amount separate from the mean across all paths and includes repeat years', () => {
+  const result = runMonteCarloSimulation(
+    plan({ currentAssets: 1200, endAge: 61, simulationRuns: 4 }),
+    {
+      sampler: {
+        nextGrowthFactor: (year, run) => (year === 0 ? [0.2, 0.5, 0.995, 3][run] : 1),
+        nextInflationFactor: () => 1,
+      },
+    }
+  )
+  // The first-year €6 miss on the third path is below the funding threshold.
+  expect(result.cashFlowMeans![0].shortfall).toBeCloseTo((960 + 600 + 6) / 4)
+  expect(result.shortfallDetails!.funding.byAge).toEqual({
+    60: { affectedPaths: 2, meanMonthlyGapReal: 65, meanMonthlyGapNominal: 65 },
+    61: { affectedPaths: 3, meanMonthlyGapReal: 100, meanMonthlyGapNominal: 100 },
+  })
+  expect(result.shortfallDetails!.funding.affectedPaths).toBe(3)
+})
+
+it('counts monthly minimum misses after retirement independently of funding gaps', () => {
+  const results = runMonteCarloSimulation(
+    plan({
+      currentAge: 59,
+      currentAssets: 100000,
+      simulationRuns: 3,
+      endAge: 61,
+      lifestyleFloorMonthlyReal: 150,
+    })
+  )
+  expect(results.shortfallDetails!.funding.byAge).toEqual({})
+  expect(results.shortfallDetails!.lifestyle?.byAge).toEqual({
+    60: { affectedPaths: 3, meanMonthlyGapReal: 50 },
+    61: { affectedPaths: 3, meanMonthlyGapReal: 50 },
+  })
 })

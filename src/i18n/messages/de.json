@@ -1959,7 +1959,12 @@
     "summary": "{period}: {sources} {count, plural, one {finanziert} other {finanzieren}} {uses}.",
     "summaryPeriodAge": "Im Jahr mit {age}",
     "summaryPeriodSum": "Über den ganzen Ruhestand (Alter {from}–{to})",
-    "summaryUnfunded": "{amount} des Bedarfs bleiben ungedeckt.",
+    "yearGap": {
+      "affected": "Lücke in {count, number} von {paths, number} Verläufen",
+      "monthly": "Dort Ø <money>{amount}</money>/Monat",
+      "explain": "Mit {age} Jahren fehlen in diesen Verläufen mehr als 1 % des geplanten Jahresbedarfs. Der Monatsbetrag ist die mittlere Lücke dieser Verläufe geteilt durch 12. Der Geldfluss zeigt den Durchschnitt aller {paths, number} Verläufe."
+    },
+    "summaryUnfunded": "{amount} fehlen im Mittel über alle Verläufe.",
     "summaryEmpty": "In diesem Jahr fließt kein Geld.",
     "share": "Anteil an allen Zuflüssen",
     "amount": "Betrag",
@@ -2038,7 +2043,7 @@
       "net": "Netto",
       "netDetail": "{grossLabel} {gross} − Steuern {tax}"
     },
-    "summaryUncovered": "{period} bleibt der gesamte Bedarf von {amount} ungedeckt.",
+    "summaryUncovered": "{period} bleibt der gesamte Bedarf von durchschnittlich {amount} ungedeckt.",
     "shareRequired": "Anteil am Bedarf",
     "required": "Gesamtbedarf",
     "plannedUses": "Geplante Verwendung"

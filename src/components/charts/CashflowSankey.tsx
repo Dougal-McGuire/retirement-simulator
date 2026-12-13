@@ -170,6 +170,7 @@ interface CashflowSankeyProps {
   onCollapse: (category: FlowCategory, invoker: Element | null) => void
   /** The section's controls (year, unit, expand all), led into one row. */
   controls?: ReactNode
+  gap?: ReactNode
   /** Lines under the drawing: switched-off flows, then what the amounts are. */
   footer?: ReactNode
   note?: ReactNode
@@ -222,6 +223,7 @@ export function CashflowSankey({
   onActivate,
   onCollapse,
   controls,
+  gap,
   footer,
   note,
 }: CashflowSankeyProps) {
@@ -295,6 +297,7 @@ export function CashflowSankey({
         <figcaption className="ws-sankey-summary" data-testid="cashflow-sankey-summary">
           {summary}
         </figcaption>
+        {gap}
         <div
           ref={setFrame}
           role="group"

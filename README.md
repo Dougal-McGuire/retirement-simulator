@@ -206,7 +206,11 @@ corridor looks like, and which levers move the result.
   Jump to retirement, the first pension payment or the sum over retirement.
   Select a measure above the yearly bars and choose “Alle Jahre” to find
   the same year and column in the table. Unfunded spending appears separately
-  from the cash actually received.
+  from the cash actually received. For a selected year, the line
+  below the summary counts paths where more than 1% of the requested
+  spending was unfunded that year. Its monthly figure averages the gaps
+  in those paths alone. Tap it to see how this differs from the annual
+  figure across all paths. Both follow the euro setting.
 - **Compare up to three plans** in `#compare`. Tap the chart to see each
   plan’s median balance at the same age. A dash means that the age falls
   outside a plan’s projection. Choose “Nur Unterschiede” to focus on the

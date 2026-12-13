@@ -216,7 +216,17 @@ export interface SimulationParams {
 }
 
 // Results interfaces
+export interface YearlyShortfall {
+  affectedPaths: number
+  /** Annual shortfall divided by twelve, averaged only over affected paths at this age. */
+  meanMonthlyGapReal: number
+  /** Only the funding test has a corresponding booked nominal amount. */
+  meanMonthlyGapNominal?: number
+}
+
 export interface ShortfallSummary {
+  /** An absent age has no misses. Older result payloads may lack the series. */
+  byAge?: Partial<Record<number, YearlyShortfall>>
   affectedPaths: number
   atHorizon: number
   /** Medians across affected paths only. Empty populations have no median. */
