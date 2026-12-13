@@ -5,7 +5,7 @@ import { SegmentedRadio } from '@/components/ui/segmented-radio'
 import { useDisplayReal, useSetDisplayReal } from '@/lib/stores/displayStore'
 
 /**
- * Shared euro setting in the workspace bar and the comparison dialog.
+ * Shared euro setting in setup, the workspace bar and the comparison dialog.
  * On narrow phones the bar uses short labels with full accessible names.
  */
 export function EuroDisplay({ testId = 'display-toggle' }: { testId?: string }) {

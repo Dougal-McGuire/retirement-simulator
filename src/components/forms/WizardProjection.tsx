@@ -10,13 +10,21 @@ import { FanAgePicker, FanPlot } from '@/components/simulation-compact/FanTimeli
 import { buildFanGeometry, FAN_H, FAN_W } from '@/components/simulation-compact/fanGeometry'
 
 /** Explore the same paths as the preview. The selection stays local to setup. */
-export function WizardProjection({ results }: { results: SimulationResults }) {
+export function WizardProjection({
+  results,
+  series,
+  basis,
+}: {
+  results: SimulationResults
+  series: SimulationResults['assetPercentiles']
+  basis: string
+}) {
   const year = useTranslations('workspace.year')
   const chart = useTranslations('simulationCompact.chart')
   const money = useMoney()
   const [picked, setPicked] = useState<number | null>(null)
   const { ages, params } = results
-  const { p10, p50, p90 } = results.assetPercentilesReal ?? results.assetPercentiles
+  const { p10, p50, p90 } = series
   const geometry = useMemo(() => buildFanGeometry(ages, [p90]), [ages, p90])
   const reader = useYearCursor(ages, picked, params.retirementAge, setPicked)
   if (ages.length < 2) return null
@@ -36,7 +44,7 @@ export function WizardProjection({ results }: { results: SimulationResults }) {
         reader={reader}
         tableOpen={false}
         label={year('slider')}
-        valueText={year('value', { age, median, low, high, count: 8 })}
+        valueText={`${year('value', { age, median, low, high, count: 8 })} · ${basis}`}
         geometry={geometry}
         dots={[{ value: p50[reader.cursor] }]}
         details={(i) => (

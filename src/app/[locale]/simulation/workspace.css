@@ -559,6 +559,9 @@
 /* Nominal / today's-€ switch                                          */
 /* ------------------------------------------------------------------ */
 
+.workspace-euro-short {
+  display: none;
+}
 .workspace-euro {
   display: flex;
   flex-shrink: 0;

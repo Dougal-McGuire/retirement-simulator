@@ -13,7 +13,9 @@ corridor looks like, and which levers move the result.
 - **Guided setup** (`/de/setup`) walks through your timeline, savings,
   budget and market assumptions. It remembers your place and the steps
   you finished. Inspect the preview by age as you edit. It uses up to 300
-  simulated paths or all historical start years. The results page runs
+  simulated paths or all historical start years. Choose nominal or today's
+  euros beside the balance. This switches the chart and its year values,
+  and your choice carries through to results. The results page runs
   the plan with your selected settings. You can type the retirement age,
   annual return, inflation and number of paths between the step buttons.
   Rates accept up to two decimals. The path count accepts any whole number

@@ -5,6 +5,8 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ChevronDown, Loader2 } from 'lucide-react'
 import type { SimulationParams, SimulationResults } from '@/types'
 import { InfoTip } from '@/components/ui/info-tip'
+import { EuroDisplay } from '@/components/workspace/EuroDisplay'
+import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useSimulationParams } from '@/lib/stores/simulationStore'
 import { isPreviewable } from '@/lib/validation/fieldValidation'
 import { useMoney } from '@/lib/hooks/useMoney'
@@ -31,6 +33,7 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
   const locale = useLocale()
   const format = useFormatter()
   const params = useSimulationParams()
+  const displayReal = useDisplayReal()
   const money = useMoney()
   const [preview, setPreview] = useState<Preview | null>(null)
   const [expanded, setExpanded] = useState(false)
@@ -84,7 +87,9 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
     }
   }, [ready, current, params])
 
-  const series = results?.assetPercentilesReal ?? results?.assetPercentiles
+  const real = displayReal && !!results?.assetPercentilesReal
+  const series = real ? results?.assetPercentilesReal : results?.assetPercentiles
+  const basis = chart(real ? 'real' : 'nominal')
   const end = series?.p50.at(-1)
   const historical = results?.params.marketModel === 'historical'
   const runs = results ? format.number(effectiveRunCount(results.params)) : ''
@@ -140,9 +145,13 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
               </dd>
             </div>
             <div>
-              <dt>{t('medianEnd', { age: results?.params.endAge ?? params.endAge })}</dt>
+              <dt>
+                {t('medianEnd', { age: results?.params.endAge ?? params.endAge })}
+                <span className="sr-only"> · {basis}</span>
+              </dt>
               <dd
                 data-testid="wizard-live-median"
+                data-value={end === undefined ? undefined : Math.round(end)}
                 title={end === undefined ? undefined : money.full(end)}
               >
                 {end === undefined ? '—' : money.compact(end)}
@@ -150,7 +159,11 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
             </div>
           </dl>
           <div className="setup-live-foot">
-            <span>{chart(results && !results.assetPercentilesReal ? 'nominal' : 'real')}</span>
+            {results && !results.assetPercentilesReal ? (
+              <span>{basis}</span>
+            ) : (
+              <EuroDisplay testId="setup-euro" />
+            )}
             <button
               type="button"
               className="setup-show-chart"
@@ -165,7 +178,11 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
               {t(expanded ? 'hide' : 'show')} <ChevronDown size={16} aria-hidden="true" />
             </button>
           </div>
-          <div id="setup-preview-chart">{results && <WizardProjection results={results} />}</div>
+          <div id="setup-preview-chart">
+            {results && series && (
+              <WizardProjection results={results} series={series} basis={basis} />
+            )}
+          </div>
         </>
       )}
     </aside>

@@ -282,9 +282,6 @@
   width: 1px;
   background: var(--ui-border);
 }
-.workspace-euro-short {
-  display: none;
-}
 
 /* Draft cluster. The marker says how much is unsaved; it never moves the
    tools at the other end of the bar. */
