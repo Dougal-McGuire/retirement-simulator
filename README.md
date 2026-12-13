@@ -13,7 +13,9 @@ corridor looks like, and which levers move the result.
 - **Pick up where you left off.** When you're signed out, the home page
   links to your draft or saved plan. If you paused setup, the main button
   shows which step opens next. Your plan name and numbers stay off the
-  home page.
+  home page. If you switch plans, each remembers its own step on this
+  device. The guest workspace and each signed-in account keep separate
+  bookmarks. Choosing “Bring my plans” also copies their bookmarks.
 - **Guided setup** (`/de/setup`) walks through your timeline, savings,
   budget and market assumptions. It remembers your place and the steps
   you finished. Inspect the preview by age as you edit. It starts with up

@@ -17,6 +17,12 @@ async function target(page: Page, input: Locator) {
   const button = page.getByTestId(id + '-sign')
   await expect(button).toBeVisible()
   await expect(button).toHaveAttribute('aria-controls', id!)
+  // During a setup step's translation, Chromium can round the two
+  // corners independently. Measure the actual target once the step settles.
+  await button.evaluate(async (node) => {
+    const step = node.closest('.animate-step-in')
+    if (step) await Promise.all(step.getAnimations().map((animation) => animation.finished))
+  })
   const box = await button.boundingBox()
   expect(box!.width).toBeGreaterThanOrEqual(44)
   expect(box!.height).toBeGreaterThanOrEqual(44)

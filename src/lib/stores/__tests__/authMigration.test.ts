@@ -269,6 +269,16 @@ describe('storage helpers', () => {
     expect(storage.getItem(BASE_PLANS_IMPORTED_KEY)).toBe('1')
   })
 
+  it('brings local setup bookmarks along when the guest plans are copied', () => {
+    const key = 'retirement-setup-progress'
+    const progress = JSON.stringify({ planId: 'plan-base', currentStep: 2, completed: [0, 1] })
+    const storage = makeStorage({ [BASE_STORE_KEY]: editedBlob(), [key]: progress })
+    copyAnonymousWorkspace(USER, storage)
+    expect(storage.getItem(namespaceStorageKey(key, USER))).toBe(progress)
+    expect(storage.getItem(key)).toBe(progress)
+    expect(storage.getItem(namespaceStorageKey(key, 'another-user'))).toBeNull()
+  })
+
   it('marks an account as answered so the prompt never repeats', () => {
     const storage = makeStorage({ [BASE_STORE_KEY]: editedBlob() })
 

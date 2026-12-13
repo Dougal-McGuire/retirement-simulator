@@ -28,11 +28,15 @@ export const BASE_PLANS_IMPORTED_KEY = 'retirement-simulator-plans-imported'
  */
 export const BASE_PLANS_MIGRATED_KEY = 'retirement-simulator-plans-migrated'
 
+/** Per-plan bookmarks on this device. Copy them only with the guest workspace. */
+export const SETUP_PROGRESS_KEY = 'retirement-setup-progress'
+
 /** Every key the browser-local workspace of one namespace is made of. */
 export const NAMESPACED_BASE_KEYS = [
   BASE_STORE_KEY,
   BASE_SAVED_SETUPS_KEY,
   BASE_PLANS_IMPORTED_KEY,
+  SETUP_PROGRESS_KEY,
 ] as const
 
 const NAMESPACE_SEPARATOR = '::'

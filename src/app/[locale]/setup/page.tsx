@@ -48,11 +48,11 @@ import type { CashFlow, OneTimeIncome } from '@/types'
 import { WorkspaceAccountMenu, WorkspaceBrand } from '@/components/workspace/WorkspaceShell'
 import { InfoTip } from '@/components/ui/info-tip'
 import { cn } from '@/lib/utils'
-import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/storage/safeStorage'
 import { hardenPersistence } from '@/lib/storage/hardenPersistence'
 import { StorageNotice } from '@/components/errors/StorageNotice'
 import { useMoney } from '@/lib/hooks/useMoney'
-import { parseSetupProgress, SETUP_PROGRESS_KEY, STEP_KEYS } from '@/lib/plans/setupProgress'
+import { useSetupProgress } from './useSetupProgress'
+import { STEP_KEYS } from '@/lib/plans/setupProgress'
 import '../simulation/workspace.css'
 import './setup-shell.css'
 
@@ -116,11 +116,8 @@ export default function SetupPage() {
     isUntouchedStarter(activePlan)
   )
 
-  const [currentStep, setCurrentStep] = useState(0)
-  const [progressPlan, setProgressPlan] = useState<string | null>(null)
-  const progressLoaded = progressPlan === activePlanId
-  const finished = useRef(false)
-  const [completed, setCompleted] = useState<number[]>([])
+  const { currentStep, setCurrentStep, completed, setCompleted, progressLoaded, finishProgress } =
+    useSetupProgress(activePlanId)
   /**
    * Fields currently refusing what was typed. Out-of-range text never reaches
    * the store any more, so anything derived from the store has to admit it is
@@ -164,35 +161,6 @@ export default function SetupPage() {
   const formatInteger = (value: number) =>
     format.number(value, { maximumFractionDigits: 0, minimumFractionDigits: 0 })
 
-  // The hydrated plan can differ from the server default. A step belongs
-  // to the plan it was visited on, including after a cloud plan switch.
-  useEffect(() => {
-    if (finished.current || activePlanId !== useSimulationStore.getState().activePlanId) return
-    const saved = parseSetupProgress(
-      safeGetItem(SETUP_PROGRESS_KEY),
-      STEP_KEYS.length,
-      activePlanId
-    )
-    setCurrentStep(saved?.currentStep ?? 0)
-    setCompleted(saved?.completed ?? [])
-    setProgressPlan(activePlanId)
-  }, [activePlanId])
-
-  // Auto-save currentStep to localStorage (for continuing where user left off)
-  useEffect(() => {
-    if (!progressLoaded || finished.current) return
-
-    safeSetItem(
-      SETUP_PROGRESS_KEY,
-      JSON.stringify({
-        planId: activePlanId,
-        currentStep,
-        completed,
-        timestamp: Date.now(),
-      })
-    )
-  }, [activePlanId, completed, currentStep, progressLoaded])
-
   useEffect(() => {
     setAutoRunSuspended(true)
     return () => {
@@ -221,8 +189,7 @@ export default function SetupPage() {
 
   const finishSetup = () => {
     // Data is already in simulation store, just clear progress and navigate
-    finished.current = true
-    safeRemoveItem(SETUP_PROGRESS_KEY)
+    finishProgress()
     startNavigation(() => {
       router.push('/simulation')
     })
@@ -797,6 +764,7 @@ export default function SetupPage() {
               <li key={step.id}>
                 <button
                   type="button"
+                  disabled={!progressLoaded}
                   onClick={() => goToStep(index)}
                   aria-current={active ? 'step' : undefined}
                   data-state={active ? 'active' : done ? 'done' : 'todo'}
