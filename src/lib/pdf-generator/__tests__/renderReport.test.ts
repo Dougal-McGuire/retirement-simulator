@@ -86,6 +86,17 @@ const VARIANTS = {
   'de-real': { params: basePlan, locale: 'de', displayReal: true, planName: 'Basisplan' },
   'en-nominal': { params: basePlan, locale: 'en', displayReal: false, planName: 'Base plan' },
   'en-real': { params: basePlan, locale: 'en', displayReal: true, planName: 'Base plan' },
+  minimum: {
+    params: applyCashFlows({
+      ...basePlan,
+      lifestyleFloorMonthlyReal: 5241.67,
+      legacyTargetReal: 150_000,
+      householdType: 'couple',
+    }),
+    locale: 'de',
+    displayReal: false,
+    planName: LONG_NAME,
+  },
   'long-name': { params: basePlan, locale: 'de', displayReal: false, planName: LONG_NAME },
   'thirty-flows': {
     params: manyFlowsPlan,
@@ -564,6 +575,30 @@ describe('the report opens with the plan’s result', () => {
     expect(pdf.text).not.toMatch(
       /Komfortschwelle|usual 85% threshold|Ab 85 % gilt|Above 85% a plan/
     )
+  })
+
+  it('prints the independent minimum with observed counts even for a nominal report with a bequest', () => {
+    const { pdf, content } = get('minimum')
+    const page = pdf.pages[3].replace(/\s+/g, ' ')
+    const { paths, funding, lifestyle, fundedPathsBelowLifestyleFloor } =
+      content.projections.shortfallDetails!
+    expect(page).toContain('Deckung bis Alter 90')
+    expect(page).toContain('Ausgaben gedeckt ' + (paths - funding.affectedPaths) + ' von ' + paths)
+    expect(page).toContain(
+      'Monatsminimum erreicht ' + (paths - lifestyle!.affectedPaths) + ' von ' + paths
+    )
+    expect(page).toContain('In ' + fundedPathsBelowLifestyleFloor + ' Verläufen')
+    expect(page).toContain('heutigen Euro')
+    expect(page).toContain('Phasen des Plans')
+  })
+
+  it('labels funding across the measured historical paths and skips an unconfigured minimum', () => {
+    const { pdf, content } = get('historical')
+    const page = pdf.pages[3].replace(/\s+/g, ' ')
+    const { paths, funding } = content.projections.shortfallDetails!
+    expect(page).toContain('Spending through age 90')
+    expect(page).toContain('Spending funded ' + (paths - funding.affectedPaths) + ' of 125')
+    expect(page).not.toContain('Monthly minimum met')
   })
 
   it('distinguishes a bequest goal from funding spending alone', () => {

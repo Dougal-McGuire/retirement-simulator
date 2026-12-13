@@ -96,6 +96,16 @@ test('the exported assumptions match the entered minimum and guardrails on the p
   await minimum(page, '4200,75')
   await rates(page, ',')
   await expect(page.getByTestId('run-status')).toHaveAttribute('data-state', 'updated')
+  const details = page.getByTestId('shortfall-details')
+  await details.locator('summary').click()
+  const living = details.locator('[aria-labelledby="lifestyle-shortfall-heading"]')
+  await expect(living).toContainText('4.200,75')
+  const funding = (await details.locator('summary').innerText()).match(/(\d+) von (\d+)/)!
+  const minimumCount = (await living.innerText()).match(/(\d+) von (\d+)/)!
+  const fullyFunded = (await living.innerText()).match(/Davon hatten (\d+)/)!
+  const monthlyGap = (
+    await living.getByTestId('gap-typical').locator('dd').nth(1).innerText()
+  ).replace(/\s+/g, ' ')
   const [file] = await Promise.all([
     page.waitForEvent('download', { timeout: 90000 }),
     page.getByTestId('bar-report').getByTestId('generate-report').click(),
@@ -104,6 +114,19 @@ test('the exported assumptions match the entered minimum and guardrails on the p
   expect(report.pageCount).toBe(8)
   for (const amount of ['4.200,75 €', '7,04 %', '4,01 %', '8,03 %', '-2,53 %'])
     expect(report.text.includes(amount), amount).toBe(true)
+  const pageFour = report.pages[3].replace(/\s+/g, ' ')
+  expect(pageFour).toContain('Deckung bis Alter 90')
+  expect(pageFour).toContain(
+    'Ausgaben gedeckt ' + (Number(funding[2]) - Number(funding[1])) + ' von ' + funding[2]
+  )
+  expect(pageFour).toContain(
+    'Monatsminimum erreicht ' +
+      (Number(minimumCount[2]) - Number(minimumCount[1])) +
+      ' von ' +
+      minimumCount[2]
+  )
+  expect(pageFour).toContain('In ' + fullyFunded[1] + ' Verläufen')
+  expect(pageFour).toContain(monthlyGap + ' in heutigen Euro')
 })
 
 test('a one-euro change to an annual expense is visible in the equivalent monthly budget', async ({

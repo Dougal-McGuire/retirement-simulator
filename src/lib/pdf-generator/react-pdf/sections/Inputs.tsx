@@ -1,5 +1,6 @@
 import { View, Text } from '@react-pdf/renderer'
 import { styles, tokens } from '../styles'
+import { SpendingCoverage } from './SpendingCoverage'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { allPensionsSwitchedOff, reportPension } from '@/lib/pdf-generator/pensionSwitch'
@@ -287,6 +288,7 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
               </TableRow>
             ))}
           </Table>
+          <SpendingCoverage content={content} />
         </View>
 
         <View style={[styles.card, { flex: 1, marginBottom: 0 }]}>

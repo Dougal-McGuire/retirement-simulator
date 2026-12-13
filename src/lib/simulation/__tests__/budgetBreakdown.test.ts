@@ -1,6 +1,7 @@
 import { DEFAULT_PARAMS, type ShortfallDetails } from '@/types'
 import { runMonteCarloSimulation } from '../engine'
-import { budgetBreakdown, comparisonBudget, summarizeComparison } from '../strategyComparison'
+import { budgetBreakdown } from '../budgetBreakdown'
+import { comparisonBudget, summarizeComparison } from '../strategyComparison'
 
 const summary = {
   affectedPaths: 0,

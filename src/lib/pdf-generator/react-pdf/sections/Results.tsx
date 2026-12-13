@@ -3,7 +3,13 @@ import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import { ProjectionChart } from '../charts'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
-import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
+import {
+  fmtCurrency,
+  fmtMonthlyGap,
+  fmtNumber,
+  fmtPercent,
+  fmtRatioPercent,
+} from '@/lib/pdf-generator/formatters'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 import { reportPension } from '@/lib/pdf-generator/pensionSwitch'
 
@@ -138,8 +144,8 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
     fundingShortfall.medianFirstAge !== null &&
     fundingShortfall.medianMonthlyGapReal !== null
       ? isGerman
-        ? ` Median betroffener Läufe: ab Alter ${fmtNumber(fundingShortfall.medianFirstAge, { locale })}, rund ${fmtCurrency(fundingShortfall.medianMonthlyGapReal, locale)}/Mon. real.`
-        : ` Median across affected runs: from age ${fmtNumber(fundingShortfall.medianFirstAge, { locale })}, about ${fmtCurrency(fundingShortfall.medianMonthlyGapReal, locale)}/mo real.`
+        ? ` Im Median der betroffenen Verläufe fehlten ab Alter ${fmtNumber(fundingShortfall.medianFirstAge, { locale })} ${fmtMonthlyGap(fundingShortfall.medianMonthlyGapReal, locale)}/Mon. in heutigen Euro.`
+        : ` Across affected paths the median gap started at age ${fmtNumber(fundingShortfall.medianFirstAge, { locale })} and was ${fmtMonthlyGap(fundingShortfall.medianMonthlyGapReal, locale)}/mo in today’s euros.`
       : ''
 
   return (

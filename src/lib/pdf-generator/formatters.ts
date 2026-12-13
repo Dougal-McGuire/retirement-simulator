@@ -51,6 +51,13 @@ export function fmtCurrency(
   return formatted
 }
 
+/** Do not round a small, measured shortfall down to a zero on the report. */
+export function fmtMonthlyGap(value: number, locale: string) {
+  return value > 0 && value < 0.01
+    ? '<' + fmtCurrency(0.01, locale, { cents: true })
+    : fmtCurrency(value, locale, { cents: true })
+}
+
 export function fmtNumber(
   value: number,
   options?: { maximumFractionDigits?: number; minimumFractionDigits?: number; locale?: string }
