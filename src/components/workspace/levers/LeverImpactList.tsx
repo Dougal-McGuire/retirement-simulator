@@ -140,8 +140,10 @@ const LeverImpactView = memo(function LeverImpactView({
   // ---- Rows -----------------------------------------------------------------------
 
   const ranking = state === 'pending'
-  const baseResults = measurement?.base ?? results
-  const base = baseResults?.params
+  const blocked = state === 'blocked'
+  const unmeasured = useSimulationStore((store) => (blocked ? store.params : null))
+  const baseResults = blocked ? null : (measurement?.base ?? results)
+  const base = unmeasured ?? baseResults?.params
   const scenarios = useMemo(() => (base ? buildScenarioParams(base) : []), [base])
   const context = baseResults ? simulationContextOf(baseResults.params, baseResults) : null
   const saturated = measurement?.saturated ?? false
@@ -179,7 +181,7 @@ const LeverImpactView = memo(function LeverImpactView({
       <div
         ref={listRef}
         className="ws-levers-impact"
-        data-stale={state === 'stale' || undefined}
+        data-stale={state === 'stale' || blocked || undefined}
         aria-busy={state === 'pending' || state === 'stale'}
         inert={ranking || state === 'stale'}
       >
@@ -244,7 +246,7 @@ const LeverImpactView = memo(function LeverImpactView({
                     className="ws-levers-button"
                     aria-label={tl('applyAria', { name })}
                     aria-describedby={previewId}
-                    disabled={!preview?.enabled}
+                    disabled={blocked || !preview?.enabled}
                     data-testid="stress-lever-apply"
                     onMouseDown={editor.keepAmountFocus}
                     onClick={(event) => requestApply(id, event.currentTarget)}
@@ -255,7 +257,7 @@ const LeverImpactView = memo(function LeverImpactView({
                     type="button"
                     className="ws-levers-button ws-levers-button-quiet"
                     aria-describedby={`${nameId} ${previewId}`}
-                    disabled={atPlanLimit || !preview?.enabled}
+                    disabled={blocked || atPlanLimit || !preview?.enabled}
                     title={t('savedHint')}
                     data-testid="stress-lever-save"
                     onMouseDown={editor.keepAmountFocus}

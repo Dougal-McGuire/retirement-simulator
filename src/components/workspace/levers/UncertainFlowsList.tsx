@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useMemo, useRef, type MouseEvent, type RefObject } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, type MouseEvent, type RefObject } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { CashFlow, SimulationParams } from '@/types'
@@ -103,12 +103,41 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
   const formatMonth = monthFormatter(format)
   const periodOf = (flow: CashFlow) => flowWindowLabel(flow, params, tc, { formatMonth })
 
+  // Updated headings, progress, failure messages and the phone save bar
+  // can all move a switch even though the row order never changes. Keep
+  // the last tap in place only until the user moves on or this batch ends.
+  const tapped = useRef<{ button: HTMLButtonElement; top: number; draft: SimulationParams } | null>(
+    null
+  )
+  useLayoutEffect(() => {
+    const target = tapped.current
+    if (!target) return
+    const release = () => {
+      tapped.current = null
+    }
+    if (target.draft !== params || !target.button.offsetHeight) return release()
+    const shift = target.button.getBoundingClientRect().top - target.top
+    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' })
+    if (state !== 'stale' && state !== 'pending') return release()
+    const controller = new AbortController()
+    for (const event of ['pointerdown', 'wheel', 'touchstart', 'keydown', 'resize']) {
+      window.addEventListener(event, release, {
+        capture: true,
+        passive: true,
+        signal: controller.signal,
+      })
+    }
+    return () => controller.abort()
+  }, [params, state])
+
   // Read at click time: the switch always acts on the current draft, even
   // while the numbers beside it are being re-measured.
-  const toggle = (id: string) => {
+  const toggle = (id: string, button: HTMLButtonElement) => {
     if (!commitAmount()) return
+    const top = button.getBoundingClientRect().top
     const { params: current, updateParams } = useSimulationStore.getState()
     updateParams({ cashFlows: toggleCashFlow(current.cashFlows ?? [], id) })
+    tapped.current = { button, top, draft: useSimulationStore.getState().params }
   }
 
   const openFlow = (flow: CashFlow, event: MouseEvent<HTMLButtonElement>) =>
@@ -187,7 +216,7 @@ const UncertainFlowsView = memo(function UncertainFlowsView({
                   className="ws-switch ws-levers-flow-switch"
                   data-testid="uncertain-flow-switch"
                   onMouseDown={keepAmountFocus}
-                  onClick={() => toggle(flow.id)}
+                  onClick={(event) => toggle(flow.id, event.currentTarget)}
                 >
                   <span aria-hidden="true" className="ws-switch-track" />
                 </button>

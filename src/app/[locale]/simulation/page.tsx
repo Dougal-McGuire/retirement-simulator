@@ -23,7 +23,8 @@ import { PlanSwitchProvider } from '@/components/workspace/PlanSwitchProvider'
 import { ResultBar } from '@/components/workspace/ResultBar'
 import { ResultDock } from '@/components/workspace/ResultDock'
 import { ModeBar, SectionAnchors } from '@/components/workspace/SectionIndex'
-import { useRunStatus } from '@/components/workspace/useRunStatus'
+import { MAX_PLANS } from '@/types'
+import { useRunStatus, selectProjectionIssue } from '@/components/workspace/useRunStatus'
 import {
   useActiveSection,
   useColumnOpen,
@@ -104,8 +105,19 @@ const WorkspaceSections = memo(function WorkspaceSections({ hidden }: { hidden: 
 })
 
 function WorkspaceError() {
+  const issue = useSimulationStore(selectProjectionIssue)
+  const limit = useSimulationStore((state) => state.error === 'planLimitReached')
+  const tp = useTranslations('plans.switcher')
   const tc = useTranslations('simulationCompact')
   const run = useSimulationStore((state) => state.runSimulation)
+  // Missing and stale results have their own recovery on the active surface.
+  if (issue) return null
+  if (limit)
+    return (
+      <div role="alert" className="workspace-error">
+        {tp('limit', { max: MAX_PLANS })}
+      </div>
+    )
   return (
     <div role="alert" className="workspace-error">
       {tc('error')}{' '}

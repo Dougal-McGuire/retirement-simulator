@@ -2843,3 +2843,137 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
     }
   }
 }
+
+/* A failed refresh must not leave the old headline and a zero delta in
+   the pinned result bar. Reuse its height so the user's inputs stay put. */
+.ws-dock-inner > .ws-dock-issue {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+  color: var(--ui-text);
+  line-height: 1.25;
+}
+.ws-dock-issue svg {
+  flex: none;
+  color: var(--danger);
+}
+.ws-dock:has(.ws-dock-issue) .ws-dock-chart,
+.ws-dock:has(.ws-dock-issue) .ws-folded-example {
+  display: none;
+}
+.ws-dock:has(.ws-dock-issue) .ws-figure-run-button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.ws-dock[data-result-dock]:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+@container ws-viewport (width < 761px) {
+  .ws-dock .ws-dock-inner:has(.ws-dock-issue) {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: 'issue retry' 'issue changes';
+    column-gap: var(--ui-space-2);
+  }
+  .ws-dock .ws-dock-issue {
+    grid-area: issue;
+    font-size: var(--ui-font-body);
+  }
+  .ws-dock:has(.ws-dock-issue) .ws-dock-inner .ws-dock-run {
+    display: flex;
+    grid-area: retry;
+    justify-self: end;
+  }
+}
+@media (max-height: 520px) {
+  @container ws-viewport (width < 761px) {
+    .ws-dock .ws-dock-inner:has(.ws-dock-issue) {
+      grid-template-columns: minmax(0, 1fr) auto max-content;
+      grid-template-areas: 'issue changes retry';
+    }
+    .ws-dock:has(.ws-dock-issue) .ws-figure-run-button {
+      padding-block: 0;
+    }
+  }
+  @container ws-viewport (width < 500px) {
+    .ws-dock .ws-dock-inner:has(.ws-dock-issue) .ws-dock-changes-slot {
+      display: none;
+    }
+  }
+}
+@container ws-viewport (width < 400px) {
+  .ws-dock-issue svg {
+    display: none;
+  }
+}
+
+.ws-head-rate[data-issue] {
+  border-inline-start: 2px solid var(--danger);
+  padding-inline-start: var(--ui-space-3);
+}
+.ws-head-rate:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.ws-head-issue {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ws-head-issue svg {
+  color: var(--danger);
+  flex: none;
+}
+.ws-head-issue strong {
+  display: block;
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+}
+.ws-head-issue span {
+  color: var(--ui-muted);
+}
+.ws-head-rate[data-issue] .ws-figure-run-button {
+  min-height: 44px;
+}
+.ws-plan-dates {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+}
+.ws-plan-dates > div {
+  padding: var(--ui-space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.ws-plan-dates > div + div {
+  border-inline-start: 1px solid var(--ui-border);
+}
+.ws-plan-dates dt {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.ws-plan-dates dd {
+  font-size: var(--ui-font-lead);
+  font-weight: 600;
+  margin: 0;
+}
+@container ws-viewport (width < 1180px) {
+  /* The pinned dock already names the error and offers the retry. */
+  .ws-head-rate[data-issue] {
+    order: -2;
+    border: 0;
+    padding: 0;
+  }
+  .ws-head-issue strong,
+  .ws-head-issue svg {
+    display: none;
+  }
+}

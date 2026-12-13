@@ -12,7 +12,7 @@ import { useSimulationLoading, useSimulationStore } from '@/lib/stores/simulatio
 import { AnimatedNumber } from './AnimatedNumber'
 import { moneyDeltaTone, QUIET_DELTA_EUROS } from './savedDelta'
 import { Skeleton } from './Skeleton'
-import { useRunStatus, type RunStatus } from './useRunStatus'
+import { useRunStatus, type RunStatus, type projectionIssue } from './useRunStatus'
 import { useSavedPlanResults } from './useSavedPlanResults'
 import { useSavedSuccessDelta, useSuccessDeltaSizers } from './useSavedSuccessDelta'
 import { useUsableStoreResults } from './useUsableResults'
@@ -64,6 +64,38 @@ export function useFigureId(surface: ResultSurface): (id: string) => string {
   const pinned = useDockPinned()
   const inView = pinned ? surface === 'dock' : surface === 'head'
   return useCallback((id: string) => (inView ? id : `${surface}-${id}`), [inView, surface])
+}
+
+/** As with the figures, only the surface in view announces the failure. */
+export function ProjectionNotice({
+  surface,
+  issue,
+  busy,
+}: {
+  surface: ResultSurface
+  issue: NonNullable<ReturnType<typeof projectionIssue>>
+  busy: boolean
+}) {
+  const t = useTranslations('workspace.dock')
+  const id = useFigureId(surface)
+  const active = useDockPinned() === (surface === 'dock')
+  return (
+    <div
+      className={`ws-${surface}-issue`}
+      data-testid={id('projection-issue')}
+      role={active && !busy ? 'alert' : undefined}
+    >
+      <CircleAlert size={18} aria-hidden="true" />
+      {surface === 'dock' ? (
+        <span>{busy ? t('retrying') : t(issue)}</span>
+      ) : (
+        <div>
+          <strong>{busy ? t('retrying') : t(issue)}</strong>
+          <span>{t(issue === 'missing' ? 'missingHint' : 'outdatedHint')}</span>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export interface ResultFigureData {
@@ -263,12 +295,14 @@ export const RunStatusFigure = memo(function RunStatusFigure({
   status,
   needsRun,
   showLabel = false,
+  retry = false,
 }: {
   surface: ResultSurface
   status: RunStatus
   needsRun: boolean
   /** Spell the status out beside its icon (the head has the room). */
   showLabel?: boolean
+  retry?: boolean
 }) {
   const t = useTranslations('workspace')
   const id = useFigureId(surface)
@@ -300,13 +334,19 @@ export const RunStatusFigure = memo(function RunStatusFigure({
         data-testid={id('run-button')}
         data-needs-run={needsRun ? 'true' : undefined}
         disabled={loading}
-        title={t('calculateHint')}
-        aria-label={t('calculate')}
-        onClick={() => run()}
+        title={t(retry ? 'levers.planRetry' : 'calculateHint')}
+        aria-label={retry ? t('dock.retry') : t('calculate')}
+        onClick={(event) => {
+          if (retry)
+            event.currentTarget
+              .closest<HTMLElement>('[data-result-dock], .ws-head-rate')
+              ?.focus({ preventScroll: true })
+          void run()
+        }}
       >
         <RotateCw size={16} aria-hidden="true" />
         <span className="ws-run-label" aria-hidden="true">
-          {t('calculate')}
+          {t(retry ? 'dock.retry' : 'calculate')}
         </span>
       </button>
     </span>

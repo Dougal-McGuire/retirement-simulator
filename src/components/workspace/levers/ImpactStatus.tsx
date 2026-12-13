@@ -13,10 +13,13 @@ export function ImpactStatus({
   heading,
 }: MeasurementStatus & { heading: RefObject<HTMLHeadingElement | null> }) {
   const t = useTranslations('workspace.levers')
+  const blocked = state === 'blocked'
   return (
     <>
       <div className={retry ? 'ws-impact-error' : 'sr-only'}>
-        <p role="status">{retry && t('interrupted')}</p>
+        <p role={blocked ? undefined : 'status'}>
+          {retry && t(blocked ? 'planInterrupted' : 'interrupted')}
+        </p>
         {retry && (
           <button
             type="button"
@@ -31,7 +34,7 @@ export function ImpactStatus({
               retry()
             }}
           >
-            {t('retry')}
+            {t(blocked ? 'planRetry' : 'retry')}
           </button>
         )}
       </div>

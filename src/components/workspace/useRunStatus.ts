@@ -43,26 +43,54 @@ export function deriveRunStatus(inputs: RunInputs): { status: RunStatus; needsRu
 export const selectResultsStale = (state: SimulationStore): boolean =>
   isUsableResults(state.results) && !areSimulationParamsEqual(state.params, state.results.params)
 
+/** Failed refreshes of an already current result do not invalidate it.
+ * Only missing and out-of-date projections block the comparison tools. */
+export function projectionIssue(inputs: RunInputs) {
+  if (!inputs.error || inputs.error === 'planLimitReached' || isRunBusy(inputs)) return null
+  return !inputs.hasResults ? 'missing' : inputs.stale ? 'outdated' : null
+}
+
+const storeRunInputs = (state: SimulationStore): RunInputs => ({
+  loading: state.isLoading,
+  pending: state.pendingRun,
+  suspended: state.autoRunSuspended,
+  stale: selectResultsStale(state),
+  hasResults: isUsableResults(state.results),
+  error: state.error,
+  holding: false,
+})
+
+export const selectProjectionIssue = (state: SimulationStore) =>
+  state.error ? projectionIssue(storeRunInputs(state)) : null
+
+/** The error clears when a retry starts, but the result it invalidated
+ * must stay out of headline figures until a replacement is available. */
+export function useProjectionNotice() {
+  const [unresolved, setUnresolved] = useState<ReturnType<typeof projectionIssue>>(null)
+  const issue = useSimulationStore((state) => {
+    if (!unresolved || state.error) return selectProjectionIssue(state)
+    const inputs = storeRunInputs(state)
+    return isRunBusy(inputs) && (inputs.stale || !inputs.hasResults) ? unresolved : null
+  })
+  if (issue !== unresolved) setUnresolved(issue)
+  return issue
+}
+
 /**
  * The store fields run status depends on, already reduced: `busy` stays true
  * across the debounce → worker hand-off (`pendingRun` → `isLoading`), and a
  * keystroke that leaves results merely stale changes nothing until it flips
  * `stale`. Use with `useShallow`.
  */
-export const selectRunState = (state: SimulationStore) => ({
-  busy: isRunBusy({
-    loading: state.isLoading,
-    pending: state.pendingRun,
-    suspended: state.autoRunSuspended,
-    stale: false,
-    hasResults: isUsableResults(state.results),
-    error: state.error,
-    holding: false,
-  }),
-  stale: selectResultsStale(state),
-  hasResults: isUsableResults(state.results),
-  error: state.error,
-})
+export const selectRunState = (state: SimulationStore) => {
+  const inputs = storeRunInputs(state)
+  return {
+    busy: isRunBusy(inputs),
+    stale: inputs.stale,
+    hasResults: inputs.hasResults,
+    error: inputs.error,
+  }
+}
 
 /**
  * What the workspace should say about its results.

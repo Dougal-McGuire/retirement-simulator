@@ -26,6 +26,10 @@ corridor looks like, and which levers move the result.
   section to keep your place. Tap the active section again to go to its
   start. F6 moves between the active section and the inputs. Edits update
   a draft that you can save or discard.
+- **Retry a calculation** with “Wiederholen” if a result is missing or
+  out of date. Your changes stay in the draft. In Wirkung you can retry
+  directly above either list. The comparisons and suggestions return
+  once the calculation matches the draft again.
 - **Switch languages** in Menü. Choose English or Deutsch to stay on the
   same setup step or workspace section. Geldfluss and the five-rule
   comparison remember the year you selected. The retirement age test

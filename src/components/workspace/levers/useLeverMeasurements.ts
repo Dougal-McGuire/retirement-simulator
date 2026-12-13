@@ -14,7 +14,7 @@ import {
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { isUsableResults } from '@/lib/results/usableResults'
-import { isRunBusy } from '../useRunStatus'
+import { isRunBusy, selectProjectionIssue } from '../useRunStatus'
 import { useWorkspace } from '../WorkspaceProvider'
 
 /**
@@ -186,7 +186,7 @@ interface Complete<T> {
 }
 
 export interface MeasurementStatus {
-  state: 'pending' | 'stale' | 'ready' | 'error'
+  state: 'pending' | 'stale' | 'ready' | 'error' | 'blocked'
   progress: { completed: number; total: number } | null
   retry?: () => void
 }
@@ -258,17 +258,21 @@ export function useImpactMeasurements<T>(
     }
   }, [requests, settled, gateOpen, gateRef, measured, failed])
 
+  // A failed base calculation needs a new plan run. Retrying individual
+  // rows cannot recover it because they wait for the current projection.
+  const recalculate = useSimulationStore((store) => store.runSimulation)
   const state = useSimulationStore((store): MeasurementStatus['state'] => {
+    if (selectProjectionIssue(store)) return 'blocked'
     if (failed && failed === store.results && areSimulationParamsEqual(store.params, failed.params))
       return 'error'
     if (!last) return 'pending'
     return areSimulationParamsEqual(store.params, last.base.params) ? 'ready' : 'stale'
   })
   return {
-    measurement: state === 'error' ? null : last,
+    measurement: state === 'error' || state === 'blocked' ? null : last,
     state,
     progress,
-    retry: state === 'error' ? retry : undefined,
+    retry: state === 'blocked' ? recalculate : state === 'error' ? retry : undefined,
   }
 }
 

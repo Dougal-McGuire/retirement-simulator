@@ -8,6 +8,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
 - **Expanded charts** move focus to the return button in a named dialog. Tab stays in the chart. Escape closes the chart options first, then returns focus to the expand button in the plan. The cash flow link takes you directly to the selected year.
 - **Loading a view** leaves the section or tab controls available and announces progress to screen readers. A failed view offers its own retry. Choosing a different view while waiting keeps the current year and draft.
+- **Calculation failures** are announced where the result appears. Retry keeps focus in the result area or returns it to the heading of the affected Impact list. A failed calculation stops the progress messages and hides outdated suggestions.
 - **Impact** shows a signed value and the resulting figure for each bar. The buttons for uncertain items include their name, amount and dates. A separate switch changes whether the plan counts the item. The first ranking reserves space until each touch target has its final position. Switches stay in place as results update. Updated comparisons hide stale values. Each group announces an interruption once. Retrying brings the group heading into view and returns focus to it.
 - **Try together** opens from the Impact heading. Use Space to toggle a change. Each checkbox includes the proposed values or the reason it is unavailable. The comparison announces the new figures and keeps Apply and Save unavailable while it updates. Escape returns focus to the button that opened the dialog.
 - **Pending spending changes** show the entered payment and its new amount or explain when it stays the same. Escape returns to the button. Keep editing opens the item. An invalid entry goes straight to its first error, even with Inputs folded.
@@ -27,6 +28,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | --- | --- |
 | axe-core (WCAG 2.0/2.1 A and AA rules) on the edit panel and the levers group, at 1366 px and 390 px, light and dark | `tests/flow-switches.spec.ts` ("accessibility"), runs in every E2E run (`axe-core` devDependency) |
 | Contrast of the text and graphic token pairs in both schemes | `src/lib/__tests__/contrast.test.ts` (Jest) |
+| Missing and stale results, touch retry in landscape and focus after keyboard retry | `tests/failed-results.spec.ts` |
 | Impact units, signed bars, touch targets and button names | `tests/flow-switches.spec.ts`, `src/components/workspace/levers/__tests__/useLeverMeasurements.test.ts` |
 | Keyboard and touch selection, pending results, retry, saving a combination and Undo | `tests/combined-impact.spec.ts` |
 | Touch targets during initial ranking, partial progress, recovery and keyboard focus in each impact list | `tests/dashboard.spec.ts`, `tests/flow-switches.spec.ts` |

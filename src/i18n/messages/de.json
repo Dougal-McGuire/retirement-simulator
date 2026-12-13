@@ -2334,7 +2334,10 @@
         "historical": "{runs} historische Startjahre",
         "toChoices": "Auswahl",
         "toOutcome": "Ergebnis"
-      }
+      },
+      "planInterrupted": "Die Berechnung des Plans wurde unterbrochen. Deine Eingaben sind noch da.",
+      "planRetry": "Plan neu berechnen",
+      "noAdvice": "Berechne den Plan neu, um Hinweise zu deinen aktuellen Eingaben zu sehen."
     },
     "meta": {
       "title": "Dein Ruhestandsplan — Ruhestandssimulator",
@@ -2389,7 +2392,13 @@
       "rate": "Erfolgsquote",
       "end": "Ende",
       "lastsTo": "bis {age}",
-      "toHead": "Zum Diagramm"
+      "toHead": "Zum Diagramm",
+      "outdated": "Ergebnis veraltet",
+      "missing": "Berechnung fehlgeschlagen",
+      "missingHint": "Deine Eingaben sind noch da.",
+      "outdatedHint": "Die Zahlen und die Grafik stammen aus der letzten Berechnung.",
+      "retrying": "Berechnung läuft …",
+      "retry": "Wiederholen"
     },
     "modes": {
       "edit": "Eingaben"

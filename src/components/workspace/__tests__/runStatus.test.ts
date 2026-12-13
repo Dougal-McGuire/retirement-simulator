@@ -1,4 +1,4 @@
-import { deriveRunStatus, type RunInputs } from '../useRunStatus'
+import { projectionIssue, deriveRunStatus, type RunInputs } from '../useRunStatus'
 
 const current: RunInputs = {
   loading: false,
@@ -45,5 +45,22 @@ describe('deriveRunStatus', () => {
       status: 'empty',
       needsRun: true,
     })
+  })
+})
+
+describe('an interrupted working-copy calculation', () => {
+  const failed = { ...current, error: 'Worker stopped' }
+  it('distinguishes an earlier draft from a missing result', () => {
+    expect(projectionIssue({ ...failed, stale: true })).toBe('outdated')
+    expect(projectionIssue({ ...failed, hasResults: false })).toBe('missing')
+  })
+  it('leaves a matching result usable and ignores unrelated plan errors', () => {
+    expect(projectionIssue(failed)).toBeNull()
+    expect(projectionIssue({ ...failed, stale: true, error: 'planLimitReached' })).toBeNull()
+    expect(projectionIssue({ ...current, hasResults: false })).toBeNull()
+  })
+  it('does not present a failure instead of an active calculation', () => {
+    expect(projectionIssue({ ...failed, stale: true, loading: true })).toBeNull()
+    expect(projectionIssue({ ...failed, stale: true, pending: true })).toBeNull()
   })
 })

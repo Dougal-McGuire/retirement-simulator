@@ -14,6 +14,7 @@ import {
   EndFigure,
   RateDelta,
   RateFigure,
+  ProjectionNotice,
   RunStatusFigure,
   useResultFigures,
   useRunStatus,
@@ -22,6 +23,7 @@ import { Skeleton } from '../Skeleton'
 import { useSavedPlanResults } from '../useSavedPlanResults'
 import { useUsableResults } from '../useUsableResults'
 import { useWorkspace } from '../WorkspaceProvider'
+import { useProjectionNotice } from '../useRunStatus'
 import { useWorkspaceUiStore } from '../useWorkspaceUiStore'
 import { SimulationPrecision } from '@/components/simulation-compact/SimulationPrecision'
 import { ShortfallDetails } from './ShortfallDetails'
@@ -44,7 +46,8 @@ const HeadNumbers = memo(function HeadNumbers() {
   const money = useMoney()
   const displayReal = useDisplayReal()
   const { results, kpis, rate, end } = useResultFigures()
-  const { status, needsRun, stale } = useRunStatus()
+  const { status, needsRun, busy, stale } = useRunStatus()
+  const issue = useProjectionNotice()
   const endAge = useSimulationStore((state) => state.params.endAge)
   const { scrollToSection } = useWorkspace()
   const context = useMemo(
@@ -63,37 +66,54 @@ const HeadNumbers = memo(function HeadNumbers() {
       : null
   const horizon = results?.params.endAge ?? endAge
 
+  const headline = (
+    <div
+      className="ws-head-rate"
+      data-testid="verdict"
+      tabIndex={-1}
+      data-issue={issue ?? undefined}
+      data-running={status === 'running' ? 'true' : undefined}
+    >
+      {issue ? (
+        <ProjectionNotice surface="head" issue={issue} busy={busy} />
+      ) : (
+        <>
+          <span className="ws-head-figures">
+            <RateFigure surface="head" rate={rate} />
+            <span className="ws-rate-track" aria-hidden="true">
+              <span style={{ width: (rate ?? 0) + '%' }} />
+            </span>
+          </span>
+          <div className="ws-head-summary">
+            <p className="ws-head-sentence">
+              {stale
+                ? t('verdict.previous')
+                : (sentence ?? t(status === 'running' ? 'computing' : 'status.empty'))}
+            </p>
+            {results && (
+              <p className="ws-head-precision">
+                <SimulationPrecision results={results} />
+              </p>
+            )}
+          </div>
+        </>
+      )}
+      <span className="ws-head-run">
+        {!issue && <RateDelta surface="head" />}
+        <RunStatusFigure
+          surface="head"
+          status={issue && !busy ? (issue === 'missing' ? 'empty' : 'stale') : status}
+          needsRun={needsRun || !!issue}
+          retry={!!issue}
+          showLabel={!issue}
+        />
+      </span>
+    </div>
+  )
+  if (issue === 'missing') return headline
   return (
     <>
-      <div
-        className="ws-head-rate"
-        data-testid="verdict"
-        data-running={status === 'running' ? 'true' : undefined}
-      >
-        <span className="ws-head-figures">
-          <RateFigure surface="head" rate={rate} />
-          <span className="ws-rate-track" aria-hidden="true">
-            <span style={{ width: (rate ?? 0) + '%' }} />
-          </span>
-        </span>
-        <div className="ws-head-summary">
-          <p className="ws-head-sentence">
-            {stale
-              ? t('verdict.previous')
-              : (sentence ?? t(status === 'running' ? 'computing' : 'status.empty'))}
-          </p>
-          {results && (
-            <p className="ws-head-precision">
-              <SimulationPrecision results={results} />
-            </p>
-          )}
-        </div>
-        <span className="ws-head-run">
-          <RateDelta surface="head" />
-          <RunStatusFigure surface="head" status={status} needsRun={needsRun} showLabel />
-        </span>
-      </div>
-
+      {headline}
       <dl
         className="ws-head-facts"
         data-testid="kpi-strip"
@@ -128,7 +148,7 @@ const HeadNumbers = memo(function HeadNumbers() {
           <dt>{t('head.atEnd')}</dt>
           <dd className="ws-head-fact ws-head-fact-row">
             <EndFigure surface="head" end={end} />
-            <EndDelta surface="head" end={end} />
+            {!issue && <EndDelta surface="head" end={end} />}
           </dd>
           {kpis?.medianEndWealthAfterTax != null &&
             kpis.medianEndWealth > 0 &&
@@ -155,7 +175,9 @@ const HeadNumbers = memo(function HeadNumbers() {
                   scrollToSection('withdrawal', { focus: true })
                 }}
               >
-                {tu('monthly', { amount: money.full(Math.round(kpis.firstYearWithdrawalMonthly)) })}
+                {tu('monthly', {
+                  amount: money.full(Math.round(kpis.firstYearWithdrawalMonthly)),
+                })}
               </button>
             ) : (
               <Skeleton width={96} height={16} />
@@ -255,6 +277,23 @@ function FanSkeleton() {
   )
 }
 
+/** A failed first run has no earlier chart to show. The three ages are
+ * known from the draft and remain editable in the column. */
+function PlanDates() {
+  const t = useTranslations('workspace.timing')
+  const params = useSimulationStore((state) => state.params)
+  return (
+    <dl className="ws-plan-dates" data-testid="projection-dates">
+      {(['currentAge', 'retirementAge', 'endAge'] as const).map((field) => (
+        <div key={field}>
+          <dt>{t(field)}</dt>
+          <dd>{params[field]}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /**
  * The head's picture. Inside the page's deferred results scope: when a run
  * lands, the figures above commit first and the fan follows in an
@@ -267,6 +306,8 @@ const HeadChart = memo(function HeadChart() {
   const displayReal = useDisplayReal()
   const dirty = usePlanIsDirty()
   const ghost = useSavedPlanResults()
+  const issue = useProjectionNotice()
+  if (issue === 'missing') return <PlanDates />
   if (!results) return <FanSkeleton />
   return (
     <SectionBoundary name="chart-fan">
@@ -274,7 +315,7 @@ const HeadChart = memo(function HeadChart() {
         key={planId}
         results={results}
         displayReal={displayReal}
-        ghost={ghost}
+        ghost={issue ? null : ghost}
         holdScale={dirty}
       />
     </SectionBoundary>

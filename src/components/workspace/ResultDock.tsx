@@ -14,10 +14,12 @@ import {
   EndFigure,
   RateDelta,
   RateFigure,
+  ProjectionNotice,
   RunStatusFigure,
   useResultFigures,
   useRunStatus,
 } from './ResultFigures'
+import { useProjectionNotice } from './useRunStatus'
 import { useSavedPlanResults } from './useSavedPlanResults'
 import { useActiveSection, useDockPinned, useWorkspaceUiStore } from './useWorkspaceUiStore'
 import { useWorkspace } from './WorkspaceProvider'
@@ -98,12 +100,28 @@ const FoldedExample = memo(function FoldedExample() {
 const DockFigures = memo(function DockFigures() {
   const t = useTranslations('workspace.dock')
   const { results, kpis, rate, end } = useResultFigures()
-  const { status, needsRun } = useRunStatus()
+  const { status, needsRun, busy } = useRunStatus()
+  const issue = useProjectionNotice()
   const horizon = results?.params.endAge
   const retirementAge = useSimulationStore((state) =>
     state.isDirty ? null : state.params.retirementAge
   )
   const example = useExamplePlan()
+  if (issue) {
+    return (
+      <>
+        <ProjectionNotice surface="dock" issue={issue} busy={busy} />
+        <div className="ws-dock-run">
+          <RunStatusFigure
+            surface="dock"
+            status={busy ? 'running' : issue === 'missing' ? 'empty' : 'stale'}
+            needsRun
+            retry
+          />
+        </div>
+      </>
+    )
+  }
   const lastsTo = kpis
     ? kpis.lastsToMedian === null
       ? `${horizon}+`
@@ -170,6 +188,7 @@ export const ResultDock = memo(function ResultDock() {
       className="ws-dock"
       data-testid="result-dock"
       data-result-dock
+      tabIndex={-1}
       data-sticky-chrome="true"
       data-pinned={pinned ? 'true' : 'false'}
       aria-label={t('label')}

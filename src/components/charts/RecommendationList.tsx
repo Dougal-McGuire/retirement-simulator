@@ -3,6 +3,8 @@
 import { memo, useMemo } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { generateRecommendations } from '@/lib/insights/recommendations'
+import { selectProjectionIssue } from '@/components/workspace/useRunStatus'
+import { areSimulationParamsEqual } from '@/lib/simulation/planInsights'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 import { useUsableResults } from '@/components/workspace/useUsableResults'
@@ -23,9 +25,17 @@ import { resolveEuroUnit } from '@/lib/pdf-generator/euroUnit'
 export const RecommendationList = memo(function RecommendationList() {
   const t = useTranslations('recommendations')
   const locale = useLocale()
+  const tl = useTranslations('workspace.levers')
   const updateParams = useUpdateParams()
   const runWithUndo = usePlanUndo()
-  const results = useUsableResults()
+  const latest = useUsableResults()
+  // The result is deferred and can still describe a previous draft while
+  // a new calculation is pending or has failed. Do not quote its figures.
+  const current = useSimulationStore(
+    (state) => !!latest && areSimulationParamsEqual(state.params, latest.params)
+  )
+  const blocked = useSimulationStore(selectProjectionIssue)
+  const results = current ? latest : null
   const displayReal = useDisplayReal()
   const glidePathEnabled = useSimulationStore((state) => state.params.glidePathEnabled)
 
@@ -71,7 +81,9 @@ export const RecommendationList = memo(function RecommendationList() {
       </header>
       <p className="ws-levers-lede">{t('subtitle')}</p>
 
-      {!results ? (
+      {blocked ? (
+        <p className="ws-levers-empty">{tl('noAdvice')}</p>
+      ) : !results ? (
         <div className="ws-levers-list" aria-hidden="true">
           {[0, 1, 2].map((index) => (
             <div key={index} className="ws-levers-row-skeleton">

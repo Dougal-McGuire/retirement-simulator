@@ -2334,7 +2334,10 @@
         "historical": "{runs} historical start years",
         "toChoices": "Choices",
         "toOutcome": "Outcome"
-      }
+      },
+      "planInterrupted": "The plan calculation stopped. Your edits are still here.",
+      "planRetry": "Retry calculation",
+      "noAdvice": "Recalculate your plan to see suggestions for the current inputs."
     },
     "meta": {
       "title": "Your retirement plan — Retirement Simulator",
@@ -2389,7 +2392,13 @@
       "rate": "Success rate",
       "end": "End",
       "lastsTo": "to {age}",
-      "toHead": "Go to the chart"
+      "toHead": "Go to the chart",
+      "outdated": "Results out of date",
+      "missing": "Calculation failed",
+      "missingHint": "Your inputs are still here.",
+      "outdatedHint": "The figures and chart are from the last calculation.",
+      "retrying": "Recalculating…",
+      "retry": "Retry"
     },
     "modes": {
       "edit": "Inputs"
