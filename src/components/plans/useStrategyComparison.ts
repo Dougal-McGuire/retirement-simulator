@@ -48,11 +48,19 @@ export function useStrategyComparison(
 
     async function measure(rule: WithdrawalStrategy, base: SimulationResults) {
       // The headline counts only at the same sample size and threshold.
-      const reuse =
+      const sameSample =
         rule === base.params.withdrawalStrategy &&
-        effectiveRunCount(params) === effectiveRunCount(base.params) &&
+        effectiveRunCount(params) === effectiveRunCount(base.params)
+      const reuse =
+        sameSample &&
         (target === null ||
           (target === base.params.lifestyleFloorMonthlyReal && base.shortfallDetails?.lifestyle))
+      // A budget threshold only changes the gap report. While we count
+      // matching paths, show the existing spending and rate immediately.
+      if (sameSample && !reuse) {
+        const current = summarizeComparison(base)
+        setOutcomes((previous) => (previous[rule] ? previous : { ...previous, [rule]: current }))
+      }
       const result = reuse
         ? base
         : await runInBackgroundSlot(

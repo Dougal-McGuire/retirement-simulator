@@ -7,6 +7,7 @@ import { useMoney } from '@/lib/hooks/useMoney'
 import { isBestValue, type StrategyOutcomeMetrics } from '@/lib/simulation/spendingCorridor'
 import type { BudgetResult } from '@/lib/simulation/strategyComparison'
 
+export const overviewColumns = ['success', 'held', 'monthly', 'lifetimeSpending'] as const
 export const spendingColumns = [
   'success',
   'monthly',

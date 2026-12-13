@@ -200,6 +200,23 @@ test('in phone landscape the rule and save actions remain in view, including wit
   await expect(save).toBeInViewport({ ratio: 0.999 })
   await expect(dialog.getByTestId('strategy-apply-selection')).toBeInViewport({ ratio: 0.999 })
   await expectNoHorizontalOverflow(page)
+  // The comparison caps the sample at 1,200. Even the longest counts
+  // have to fit in their cells after rotating to the narrowest layout.
+  await page.setViewportSize({ width: 320, height: 780 })
+  const counts = dialog.locator('.rule-rates small')
+  await expect(counts).toHaveCount(4)
+  await expect(counts.first().locator('.rule-path-ratio')).toHaveText(/^\d+\/1200$/)
+  const fitting = await counts.evaluateAll((nodes) =>
+    nodes.every(
+      (el) =>
+        el.scrollWidth <= el.clientWidth + 1 &&
+        el.clientHeight < parseFloat(getComputedStyle(el).lineHeight) * 1.1
+    )
+  )
+  expect(fitting).toBe(true)
+  await expect(save).toBeInViewport({ ratio: 0.99 })
+  await expectNoHorizontalOverflow(page)
+  await page.setViewportSize({ width: 568, height: 320 })
   await save.click()
   const variant = page.getByTestId('scenario-plan-dialog')
   await expect(variant.getByTestId('scenario-plan-changes').getByRole('listitem')).toHaveCount(1)

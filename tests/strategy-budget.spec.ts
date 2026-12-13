@@ -3,6 +3,7 @@ import {
   expect,
   expectNoHorizontalOverflow,
   gotoWorkspace,
+  holdRun,
   readPersistedState,
   test,
 } from './helpers/workspace'
@@ -327,4 +328,247 @@ test('hover previews all five rules, while a scrub selects the year without rest
     })
   ).toBe(0)
   expect((await readPersistedState(page))?.draft).toBeNull()
+})
+
+test('retirement averages distinguish success from holding a monthly budget every year, using the exact test results', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1194, height: 834 })
+  const { table, ready, fixed, current } = await openComparison(page, 'de')
+  await ready()
+  const original = await readPersistedState(page)
+  const amount = page.getByTestId('strategy-overview-target')
+  await expect(amount).toBeVisible()
+  await expect(amount).toContainText('5.241,67')
+  const rows = table.getByTestId('strategy-compare-row')
+  const measures = table.getByTestId('strategy-compare-held')
+  await expect(measures).toHaveCount(5)
+  await expect(measures.first()).toBeVisible()
+  await expect(rows.last()).toBeInViewport({ ratio: 0.98 })
+  const values = () => measures.locator('strong').allTextContents()
+  const summary = await values()
+  const held = await current.getByTestId('strategy-compare-held').locator('strong').innerText()
+  const rate = await current.getByTestId('strategy-compare-success').locator('strong').innerText()
+  expect(held).not.toEqual(rate)
+  await expect(fixed.getByTestId('strategy-compare-held').locator('strong')).not.toHaveText(
+    /^0\s*%/
+  )
+  const inspect = table.getByTestId('strategy-inspect-fixedReal')
+  await inspect.click()
+  const inspector = page.getByTestId('strategy-inspector')
+  await expect(inspector.getByTestId('strategy-preview-held')).toHaveText(summary[0])
+  const ticks = inspector.getByTestId('strategy-difference-plot').locator('.cf-axis-label')
+  await expect(ticks.first()).toBeInViewport({ ratio: 0.99 })
+  await expect(ticks.last()).toBeInViewport({ ratio: 0.99 })
+  await expect(inspector.getByTestId('strategy-save-variant')).toBeInViewport({ ratio: 0.99 })
+  await page.keyboard.press('Escape')
+  await expect(inspect).toBeFocused()
+  const busy = await table.evaluateHandle((el) => {
+    const transitions: string[] = []
+    const observer = new MutationObserver((records) => {
+      for (const record of records) transitions.push(record.oldValue ?? '')
+    })
+    observer.observe(el, {
+      attributes: true,
+      attributeFilter: ['aria-busy'],
+      attributeOldValue: true,
+    })
+    return { transitions, observer }
+  })
+  const budget = page.getByTestId('strategy-compare-budget')
+  await budget.click()
+  await expect(page.getByTestId('strategy-budget-target')).toHaveValue('5.241,67')
+  await expect(table).toHaveAttribute('aria-busy', 'false')
+  expect(await values()).toEqual(summary)
+  await budget.click()
+  await expect(amount).toBeVisible()
+  const age = page.getByTestId('strategy-compare-age')
+  await age.selectOption('80')
+  await expect(amount).toBeHidden()
+  await expect(table.getByRole('columnheader', { name: /Untergrenze mit\s*80/ })).toBeVisible()
+  await expect(table.getByRole('columnheader', { name: /Spanne mit\s*80/ })).toBeVisible()
+  await age.selectOption('average')
+  await expect(amount).toBeVisible()
+  expect(await values()).toEqual(summary)
+  expect(
+    await busy.evaluate(({ observer, transitions }) => {
+      observer.disconnect()
+      return transitions
+    })
+  ).toEqual([])
+  await busy.dispose()
+  expect(await readPersistedState(page)).toEqual(original)
+  await expectNoHorizontalOverflow(page)
+})
+
+test('a tested amount stays labelled on the overview and in the comparison without editing the minimum', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1366, height: 900 })
+  const { table, ready, fixed } = await openComparison(page)
+  const before = await readPersistedState(page)
+  const budget = page.getByTestId('strategy-compare-budget')
+  await budget.click()
+  const input = page.getByTestId('strategy-budget-target')
+  await input.fill('10000.25')
+  await input.press('Enter')
+  await expect(fixed.getByTestId('strategy-compare-held').locator('strong')).toHaveText('0%', {
+    timeout: 60000,
+  })
+  await ready()
+  await budget.click()
+  const amount = page.getByTestId('strategy-overview-target')
+  await expect(amount).toContainText('10,000.25')
+  await expect(amount).toContainText(/test/i)
+  await expect(fixed.getByTestId('strategy-compare-held').locator('strong')).toHaveText('0%')
+  await expect(page.getByTestId('strategy-budget-adopt')).toBeHidden()
+  const inspect = table.getByTestId('strategy-inspect-fixedReal')
+  await inspect.click()
+  const dialog = page.getByTestId('strategy-inspector')
+  await expect(dialog.getByTestId('strategy-preview-held')).toHaveText('0%')
+  await expect(dialog.getByTestId('strategy-trial-budget')).toContainText('10,000.25')
+  await page.keyboard.press('Escape')
+  await expect(inspect).toBeFocused()
+  await budget.click()
+  await page.getByTestId('strategy-budget-reset').click()
+  await ready()
+  await budget.click()
+  await expect(amount).toContainText('5,241.67')
+  await expect(fixed.getByTestId('strategy-compare-held').locator('strong')).not.toHaveText('0%')
+  expect(await readPersistedState(page)).toEqual(before)
+})
+
+test('the narrow overview keeps budget coverage legible next to each rule and total spending one tap away', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 320, height: 780 })
+  const { table, ready, fixed } = await openComparison(page, 'de')
+  await ready()
+  const original = await readPersistedState(page)
+  const amount = page.getByTestId('strategy-overview-target')
+  await expect(amount).toContainText('5.241,67')
+  await expect(amount).toBeVisible()
+  const coverage = table.getByTestId('strategy-compare-held')
+  await expect(coverage).toHaveCount(5)
+  for (const item of await coverage.all()) {
+    await expect(item.locator('strong')).toBeVisible()
+    await expect(item).toContainText(/von\s*500/)
+    const lines = await item
+      .locator('small, .ws-strategy-label')
+      .evaluateAll((nodes) =>
+        nodes.map((el) =>
+          Math.round(
+            el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+          )
+        )
+      )
+    expect(lines).toEqual([1, 1])
+    expect(await item.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  }
+  await expect(fixed.getByTestId('strategy-compare-monthly')).toBeVisible()
+  const total = fixed.getByTestId('strategy-compare-lifetimeSpending')
+  await expect(total).toBeHidden()
+  const details = page.getByTestId('strategy-compare-details')
+  await details.click()
+  await expect(total).toBeVisible()
+  await expect(coverage.first()).toBeVisible()
+  await details.click()
+  await expect(total).toBeHidden()
+  await expectNoHorizontalOverflow(page)
+  await expect(table.getByTestId('strategy-compare-row')).toHaveCount(5)
+  expect(await readPersistedState(page)).toEqual(original)
+})
+
+test('without a recurring spending target the table still compares all rules and accepts a local budget test', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await gotoWorkspace(page, '/de/simulation')
+  await page.evaluate(() => {
+    const key = 'retirement-simulator-store'
+    const data = JSON.parse(localStorage.getItem(key)!)
+    for (const params of [data.state.params, data.state.plans[0].params]) {
+      params.customExpenses = []
+      params.lifestyleFloorMonthlyReal = 0
+      params.monthlyPension = 0
+      params.cashFlows = [
+        {
+          id: 'oneoff',
+          name: 'Laptop',
+          amount: 1200,
+          kind: 'expense',
+          frequency: 'once',
+          startAge: 68,
+        },
+      ]
+    }
+    localStorage.setItem(key, JSON.stringify(data))
+  })
+  const { table, ready } = await openComparison(page)
+  await ready()
+  await expect(table.getByTestId('strategy-compare-success').locator('strong')).toHaveCount(5)
+  await expect(page.getByTestId('strategy-overview-target')).toBeHidden()
+  const budget = page.getByTestId('strategy-compare-budget')
+  await budget.click()
+  const input = page.getByTestId('strategy-budget-target')
+  await expect(input).toHaveValue('')
+  await input.fill('500')
+  await input.press('Enter')
+  await ready()
+  await budget.click()
+  await expect(page.getByTestId('strategy-overview-target')).toContainText('500')
+  await expect(table.getByTestId('strategy-compare-held')).toHaveCount(5)
+  expect((await readPersistedState(page))?.working?.lifestyleFloorMonthlyReal).toBe(0)
+})
+
+test('while coverage is being counted the active rule already shows its monthly figures, with no stale count after a new test', async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1194, height: 834 })
+  await gotoWorkspace(page, '/en/simulation#withdrawal')
+  const original = await readPersistedState(page)
+  const first = await holdRun(page, 60)
+  await page.getByTestId('withdrawal-tab-compare').click()
+  const table = page.getByTestId('strategy-compare-table')
+  const row = table.locator('tr[data-active]')
+  const monthly = row.getByTestId('strategy-compare-monthly').locator('strong')
+  const rate = row.getByTestId('strategy-compare-success').locator('strong')
+  const held = row.getByTestId('strategy-compare-held')
+  const done = () => expect(table).toHaveAttribute('aria-busy', 'false', { timeout: 60000 })
+  await first.held()
+  await expect(table).toHaveAttribute('aria-busy', 'true')
+  await expect(monthly).toContainText('€')
+  const before = await monthly.innerText()
+  await expect(rate).toContainText('%')
+  await expect(held.locator('.ws-skeleton')).toBeVisible()
+  await first.release()
+  await done()
+  await expect(monthly).toHaveText(before)
+  await expect(held.locator('strong')).toContainText('%')
+  const budget = page.getByTestId('strategy-compare-budget')
+  await budget.click()
+  const input = page.getByTestId('strategy-budget-target')
+  const next = await holdRun(page, 60)
+  await input.fill('10000')
+  await input.press('Enter')
+  await next.held()
+  await budget.click()
+  await expect(page.getByTestId('strategy-overview-target')).toContainText('10,000')
+  await expect(held.locator('strong')).toHaveCount(0)
+  await expect(table.getByTestId('strategy-compare-held').locator('.ws-skeleton')).toHaveCount(5)
+  await expect(monthly).toHaveText(before)
+  await next.release()
+  await done()
+  await expect(
+    table
+      .locator('[data-strategy=fixedReal]')
+      .getByTestId('strategy-compare-held')
+      .locator('strong')
+  ).toHaveText('0%')
+  expect(await readPersistedState(page)).toEqual(original)
 })

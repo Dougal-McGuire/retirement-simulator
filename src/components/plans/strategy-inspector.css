@@ -153,7 +153,7 @@ html .rule-inspector[data-slot='dialog-content'] {
 .rule-content > .rule-explainer:first-child {
   margin-top: 0;
 }
-.rule-mobile-label {
+.rule-path-ratio {
   display: none;
 }
 .rule-rates {
@@ -164,15 +164,15 @@ html .rule-inspector[data-slot='dialog-content'] {
   border-collapse: collapse;
   border: 1px solid var(--ui-border);
 }
-.rule-rates :is(th, td) {
+.rule-inspector .rule-rates :is(th, td) {
   padding: 8px 12px;
   font-weight: 500;
   vertical-align: top;
 }
-.rule-rates th:first-child {
+.rule-inspector .rule-rates th:first-child {
   text-align: left;
 }
-.rule-rates thead th {
+.rule-inspector .rule-rates thead th {
   color: var(--ui-table-header-text);
   background: var(--ui-table-header);
   font-size: var(--ui-font-small);
@@ -348,9 +348,6 @@ html .rule-inspector[data-slot='dialog-content'] {
   min-height: 44px;
 }
 @media (max-width: 560px) {
-  .rule-rates :is(th, td) {
-    padding: 7px 6px;
-  }
   .rule-amounts div {
     padding-inline: 8px;
   }
@@ -401,9 +398,6 @@ html .rule-inspector[data-slot='dialog-content'] {
     font-size: var(--ui-font-small);
   }
 
-  .rule-rates :is(th, td) {
-    padding: 6px 3px;
-  }
   .rule-rates strong {
     font-size: var(--ui-font-body);
   }
@@ -420,6 +414,51 @@ html .rule-inspector[data-slot='dialog-content'] {
   }
   .rule-inspector > [data-slot='dialog-footer'] button svg {
     display: none;
+  }
+}
+/* Put the two rules side by side where a shorter display would otherwise
+   leave the chart's age labels behind the pinned action row. */
+@media (min-width: 660px) and (max-height: 920px) {
+  .rule-inspector > [data-slot='dialog-header'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2px var(--ui-space-3);
+    padding-block: 10px;
+  }
+  .rule-inspector > [data-slot='dialog-header'] .rule-choice {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+  }
+  .rule-inspector > [data-slot='dialog-close'] {
+    top: 10px;
+  }
+  .rule-rates {
+    margin-top: var(--ui-space-2);
+  }
+  .rule-content {
+    padding-block: 8px;
+  }
+  .rule-inspector .rule-rates :is(th, td) {
+    padding-block: 5px;
+  }
+  .rule-spending {
+    margin-top: var(--ui-space-3);
+  }
+  .rule-spending .ws-strategy-toolbar {
+    margin-bottom: var(--ui-space-2);
+  }
+  .rule-amounts {
+    padding-block: 8px;
+  }
+  .rule-inspector > [data-slot='dialog-footer'] {
+    padding-block: 8px;
+  }
+}
+@media (min-width: 660px) and (max-height: 799px) {
+  .rule-spending .ws-difference-chart {
+    height: 84px;
   }
 }
 @media (max-height: 480px) {
@@ -450,51 +489,58 @@ html .rule-inspector[data-slot='dialog-content'] {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   html .rule-inspector[data-slot='dialog-content'] {
     max-width: calc(100vw - 12px);
     max-height: calc(100dvh - 12px);
   }
-  .rule-rates,
-  .rule-rates tbody {
-    display: block;
-  }
+  /* One header leaves room to compare both outcomes on a phone. */
   .rule-rates {
+    table-layout: fixed;
     font-size: var(--ui-font-small);
   }
-  .rule-rates thead {
+  .rule-inspector .rule-rates :is(th, td) {
+    padding: 5px clamp(2px, 4vw - 12px, 6px);
+  }
+  .rule-inspector .rule-rates thead th {
+    padding-block: 6px;
+    vertical-align: middle;
+  }
+  .rule-rates thead th:first-child {
+    width: 23%;
+  }
+  .rule-rates thead th:nth-child(2) {
+    width: 25%;
+  }
+  .rule-rates thead th:nth-child(3) {
+    width: 27%;
+  }
+  .rule-rates thead th:last-child {
+    width: 25%;
+  }
+  .rule-inspector .rule-rates th:first-child {
+    padding-left: 6px;
+    hyphens: manual;
+  }
+  .rule-inspector .rule-rates :is(th, td):last-child {
+    padding-right: 5px;
+  }
+  .rule-rates small {
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .rule-rates .rule-path-ratio {
+    display: inline;
+  }
+  .rule-rates .rule-path-count {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-    white-space: nowrap;
   }
-  .rule-rates tr {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .rule-rates tbody th {
-    grid-column: 1/-1;
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 8px;
-    background: var(--ui-table-header);
-    color: var(--ui-table-header-text);
-  }
-  .rule-mobile-label {
-    display: block;
-  }
-  .rule-rates td {
-    padding: 4px 2px;
-    text-align: center;
-  }
-  .rule-rates td .rule-mobile-label {
-    color: var(--ui-muted);
-    font-weight: 400;
-  }
-  .rule-rates td:last-child span:last-child {
-    font-size: var(--ui-font-body);
+  .rule-content {
+    padding-block: 8px;
   }
   .rule-spending {
     margin-top: var(--ui-space-3);
@@ -506,13 +552,13 @@ html .rule-inspector[data-slot='dialog-content'] {
     padding-block: 8px;
   }
   .rule-spending .ws-difference-chart {
-    height: clamp(84px, 12dvh, 118px);
+    height: clamp(84px, 11dvh, 100px);
   }
   .rule-inspector > [data-slot='dialog-footer'] {
     padding-block: 8px;
   }
 }
-@media (max-width: 480px), (max-height: 480px) {
+@media (max-width: 560px), (max-height: 480px) {
   .rule-inspector > [data-slot='dialog-header'] [data-slot='dialog-title'] {
     position: absolute;
     width: 1px;

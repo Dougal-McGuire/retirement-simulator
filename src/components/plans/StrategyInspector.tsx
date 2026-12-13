@@ -45,51 +45,45 @@ function Rates({
   preview,
   runs,
   label,
-  until,
   metric,
 }: {
   base: number
   preview: number
   runs: number
   label: string
-  until: string
   metric: 'rate' | 'held'
 }) {
   const t = useTranslations('withdrawalPlanner.compare')
   const locale = useLocale()
   const rateChange = useTranslations('simulationCompact.compare.rateChange')
   const format = useFormatter()
-  const figure = (value: number, key: 'base' | 'preview') => (
-    <td role="cell">
-      <span className="rule-mobile-label" aria-hidden="true">
-        {t(key === 'base' ? 'inspect.base' : 'inspect.candidate')}
-      </span>
-      <strong data-testid={`strategy-${key}-${metric}`}>
-        {formatSimulationRate(value, locale)}
-      </strong>
-      <small>
-        {t('count', {
-          held: format.number(Math.round((value * runs) / 100)),
-          paths: format.number(runs),
-        })}
-      </small>
-    </td>
-  )
+  const figure = (value: number, key: 'base' | 'preview') => {
+    const held = Math.round((value * runs) / 100)
+    return (
+      <td role="cell">
+        <strong data-testid={`strategy-${key}-${metric}`}>
+          {formatSimulationRate(value, locale)}
+        </strong>
+        <small>
+          <span className="rule-path-count">
+            {t('count', { held: format.number(held), paths: format.number(runs) })}
+          </span>
+          <span className="rule-path-ratio" aria-hidden="true">
+            {held}/{runs}
+          </span>
+        </small>
+      </td>
+    )
+  }
   return (
     <tr role="row">
       <th scope="row" role="rowheader">
         {label}
-        <span className="rule-mobile-label" aria-hidden="true">
-          {until}
-        </span>
       </th>
       {figure(base, 'base')}
       {figure(preview, 'preview')}
       <td role="cell" data-sign={Math.sign(preview - base)}>
-        <span className="rule-mobile-label" aria-hidden="true">
-          {t('inspect.change')}
-        </span>
-        <span>{formatSimulationRateDelta(preview - base, locale, rateChange)}</span>
+        {formatSimulationRateDelta(preview - base, locale, rateChange)}
       </td>
     </tr>
   )
@@ -192,7 +186,6 @@ export function StrategyInspector({
                 preview={alternative.summary.successRate}
                 runs={runs}
                 metric="rate"
-                until={t('until', { age: last })}
                 label={t('success')}
               />
               {target !== null &&
@@ -203,7 +196,6 @@ export function StrategyInspector({
                     preview={otherBudget.rate}
                     runs={runs}
                     metric="held"
-                    until={t('until', { age: last })}
                     label={t('held')}
                   />
                 )}

@@ -203,6 +203,23 @@
   width: 15%;
 }
 
+.ws-strategy-overview strong {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+.ws-strategies-table[data-overview] th[data-column='success'] {
+  width: 16%;
+}
+.ws-strategies-table[data-overview] th[data-column='held'] {
+  width: 17%;
+}
+.ws-strategies-table[data-overview] th[data-column='monthly'] {
+  width: 25%;
+}
+.ws-strategies-table[data-overview] th[data-column='lifetimeSpending'] {
+  width: 16%;
+}
+
 .ws-strategies-table tbody tr {
   border-top: 1px solid var(--ui-border);
 }
@@ -419,6 +436,74 @@
     margin-bottom: 4px;
     text-wrap: balance;
   }
+  /* Keep the same three primary figures as an age row. The count and
+     percentage meeting the budget stay together in a strip below them. */
+  .ws-strategy-overview {
+    grid-column: 1 / -1;
+    margin-bottom: var(--ui-space-2);
+    text-wrap: pretty;
+  }
+  .ws-strategies-table[data-overview] thead th[data-column='held'],
+  .ws-strategies-table[data-overview] tbody td[data-column='monthly'] .ws-strategy-label {
+    display: none;
+  }
+  .ws-strategies-table[data-overview] thead th[data-column='monthly'] {
+    display: flex;
+  }
+  .ws-strategies-table[data-overview] tbody td[data-column='monthly'] {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .ws-strategies .ws-strategies-table[data-overview] tbody tr td[data-column='held'],
+  .ws-strategies
+    .ws-strategies-table[data-overview][data-expanded='true']
+    tbody
+    tr
+    td[data-column='lifetimeSpending'] {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    column-gap: var(--ui-space-2);
+    padding-block: 0 8px;
+    padding-inline: 10px 6px;
+  }
+  .ws-strategies-table[data-overview]
+    tbody
+    td:is([data-column='held'], [data-column='lifetimeSpending'])
+    .ws-strategy-label {
+    display: inline-block;
+    min-height: auto;
+    margin: 0 auto 0 0;
+    font-size: var(--ui-font-small);
+    color: var(--ui-muted);
+    text-align: left;
+  }
+  .ws-strategies-table[data-overview]
+    tbody
+    td[data-column='held']
+    :is(small, .ws-strategy-label, strong) {
+    white-space: nowrap;
+  }
+  .ws-strategies-table[data-overview] tbody td[data-column='held'] .ws-strategy-track {
+    order: 2;
+    flex: 0 1 22%;
+    min-width: 0;
+    margin: 0;
+  }
+  .ws-strategies-table[data-overview] tbody td[data-column='held'] strong {
+    order: 3;
+    font-size: var(--ui-font-body);
+    min-width: 4.4em;
+  }
+  .ws-strategies-table[data-overview] tbody td[data-column='held'] small {
+    order: 1;
+  }
+  .ws-strategies-table[data-overview] tbody td[data-column='held'] .ws-skeleton {
+    width: 35%;
+  }
   .ws-strategy-toolbar .ws-strategy-switch {
     padding-inline: var(--ui-space-2);
   }
@@ -485,6 +570,14 @@
   }
   .ws-strategies-table th:nth-child(2) {
     hyphens: auto;
+  }
+}
+@container ws-withdrawal (max-width: 359px) {
+  .ws-strategies-table[data-overview] tbody td[data-column='held'] .ws-strategy-track {
+    display: none;
+  }
+  .ws-strategies-table[data-overview] tbody td[data-column='held'] strong {
+    min-width: 4em;
   }
 }
 @container ws-withdrawal (max-width: 354px) {

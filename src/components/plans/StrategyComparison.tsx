@@ -20,7 +20,7 @@ import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
 import { comparisonBudget, spendingAt } from '@/lib/simulation/strategyComparison'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
-import { budgetColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
+import { budgetColumns, overviewColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
 import { StrategyAge, StrategyBudget } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
 import { StrategyInspector, type InspectedRule } from './StrategyInspector'
@@ -64,7 +64,11 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   const selectAge = (value: number | null) => {
     updateView({ pickedAge: value, historyView: value === null ? false : historyView })
   }
-  const target = budgetView ? (custom ?? comparisonBudget(params)) : null
+  // One threshold for the overview, detail dialog and budget test. Keep its
+  // full precision even when the displayed monthly amount rounds up a cent.
+  const target = custom ?? comparisonBudget(params)
+  const source =
+    custom !== null ? 'local' : params.lifestyleFloorMonthlyReal > 0 ? 'fromMinimum' : 'fromPlan'
   const base = useMemo(
     () => ({ ...params, simulationRuns: Math.min(params.simulationRuns, 1200) }),
     [params]
@@ -84,7 +88,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   return (
     <div className="ws-strategies">
       <div className="ws-strategy-toolbar">
-        {target === null ? (
+        {!budgetView ? (
           <StrategyAge start={start} end={params.endAge} age={age} onChange={selectAge} />
         ) : (
           <StrategyBudget
@@ -128,20 +132,14 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
           )}
         </button>
       </div>
-      {target !== null && target > 0 && (
+      {budgetView && target > 0 && (
         <p className="ws-strategy-tested">
           {t('tested', { target: money.full(target, { cents: !Number.isInteger(target) }) })}
           {' · '}
-          {t(
-            custom !== null
-              ? 'local'
-              : params.lifestyleFloorMonthlyReal > 0
-                ? 'fromMinimum'
-                : 'fromPlan'
-          )}
+          {t(source)}
         </p>
       )}
-      {target === 0 ? (
+      {budgetView && target === 0 ? (
         <p className="ws-withdrawal-muted" role="status">
           {t('empty')}
         </p>
@@ -153,7 +151,9 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
           selectedAge={age}
           showHistory={showHistory}
           selectAge={selectAge}
-          target={target}
+          target={target > 0 ? target : null}
+          source={source}
+          budgetView={budgetView}
           expanded={expanded}
           onExpand={() => updateView({ expanded: !expanded })}
           onAdopt={
@@ -172,6 +172,8 @@ interface TableProps extends StrategyComparisonProps {
   showHistory: boolean
   selectAge: (age: number | null) => void
   target: number | null
+  source: 'local' | 'fromMinimum' | 'fromPlan'
+  budgetView: boolean
   expanded: boolean
   onExpand: () => void
   onAdopt?: () => void
@@ -184,6 +186,8 @@ function ComparisonTable({
   showHistory,
   selectAge,
   target,
+  source,
+  budgetView,
   expanded,
   onExpand,
   onAdopt,
@@ -223,11 +227,14 @@ function ComparisonTable({
     ready && target !== null ? Math.max(...rows.map((row) => row.budget?.rate ?? 0)) : null
   const scale = Math.max(1, ...rows.map((row) => spendingAt(row, displayedAge).typicalRangeP90))
   const runs = format.number(effectiveRunCount(params))
+  const overview = !budgetView && !showHistory && selectedAge === null && target !== null
   const columns = showHistory
     ? (['success', 'monthly'] as const)
-    : target === null
-      ? spendingColumns
-      : budgetColumns
+    : budgetView
+      ? budgetColumns
+      : overview
+        ? overviewColumns
+        : spendingColumns
   const apply = (rule: WithdrawalStrategy) => {
     if (rule === active || !ready) return
     runWithUndo(
@@ -260,8 +267,10 @@ function ComparisonTable({
             t('error')
           ) : ready ? (
             <>
-              <span className="ws-strategy-full">{t('paths', { runs })}</span>
-              <span className="ws-strategy-brief">{t('shortPaths', { runs })}</span>
+              {!overview && <span className="ws-strategy-full">{t('paths', { runs })}</span>}
+              <span className={overview ? undefined : 'ws-strategy-brief'}>
+                {t('shortPaths', { runs })}
+              </span>
             </>
           ) : waiting ? (
             t('waiting')
@@ -282,7 +291,22 @@ function ComparisonTable({
           </div>
         ) : (
           <>
-            <span className="ws-strategy-full">{t('basis')}</span>
+            {overview ? (
+              <span
+                className="ws-strategy-overview"
+                id="strategy-overview-target"
+                data-testid="strategy-overview-target"
+              >
+                {t(source)} ·{' '}
+                <strong>
+                  {t('tested', {
+                    target: money.full(target, { cents: !Number.isInteger(target) }),
+                  })}
+                </strong>
+              </span>
+            ) : (
+              <span className="ws-strategy-full">{t('basis')}</span>
+            )}
             <button
               className="ws-strategy-more"
               type="button"
@@ -291,7 +315,8 @@ function ComparisonTable({
               aria-controls="strategy-values"
               onClick={onExpand}
             >
-              {t(expanded ? 'less' : 'more')} <ChevronDown size={16} aria-hidden="true" />
+              {t(expanded ? 'less' : overview ? 'totals' : 'more')}{' '}
+              <ChevronDown size={16} aria-hidden="true" />
             </button>
           </>
         )}
@@ -300,7 +325,9 @@ function ComparisonTable({
         id="strategy-values"
         data-expanded={!showHistory && expanded}
         data-history={showHistory || undefined}
-        data-budget={target !== null}
+        data-budget={budgetView}
+        data-overview={overview || undefined}
+        aria-describedby={overview ? 'strategy-overview-target' : undefined}
         className="ws-strategies-table"
         role="table"
         data-testid="strategy-compare-table"
@@ -429,7 +456,7 @@ function ComparisonTable({
       )}
       {showHistory ? (
         <p className="ws-strategies-key">{t('historyHint')}</p>
-      ) : target === null ? (
+      ) : !budgetView ? (
         <p className="ws-strategies-key">
           <span aria-hidden="true" />
           {selectedAge === null ? t('range') : t('ageRange', { age })}
@@ -439,7 +466,8 @@ function ComparisonTable({
           {t('budgetKey')}
         </p>
       )}
-      {target !== null && onAdopt && ready && (
+      {overview && <p className="ws-strategies-key">{t('budgetKey')}</p>}
+      {budgetView && target !== null && onAdopt && ready && (
         <button
           type="button"
           className="ws-text-link ws-strategy-adopt"
@@ -455,9 +483,11 @@ function ComparisonTable({
         <p className="ws-withdrawal-muted">
           {showHistory
             ? t('historyNote')
-            : target === null
-              ? t('runsNote', { age })
-              : t('budgetNote')}
+            : budgetView
+              ? t('budgetNote')
+              : overview
+                ? t('overviewNote')
+                : t('runsNote', { age })}
         </p>
       </details>
     </div>

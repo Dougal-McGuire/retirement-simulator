@@ -42,7 +42,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |
-| Spending comparisons, shared age slider, small-screen chart positions and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-inspector.spec.ts` |
+| Spending and budget coverage by rule, shared age slider, narrow screens and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-inspector.spec.ts` |
 | Age selection, keyboard and touch, focus when moving between the chart, settings and table, saving a copy, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts`, `tests/age-variants.spec.ts` |
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |

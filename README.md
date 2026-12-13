@@ -133,7 +133,12 @@ corridor looks like, and which levers move the result.
   the withdrawal rule. Select a row to edit it. In the workspace, follow
   the Geldfluss link to inspect the simulated payments at that age.
 - **Withdrawal comparisons** in Entnahme show how five rules perform on the
-  same market paths. Select a retirement age to compare spending that year.
+  same market paths. The retirement average shows success and “Budget
+  gedeckt” side by side. Success follows each rule’s spending and any
+  bequest goal. The budget column counts paths that covered the same
+  monthly amount in every retirement year. On phones the count sits
+  beneath each rule. Select a retirement age to see that year’s spending,
+  planned floor and spread.
   Choose “Verlauf” to see all five monthly spending ranges on the same
   scale. The dashed line follows the active rule. Tap or drag on any chart
   to read the same year across all five. Select a success rate to see the
@@ -141,10 +146,12 @@ corridor looks like, and which levers move the result.
   difference by age at P10, the median or P90. “Als Plan speichern” copies
   the draft with the chosen rule, preserving the original run count and
   monthly minimum. “Übernehmen” applies the rule to the draft with Undo.
-  “Budget prüfen” shows how many paths cover a monthly amount in today's
-  euros every year in retirement after scheduled expenses. It starts with
-  the plan's monthly minimum or, if unset, the unrounded retirement budget.
-  Testing another amount leaves the plan unchanged. Use the link below the
+  “Budget prüfen” shows when gaps begin, how long they last and how much
+  is missing. The monthly amount in today's euros starts at the plan's
+  reporting minimum or, if unset, the unrounded retirement budget. The
+  comparison counts actual recurring spending after scheduled expenses.
+  Testing another amount updates the overview and rule details and
+  leaves the plan unchanged. Use the link below the
   table to set a tested amount as the draft’s monthly reporting minimum.
 - **“Wann in Rente?”** checks a fixed monthly budget in today's
   euros against a target success rate. See the first age that meets the
