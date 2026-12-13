@@ -44,14 +44,15 @@ import { flowDraft, saveFlowDraft, type FlowDraft } from './cashFlowEntry'
 import {
   cashFlowDraftIssues,
   flowNumber,
-  joinMonth,
-  splitMonth,
+  dateForAge,
+  flowAge,
   type CashFlowDraftIssue,
 } from './cashFlowDraftValidation'
+import { PaymentCalendar, PaymentAges } from './PaymentDate'
 import { ChangeSignButton } from './ChangeSignButton'
 import { useGroupedNumber } from './useGroupedNumber'
 import { FlowPendingContext, type FlowEditorGuard } from './flowEditorGuard'
-import { focusBudgetControl } from './focusBudgetControl'
+import { focusBudgetControl, revealPaymentAges } from './focusBudgetControl'
 
 interface FormProps {
   flow?: CashFlow
@@ -66,7 +67,6 @@ interface FormProps {
   onCancel: () => void
 }
 
-const months = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))
 const kinds = { expense: ArrowDownRight, income: ArrowUpRight, pension: Landmark } as const
 
 /** Keep edits local until the whole entry is valid. There is only one form
@@ -117,8 +117,8 @@ export function CashFlowForm({
   const once = draft.frequency === 'once'
   const retirementBudget = !pension && !income && !once && !draft.startAge && !draft.endAge
   const share = pension && draft.pensionTaxMode === 'share'
-  const start = flowNumber(draft.startAge) ?? (pension ? tax.legalRetirementAge : currentAge)
-  const end = once ? start : (flowNumber(draft.endAge) ?? endAge)
+  const start = flowAge(draft.startAge) ?? (pension ? tax.legalRetirementAge : currentAge)
+  const end = once ? start : (flowAge(draft.endAge) ?? endAge)
   const baseYear = tax.baseYear ?? currentBaseYear()
   const amount = amountField.parse(draft.amount)
   const issues = cashFlowDraftIssues({
@@ -160,18 +160,10 @@ export function CashFlowForm({
       </p>
     ) : null
 
-  const { year, month } = splitMonth(draft.startDate)
-  const years = Array.from({ length: Math.max(0, endAge - currentAge) + 1 }, (_, index) =>
-    String(baseYear + index)
-  )
-  if (year && !years.includes(year)) years.unshift(year)
-  function changeDate(nextYear: string, nextMonth: string) {
-    // The calendar year sets the age only when the user chooses a new year.
+  function changeStart(startAge: string) {
     patch({
-      startDate: joinMonth(nextYear, nextMonth),
-      ...(nextYear && nextYear !== year
-        ? { startAge: String(currentAge + Number(nextYear) - baseYear) }
-        : {}),
+      startAge,
+      startDate: once ? dateForAge(startAge, draft.startDate, currentAge, baseYear) : '',
     })
   }
   function changeKind(next: CashFlowKind) {
@@ -228,6 +220,7 @@ export function CashFlowForm({
       return oneOffCreditLabel(start, currentAge, endAge, tax.oneOffIncomeTiming, t)
     if (start > endAge || end < currentAge)
       return t('editor.outside', { from: currentAge, to: endAge })
+    if (once) return t('editor.expenseAt', { age: start })
     if (pension && !draft.startAge) return t('editor.follows', { age: start })
     if (!pension && !income && !once) {
       return retirementBudget ? t('editor.budget', { age: retirementAge }) : t('editor.scheduled')
@@ -309,7 +302,9 @@ export function CashFlowForm({
             <Select
               value={draft.frequency}
               onValueChange={(value) => {
-                if (isCashFlowFrequency(value)) patch({ frequency: value })
+                if (!isCashFlowFrequency(value)) return
+                patch({ frequency: value })
+                if (value === 'once') revealPaymentAges(fieldId('frequency'))
               }}
             >
               <SelectTrigger id={fieldId('frequency')}>
@@ -342,48 +337,21 @@ export function CashFlowForm({
                 placeholder={String(
                   retirementBudget ? retirementAge : pension ? tax.legalRetirementAge : currentAge
                 )}
-                onChange={(event) => patch({ startAge: event.target.value, startDate: '' })}
+                onChange={(event) => changeStart(event.target.value)}
               />
               {message('start')}
             </div>
             {once ? (
-              <fieldset
-                className="budget-field budget-date"
-                aria-describedby={fieldId('date-hint')}
-              >
-                <legend>{t('fields.startDate')}</legend>
-                <div>
-                  <select
-                    id={fieldId('date')}
-                    aria-label={t('fields.startMonth')}
-                    value={month}
-                    {...validation('date', fieldId('date-hint'))}
-                    onChange={(event) => changeDate(year, event.target.value)}
-                  >
-                    <option value="">{t('fields.noMonth')}</option>
-                    {months.map((value) => (
-                      <option key={value} value={value}>
-                        {format.dateTime(new Date(2000, Number(value) - 1, 1), { month: 'long' })}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    id={fieldId('date-year')}
-                    aria-label={t('fields.startYear')}
-                    value={year}
-                    {...validation('date', fieldId('date-hint'))}
-                    onChange={(event) => changeDate(event.target.value, month)}
-                  >
-                    <option value="">{t('fields.noYear')}</option>
-                    {years.map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {message('date')}
-              </fieldset>
+              <PaymentCalendar
+                fieldId={fieldId}
+                currentAge={currentAge}
+                baseYear={baseYear}
+                endAge={endAge}
+                date={draft.startDate}
+                validation={validation('date', fieldId('date-hint'))}
+                error={message('date')}
+                onChange={patch}
+              />
             ) : (
               <div className="budget-field">
                 <Label htmlFor={fieldId('end')}>{t('fields.endAge')}</Label>
@@ -400,8 +368,38 @@ export function CashFlowForm({
               </div>
             )}
           </div>
-          {hint && <p id={fieldId('credit')}>{hint}</p>}
-          {once && <p id={fieldId('date-hint')}>{t('fields.startDateHint')}</p>}
+          {once && (
+            <PaymentAges
+              age={start}
+              currentAge={currentAge}
+              retirementAge={retirementAge}
+              pensionAge={tax.legalRetirementAge}
+              endAge={endAge}
+              onChoose={changeStart}
+            />
+          )}
+          {hint && (
+            <p id={fieldId('credit')} role={once ? 'status' : undefined}>
+              {hint}
+            </p>
+          )}
+          {once && (
+            <div className="budget-calendar-hint">
+              <p id={fieldId('date-hint')}>{t('fields.startDateHint')}</p>
+              {draft.startDate && (
+                <button
+                  type="button"
+                  data-testid="payment-clear-date"
+                  onClick={() => {
+                    patch({ startDate: '' })
+                    focusBudgetControl(fieldId('date'))
+                  }}
+                >
+                  {t('fields.clearDate')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
         <div className="budget-options">
           <button

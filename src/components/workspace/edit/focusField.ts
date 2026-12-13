@@ -24,7 +24,8 @@ export function revealFocusedField(body: HTMLElement) {
   const field = age && age.height <= bottom - top - inset * 2 ? age : target.getBoundingClientRect()
   const warning =
     target.closest('.ws-slider-heading')?.querySelector('.ws-exact-error') ??
-    target.parentElement?.parentElement?.querySelector(':scope > .ws-number-correction')
+    target.parentElement?.parentElement?.querySelector(':scope > .ws-number-correction') ??
+    target.closest('.budget-field')?.querySelector('[role="alert"]')
   const end = Math.max(field.bottom, warning?.getBoundingClientRect().bottom ?? field.bottom)
   // On short phones two 44px controls and the gap can leave only 4px.
   // Share that space between the focus ring and the correction button.

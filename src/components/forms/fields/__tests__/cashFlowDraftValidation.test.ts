@@ -1,12 +1,43 @@
 import {
   cashFlowDraftIssues,
   isCompleteMonth,
+  dateForAge,
   joinMonth,
   splitMonth,
 } from '../cashFlowDraftValidation'
 
 describe('cash-flow draft validation', () => {
   const ok = { name: 'Miete', amount: 900, startDate: '', once: false }
+
+  it('keeps decimal punctuation and stray signs out of whole-year entries', () => {
+    for (const age of ['6,0', '6.0', '5e1', '+65', '−2', '6 5']) {
+      expect(cashFlowDraftIssues({ ...ok, startAge: age, endAge: age })).toEqual(['start', 'end'])
+    }
+    expect(cashFlowDraftIssues({ ...ok, startAge: ' 65 ', endAge: '0' })).toEqual(['order'])
+    expect(cashFlowDraftIssues({ ...ok, startAge: '', endAge: '  ' })).toEqual([])
+  })
+
+  it('a malformed age has one correction, including when its calendar is waiting for a year', () => {
+    expect(cashFlowDraftIssues({ ...ok, once: true, startAge: '9,0', startDate: '-03' })).toEqual([
+      'start',
+    ])
+    expect(cashFlowDraftIssues({ ...ok, once: true, startAge: '', startDate: '-03' })).toEqual([
+      'date',
+    ])
+  })
+
+  it('moves a recorded month together with an age, leaving the optional date empty until started', () => {
+    const moved = (age: string, date: string) => dateForAge(age, date, 55, 2026)
+    expect(moved('60', '')).toBe('')
+    expect(moved('60', '-03')).toBe('2031-03')
+    expect(moved('68', '2031-03')).toBe('2039-03')
+    expect(moved('68', '2031-')).toBe('2039-')
+    expect(moved('', '2031-03')).toBe('-03')
+    expect(moved('6,0', '2031-03')).toBe('-03')
+    expect(moved('62', '-03')).toBe('2033-03')
+    expect(moved('9999', '2031-03')).toBe('-03')
+    expect(moved('60', '2025-03')).toBe('2031-03')
+  })
 
   it('accepts a named flow with a positive amount', () => {
     expect(cashFlowDraftIssues(ok)).toEqual([])

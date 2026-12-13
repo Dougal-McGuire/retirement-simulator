@@ -149,6 +149,11 @@ corridor looks like, and which levers move the result.
 - **Edit an amount** by selecting it in Einnahmen & Ausgaben. Press Enter or
   leave the field to apply it to the draft. Escape cancels the edit. The
   pencil opens the full item, including dates and tax settings.
+- **Schedule a one-off payment** by typing its age or choosing retirement,
+  statutory pension age or the end of the plan. These shortcuts set a
+  fixed age. The optional calendar follows your age edits and keeps the
+  chosen month. Clear the date to keep just the age. If you leave both
+  empty, the payment falls in the first year of the plan.
 - **Preview annual growth** in a recurring item’s advanced options.
   The example applies one year of growth to the amount you entered. It
   shows today’s euros for an inflation-linked payment and nominal euros

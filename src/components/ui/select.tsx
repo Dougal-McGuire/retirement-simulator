@@ -48,6 +48,7 @@ function SelectContent({
   className,
   children,
   position = 'item-aligned',
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
@@ -59,6 +60,15 @@ function SelectContent({
           className
         )}
         position={position}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          // Radix returns focus in a later task. If the reader has already
+          // moved to another control, keep their first keystrokes there.
+          const active = document.activeElement
+          if (active && active !== document.body && active !== document.documentElement) {
+            event.preventDefault()
+          }
+        }}
         style={{ zIndex: 99999 }}
         {...props}
       >

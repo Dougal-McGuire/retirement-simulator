@@ -1,3 +1,4 @@
+import { parseWholeNumber } from '@/lib/utils/wholeNumber'
 import { MAX_GROWTH_RATE } from '@/lib/simulation/cashFlows'
 
 /** A field of the cash-flow form that blocks saving. */
@@ -32,12 +33,28 @@ export function isValidFlowAmount(amount: number): boolean {
 }
 
 /** Unlike a number input, retain an incomplete entry until the user can fix it.
- * Neither ages nor rate fields use grouping. Mobile keyboards can insert a
+ * Rate fields do not use grouping. Mobile keyboards can insert a
  * decimal comma even with an English UI. A blank is the plan default. */
 export function flowNumber(value?: string): number | undefined {
   const raw = value?.trim().replace('−', '-').replace(',', '.')
   if (!raw) return undefined
   return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw) ? Number(raw) : Number.NaN
+}
+
+/** Blank ages follow the plan. A partially typed age stays in the form. */
+export function flowAge(value?: string): number | undefined {
+  return value?.trim() ? parseWholeNumber(value) : undefined
+}
+
+/** The calendar is optional. When an age changes after a month has been
+ * selected, keep the month and recompute its year, including outside the
+ * projection. An incomplete age must never pick a year by accident. */
+export function dateForAge(raw: string, date: string, currentAge: number, baseYear: number) {
+  if (!date) return ''
+  const age = flowAge(raw)
+  const { month } = splitMonth(date)
+  const year = age === undefined ? NaN : baseYear + age - currentAge
+  return joinMonth(year >= 1000 && year <= 9999 ? String(year) : '', month)
 }
 
 function validAge(value?: number) {
@@ -69,13 +86,21 @@ export function cashFlowDraftIssues(draft: {
   const issues: CashFlowDraftIssue[] = []
   if (draft.name.trim() === '') issues.push('name')
   if (!isValidFlowAmount(draft.amount)) issues.push('amount')
-  const start = flowNumber(draft.startAge) ?? draft.pensionStart
-  const end = draft.once ? undefined : flowNumber(draft.endAge)
+  const start = flowAge(draft.startAge) ?? draft.pensionStart
+  const end = draft.once ? undefined : flowAge(draft.endAge)
   if (!validAge(start)) issues.push('start')
   if (!validAge(end)) issues.push('end')
   else if (start !== undefined && validAge(start) && end !== undefined && end < start)
     issues.push('order')
-  if (draft.once && draft.startDate.trim() !== '' && !isCompleteMonth(draft.startDate))
+  // Correcting the age also supplies the missing year for a saved month.
+  // Show that one correction first, retaining all other independent issues.
+  const waitingForAge = !validAge(start) && /^-(0[1-9]|1[0-2])$/.test(draft.startDate)
+  if (
+    draft.once &&
+    !waitingForAge &&
+    draft.startDate.trim() !== '' &&
+    !isCompleteMonth(draft.startDate)
+  )
     issues.push('date')
   const growth = draft.once ? undefined : flowNumber(draft.growthRate)
   if (growth !== undefined && !(Math.abs(growth) <= MAX_GROWTH_RATE * 100)) issues.push('growth')

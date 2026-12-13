@@ -5,7 +5,7 @@ import type {
   IncomeTaxTreatment,
   PensionTaxMode,
 } from '@/types'
-import { flowNumber } from './cashFlowDraftValidation'
+import { flowAge, flowNumber } from './cashFlowDraftValidation'
 
 /** Text stays in the form until the whole entry can be committed. */
 export interface FlowDraft {
@@ -71,8 +71,8 @@ export function saveFlowDraft(draft: FlowDraft, amount: number, id: string): Cas
   const once = !pension && frequency === 'once'
   const name = draft.name.trim()
   const keepName = original?.nameKey && name === draft.nameSeed.trim()
-  const startAge = flowNumber(draft.startAge)
-  const endAge = once ? undefined : flowNumber(draft.endAge)
+  const startAge = flowAge(draft.startAge)
+  const endAge = once ? undefined : flowAge(draft.endAge)
   // A single payment never compounds. Keep any imported dormant value
   // on an existing one-off, but never add one from a hidden field.
   const growth = once

@@ -39,3 +39,20 @@ export function focusBudgetControl(id: string, flash = false) {
     focusBudgetControlNow(id, flash)
   })
 }
+
+/** A frequency change can put the newly available dates below Save.
+ * Keep the trigger in sight, move only the Inputs column and leave the
+ * keyboard where it is. Short screens reveal as much as fits. */
+export function revealPaymentAges(frequencyId: string) {
+  requestAnimationFrame(() => {
+    const trigger = document.getElementById(frequencyId)
+    const panel = trigger?.closest<HTMLElement>('.ws-panel-body')
+    const choices = trigger?.closest('form')?.querySelector('.budget-payment-ages')
+    if (!trigger || !panel || !choices) return
+    const frame = panel.getBoundingClientRect()
+    const first = trigger.closest('.budget-field') ?? trigger
+    const room = first.getBoundingClientRect().top - frame.top - stickyHeadingHeight(first) - 6
+    const hidden = choices.getBoundingClientRect().bottom + 6 - frame.bottom
+    if (room > 0 && hidden > 0) panel.scrollTop += Math.min(room, hidden)
+  })
+}
