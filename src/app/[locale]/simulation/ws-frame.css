@@ -1745,8 +1745,33 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
 .ws-panel-top h2:focus {
   outline: none;
 }
-.ws-panel-toggle {
-  display: none;
+@container ws-viewport (min-width: 761px) {
+  .ws-panel-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ui-accent);
+    background: transparent;
+    border: 0;
+    border-radius: var(--ui-radius);
+    cursor: pointer;
+  }
+  .ws-panel-toggle:focus-visible {
+    outline-offset: -3px;
+  }
+  .ws-panel-toggle:hover {
+    background: var(--ui-subtle);
+  }
+  .ws-panel-toggle-label {
+    display: none;
+  }
 }
 .ws-panel-body {
   position: relative;
@@ -2091,29 +2116,6 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   .ws-group-jump-button {
     padding-inline: var(--ui-space-1);
   }
-  .ws-panel-toggle {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: var(--ui-space-2);
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    font: inherit;
-    font-weight: 600;
-    color: var(--ui-accent);
-    background: transparent;
-    border: 0;
-    border-radius: var(--ui-radius);
-    cursor: pointer;
-  }
-  .ws-panel-toggle:hover {
-    background: var(--ui-subtle);
-  }
-  .ws-panel-toggle-label {
-    display: none;
-  }
 }
 
 /* The fixed drawer takes the rail's place plus the space beside it. Keep
@@ -2139,7 +2141,30 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   }
 }
 
-@container ws-viewport (min-width: 761px) and (width < 1180px) {
+/* Leave room for the setup link beside the fold control on a 480px pane. */
+@container ws-viewport (1180px <= width < 1440px) {
+  .ws-panel-top:has(.ws-pristine-banner) .ws-group-jump-button {
+    padding-inline: var(--ui-space-1);
+  }
+  .ws-panel-top:has(.ws-pristine-banner) .ws-group-jump-button svg:first-child {
+    display: none;
+  }
+}
+
+/* The pane and the drawer share the same 48px strip when folded.
+   The pane owns a grid track, the smaller drawer sits above its own. */
+@container ws-viewport (min-width: 1180px) {
+  .ws-page[data-mode='plan'][data-column='closed'] {
+    --ws-column-w: var(--ws-rail-w);
+  }
+  .ws-panel-top {
+    padding-right: 2px;
+  }
+  .ws-bar .ws-pristine-banner {
+    margin-left: var(--ui-space-2);
+  }
+}
+@container ws-viewport (min-width: 761px) {
   .ws-panel[data-open='false'] {
     width: var(--ws-rail-w);
     box-shadow: none;
@@ -2720,6 +2745,11 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
 @media (min-width: 1680px) {
   body:has(.ws-page[data-mode='plan']) {
     --toast-right: calc(560px + 1rem);
+  }
+}
+@media (min-width: 1180px) {
+  body:has(.ws-page[data-mode='plan'][data-column='closed']) {
+    --toast-right: calc(48px + 1rem);
   }
 }
 @media (min-width: 761px) and (max-width: 1179px) {

@@ -46,7 +46,7 @@ async function pinnedBottom(page: import('@playwright/test').Page): Promise<numb
   return box.y + box.height
 }
 
-test('1 · the column is a permanent pane at 1366: groups toggle, the hash names the group, the canvas stays live', async ({
+test('1 · the column starts docked at 1366: groups toggle, the hash names the group, the canvas stays live', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 900 })

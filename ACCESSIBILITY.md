@@ -6,6 +6,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 
 - **Skip links** (`src/components/navigation/SkipLinks.tsx`) and a correct `<html lang>` per locale.
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
+- **Folding the inputs** leaves focus on the same button. F6 opens hidden inputs. Following an edit link and pressing Escape returns to the link and restores a folded desktop pane. Save brings an invalid expense back into view for correction.
 - **Expanded charts** move focus to the return button in a named dialog. Tab stays in the chart. Escape closes the chart options first, then returns focus to the expand button in the plan. The cash flow link takes you directly to the selected year.
 - **Loading a view** leaves the section or tab controls available and announces progress to screen readers. A failed view offers its own retry. Choosing a different view while waiting keeps the current year and draft.
 - **Changes to the results** are buttons with the figure and direction in their names. The comparison names both the saved and draft values and keeps their age ranges visible as you scroll. Arrow keys switch euro units. Escape returns focus to the figure, including after opening the review from the comparison.
@@ -46,6 +47,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |
 | Long change lists above Save, touch targets, focus after removal and access to related edits | `tests/quick-changes.spec.ts` |
+| Folding desktop inputs, keyboard navigation and saving with unfinished inputs | `tests/desktop-inputs.spec.ts` |
 | Comparing results across end ages, switching euro units and returning focus | `tests/outcome-details.spec.ts` |
 | Reviewing unsaved changes, previewing a selection, retry focus and short-screen controls | `tests/draft-review.spec.ts`, `tests/review-impact.spec.ts` |
 | Saving a variant, keyboard focus, a long change list and access to actions in phone landscape | `tests/save-variant.spec.ts` |

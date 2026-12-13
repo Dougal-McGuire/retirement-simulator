@@ -77,13 +77,13 @@ export interface WorkspaceApi {
   /**
    * Leaves the column for what led into it (Escape does this): folds the
    * drawer / returns the phone to "Ergebnisse" and gives focus back to the
-   * invoker. From 1180 px nothing folds; only the focus returns.
+   * invoker. A desktop pane returns to the width it had before the jump.
    */
   closeEditor: () => void
   /** Opens or closes one group from its header. */
   toggleGroup: (group: ColumnGroup) => void
   /**
-   * Unfolds or folds the column (drawer, phone mode). `focus` moves focus
+   * Unfolds or folds the column. `focus` moves focus
    * into the column on opening, back to where it came from on closing.
    */
   setColumnOpen: (open: boolean, opts?: { focus?: boolean }) => void
@@ -225,6 +225,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const pageRef = useRef<HTMLDivElement | null>(null)
   /** Element that gets focus back when the drawer folds or the phone returns to "Ergebnisse". */
   const invokerRef = useRef<HTMLElement | null>(null)
+  // Esc after a link into a hidden desktop pane should give the chart
+  // its space back. A pane the reader opened explicitly stays open.
+  const refoldOnEscape = useRef(false)
+  // Remember deliberate width changes while rotating. The portrait drawer
+  // has its own default and a focused input always takes precedence.
+  const dockedFolded = useRef(false)
   // Synchronous mirrors of state, for handlers that run before a re-render.
   const modeRef = useRef<WorkspaceMode>('plan')
   const panelModeRef = useRef<PanelMode>(panelMode)
@@ -248,8 +254,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       (panelModeRef.current === 'sheet' && ui.columnOpen) ||
       Boolean(active?.closest('#edit-panel-body') && active.matches('input, textarea, select'))
     panelModeRef.current = panelMode
-    const open = panelMode === 'drawer' && workspaceWidth() >= DRAWER_OPEN_MIN_WIDTH
-    ui.setColumnOpen(panelMode === 'docked' || open || editing)
+    refoldOnEscape.current = false
+    const open =
+      panelMode === 'docked'
+        ? !dockedFolded.current
+        : panelMode === 'drawer' && workspaceWidth() >= DRAWER_OPEN_MIN_WIDTH
+    ui.setColumnOpen(open || editing)
   }, [panelMode])
 
   const writeHash = useCallback((hash: string) => {
@@ -278,7 +288,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const setColumnOpen = useCallback(
     (open: boolean, opts: { focus?: boolean } = {}) => {
       const ui = useWorkspaceUiStore.getState()
-      if (panelModeRef.current === 'docked') return
+      refoldOnEscape.current = false
+      if (panelModeRef.current === 'docked') dockedFolded.current = !open
       const changed = ui.columnOpen !== open
       ui.setColumnOpen(open)
       if (changed && !open && panelModeRef.current === 'sheet') {
@@ -341,7 +352,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     ) => {
       const ui = useWorkspaceUiStore.getState()
       ui.setGroupOpen(group, true)
-      if (opts.unfold && panelModeRef.current !== 'docked') ui.setColumnOpen(true)
+      if (opts.unfold) ui.setColumnOpen(true)
       if (opts.link) {
         linkedGroupRef.current = group
         writeHash(sectionHash(ui.activeSection))
@@ -357,17 +368,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const group: ColumnGroup = 'section' in target ? 'rule' : target.panel
       const who = resolveInvoker(invoker)
       if (who) invokerRef.current = who
+      if (panelModeRef.current === 'docked' && !useWorkspaceUiStore.getState().columnOpen) {
+        refoldOnEscape.current = true
+      }
       showGroup(group, { fieldId: target.fieldId, focus: true, link: true, unfold: true })
     },
     [resolveInvoker, showGroup]
   )
 
   const closeEditor = useCallback(() => {
-    if (panelModeRef.current !== 'docked') {
+    if (panelModeRef.current !== 'docked' || refoldOnEscape.current) {
       setColumnOpen(false, { focus: true })
       return
     }
-    // A permanent pane has nothing to fold: focus goes back to what led here.
+    // The pane was already open. Just return to the control that led here.
     const invoker = invokerRef.current
     invokerRef.current = null
     if (invoker?.isConnected && invoker.getClientRects().length > 0) invoker.focus()
@@ -375,6 +389,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   /** Focus left the column on its own: there is no way back to remember. */
   const forgetInvoker = useCallback(() => {
+    refoldOnEscape.current = false
     invokerRef.current = null
   }, [])
 
@@ -519,7 +534,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
       focusColumn: () => {
         const ui = useWorkspaceUiStore.getState()
-        if (panelModeRef.current !== 'docked') ui.setColumnOpen(true)
+        ui.setColumnOpen(true)
         afterPaint(() => {
           const panel = document.getElementById('edit-panel')
           const body = panel?.querySelector<HTMLElement>('.ws-panel-body')

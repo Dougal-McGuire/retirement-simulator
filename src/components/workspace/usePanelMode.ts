@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
 /**
  * How the control column presents:
  *
- * - `docked` (≥1180): a permanent pane beside the result canvas;
+ * - `docked` (≥1180): a foldable pane beside the result canvas;
  * - `drawer` (761–1179): beside the canvas, below the dock,
  *   with no scrim — it folds away and back;
  * - `sheet` (≤760): the page's second mode, "Eingaben", in place of the canvas.

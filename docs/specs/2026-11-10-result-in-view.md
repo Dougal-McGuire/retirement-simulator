@@ -27,15 +27,15 @@ The result has two forms and one of them is always on screen: the **head** (full
 
 | Width      | Canvas                          | Column                                                        | Dock                                                  |
 | ---------- | ------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
-| ≥ 1680     | beside the column, ≤ 1240 wide  | permanent pane, 560 px, sticky under the bar, own scroll      | appears when < ½ of the head's chart is in view       |
-| 1440–1679  | beside the column               | permanent pane, 520 px                                        | as above                                              |
-| 1180–1439  | beside the column               | permanent pane, 480 px                                        | as above                                              |
+| ≥ 1680     | beside the column, ≤ 1240 wide  | foldable pane, 560 px, sticky under the bar, own scroll       | appears when < ½ of the head's chart is in view       |
+| 1440–1679  | beside the column               | foldable pane, 520 px                                         | as above                                              |
+| 1180–1439  | beside the column               | foldable pane, 480 px                                         | as above                                              |
 | 1000–1179  | full width, less a 48 px rail   | drawer over the right side, `min(440px, 100vw − 64px)`, open  | always pinned; the drawer starts below it             |
 | 761–999    | full width, less a 48 px rail   | the same drawer, folded to its rail ("« Annahmen") at first   | always pinned                                         |
 | ≤ 760      | mode "Ansehen"                  | mode "Stellen", in the canvas's place                         | always pinned in both modes, 88 px in two rows        |
 
 - The column's presentation is `usePanelMode()` (`docked` / `drawer` / `sheet`, `data-mode` on `[data-testid="edit-panel"]`). Whether it is unfolded lives in `useWorkspaceUiStore().columnOpen`; `null` means "not looked at yet", and CSS decides by width — the server HTML never says "open" (it would flash the column over a phone's canvas).
-- The drawer has no scrim and makes nothing inert. **Escape** folds it and returns focus to what led into the column; from 1180 px only the focus returns.
+- The docked pane starts open. Its toggle makes more room for charts and tables by folding it to a 48 px strip. Unfold it with the same button or F6. Editing from a link opens the requested field. **Escape** after such a jump returns focus to that link and restores the previous pane width. Escape always folds the drawer at 761–1179 px. Folding keeps unfinished inputs mounted.
 - On phones the bar is 44 px with plan menu, € switch (short labels below 420 px) and Menü; Save and Discard sit in a row above the mode bar; the PDF export is the Menü's first item.
 - The column body has `overscroll-behavior: contain`: reaching its end does not scroll the canvas.
 
@@ -58,7 +58,7 @@ The result has two forms and one of them is always on screen: the **head** (full
 - Footer: "Geführte Einrichtung" and "Auf Standard zurücksetzen". Nothing in the column saves or discards — the bar does.
 - Every control is at least 44 px to the finger (the help ⓘ and row actions through enlarged hit areas).
 
-`openEditor({ panel, fieldId })` (and `{ section: 'withdrawal' }` → group `rule`) keeps its signature: it opens the group, unfolds the drawer / switches the phone to "Stellen", scrolls the column to the field and flashes it.
+`openEditor({ panel, fieldId })` (and `{ section: 'withdrawal' }` → group `rule`) keeps its signature: it opens the group, unfolds the pane or drawer (or switches the phone to “Eingaben”), scrolls the column to the field and flashes it.
 
 ## 3. Result head
 

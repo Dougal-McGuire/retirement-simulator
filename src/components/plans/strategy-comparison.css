@@ -496,3 +496,23 @@
     gap: 2px;
   }
 }
+
+/* A wide comparison has space for the year and actions beside the tabs.
+   The flex toolbar takes the remaining width and can wrap onto another line. */
+@container ws-canvas (min-width: 62rem) {
+  .ws-withdrawal:has(#withdrawal-panel-compare:not([hidden]) .ws-strategy-toolbar) {
+    display: flow-root;
+  }
+  .ws-withdrawal:has(#withdrawal-panel-compare:not([hidden]) .ws-strategy-toolbar)
+    > .ws-withdrawal-tabs {
+    float: left;
+    margin-right: var(--ui-space-6);
+  }
+  .ws-strategy-toolbar {
+    min-height: 46px;
+  }
+  .ws-strategies-context,
+  .ws-strategy-tested {
+    clear: both;
+  }
+}

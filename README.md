@@ -20,7 +20,10 @@ corridor looks like, and which levers move the result.
   before the main pension is part of that period. If the pension has its
   own start age, “Beginn ändern” takes you straight to the item.
 - **The workspace** (`/de/simulation`) keeps the result visible while you edit
-  your plan. Use the inputs beside the results on tablets and desktops.
+  your plan. On tablets and desktops, tap the arrows beside Annahmen to
+  make more room for charts and tables. Tap again to resume editing.
+  A link such as “Regel ändern” reopens the inputs at the right field.
+  Escape takes you back to the link and restores the wider view.
   On phones, the bottom bar goes directly to Ergebnis, Geldfluss,
   Entnahme, Wirkung and Eingaben. Open Eingaben and return to the same
   section to keep your place. Tap the active section again to go to its

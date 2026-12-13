@@ -2437,8 +2437,8 @@
     "column": {
       "jump": "Sections",
       "title": "Assumptions",
-      "fold": "Fold the assumptions away",
-      "unfold": "Show the assumptions",
+      "fold": "Hide assumptions",
+      "unfold": "Show assumptions",
       "changed": "has unsaved changes",
       "groups": {
         "person": "Time",

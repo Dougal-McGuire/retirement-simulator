@@ -44,10 +44,9 @@ export interface WorkspaceUiState {
   openGroups: readonly ColumnGroup[]
   setGroupOpen: (group: ColumnGroup, open: boolean) => void
   /**
-   * The drawer is unfolded (761–1179) or the phone shows "Eingaben" (≤760).
+   * The inputs are unfolded or the phone shows "Eingaben" (≤760).
    * `null` until the page has looked at the width: CSS then decides (drawer
-   * unfolded from 1000 px, phone on "Ergebnisse"). Ignored from 1180 px, where
-   * the column is a permanent pane.
+   * unfolded from 1000 px, phone on "Ergebnisse").
    */
   columnOpen: boolean | null
   setColumnOpen: (open: boolean) => void

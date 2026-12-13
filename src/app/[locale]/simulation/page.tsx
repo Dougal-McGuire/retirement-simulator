@@ -192,7 +192,7 @@ function WorkspaceCanvas({ children }: { children: ReactNode }) {
  *   Geldfluss, Entnahme and Wirkung;
  * - the dock, the head's collapsed form, pinned under the bar once the
  *   head's chart has scrolled away (always, below 1180 px);
- * - the control column with every input exactly once: a permanent pane from
+ * - the control column with every input exactly once: a foldable pane from
  *   1180 px, a drawer at 761–1179, the mode "Eingaben" on phones.
  *
  * Plan comparison is a mode of the same page: CompareView takes the canvas
@@ -242,7 +242,7 @@ function WorkspacePage() {
         const { activeSection, columnOpen } = useWorkspaceUiStore.getState()
         if (target?.closest('#edit-panel') || (panelMode === 'sheet' && columnOpen)) {
           scrollToSection(activeSection, { focus: true })
-        } else if (panelMode !== 'docked' && !columnOpen) {
+        } else if (!columnOpen) {
           setColumnOpen(true, { focus: true })
         } else {
           document.getElementById('edit-panel-title')?.focus({ preventScroll: true })

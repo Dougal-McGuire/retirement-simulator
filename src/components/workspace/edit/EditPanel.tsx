@@ -1,14 +1,13 @@
 'use client'
 
-import { memo, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { FlowGuardContext, leaveFlowEditor } from '@/components/forms/fields/flowEditorGuard'
 import { useTranslations } from 'next-intl'
-import { ArrowRight, ChevronDown, ChevronsLeft, ChevronsRight, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import { COLUMN_GROUPS, type ColumnGroup } from '@/components/plans/planSections'
 import { SectionBoundary } from '@/components/errors/SectionBoundary'
 import { changedGroups } from '@/lib/simulation/draftChanges'
-import { useExamplePlan } from '../useExamplePlan'
-import { useDismissWelcome, useWelcomeDismissed } from '@/lib/stores/displayStore'
+import { PristineSetupBanner } from '../PristineSetupBanner'
 import { GroupJump } from './GroupJump'
 import { useRouter } from '@/navigation'
 import { SetupLink } from '../SetupLink'
@@ -129,39 +128,8 @@ function ColumnGroups() {
 }
 
 /**
- * Quiet, single-line nudge for first-time visitors still looking at the default
- * example plan: leads straight into the guided 2-minute setup wizard and hides
- * automatically as soon as they edit anything, add a plan, or dismiss it.
- */
-const PristineSetupBanner = memo(function PristineSetupBanner() {
-  const t = useTranslations('workspace.column.pristine')
-  const dismissed = useWelcomeDismissed()
-  const dismiss = useDismissWelcome()
-  const pristine = useExamplePlan()
-  if (!pristine || dismissed) return null
-  return (
-    <div className="ws-pristine-banner" data-testid="pristine-setup-banner">
-      <SetupLink className="ws-pristine-link" data-testid="pristine-setup-link">
-        <span>{t('cta')}</span>
-        <ArrowRight size={14} aria-hidden="true" />
-      </SetupLink>
-      <button
-        type="button"
-        className="ws-pristine-dismiss"
-        data-testid="pristine-setup-dismiss"
-        aria-label={t('dismiss')}
-        title={t('dismiss')}
-        onClick={dismiss}
-      >
-        <X size={16} aria-hidden="true" />
-      </button>
-    </div>
-  )
-})
-
-/**
  * The control column: every input of the plan exactly once, in five groups,
- * beside the result it changes. A permanent pane from 1180 px (sticky under
+ * beside the result it changes. A foldable pane from 1180 px (sticky under
  * the bar, its own scroll); a drawer beside the resized canvas at
  * 761–1179 (below the dock, no scrim, folds to a 48 px rail); the page's
  * second mode "Eingaben" on phones. It never covers the dock.
@@ -175,10 +143,24 @@ export function EditPanel() {
   const router = useRouter()
   const t = useTranslations('workspace.column')
   const tw = useTranslations('workspace')
-  const { panelMode, setColumnOpen, closeEditor } = useWorkspace()
+  const { mode, panelMode, setColumnOpen, closeEditor } = useWorkspace()
   const { focusRequest, forgetInvoker } = useWorkspaceInternals()
   const columnOpen = useColumnOpen()
   const bodyRef = useRef<HTMLDivElement>(null)
+  const scrollPosition = useRef(0)
+  const rememberPosition = () => {
+    const body = bodyRef.current
+    if (body && body.clientHeight > 0) scrollPosition.current = body.scrollTop
+  }
+
+  // WebKit can reset a hidden scroller to zero. Restore the last visible
+  // position before paint. Explicit requests below can still jump to a field.
+  useLayoutEffect(() => {
+    const body = bodyRef.current
+    if (mode === 'plan' && columnOpen && body && scrollPosition.current > 0) {
+      body.scrollTop = scrollPosition.current
+    }
+  }, [mode, columnOpen])
 
   useEffect(() => {
     const body = bodyRef.current
@@ -232,7 +214,7 @@ export function EditPanel() {
   }, [focusRequest])
 
   // `null`: the width has not been looked at yet and CSS decides.
-  const folded = panelMode !== 'docked' && columnOpen === false
+  const folded = columnOpen === false
   const ToggleIcon = folded ? ChevronsLeft : ChevronsRight
 
   return (
@@ -244,9 +226,7 @@ export function EditPanel() {
       // is no attribute and CSS decides: a pane from 1180 px, an open drawer
       // from 1000, a rail below, nothing on phones. Saying "open" here would
       // flash the column over a phone's canvas before hydration.
-      data-open={
-        columnOpen === null ? undefined : panelMode === 'docked' || columnOpen ? 'true' : 'false'
-      }
+      data-open={columnOpen === null ? undefined : columnOpen}
       className="ws-panel"
       aria-labelledby="edit-panel-title"
       // Help tips opened in the column stay inside it (see `InfoTip`).
@@ -256,6 +236,7 @@ export function EditPanel() {
       // already claimed it.
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || event.defaultPrevented) return
+        rememberPosition()
         closeEditor()
       }}
       // Focus that leaves on its own (Tab, a click on the canvas) ends that
@@ -269,10 +250,9 @@ export function EditPanel() {
         <h2 id="edit-panel-title" data-testid="edit-panel-title" tabIndex={-1}>
           {t('title')}
         </h2>
-        <PristineSetupBanner />
+        {(!folded || panelMode !== 'docked') && <PristineSetupBanner />}
         <GroupJump />
-        {/* The drawer's one fold control: the same button, in the same
-            corner under the dock, whether the drawer is open or a rail. */}
+        {/* Keep one toggle and its keyboard focus as the pane folds. */}
         <button
           type="button"
           className="ws-panel-toggle"
@@ -282,7 +262,11 @@ export function EditPanel() {
           aria-controls="edit-panel-body"
           aria-label={folded ? t('unfold') : t('fold')}
           title={folded ? t('unfold') : t('fold')}
-          onClick={() => setColumnOpen(folded)}
+          onClick={() => {
+            // A jump can finish before WebKit delivers its scroll event.
+            if (!folded) rememberPosition()
+            setColumnOpen(folded)
+          }}
         >
           <ToggleIcon size={18} aria-hidden="true" />
           <span className="ws-panel-toggle-label" aria-hidden="true">
@@ -291,7 +275,12 @@ export function EditPanel() {
         </button>
       </div>
 
-      <div ref={bodyRef} id="edit-panel-body" className="ws-panel-body @container">
+      <div
+        ref={bodyRef}
+        id="edit-panel-body"
+        className="ws-panel-body @container"
+        onScroll={rememberPosition}
+      >
         <ColumnGroups />
         <footer className="ws-column-footer">
           <p className="ws-footnote">{tw('cards.startingValues')}</p>

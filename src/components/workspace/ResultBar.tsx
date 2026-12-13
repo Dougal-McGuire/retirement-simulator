@@ -1,5 +1,8 @@
 'use client'
 
+import { PristineSetupBanner } from './PristineSetupBanner'
+import { useColumnOpen } from './useWorkspaceUiStore'
+
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowLeftRight, Check, ChevronDown, CopyPlus, Download, Save, Undo2 } from 'lucide-react'
@@ -347,7 +350,8 @@ export function ResultBar() {
   const dirty = usePlanIsDirty() || Boolean(field)
   const setComparisonSelection = useSetComparisonSelection()
   const { status, needsRun } = useRunStatus()
-  const { mode, enterCompare } = useWorkspace()
+  const { mode, enterCompare, panelMode } = useWorkspace()
+  const columnOpen = useColumnOpen()
 
   const activeName = activePlan ? planDisplayName(activePlan, tp) : ''
   useEffect(() => {
@@ -466,6 +470,7 @@ export function ResultBar() {
 
       <BarDraft dirty={dirty} activeName={activeName} onSaveAsNew={saveAsNew} />
 
+      {mode === 'plan' && panelMode === 'docked' && columnOpen === false && <PristineSetupBanner />}
       <div className="ws-bar-tools">
         <div className="ws-bar-euro">
           <MemoEuroDisplay />
