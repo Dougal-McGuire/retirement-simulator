@@ -1,9 +1,6 @@
 import { mapReportDataToContent, type ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { ReportDataSchema, type ReportLocale } from '@/lib/pdf-generator/schema/reportData'
-import {
-  stressShortfallAge,
-  transformToReportData,
-} from '@/lib/transformers/reportDataTransformer'
+import { stressShortfallAge, transformToReportData } from '@/lib/transformers/reportDataTransformer'
 import { runMonteCarloSimulation } from '@/lib/simulation/engine'
 import { applyCashFlows } from '@/lib/simulation/cashFlows'
 import { getPlanHealth } from '@/lib/simulation/planInsights'
@@ -152,9 +149,9 @@ describe('withdrawal rate (finding 3): one definition on every surface', () => {
     const data = transformToReportData(HAND_PARAMS, results, 'Hand plan', 'en')
     expect(data.projections.ratios?.firstYearWithdrawalRate).toBeCloseTo(0.07, 12)
     expect(data.summary?.planHealthWithdrawalRate).toBeCloseTo(0.07, 12)
-    expect(
-      data.recommendations.find((rec) => rec.id === 'reviewSpending')?.body
-    ).toContain('7.0% of the portfolio is withdrawn')
+    expect(data.recommendations.find((rec) => rec.id === 'reviewSpending')?.body).toContain(
+      '7.0% of the portfolio is withdrawn'
+    )
     expect(data.ledger?.firstRetirementYear).toEqual({
       age: 60,
       openingAssets: 600_000,
@@ -251,7 +248,9 @@ describe('bridge (finding 5): one window, the ledger’s withdrawals', () => {
     const content = handContent({ displayReal: true })
     expect(content.profile.bridge?.cashNeedEUR).toBe(120_000)
     expect(content.projections.ratios?.bridgeShareOfRetirementAssets).toBeCloseTo(0.21, 10)
-    expect(finding(content, 'bridge')).toContain("€120,000 in today's euros is withdrawn in that time")
+    expect(finding(content, 'bridge')).toContain(
+      "€120,000 in today's euros is withdrawn in that time"
+    )
   })
 
   it('counts years and amount over the same window when a small pension starts earlier', () => {
@@ -334,7 +333,14 @@ describe('retirement spending (finding 6): the ledger’s retirement years, not 
     ])
     const roof = build([
       ...DEFAULT_PARAMS.cashFlows,
-      { id: 'roof', kind: 'expense', name: 'Roof', amount: 40_000, frequency: 'once', startAge: 70 },
+      {
+        id: 'roof',
+        kind: 'expense',
+        name: 'Roof',
+        amount: 40_000,
+        frequency: 'once',
+        startAge: 70,
+      },
     ])
     const rent = build([
       ...DEFAULT_PARAMS.cashFlows,
@@ -352,6 +358,14 @@ describe('retirement spending (finding 6): the ledger’s retirement years, not 
 })
 
 describe('today (finding 7): the capital entered, not the end of the first year', () => {
+  it('uses the exact entered return next to the rounded median projection', () => {
+    const params = { ...HAND_PARAMS, averageROI: 0.0704 }
+    expect(finding(handContent({ params }), 'medianPath')).toContain('7.04% expected return')
+    expect(finding(handContent({ params, locale: 'de' }), 'medianPath')).toContain(
+      '7,04 % Renditeerwartung'
+    )
+  })
+
   it('starts the median path at the entered assets in both units', () => {
     // Entered: 500,000. End of plan year 1 (the first simulated value): 550,000.
     const nominal = handContent()
@@ -502,7 +516,10 @@ describe('the stress case, run through the engine', () => {
   const contentFor = (params: SimulationParams) => {
     const results = runMonteCarloSimulation(params)
     const data = transformToReportData(params, results, 'Engine plan', 'en')
-    return { results, content: mapReportDataToContent(ReportDataSchema.parse({ ...data, locale: 'en' })) }
+    return {
+      results,
+      content: mapReportDataToContent(ReportDataSchema.parse({ ...data, locale: 'en' })),
+    }
   }
 
   it('a pension that pays the budget keeps a plan with no portfolio funded', () => {
@@ -535,7 +552,13 @@ describe('the stress case, run through the engine', () => {
           frequency: 'monthly',
           inflationLinked: false,
         },
-        { id: 'living', kind: 'expense', name: 'Living costs', amount: 24_100, frequency: 'annual' },
+        {
+          id: 'living',
+          kind: 'expense',
+          name: 'Living costs',
+          amount: 24_100,
+          frequency: 'annual',
+        },
       ],
     })
     const { results, content } = contentFor(params)

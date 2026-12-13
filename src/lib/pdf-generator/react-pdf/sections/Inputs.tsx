@@ -3,7 +3,7 @@ import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { allPensionsSwitchedOff, reportPension } from '@/lib/pdf-generator/pensionSwitch'
-import { fmtCurrency, fmtNumber, fmtPercent } from '@/lib/pdf-generator/formatters'
+import { fmtCurrency, fmtNumber, fmtInputRate } from '@/lib/pdf-generator/formatters'
 import {
   withdrawalStrategyLabel,
   withdrawalStrategyRows,
@@ -67,23 +67,23 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
   const marketRows: Array<{ label: string; value: string }> = [
     {
       label: isGerman ? 'Erwartete Rendite p.a.' : 'Expected Return p.a.',
-      value: fmtPercent(assumptions.expectedReturn, 1, locale),
+      value: fmtInputRate(assumptions.expectedReturn, 1, locale),
     },
     {
       label: isGerman ? 'Renditevolatilität' : 'Return Volatility',
-      value: fmtPercent(assumptions.returnVolatility, 1, locale),
+      value: fmtInputRate(assumptions.returnVolatility, 1, locale),
     },
     {
       label: isGerman ? 'Inflation p.a.' : 'Inflation p.a.',
-      value: fmtPercent(assumptions.inflation, 1, locale),
+      value: fmtInputRate(assumptions.inflation, 1, locale),
     },
     {
       label: isGerman ? 'Inflationsvolatilität' : 'Inflation Volatility',
-      value: fmtPercent(assumptions.inflationVolatility, 1, locale),
+      value: fmtInputRate(assumptions.inflationVolatility, 1, locale),
     },
     {
       label: isGerman ? 'Abgeltungsteuer' : 'Capital Gains Tax',
-      value: fmtPercent(assumptions.capitalGainsTax / 100, 1, locale),
+      value: fmtInputRate(assumptions.capitalGainsTax / 100, 1, locale),
     },
     {
       label: isGerman ? 'Entnahmestrategie' : 'Withdrawal Strategy',
@@ -112,27 +112,27 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
   if (assumptions.equityFundExemption > 0) {
     marketRows.push({
       label: isGerman ? 'Teilfreistellung' : 'Partial exemption (Teilfreistellung)',
-      value: fmtPercent(assumptions.equityFundExemption, 0, locale),
+      value: fmtInputRate(assumptions.equityFundExemption, 0, locale),
     })
   }
   if (pension && assumptions.pensionTaxablePortion > 0 && assumptions.pensionTaxRate > 0) {
     marketRows.push({
       label: isGerman ? 'Rentenbesteuerung' : 'Pension taxation',
-      value: `${fmtPercent(assumptions.pensionTaxablePortion, 0, locale)} ${
+      value: `${fmtInputRate(assumptions.pensionTaxablePortion, 0, locale)} ${
         isGerman ? 'Besteuerungsanteil' : 'taxable'
-      } × ${fmtPercent(assumptions.pensionTaxRate, 0, locale)}`,
+      } × ${fmtInputRate(assumptions.pensionTaxRate, 0, locale)}`,
     })
   }
   if (assumptions.legacyTargetReal > 0) {
     marketRows.push({
       label: isGerman ? 'Nachlassziel (heutige Kaufkraft)' : "Legacy goal (today's euros)",
-      value: fmtCurrency(assumptions.legacyTargetReal, locale),
+      value: fmtCurrency(assumptions.legacyTargetReal, locale, { cents: 'auto' }),
     })
   }
   if (assumptions.lifestyleFloorMonthlyReal > 0) {
     marketRows.push({
       label: isGerman ? 'Monatsminimum für den Alltag' : 'Monthly lifestyle minimum',
-      value: `${fmtCurrency(assumptions.lifestyleFloorMonthlyReal, locale)}${isGerman ? '/Mon.' : '/mo'}`,
+      value: `${fmtCurrency(assumptions.lifestyleFloorMonthlyReal, locale, { cents: 'auto' })}${isGerman ? '/Mon.' : '/mo'}`,
     })
   }
 

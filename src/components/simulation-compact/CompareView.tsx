@@ -238,8 +238,10 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
     if (copyId) setSelectedIds([copyId, ...selectedIds].slice(0, MAX_COMPARISON_PLANS))
   }
 
-  const percent = (value: number) =>
-    format.number(value, { style: 'percent', maximumFractionDigits: 1 })
+  // These strings also decide which rows appear under Differences only.
+  // Never round an entered rate to the precision of the output figures.
+  const inputPercent = (value: number) =>
+    format.number(value, { style: 'percent', maximumFractionDigits: 5 })
   const euro = (value: number) =>
     format.number(value, {
       style: 'currency',
@@ -250,7 +252,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
 
   const strategyLabel = (params: SimulationParams) =>
     t(`strategy.${params.withdrawalStrategy}`, {
-      rate: format.number(params.dsWithdrawalRate, { style: 'percent', maximumFractionDigits: 1 }),
+      rate: inputPercent(params.dsWithdrawalRate),
     })
 
   const diffRows = useMemo(() => {
@@ -284,13 +286,16 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
         key: 'monthlySpending',
         label: t('rows.monthlySpending'),
         values: ready.map((run) =>
-          euro(Math.round(calculateCombinedExpenses(run.params.customExpenses).combinedMonthly))
+          formatAssumption(
+            calculateCombinedExpenses(run.params.customExpenses).combinedMonthly,
+            'currency'
+          )
         ),
       },
       {
         key: 'expectedReturn',
         label: t('rows.expectedReturn'),
-        values: ready.map((run) => percent(run.params.averageROI)),
+        values: ready.map((run) => inputPercent(run.params.averageROI)),
       },
       {
         key: 'withdrawalRule',

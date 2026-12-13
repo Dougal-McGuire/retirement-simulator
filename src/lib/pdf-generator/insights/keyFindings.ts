@@ -1,6 +1,12 @@
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { allPensionsSwitchedOff } from '@/lib/pdf-generator/pensionSwitch'
-import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
+import {
+  fmtCurrency,
+  fmtNumber,
+  fmtInputRate,
+  fmtPercent,
+  fmtRatioPercent,
+} from '@/lib/pdf-generator/formatters'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 import { planBandOfRate } from '@/lib/pdf-generator/planScoreCopy'
 
@@ -64,8 +70,8 @@ export function deriveKeyFindings(content: ReportContent): KeyFinding[] {
     tone: band === 'strong' ? 'positive' : band === 'watch' ? 'neutral' : 'risk',
     text: joint
       ? isGerman
-        ? `In ${count} von ${total} Fällen sind die Ausgaben bis Alter ${end} und das Nachlassziel von ${money(simulation.legacyTargetReal)} gedeckt. Ohne Nachlassziel liegt die Quote bei ${funding}.`
-        : `In ${count} of ${total} cases, spending through age ${end} and the ${money(simulation.legacyTargetReal)} bequest goal are covered. For spending alone, the rate is ${funding}.`
+        ? `In ${count} von ${total} Fällen sind die Ausgaben bis Alter ${end} und das Nachlassziel von ${fmtCurrency(simulation.legacyTargetReal, locale, { cents: 'auto' })} gedeckt. Ohne Nachlassziel liegt die Quote bei ${funding}.`
+        : `In ${count} of ${total} cases, spending through age ${end} and the ${fmtCurrency(simulation.legacyTargetReal, locale, { cents: 'auto' })} bequest goal are covered. For spending alone, the rate is ${funding}.`
       : isGerman
         ? `In ${count} von ${total} Fällen sind die Ausgaben bis Alter ${end} jedes Jahr gedeckt.`
         : `In ${count} of ${total} cases, spending is covered every year through age ${end}.`,
@@ -183,10 +189,10 @@ export function deriveKeyFindings(content: ReportContent): KeyFinding[] {
       text: isGerman
         ? isHistorical
           ? `Der Medianpfad führt von ${money(startAssets)} heute auf ${money(endMedian)}${unitCopy.amountQualifier} am Ende von Alter ${person.horizonAge}, über die ${num(simulation.effectiveRuns)} historischen Verläufe (${growthPct} ${unitCopy.growth}).`
-          : `Der Medianpfad führt von ${money(startAssets)} heute auf ${money(endMedian)}${unitCopy.amountQualifier} am Ende von Alter ${person.horizonAge}, bei ${fmtPercent(assumptions.expectedReturn, 1, locale)} Renditeerwartung (${growthPct} ${unitCopy.growth}).`
+          : `Der Medianpfad führt von ${money(startAssets)} heute auf ${money(endMedian)}${unitCopy.amountQualifier} am Ende von Alter ${person.horizonAge}, bei ${fmtInputRate(assumptions.expectedReturn, 1, locale)} Renditeerwartung (${growthPct} ${unitCopy.growth}).`
         : isHistorical
           ? `The median path moves from ${money(startAssets)} today to ${money(endMedian)}${unitCopy.amountQualifier} at the end of age ${person.horizonAge}, across the ${num(simulation.effectiveRuns)} historical replays (${growthPct} ${unitCopy.growth}).`
-          : `The median path moves from ${money(startAssets)} today to ${money(endMedian)}${unitCopy.amountQualifier} at the end of age ${person.horizonAge}, at a ${fmtPercent(assumptions.expectedReturn, 1, locale)} expected return (${growthPct} ${unitCopy.growth}).`,
+          : `The median path moves from ${money(startAssets)} today to ${money(endMedian)}${unitCopy.amountQualifier} at the end of age ${person.horizonAge}, at a ${fmtInputRate(assumptions.expectedReturn, 1, locale)} expected return (${growthPct} ${unitCopy.growth}).`,
     })
   }
 

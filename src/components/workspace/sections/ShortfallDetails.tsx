@@ -29,7 +29,7 @@ function TypicalShortfall({ summary }: { summary: ShortfallSummary }) {
         </div>
         <div>
           <dt>{t('monthlyGap')}</dt>
-          <dd>{money.full(medianMonthlyGapReal)}</dd>
+          <dd>{money.monthlyGap(medianMonthlyGapReal)}</dd>
         </div>
         <div>
           <dt>{t('duration')}</dt>
@@ -95,7 +95,7 @@ export function ShortfallDetails() {
               {t('bequest', {
                 count: bequestOnlyPaths,
                 total: paths,
-                target: money.full(legacyTargetReal),
+                target: money.full(legacyTargetReal, { cents: 'auto' }),
               })}
             </p>
           )}
@@ -118,7 +118,7 @@ export function ShortfallDetails() {
                 {t('lifestyleCount', {
                   count: lifestyle.affectedPaths,
                   total: paths,
-                  target: money.full(lifestyleFloorMonthlyReal ?? 0),
+                  target: money.full(lifestyleFloorMonthlyReal ?? 0, { cents: 'auto' }),
                 })}
               </p>
               {lifestyle.affectedPaths > 0 && (

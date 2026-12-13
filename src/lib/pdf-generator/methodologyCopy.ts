@@ -1,6 +1,12 @@
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { allPensionsSwitchedOff } from '@/lib/pdf-generator/pensionSwitch'
-import { fmtCurrency, fmtNumber, fmtPercent } from '@/lib/pdf-generator/formatters'
+import {
+  fmtCurrency,
+  fmtNumber,
+  fmtInputRate,
+  fmtPercent,
+  fmtRatioPercent,
+} from '@/lib/pdf-generator/formatters'
 import {
   withdrawalStrategyLabel,
   withdrawalStrategySummary,
@@ -58,7 +64,7 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
   const runsLabel = fmtNumber(simulation.effectiveRuns, { locale: intlLocale })
   const pct = (share: number) => fmtPercent(share, 1, intlLocale)
   const money = (value: number) => fmtCurrency(value, intlLocale)
-  const capGains = fmtPercent(assumptions.capitalGainsTax / 100, 1, intlLocale)
+  const capGains = fmtInputRate(assumptions.capitalGainsTax / 100, 1, intlLocale)
 
   /**
    * The success-rate entry has to state which question the headline number
@@ -77,10 +83,10 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
     : `every year's spending to age ${profile.person.horizonAge} is funded — by income and portfolio together; a gap of up to ${tolerance} of a year's spending still counts as funded`
   const successRate = isGerman
     ? legacyConditioned
-      ? `Anteil der Läufe, in denen ${funded} UND am Ende mindestens ${money(simulation.legacyTargetReal)} in heutiger Kaufkraft übrig bleiben: ${pct(simulation.successRate)}. Ohne Nachlassziel: ${pct(simulation.depletionSuccessRate)}.`
+      ? `Anteil der Läufe, in denen ${funded} UND am Ende mindestens ${fmtCurrency(simulation.legacyTargetReal, intlLocale, { cents: 'auto' })} in heutiger Kaufkraft übrig bleiben: ${pct(simulation.successRate)}. Ohne Nachlassziel: ${pct(simulation.depletionSuccessRate)}.`
       : `Anteil der Läufe, in denen ${funded}: ${pct(simulation.successRate)}. Dieser Plan hat kein Nachlassziel.`
     : legacyConditioned
-      ? `Share of runs in which ${funded} AND at least ${money(simulation.legacyTargetReal)} in today's euros is left at the end: ${pct(simulation.successRate)}. Without the bequest goal the figure is ${pct(simulation.depletionSuccessRate)}.`
+      ? `Share of runs in which ${funded} AND at least ${fmtCurrency(simulation.legacyTargetReal, intlLocale, { cents: 'auto' })} in today's euros is left at the end: ${pct(simulation.successRate)}. Without the bequest goal the figure is ${pct(simulation.depletionSuccessRate)}.`
       : `Share of runs in which ${funded}: ${pct(simulation.successRate)}. This plan sets no bequest goal.`
 
   const strategyClause = isGerman
@@ -97,8 +103,8 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
       ? `Die Analyse ist ein historischer Backtest: keine Zufallsziehung, sondern ${runsLabel} Durchläufe der tatsächlichen Marktgeschichte ${simulation.historicalFirstYear}–${simulation.historicalLastYear} — einer je möglichem Startjahr. Jeder Pfad übernimmt Aktien-, Anleihe- und Inflationsentwicklung dieser Jahre in ihrer echten Reihenfolge; die oben genannten Rendite-, Volatilitäts- und Inflationsannahmen werden in diesem Modus nicht verwendet. Das Ergebnis ist deterministisch: dieselben Eingaben liefern denselben Wert. ${strategyClause} Zur Besteuerung siehe „Grenzen des Modells“.`
       : `This analysis is a historical backtest: no random draws, but ${runsLabel} replays of real market history from ${simulation.historicalFirstYear} to ${simulation.historicalLastYear} — one per available start year. Each path takes the equity, bond and inflation outcomes of those years in their actual order; the return, volatility and inflation assumptions quoted elsewhere are not used in this mode. The result is deterministic: identical inputs give an identical figure. ${strategyClause} For taxes see "Limits of the Model".`
     : isGerman
-      ? `Die Analyse basiert auf einer Monte-Carlo-Simulation mit ${runsLabel} Läufen. Marktrenditen werden als lognormalverteilte Zufallsgrößen mit einem Erwartungswert von ${fmtPercent(assumptions.expectedReturn, 1, intlLocale)} p.a. und einer Volatilität von ${fmtPercent(assumptions.returnVolatility, 1, intlLocale)} modelliert; die Inflation folgt einem Erwartungswert von ${fmtPercent(assumptions.inflation, 1, intlLocale)} bei ${fmtPercent(assumptions.inflationVolatility, 1, intlLocale)} Volatilität. Die Pfade stammen aus einem festen Zufallsstrom (${simulation.seedLabel || 'fester Startwert'}), damit Parameteränderungen vergleichbar bleiben. ${strategyClause} Zur Besteuerung siehe „Grenzen des Modells“.`
-      : `The analysis is based on a Monte Carlo simulation with ${runsLabel} runs. Market returns are modelled as lognormally distributed random variables with an expected value of ${fmtPercent(assumptions.expectedReturn, 1, intlLocale)} p.a. and a volatility of ${fmtPercent(assumptions.returnVolatility, 1, intlLocale)}; inflation follows an expected value of ${fmtPercent(assumptions.inflation, 1, intlLocale)} with ${fmtPercent(assumptions.inflationVolatility, 1, intlLocale)} volatility. Paths come from one fixed random stream (${simulation.seedLabel || 'fixed seed'}) so that parameter changes stay comparable. ${strategyClause} For taxes see "Limits of the Model".`
+      ? `Die Analyse basiert auf einer Monte-Carlo-Simulation mit ${runsLabel} Läufen. Marktrenditen werden als lognormalverteilte Zufallsgrößen mit einem Erwartungswert von ${fmtInputRate(assumptions.expectedReturn, 1, intlLocale)} p.a. und einer Volatilität von ${fmtInputRate(assumptions.returnVolatility, 1, intlLocale)} modelliert; die Inflation folgt einem Erwartungswert von ${fmtInputRate(assumptions.inflation, 1, intlLocale)} bei ${fmtInputRate(assumptions.inflationVolatility, 1, intlLocale)} Volatilität. Die Pfade stammen aus einem festen Zufallsstrom (${simulation.seedLabel || 'fester Startwert'}), damit Parameteränderungen vergleichbar bleiben. ${strategyClause} Zur Besteuerung siehe „Grenzen des Modells“.`
+      : `The analysis is based on a Monte Carlo simulation with ${runsLabel} runs. Market returns are modelled as lognormally distributed random variables with an expected value of ${fmtInputRate(assumptions.expectedReturn, 1, intlLocale)} p.a. and a volatility of ${fmtInputRate(assumptions.returnVolatility, 1, intlLocale)}; inflation follows an expected value of ${fmtInputRate(assumptions.inflation, 1, intlLocale)} with ${fmtInputRate(assumptions.inflationVolatility, 1, intlLocale)} volatility. Paths come from one fixed random stream (${simulation.seedLabel || 'fixed seed'}) so that parameter changes stay comparable. ${strategyClause} For taxes see "Limits of the Model".`
 
   // How the printed euros relate to the simulated ones — per-path deflation in
   // real mode, exactly as the app does it.
@@ -126,8 +132,8 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
   if (assumptions.equityFundExemption > 0) {
     taxParts.push(
       isGerman
-        ? `und einer Teilfreistellung von ${fmtPercent(assumptions.equityFundExemption, 0, intlLocale)}`
-        : `and a ${fmtPercent(assumptions.equityFundExemption, 0, intlLocale)} Teilfreistellung`
+        ? `und einer Teilfreistellung von ${fmtInputRate(assumptions.equityFundExemption, 0, intlLocale)}`
+        : `and a ${fmtInputRate(assumptions.equityFundExemption, 0, intlLocale)} Teilfreistellung`
     )
   }
   // A switched-off pension is in no figure: its taxation is not described.
@@ -135,8 +141,8 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
     ? ''
     : assumptions.pensionTaxablePortion > 0 && assumptions.pensionTaxRate > 0
       ? isGerman
-        ? ` Die gesetzliche Rente wird zu ${fmtPercent(assumptions.pensionTaxablePortion, 0, intlLocale)} als steuerpflichtig behandelt und mit ${fmtPercent(assumptions.pensionTaxRate, 0, intlLocale)} belastet.`
-        : ` The state pension is treated as ${fmtPercent(assumptions.pensionTaxablePortion, 0, intlLocale)} taxable and charged at ${fmtPercent(assumptions.pensionTaxRate, 0, intlLocale)}.`
+        ? ` Die gesetzliche Rente wird zu ${fmtInputRate(assumptions.pensionTaxablePortion, 0, intlLocale)} als steuerpflichtig behandelt und mit ${fmtInputRate(assumptions.pensionTaxRate, 0, intlLocale)} belastet.`
+        : ` The state pension is treated as ${fmtInputRate(assumptions.pensionTaxablePortion, 0, intlLocale)} taxable and charged at ${fmtInputRate(assumptions.pensionTaxRate, 0, intlLocale)}.`
       : isGerman
         ? ' Die gesetzliche Rente wird in diesem Plan nicht besteuert.'
         : ' The state pension is left untaxed in this plan.'
@@ -156,7 +162,7 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
   const basis = money(content.finances.initialCostBasis)
   const cost = content.finances.initialCostBasis
   const returnLabel =
-    cost > 0 ? fmtPercent((content.finances.currentAssets - cost) / cost, 2, intlLocale) : '—'
+    cost > 0 ? fmtRatioPercent((content.finances.currentAssets - cost) / cost, 2, intlLocale) : '—'
   const costBasisLimitation = isGerman
     ? `Der Anschaffungswert des Startdepots beträgt ${basis} (Buchgewinn oder -verlust: ${returnLabel}). Das Modell verteilt ihn anteilig auf jeden Verkauf. Die tatsächliche Reihenfolge einzelner Käufe (FIFO) und Verlustverrechnungstöpfe bleiben unberücksichtigt.`
     : `The starting portfolio has a cost basis of ${basis} (unrealised return: ${returnLabel}). Each sale receives a proportional share of that cost. The model omits individual tax lots (FIFO) and loss carryforwards.`

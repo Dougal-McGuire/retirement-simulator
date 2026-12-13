@@ -8,6 +8,8 @@
  * formatting a 600-cell table.
  */
 
+import { fullCurrencyOptions, type EuroOptions } from '@/lib/utils/numberFormat'
+
 /** Unit templates; `{value}` is replaced by the formatted (unsigned) number. */
 export interface MoneyUnits {
   /** "{value} Mio €" / "€{value}M" */
@@ -36,8 +38,10 @@ export function numberFormat(locale: string, options: Intl.NumberFormatOptions):
 const MINUS = '−'
 
 export interface Money {
-  /** Whole euros in full: "1.234.567 €" / "€1,234,567" (with `cents`, two decimals). */
-  full: (value: number, options?: { cents?: boolean }) => string
+  /** Whole euros in full: "1.234.567 €" / "€1,234,567" ('auto' preserves entered cents). */
+  full: (value: number, options?: EuroOptions) => string
+  /** Show the same shortfall in results and rules, even for a fraction of a cent. */
+  monthlyGap: (value: number) => string
   /** Full amount with an explicit sign: "+1.200 €" / "−€300". */
   signed: (value: number) => string
   /**
@@ -68,13 +72,8 @@ export function createMoney(locale: string, units: MoneyUnits): Money {
   const fill = (template: string, value: string) => template.replace('{value}', value)
   const sign = (value: number) => (value < 0 ? MINUS : '')
 
-  const full: Money['full'] = (value, { cents = false } = {}) =>
-    numberFormat(locale, {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: cents ? 2 : 0,
-      maximumFractionDigits: cents ? 2 : 0,
-    }).format(value)
+  const full: Money['full'] = (value, options) =>
+    numberFormat(locale, fullCurrencyOptions(value, options)).format(value)
 
   const millions = (value: number) =>
     `${sign(value)}${fill(units.million, fixed(Math.abs(value) / 1_000_000, 1))}`
@@ -83,6 +82,8 @@ export function createMoney(locale: string, units: MoneyUnits): Money {
 
   return {
     full,
+    monthlyGap: (value) =>
+      value > 0 && value < 0.01 ? '<' + full(0.01, { cents: true }) : full(value, { cents: true }),
     signed: (value) => {
       const rounded = Math.round(value)
       const prefix = rounded > 0 ? '+' : rounded < 0 ? MINUS : '±'

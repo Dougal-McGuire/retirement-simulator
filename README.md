@@ -91,6 +91,10 @@ corridor looks like, and which levers move the result.
   setup wizard accepts the same notation for savings growth. Use **±** to
   enter a loss or change the sign of a growth rate or bond return on a
   keyboard without a minus key.
+- **Compare small changes** with the differences filter. A change of €1 a
+  year shows up in the monthly budget down to the cent. Changes, comparisons
+  and PDF reports retain the cents you entered for a minimum or bequest and
+  the decimal places in your return and withdrawal rates.
 - **Correct a rejected number** in Inputs. “Eingabe prüfen” takes you
   back to the field, even in a folded group. Fix it or tap the arrow
   beside the warning to use the previous value. Escape does the same.

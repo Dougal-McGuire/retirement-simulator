@@ -1,4 +1,8 @@
-import { compactCurrencyOptions } from '@/lib/utils/numberFormat'
+import {
+  compactCurrencyOptions,
+  fullCurrencyOptions,
+  type EuroOptions,
+} from '@/lib/utils/numberFormat'
 
 const numberFormatters = new Map<string, Intl.NumberFormat>()
 const dateFormatters = new Map<string, Intl.DateTimeFormat>()
@@ -10,9 +14,7 @@ type FormatterOptions = Intl.NumberFormatOptions | Intl.DateTimeFormatOptions
 
 function formatterKey(locale: string, options: FormatterOptions): string {
   const pairs = Object.entries(options as Record<string, unknown>)
-  return `${locale}:${pairs
-    .map(([key, value]) => `${key}=${String(value)}`)
-    .join('|')}`
+  return `${locale}:${pairs.map(([key, value]) => `${key}=${String(value)}`).join('|')}`
 }
 
 function getNumberFormatter(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
@@ -24,7 +26,10 @@ function getNumberFormatter(locale: string, options: Intl.NumberFormatOptions): 
   return instance
 }
 
-function getDateFormatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+function getDateFormatter(
+  locale: string,
+  options: Intl.DateTimeFormatOptions
+): Intl.DateTimeFormat {
   const key = formatterKey(locale, options)
   const cached = dateFormatters.get(key)
   if (cached) return cached
@@ -33,13 +38,12 @@ function getDateFormatter(locale: string, options: Intl.DateTimeFormatOptions): 
   return instance
 }
 
-export function fmtCurrency(value: number, locale: string = 'de-DE'): string {
-  const formatted = getNumberFormatter(locale, {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  }).format(value)
+export function fmtCurrency(
+  value: number,
+  locale: string = 'de-DE',
+  options?: EuroOptions
+): string {
+  const formatted = getNumberFormatter(locale, fullCurrencyOptions(value, options)).format(value)
 
   if (locale.startsWith('de')) {
     return formatted.replace(`${nbsp}€`, `${nnbsp}€`)
@@ -58,18 +62,19 @@ export function fmtNumber(
   }).format(value)
 }
 
-export function fmtPercent(value: number, maximumFractionDigits = 1, locale: string = 'de-DE'): string {
+export function fmtPercent(
+  value: number,
+  maximumFractionDigits = 1,
+  locale: string = 'de-DE'
+): string {
   const normalized = Math.abs(value) > 1 ? value / 100 : value
-  const formatted = getNumberFormatter(locale, {
-    style: 'percent',
-    maximumFractionDigits,
-    minimumFractionDigits: maximumFractionDigits,
-  }).format(normalized)
+  return fmtRatioPercent(normalized, maximumFractionDigits, locale)
+}
 
-  if (locale.startsWith('de')) {
-    return formatted.replace(`${nbsp}%`, `${nnbsp}%`)
-  }
-  return formatted
+/** Entered rates are always fractions. Keep their precision in every place
+ * the report identifies an assumption, even when output rates are rounded. */
+export function fmtInputRate(value: number, minimumFractionDigits: number, locale = 'de-DE') {
+  return formatPercent(value, locale, minimumFractionDigits, Math.max(minimumFractionDigits, 5))
 }
 
 /**
@@ -82,10 +87,19 @@ export function fmtRatioPercent(
   maximumFractionDigits = 0,
   locale: string = 'de-DE'
 ): string {
+  return formatPercent(value, locale, maximumFractionDigits, maximumFractionDigits)
+}
+
+function formatPercent(
+  value: number,
+  locale: string,
+  minimumFractionDigits: number,
+  maximumFractionDigits: number
+) {
   const formatted = getNumberFormatter(locale, {
     style: 'percent',
     maximumFractionDigits,
-    minimumFractionDigits: maximumFractionDigits,
+    minimumFractionDigits,
   }).format(value)
 
   if (locale.startsWith('de')) {

@@ -203,7 +203,7 @@ export function StrategyInspector({
           </table>
           {target !== null && (
             <p className="rule-explainer" data-testid="strategy-trial-budget">
-              {t('trial', { amount: money.full(target, { cents: !Number.isInteger(target) }) })}
+              {t('trial', { amount: money.full(target, { cents: 'auto' }) })}
             </p>
           )}
           <StrategySpending

@@ -202,6 +202,25 @@ export function caretIndexForSignificant(
   return formatted.length
 }
 
+export interface EuroOptions {
+  /** 'auto' keeps cents on user-entered amounts while leaving whole euros compact. */
+  cents?: boolean | 'auto'
+}
+
+export function fullCurrencyOptions(
+  value: number,
+  { cents = false }: EuroOptions = {}
+): Intl.NumberFormatOptions {
+  const withCents = cents === 'auto' ? !Number.isInteger(value) : cents
+  const digits = withCents ? 2 : 0
+  return {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }
+}
+
 /**
  * Options for a "compact" money figure that stays compact in every locale.
  *

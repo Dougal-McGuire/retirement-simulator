@@ -7,7 +7,13 @@ import { ExecutiveSummary, Inputs, Results, Spending, Recommendations } from './
 import { SectionHeader, Table, TableRow, TableCell } from './primitives'
 import { styles, tokens } from './styles'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
-import { fmtCurrency, fmtDateLong, fmtNumber, fmtPercent } from '@/lib/pdf-generator/formatters'
+import {
+  fmtCurrency,
+  fmtDateLong,
+  fmtNumber,
+  fmtInputRate,
+  fmtPercent,
+} from '@/lib/pdf-generator/formatters'
 import { buildMethodologyCopy } from '@/lib/pdf-generator/methodologyCopy'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 import { reportPension } from '@/lib/pdf-generator/pensionSwitch'
@@ -121,11 +127,11 @@ function AppendixSection({
     },
     {
       label: isGerman ? 'Rendite / Volatilität' : 'Return / volatility',
-      value: `${fmtPercent(assumptions.expectedReturn, 1, intlLocale)} / ${fmtPercent(assumptions.returnVolatility, 1, intlLocale)}`,
+      value: `${fmtInputRate(assumptions.expectedReturn, 1, intlLocale)} / ${fmtInputRate(assumptions.returnVolatility, 1, intlLocale)}`,
     },
     {
       label: isGerman ? 'Inflation / Volatilität' : 'Inflation / volatility',
-      value: `${fmtPercent(assumptions.inflation, 1, intlLocale)} / ${fmtPercent(assumptions.inflationVolatility, 1, intlLocale)}`,
+      value: `${fmtInputRate(assumptions.inflation, 1, intlLocale)} / ${fmtInputRate(assumptions.inflationVolatility, 1, intlLocale)}`,
     },
     {
       label: isGerman ? 'Marktmodell' : 'Market model',

@@ -202,6 +202,14 @@ describe('report glossary — one definition, one wording', () => {
     expect(de).not.toMatch(/Liquidität|identisch zur Anzeige im Dashboard/)
   })
 
+  it('reports the gain relative to the cost basis even after a portfolio more than doubles', () => {
+    const patch = { currentAssets: 1200, initialUnrealizedGain: 800 }
+    const en = buildMethodologyCopy(contentFor(patch).content).limitations.join(' ')
+    const de = buildMethodologyCopy(contentFor(patch, 'de').content).limitations.join(' ')
+    expect(en).toMatch(/unrealised return: 200\.00\s*%/)
+    expect(de).toMatch(/Buchgewinn oder -verlust: 200,00\s*%/)
+  })
+
   it('prints the actual opening cost basis and the proportional-sale limitation', () => {
     const patch = { currentAssets: 1000, initialUnrealizedGain: 500 }
     const en = buildMethodologyCopy(contentFor(patch).content).limitations.join(' ')

@@ -95,11 +95,7 @@ function BudgetMisses({ budget }: { budget: BudgetResult }) {
       <dl>
         <div>
           <dt>{t('shortfall')}</dt>
-          <dd>
-            {gap < 0.01
-              ? '<' + money.full(0.01, { cents: true })
-              : money.full(gap, { cents: true })}
-          </dd>
+          <dd>{money.monthlyGap(gap)}</dd>
         </div>
         <div>
           <dt>{t('first')}</dt>
@@ -142,9 +138,9 @@ export function StrategyBreakdown({
   const b = budget?.breakdown
   if (!result || !budget || !b || budget.target !== target) return null
   const { paths } = budget
-  const amount = money.full(target, { cents: !Number.isInteger(target) })
+  const amount = money.full(target, { cents: 'auto' })
   const { legacyTargetReal, endAge } = params
-  const goal = money.full(legacyTargetReal, { cents: !Number.isInteger(legacyTargetReal) })
+  const goal = money.full(legacyTargetReal, { cents: 'auto' })
   const rate = (key: 'success' | 'held', value: number, count: number) => (
     <div data-testid={key === 'held' ? 'breakdown-budget' : 'breakdown-success'}>
       <dt>{compare(`columns.${key}`)}</dt>

@@ -3,7 +3,13 @@ import { styles, tokens } from '../styles'
 import { SectionHeader } from '../primitives'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { deriveKeyFindings, type FindingTone } from '@/lib/pdf-generator/insights/keyFindings'
-import { fmtCurrency, fmtNumber, fmtPercent, fmtRatioPercent } from '@/lib/pdf-generator/formatters'
+import {
+  fmtCurrency,
+  fmtNumber,
+  fmtInputRate,
+  fmtPercent,
+  fmtRatioPercent,
+} from '@/lib/pdf-generator/formatters'
 import { reportPension } from '@/lib/pdf-generator/pensionSwitch'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 import { planBandOfRate, type PlanBand } from '@/lib/pdf-generator/planScoreCopy'
@@ -326,12 +332,12 @@ export function ExecutiveSummary({ content, sectionNumber = '01' }: ExecutiveSum
           <DataRow
             label={isGerman ? 'Renditeerwartung' : 'Expected return'}
             unit={isGerman ? 'nominal p.a.' : 'nominal p.a.'}
-            value={fmtPercent(assumptions.expectedReturn, 1, locale)}
+            value={fmtInputRate(assumptions.expectedReturn, 1, locale)}
           />
           <DataRow
             label={isGerman ? 'Inflation' : 'Inflation'}
             unit={isGerman ? 'p.a.' : 'p.a.'}
-            value={fmtPercent(assumptions.inflation, 1, locale)}
+            value={fmtInputRate(assumptions.inflation, 1, locale)}
           />
           <DataRow
             label={

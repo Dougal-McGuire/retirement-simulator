@@ -40,7 +40,7 @@ export function useAssumptionValueFormatter() {
 
       switch (kind) {
         case 'currency':
-          return money.full(value)
+          return money.full(value, { cents: 'auto' })
         case 'rate':
           return format.number(value, {
             style: 'percent',

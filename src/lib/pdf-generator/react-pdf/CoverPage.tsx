@@ -44,7 +44,7 @@ function outcome(content: ReportContent) {
   const age = person.horizonAge
 
   if (sim.successDefinition === 'legacyConditioned') {
-    const target = fmtCurrency(sim.legacyTargetReal, locale)
+    const target = fmtCurrency(sim.legacyTargetReal, locale, { cents: 'auto' })
     const funded = fmtPercent(sim.depletionSuccessRate, 1, locale)
     return {
       lead: de

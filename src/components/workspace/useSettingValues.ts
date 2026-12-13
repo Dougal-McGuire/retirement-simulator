@@ -20,7 +20,7 @@ export function useSettingValues() {
   const ts = useTranslations('plans.comparison.flowSwitch')
   const money = useMoney()
   const formatValue = useAssumptionValueFormatter()
-  const currency = (n: number) => money.full(n, { cents: !Number.isInteger(n) })
+  const currency = (n: number) => money.full(n, { cents: 'auto' })
   const name = (item: FlowIdentity) => cashFlowDisplayName(item, (key) => tf(`defaults.${key}`))
   const percent = (n: number) => format.number(n, { style: 'percent', maximumFractionDigits: 5 })
   const fieldLabel = (change: FieldChange) => t(`fields.${change.key}`)

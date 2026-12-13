@@ -215,7 +215,7 @@ function InspectCoverage({ current, results, close, cashflow }: Inspection) {
           <p>{t('definition')}</p>
           {legacyTargetReal > 0 && (
             <p data-testid="coverage-bequest">
-              {t('bequest', { goal: money.full(legacyTargetReal) })}
+              {t('bequest', { goal: money.full(legacyTargetReal, { cents: 'auto' }) })}
             </p>
           )}
         </div>

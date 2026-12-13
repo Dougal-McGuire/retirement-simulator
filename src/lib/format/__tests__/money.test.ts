@@ -14,6 +14,22 @@ describe('money units', () => {
 })
 
 describe('createMoney', () => {
+  it('keeps entered cents visible while leaving whole-euro inputs compact', () => {
+    expect(deMoney.full(4200, { cents: 'auto' })).toBe('4.200\u00a0€')
+    expect(deMoney.full(4200.7, { cents: 'auto' })).toBe('4.200,70\u00a0€')
+    expect(enMoney.full(4200.74, { cents: 'auto' })).toBe('€4,200.74')
+    expect(enMoney.full(0.01, { cents: 'auto' })).toBe('€0.01')
+    expect(enMoney.full(4200.74)).toBe('€4,201')
+  })
+
+  it('distinguishes a small positive spending gap from a zero gap', () => {
+    expect(deMoney.monthlyGap(0.003)).toBe('<0,01\u00a0€')
+    expect(deMoney.monthlyGap(0)).toBe('0,00\u00a0€')
+    expect(enMoney.monthlyGap(0.01)).toBe('€0.01')
+    expect(enMoney.monthlyGap(300)).toBe('€300.00')
+    expect(enMoney.monthlyGap(17.823)).toBe('€17.82')
+  })
+
   it('formats full amounts in whole euros (cents on request)', () => {
     expect(deMoney.full(1234567)).toBe('1.234.567\u00a0€')
     expect(enMoney.full(1234567)).toBe('€1,234,567')

@@ -89,7 +89,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
       revealWorkspaceRegion(input, tested.current ?? input)
     })
   }
-  const targetLabel = money.full(target, { cents: !Number.isInteger(target) })
+  const targetLabel = money.full(target, { cents: 'auto' })
   const source =
     custom !== null ? 'local' : params.lifestyleFloorMonthlyReal > 0 ? 'fromMinimum' : 'fromPlan'
   const base = useMemo(
@@ -317,7 +317,7 @@ function ComparisonTable({
       {
         testId: 'strategy-minimum-toast',
         undoTestId: 'strategy-minimum-undo',
-        message: t('adopted', { amount: money.full(amount, { cents: !Number.isInteger(amount) }) }),
+        message: t('adopted', { amount: money.full(amount, { cents: 'auto' }) }),
       },
       () => updateParams({ lifestyleFloorMonthlyReal: amount })
     )
@@ -366,7 +366,7 @@ function ComparisonTable({
                 {t(source)} ·{' '}
                 <strong>
                   {t('tested', {
-                    target: money.full(target, { cents: !Number.isInteger(target) }),
+                    target: money.full(target, { cents: 'auto' }),
                   })}
                 </strong>
               </span>
@@ -567,7 +567,7 @@ function ComparisonTable({
           data-testid="strategy-budget-adopt"
           onClick={() => adopt(target)}
         >
-          {t('adopt', { amount: money.full(target, { cents: !Number.isInteger(target) }) })}
+          {t('adopt', { amount: money.full(target, { cents: 'auto' }) })}
           <ArrowRight size={14} aria-hidden="true" />
         </button>
       )}

@@ -210,10 +210,21 @@ test('two market sliders stay level as their values change length or equity labe
       (el) => el.getBoundingClientRect().top + el.closest('#edit-panel-body')!.scrollTop
     )
   const checkPair = async () => {
-    const first = (await roi.root.boundingBox())!
-    const second = (await risk.root.boundingBox())!
-    expect(first.x + first.width).toBeLessThan(second.x)
-    expect(first.y).toBeCloseTo(second.y, 0)
+    // Opening the market panel scrolls the column. Measure both tracks in
+    // the same frame so the scroll distance cannot affect their alignment.
+    const pair = roi.root.or(risk.root)
+    await expect(pair).toHaveCount(2)
+    const [first, second] = await pair.evaluateAll((tracks) =>
+      tracks.map((track) => {
+        const { left, right, top, width } = track.getBoundingClientRect()
+        return { id: track.id, left, right, top, width }
+      })
+    )
+    expect(first.id).toBe('editor-averageROI')
+    expect(first.width).toBeGreaterThan(0)
+    expect(second.width).toBeGreaterThan(0)
+    expect(first.right).toBeLessThan(second.left)
+    expect(first.top).toBeCloseTo(second.top, 0)
   }
   await checkPair()
   await roi.thumb.press('End')

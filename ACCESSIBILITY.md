@@ -49,6 +49,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Typing a rejected number, recovery with Escape or touch, guarded submission, folding and focus on entry | `tests/assumption-entry.spec.ts`, `tests/rate-entry.spec.ts` |
 | Changing a sign with touch or keyboard, caret position, paired labels, growth previews and one-off payments | `tests/signed-entry.spec.ts`, `src/lib/utils/__tests__/changeSign.test.ts` |
 | Formatted euro amounts, caret position, validation, budget tests and restoring the previous amount | `tests/amount-entry.spec.ts`, `src/lib/utils/__tests__/groupedEntry.test.ts` |
+| Cent and rate precision in shortfalls, change labels, the comparison filter and PDF text | `tests/assumption-precision.spec.ts`, `src/lib/pdf-generator/__tests__/formatters.test.ts` |
 | Exact age and percentage entry, keyboard shortcuts, error recovery and short phone screens | `tests/slider-entry.spec.ts` |
 | Exact withdrawal rates, negative yearly limits, guardrail examples and saving after switching rules | `tests/rule-entry.spec.ts` |
 | Age entry by keyboard, invalid punctuation, pasted text, setup and one-time income | `tests/age-entry.spec.ts` |

@@ -1,6 +1,6 @@
 import type { WithdrawalStrategy } from '@/types'
 import type { ReportAssumptions } from '@/lib/pdf-generator/reportTypes'
-import { fmtCurrency, fmtPercent } from '@/lib/pdf-generator/formatters'
+import { fmtCurrency, fmtInputRate } from '@/lib/pdf-generator/formatters'
 
 /**
  * How the report names a withdrawal strategy — and, crucially, which of the
@@ -87,11 +87,11 @@ export function withdrawalStrategyRows(
       return [
         {
           label: isGerman ? 'Zielentnahmerate vom Depot' : 'Target portfolio withdrawal rate',
-          value: fmtPercent(assumptions.dsWithdrawalRate, 2, locale),
+          value: fmtInputRate(assumptions.dsWithdrawalRate, 2, locale),
         },
         {
           label: isGerman ? 'Obergrenze / Untergrenze' : 'Ceiling / Floor',
-          value: `${fmtPercent(assumptions.dsCeilingRate, 1, locale)} / ${fmtPercent(assumptions.dsFloorRate, 1, locale)}`,
+          value: `${fmtInputRate(assumptions.dsCeilingRate, 1, locale)} / ${fmtInputRate(assumptions.dsFloorRate, 1, locale)}`,
         },
       ]
     case 'guytonKlinger':
@@ -100,7 +100,7 @@ export function withdrawalStrategyRows(
           // The rate the guardrails are measured against — every year, not
           // only at the start.
           label: isGerman ? 'Zielentnahmerate vom Depot' : 'Target portfolio withdrawal rate',
-          value: fmtPercent(assumptions.dsWithdrawalRate, 2, locale),
+          value: fmtInputRate(assumptions.dsWithdrawalRate, 2, locale),
         },
         {
           label: isGerman ? 'Leitplanken' : 'Guardrails',
@@ -111,7 +111,7 @@ export function withdrawalStrategyRows(
       return [
         {
           label: isGerman ? 'Entnahmerate vom Depot' : 'Portfolio withdrawal rate',
-          value: fmtPercent(assumptions.dsWithdrawalRate, 2, locale),
+          value: fmtInputRate(assumptions.dsWithdrawalRate, 2, locale),
         },
         {
           label: isGerman
@@ -119,7 +119,7 @@ export function withdrawalStrategyRows(
             : "Spending floor (today's €)",
           value:
             assumptions.spendingFloorReal > 0
-              ? `${fmtCurrency(assumptions.spendingFloorReal, locale)} ${isGerman ? 'p.a.' : 'p.a.'}`
+              ? `${fmtCurrency(assumptions.spendingFloorReal, locale, { cents: 'auto' })} ${isGerman ? 'p.a.' : 'p.a.'}`
               : isGerman
                 ? 'keine'
                 : 'none',
@@ -139,7 +139,7 @@ export function withdrawalStrategyRows(
             : "Spending floor (today's €)",
           value:
             assumptions.spendingFloorReal > 0
-              ? `${fmtCurrency(assumptions.spendingFloorReal, locale)} ${isGerman ? 'p.a.' : 'p.a.'}`
+              ? `${fmtCurrency(assumptions.spendingFloorReal, locale, { cents: 'auto' })} ${isGerman ? 'p.a.' : 'p.a.'}`
               : isGerman
                 ? 'keine'
                 : 'none',

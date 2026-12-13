@@ -81,8 +81,8 @@ function Balance({
       values={values}
       change={values.change === undefined ? undefined : money.signed(values.change)}
       tone={values.change === undefined ? undefined : moneyDeltaTone(values.change)}
-      saved={money.full(values.saved)}
-      draft={money.full(values.draft)}
+      saved={money.full(values.saved, { cents: metric === 'goal' ? 'auto' : false })}
+      draft={money.full(values.draft, { cents: metric === 'goal' ? 'auto' : false })}
     />
   )
 }
