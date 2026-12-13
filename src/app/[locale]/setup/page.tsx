@@ -64,6 +64,21 @@ const STEP_KEYS = ['personal', 'assets', 'expenses', 'market'] as const
 
 const STORAGE_KEY = 'retirement-setup-progress'
 
+function focusSetupStep(heading: HTMLHeadingElement | null) {
+  heading?.focus({ preventScroll: true })
+  // A phone in landscape can fit the preview and navigation but no
+  // inputs below them. Reveal the step after an open chart folds away.
+  if (heading && window.matchMedia('(max-width: 900px) and (max-height: 580px)').matches) {
+    requestAnimationFrame(() => {
+      if (heading === document.activeElement) {
+        heading.closest('.setup-form')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      }
+    })
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+}
+
 export default function SetupPage() {
   const router = useRouter()
   /**
@@ -201,10 +216,7 @@ export default function SetupPage() {
       setPensionField(undefined)
       if (document.activeElement?.id === pensionField) return
     }
-    stepHeadingRef.current?.focus({ preventScroll: true })
-    // The old step can be several screens high. Restart at the navigation
-    // and preview, including on a phone coming from the bottom of the list.
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    focusSetupStep(stepHeadingRef.current)
   }, [currentStep, progressLoaded, pensionField])
 
   const finishSetup = () => {
@@ -259,8 +271,8 @@ export default function SetupPage() {
   }
 
   function goToStep(index: number) {
-    if (index !== currentStep && canLeaveStep())
-      leaveFlowEditor(budgetGuard, () => setCurrentStep(index))
+    if (index === currentStep) return focusSetupStep(stepHeadingRef.current)
+    if (canLeaveStep()) leaveFlowEditor(budgetGuard, () => setCurrentStep(index))
   }
 
   // The one-off list reads and writes the flow list itself (flows-first, as
@@ -308,7 +320,11 @@ export default function SetupPage() {
   const hasAgeError = ageIssues.some((issue) => issue.severity === 'error')
   const refused = Object.values(invalidFields).some(Boolean)
   const invalid = hasAgeError || refused
-  const previewRuns = setupPreviewRuns(params.simulationRuns)
+  // The full preview is a local choice for this plan size. A larger run
+  // count should not schedule a heavy calculation until explicitly chosen.
+  const [fullAt, setFullAt] = useState<number | null>(null)
+  const previewRuns =
+    fullAt === params.simulationRuns ? fullAt : setupPreviewRuns(params.simulationRuns)
   const usesHistory = params.marketModel === 'historical'
   const showSample = !usesHistory && !invalidFields.simulationRuns
   const controls = (label: string) => ({
@@ -647,7 +663,10 @@ export default function SetupPage() {
               stepControls={controls(t('market.simulationRuns.label'))}
               label={t('market.simulationRuns.label')}
               value={params.simulationRuns}
-              onValueChange={(value) => updateParams({ simulationRuns: value })}
+              onValueChange={(value) => {
+                if (value !== params.simulationRuns) setFullAt(null)
+                updateParams({ simulationRuns: value })
+              }}
               min={100}
               max={10000}
               step={100}
@@ -798,7 +817,12 @@ export default function SetupPage() {
       </nav>
       <main id="main-content" className="workspace-content setup-main">
         <StorageNotice />
-        <WizardLiveResult invalid={invalid} step={activeStepKey} />
+        <WizardLiveResult
+          invalid={invalid}
+          step={activeStepKey}
+          runCount={previewRuns}
+          onChoose={(full) => setFullAt(full ? params.simulationRuns : null)}
+        />
         <section className="setup-content">
           <div className="setup-form theme-active-step-card">
             <header className="setup-step-heading">

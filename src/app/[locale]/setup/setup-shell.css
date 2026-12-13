@@ -420,10 +420,6 @@
   align-items: center;
   gap: var(--ui-space-2);
 }
-.setup-live-head {
-  min-height: 54px;
-  border-bottom: 1px solid var(--ui-border);
-}
 .setup-live-head strong {
   font-weight: 600;
   font-size: var(--ui-font-lead);
@@ -432,6 +428,94 @@
   margin-left: auto;
   color: var(--ui-muted);
   font-size: var(--ui-font-small);
+}
+.setup-live-head {
+  border-bottom: 1px solid var(--ui-border);
+  gap: var(--ui-space-1);
+  flex-wrap: wrap;
+  min-height: 54px;
+}
+.setup-live-head > [data-slot='info-tip'] {
+  justify-content: center;
+  height: 44px;
+  width: 44px;
+  color: var(--ui-muted);
+}
+.setup-live-head > [data-slot='info-tip']:hover {
+  color: var(--ui-accent);
+}
+.setup-live-head > [data-slot='info-tip'] svg {
+  width: 16px;
+  height: 16px;
+}
+.setup-live-head strong .setup-live-state {
+  color: var(--ui-accent);
+  gap: 4px;
+  font-weight: 500;
+}
+.setup-preview-short {
+  display: none;
+}
+.setup-preview-size {
+  margin-left: auto;
+  display: flex;
+  max-width: 100%;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.setup-preview-size button {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: var(--ui-space-3);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-weight: 500;
+}
+.setup-preview-size button:hover {
+  background: var(--ui-subtle);
+  color: var(--ui-text);
+}
+.setup-preview-size button[aria-checked='true'] {
+  color: var(--ui-accent);
+  border-color: currentColor;
+  background: var(--ui-tint-accent);
+}
+.setup-preview-size button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -3px;
+}
+@container setup-live (max-width: 388px) {
+  .setup-preview-size button {
+    padding-inline: var(--ui-space-2);
+  }
+  .setup-preview-long {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .setup-preview-short {
+    display: inline;
+  }
+}
+@container setup-live (max-width: 320px) {
+  /* Use the card's right inset for the help target, even at 10,000 paths. */
+  .setup-live-head {
+    margin-right: -12px;
+    gap: 2px;
+  }
+  .setup-preview-size {
+    font-size: 12px;
+  }
+  .setup-preview-size button {
+    padding-inline: var(--ui-space-1);
+  }
+}
+@container setup-live (max-width: 285px) {
+  .setup-live-head .setup-live-state svg {
+    display: none;
+  }
 }
 .setup-live-numbers {
   display: grid;
@@ -634,7 +718,8 @@
     z-index: auto;
   }
   .setup-live-head {
-    min-height: 24px;
+    margin-top: -6px;
+    min-height: 44px;
     border: 0;
   }
   .setup-live-head strong {
@@ -845,9 +930,35 @@
   }
 }
 @media (max-height: 580px) {
+  /* Here the preview scrolls with the fields. The fixed navigation
+     must remain above it throughout the scroll. */
   .setup-live {
     position: relative;
     top: 0;
+    z-index: auto;
+  }
+}
+@media (540px <= width <= 760px) and (max-height: 430px) {
+  .workspace-setup .setup-toolbar {
+    padding-block: 3px;
+  }
+  .setup-navigation {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: var(--ui-space-3);
+    padding-block: 6px;
+  }
+  .setup-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: start;
+  }
+  .setup-steps button {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+  .setup-main {
+    padding-top: var(--ui-space-2);
   }
 }
 

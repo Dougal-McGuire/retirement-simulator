@@ -2,9 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
-import { ChevronDown, Loader2 } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import type { SimulationParams, SimulationResults } from '@/types'
-import { InfoTip } from '@/components/ui/info-tip'
+import { WizardPreviewHeader } from './WizardPreviewHeader'
 import { EuroDisplay } from '@/components/workspace/EuroDisplay'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useSimulationParams } from '@/lib/stores/simulationStore'
@@ -14,7 +14,8 @@ import { effectiveRunCount } from '@/lib/simulation/context'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { WizardProjection } from './WizardProjection'
 
-// The dashboard runs the full plan. Historical mode always uses the record.
+// Default size while editing. A full plan uses the selected count in
+// either view and historical mode always uses every available start year.
 export function setupPreviewRuns(runs: number) {
   return Math.min(runs, 300)
 }
@@ -22,12 +23,23 @@ const DEBOUNCE_MS = 450
 
 interface Preview {
   source: SimulationParams
+  runCount: number
   results: SimulationResults | null
 }
 
 /** The wizard suspends auto-run. Keep the last preview tied to its own ages,
  * money basis and path count while a new set of assumptions is computing. */
-export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: string }) {
+export function WizardLiveResult({
+  invalid,
+  step,
+  runCount,
+  onChoose,
+}: {
+  invalid: boolean
+  step: string
+  runCount: number
+  onChoose: (full: boolean) => void
+}) {
   const t = useTranslations('setup.liveResult')
   const chart = useTranslations('simulationCompact.chart')
   const locale = useLocale()
@@ -40,7 +52,7 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
   const panel = useRef<HTMLElement>(null)
   const returnTo = useRef<number | null>(null)
   const ready = !invalid && isPreviewable(params)
-  const current = preview?.source === params
+  const current = preview?.source === params && preview.runCount === runCount
   const results = ready ? preview?.results : null
   const pending = ready && !current
   const failed = ready && current && !results
@@ -74,25 +86,26 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
         if (cancelled) return
         const results = await runSimulationInClient({
           ...params,
-          simulationRuns: setupPreviewRuns(params.simulationRuns),
+          simulationRuns: runCount,
         })
-        if (!cancelled) setPreview({ source: params, results })
+        if (!cancelled) setPreview({ source: params, runCount, results })
       } catch {
-        if (!cancelled) setPreview({ source: params, results: null })
+        if (!cancelled) setPreview({ source: params, runCount, results: null })
       }
     }, DEBOUNCE_MS)
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [ready, current, params])
+  }, [ready, current, params, runCount])
 
   const real = displayReal && !!results?.assetPercentilesReal
   const series = real ? results?.assetPercentilesReal : results?.assetPercentiles
   const basis = chart(real ? 'real' : 'nominal')
   const end = series?.p50.at(-1)
   const historical = results?.params.marketModel === 'historical'
-  const runs = results ? format.number(effectiveRunCount(results.params)) : ''
+  const calculated = results ? effectiveRunCount(results.params) : undefined
+  const runs = calculated === undefined ? '' : format.number(calculated)
   const message = invalid ? t('invalid') : !ready ? t('needsAssets') : failed ? t('error') : null
   return (
     <aside
@@ -100,32 +113,20 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
       className="setup-live"
       data-testid="wizard-live-result"
       data-expanded={expanded && !!results}
+      data-calculated-runs={calculated}
       data-success-rate={results?.successRate ?? ''}
       aria-label={t('label')}
       aria-busy={pending}
     >
-      <div className="setup-live-head">
-        <strong>{t('label')}</strong>
-        {pending ? (
-          <span className="setup-live-state">
-            <Loader2 className="animate-spin" size={14} aria-hidden="true" />
-            {t('computing')}
-          </span>
-        ) : (
-          results && (
-            <span className="setup-live-state">
-              {t(historical ? 'historical' : 'paths', { runs })}
-            </span>
-          )
-        )}
-        {results && (
-          <InfoTip
-            side="bottom"
-            label={t('label')}
-            content={t(historical ? 'historicalNote' : 'note', { runs })}
-          />
-        )}
-      </div>
+      <WizardPreviewHeader
+        pending={pending}
+        historical={params.marketModel === 'historical'}
+        total={params.simulationRuns}
+        quick={setupPreviewRuns(params.simulationRuns)}
+        selected={runCount}
+        completed={calculated}
+        onChange={ready ? onChoose : undefined}
+      />
       {message ? (
         <div className="setup-live-error" role="status">
           {message}
@@ -139,7 +140,15 @@ export function WizardLiveResult({ invalid, step }: { invalid: boolean; step: st
         <>
           <dl className="setup-live-numbers" aria-live="polite" aria-atomic="true">
             <div>
-              <dt>{t('successRate')}</dt>
+              <dt>
+                {t('successRate')}
+                {runs && (
+                  <span className="sr-only">
+                    {' '}
+                    · {t(historical ? 'historical' : 'paths', { runs })}
+                  </span>
+                )}
+              </dt>
               <dd data-testid="wizard-live-success">
                 {results ? formatSimulationRate(results.successRate, locale) : '—'}
               </dd>

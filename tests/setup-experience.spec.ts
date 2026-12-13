@@ -157,6 +157,7 @@ test('historical setup reports actual start years and keeps unused simulation co
   await expect(page.getByTestId('market-model-historical-notice')).toBeVisible()
   const preview = await openSetup(page)
   await expect(preview).toContainText(/\d+ start years/)
+  await expect(preview.getByTestId('setup-preview-size')).toHaveCount(0)
   await page
     .getByRole('list', { name: 'Setup steps' })
     .getByRole('button', { name: /Market/ })
