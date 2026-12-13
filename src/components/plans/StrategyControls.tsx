@@ -1,8 +1,6 @@
-import { useId, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useGroupedNumber } from '@/components/forms/fields/useGroupedNumber'
-import { useMoney } from '@/lib/hooks/useMoney'
 
 interface AgeControlProps {
   testId?: string
@@ -61,41 +59,47 @@ export function StrategyAge({
   )
 }
 
+export type BudgetDraft = { display: string; invalid: boolean } | null
+
 interface BudgetControlProps {
   target: number
+  targetLabel: string
+  hint: string
+  draft: BudgetDraft
+  onDraft: (draft: BudgetDraft) => void
   custom: boolean
   onChange: (value: number | null) => void
 }
 
 /** Only an explicit submission replaces the threshold. In particular, never
  * feed the displayed rounded plan amount back into an otherwise exact test. */
-export function StrategyBudget({ target, custom, onChange }: BudgetControlProps) {
+export function StrategyBudget({
+  target,
+  targetLabel,
+  hint,
+  draft,
+  onDraft,
+  custom,
+  onChange,
+}: BudgetControlProps) {
   const t = useTranslations('withdrawalPlanner.compare')
   const field = useGroupedNumber(2)
-  const money = useMoney()
-  const [draft, setDraft] = useState<string | null>(null)
-  const [invalid, setInvalid] = useState(false)
-  const error = useId()
-  const hint = useId()
-  const clear = () => {
-    setDraft(null)
-    setInvalid(false)
-  }
+  const reset = draft && custom ? t('restoreTest', { target: targetLabel }) : t('reset')
   const displayedTarget = Number(target.toFixed(2))
-  const value = draft ?? (target > 0 ? field.format(displayedTarget) : '')
+  const value = draft?.display ?? (target > 0 ? field.format(displayedTarget) : '')
   return (
     <form
       className="ws-strategy-budget"
       onSubmit={(event) => {
         event.preventDefault()
-        const amount = draft === null ? target : field.parse(draft)
+        const amount = draft === null ? target : field.parse(draft.display)
         if (!Number.isFinite(amount) || amount <= 0 || amount > Number.MAX_SAFE_INTEGER) {
-          setInvalid(true)
+          onDraft({ display: value, invalid: true })
           field.inputRef.current?.focus()
           return
         }
         if (draft !== null && amount !== displayedTarget) onChange(amount)
-        clear()
+        onDraft(null)
       }}
     >
       <label>
@@ -107,18 +111,17 @@ export function StrategyBudget({ target, custom, onChange }: BudgetControlProps)
           aria-label={t('monthlyTarget')}
           inputMode="decimal"
           autoComplete="off"
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? error : hint}
+          aria-invalid={draft?.invalid || undefined}
+          aria-describedby={hint}
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => {
-            setDraft(field.handleChange(event).display)
-            setInvalid(false)
+            onDraft({ display: field.handleChange(event).display, invalid: false })
           }}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && draft !== null) {
               event.preventDefault()
               event.stopPropagation()
-              clear()
+              onDraft(null)
             }
           }}
         />
@@ -131,27 +134,17 @@ export function StrategyBudget({ target, custom, onChange }: BudgetControlProps)
           type="button"
           className="ws-strategy-reset"
           data-testid="strategy-budget-reset"
-          aria-label={t('reset')}
-          title={t('reset')}
+          aria-label={reset}
+          title={reset}
           onClick={() => {
-            clear()
-            onChange(null)
+            onDraft(null)
+            if (draft === null) onChange(null)
             field.inputRef.current?.focus()
           }}
         >
           <RotateCcw size={16} aria-hidden="true" />
         </button>
       )}
-      {invalid && (
-        <p id={error} role="alert">
-          {t('invalid')}
-        </p>
-      )}
-      <p className="sr-only" id={hint}>
-        {target > 0
-          ? t('tested', { target: money.full(target, { cents: !Number.isInteger(target) }) })
-          : t('empty')}
-      </p>
     </form>
   )
 }

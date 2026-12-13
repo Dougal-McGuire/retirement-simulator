@@ -64,7 +64,7 @@ export function SavingsGroup() {
           groupThousands
           min={0}
           rangeMessage={atLeast(0)}
-          invalidMessage={notANumber}
+          invalidMessage={tSetup('validation.wholeEuros')}
           onInvalidChange={(invalid) => markInvalid('editor-currentAssets', invalid)}
         />
         <OpeningGainField
@@ -85,7 +85,7 @@ export function SavingsGroup() {
           groupThousands
           min={0}
           rangeMessage={atLeast(0)}
-          invalidMessage={notANumber}
+          invalidMessage={tSetup('validation.wholeEuros')}
           onInvalidChange={(invalid) => markInvalid('editor-annualSavings', invalid)}
         />
         <LabeledRateInput

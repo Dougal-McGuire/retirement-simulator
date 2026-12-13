@@ -50,8 +50,11 @@ export function useAssumptionIssue(fieldId: string, refused: boolean, cancel: ()
     if (!refused || !register || !group) return
     return register({ group, fieldId, cancel: () => latest.current() })
   }, [fieldId, group, refused, register])
+  // Showing and clearing a correction can both shift the focused input.
+  // On a short screen the column itself stays the same size, so its
+  // ResizeObserver cannot tell us when the field moves under the header.
   useLayoutEffect(() => {
-    if (!group || !refused) return
+    if (!group) return
     const input = document.getElementById(fieldId)
     if (input !== document.activeElement || !input) return
     const frame = requestAnimationFrame(() => {

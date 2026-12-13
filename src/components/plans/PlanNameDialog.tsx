@@ -91,6 +91,13 @@ export function PlanNameDialog({
           inputRef.current?.select()
         }}
         onCloseAutoFocus={(event) => {
+          // A fast edit can already have started by the time the dialog
+          // restores focus. Returning to the menu would swallow its first key.
+          const current = document.activeElement
+          if (current && current !== document.body && current !== document.documentElement) {
+            event.preventDefault()
+            return
+          }
           const target = returnFocusRef?.current ?? openedFrom.current
           if (!target?.isConnected) return
           event.preventDefault()

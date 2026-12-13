@@ -308,7 +308,7 @@ export function MarketGroup() {
           min={100}
           max={10000}
           rangeMessage={numberRange(100, 10000)}
-          invalidMessage={notANumber}
+          invalidMessage={tSetup('validation.wholeNumber')}
         />
       </div>
 
@@ -464,7 +464,7 @@ export function MarketGroup() {
                 min={0}
                 max={10000}
                 rangeMessage={numberRange(0, 10000)}
-                invalidMessage={notANumber}
+                invalidMessage={tSetup('validation.wholeEuros')}
               />
             </div>
 

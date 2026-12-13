@@ -266,7 +266,7 @@ export function WithdrawalRuleGroup() {
                   min: format.number(0),
                   max: format.number(500000),
                 })}
-                invalidMessage={tSetup('validation.notANumber')}
+                invalidMessage={tSetup('validation.wholeEuros')}
               />
             )}
           </div>
@@ -285,7 +285,7 @@ export function WithdrawalRuleGroup() {
           groupFractionDigits={2}
           min={0}
           rangeMessage={tControls('fields.lifestyleFloorMonthlyReal.range')}
-          invalidMessage={tSetup('validation.notANumber')}
+          invalidMessage={tSetup('validation.amountWithCents')}
         />
 
         <div className="ws-withdrawal-effect" data-testid="withdrawal-rule-effect">

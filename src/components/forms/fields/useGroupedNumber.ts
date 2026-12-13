@@ -3,15 +3,12 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useLocale } from 'next-intl'
 import {
-  caretIndexForSignificant,
-  countSignificantChars,
-  formatGroupedDraft,
   formatGroupedValue,
   getNumberSeparators,
   parseGroupedNumber,
-  stripGrouping,
   type NumberSeparators,
 } from '@/lib/utils/numberFormat'
+import { editGroupedNumber } from '@/lib/utils/groupedEntry'
 
 export interface GroupedChange {
   /** The re-grouped string that should be shown in the input. */
@@ -38,45 +35,59 @@ export interface UseGroupedNumberResult {
  * (`630.000` in German, `630,000` in English) without disturbing the caret,
  * and hands the surrounding form plain numbers.
  */
-export function useGroupedNumber(maximumFractionDigits = 0): UseGroupedNumberResult {
+export function useGroupedNumber(maximumFractionDigits: 0 | 2 = 0): UseGroupedNumberResult {
   const locale = useLocale()
   const separators = useMemo(() => getNumberSeparators(locale), [locale])
   const inputRef = useRef<HTMLInputElement | null>(null)
-  const pendingCaretRef = useRef<number | null>(null)
+  const previous = useRef('')
+  const pendingCaret = useRef<number | null>(null)
 
-  useLayoutEffect(() => {
+  const restoreCaret = useCallback(() => {
     const input = inputRef.current
-    const pending = pendingCaretRef.current
-    if (!input || pending === null) return
-    pendingCaretRef.current = null
-    const position = caretIndexForSignificant(input.value, pending, separators)
-    try {
+    if (!input) return
+    previous.current = input.value
+    const position = pendingCaret.current
+    pendingCaret.current = null
+    if (position !== null && document.activeElement === input)
       input.setSelectionRange(position, position)
-    } catch {
-      // Inputs that do not support selection ranges can be ignored.
-    }
-  })
+  }, [])
+  useLayoutEffect(restoreCaret)
 
   const format = useCallback(
     (value: number) => formatGroupedValue(value, locale, separators, maximumFractionDigits),
     [locale, separators, maximumFractionDigits]
   )
 
-  const parse = useCallback((raw: string) => parseGroupedNumber(raw, separators), [separators])
+  const parse = useCallback(
+    (raw: string) => parseGroupedNumber(raw, separators, maximumFractionDigits),
+    [separators, maximumFractionDigits]
+  )
 
   const handleChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>): GroupedChange => {
       const input = event.target
       const raw = input.value
-      const caret = input.selectionStart ?? raw.length
-      pendingCaretRef.current = countSignificantChars(raw.slice(0, caret), separators)
-
-      const normalised = stripGrouping(raw, separators)
-      const display = formatGroupedDraft(normalised, locale, separators, maximumFractionDigits)
-      const numeric = parseGroupedNumber(raw, separators)
-      return { display, numeric }
+      const native = event.nativeEvent as InputEvent
+      const edit = editGroupedNumber(
+        {
+          previous: previous.current,
+          raw,
+          caret: input.selectionStart ?? raw.length,
+          // Some paste and autofill events omit data. Only a deletion can
+          // safely reuse a matching prefix as the previous grouped number.
+          inserted: native.data ?? (native.inputType?.startsWith('delete') ? null : raw),
+        },
+        locale,
+        separators,
+        maximumFractionDigits
+      )
+      pendingCaret.current = edit.caret
+      // Deleting just a thousands separator keeps the same rendered value.
+      // React may skip that render, but the next Backspace must reach a digit.
+      if (edit.display === previous.current) queueMicrotask(restoreCaret)
+      return { display: edit.display, numeric: parse(edit.display) }
     },
-    [locale, separators, maximumFractionDigits]
+    [locale, separators, maximumFractionDigits, parse, restoreCaret]
   )
 
   return { locale, separators, inputRef, format, parse, handleChange }

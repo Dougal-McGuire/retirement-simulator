@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,7 +23,7 @@ import { comparisonBudget, spendingAt } from '@/lib/simulation/strategyCompariso
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
 import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
 import { budgetColumns, overviewColumns, spendingColumns, StrategyFigures } from './StrategyFigures'
-import { StrategyAge, StrategyBudget } from './StrategyControls'
+import { StrategyAge, StrategyBudget, type BudgetDraft } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
 import { StrategyInspector, type InspectedRule } from './StrategyInspector'
 import { useStrategyComparison } from './useStrategyComparison'
@@ -70,6 +70,11 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   // One threshold for the overview, detail dialog and budget test. Keep its
   // full precision even when the displayed monthly amount rounds up a cent.
   const target = custom ?? comparisonBudget(params)
+  // A new entry belongs to the field until submitted. Keep the last test
+  // on screen and labelled, but never offer to apply it over a pending edit.
+  const [draft, setDraft] = useState<BudgetDraft>(null)
+  const hint = useId()
+  const targetLabel = money.full(target, { cents: !Number.isInteger(target) })
   const source =
     custom !== null ? 'local' : params.lifestyleFloorMonthlyReal > 0 ? 'fromMinimum' : 'fromPlan'
   const base = useMemo(
@@ -96,6 +101,10 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
         ) : (
           <StrategyBudget
             target={target}
+            targetLabel={targetLabel}
+            hint={hint}
+            draft={draft}
+            onDraft={setDraft}
             custom={custom !== null}
             onChange={(custom) => updateView({ custom })}
           />
@@ -135,18 +144,25 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
           )}
         </button>
       </div>
-      {budgetView && target > 0 && (
-        <p className="ws-strategy-tested">
-          {t('tested', { target: money.full(target, { cents: !Number.isInteger(target) }) })}
-          {' · '}
-          {t(source)}
-        </p>
+      {budgetView && (
+        <div className="ws-strategy-tested" id={hint}>
+          {draft?.invalid && <p role="alert">{t('invalid')}</p>}
+          <p role="status">
+            {target <= 0 ? (
+              t('empty')
+            ) : draft ? (
+              t('untested', { target: targetLabel })
+            ) : (
+              <>
+                {t('tested', { target: targetLabel })}
+                {' · '}
+                {t(source)}
+              </>
+            )}
+          </p>
+        </div>
       )}
-      {budgetView && target === 0 ? (
-        <p className="ws-withdrawal-muted" role="status">
-          {t('empty')}
-        </p>
-      ) : (
+      {(!budgetView || target > 0) && (
         <ComparisonTable
           key={key}
           params={base}
@@ -167,7 +183,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
           expanded={expanded}
           onExpand={() => updateView({ expanded: !expanded })}
           onAdopt={
-            custom !== null && custom !== params.lifestyleFloorMonthlyReal
+            draft === null && custom !== null && custom !== params.lifestyleFloorMonthlyReal
               ? () => updateView({ custom: null })
               : undefined
           }

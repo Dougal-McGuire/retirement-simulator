@@ -100,15 +100,15 @@
   color: var(--on-action);
   padding-inline: var(--ui-space-3);
 }
-.ws-strategy-tested,
-.ws-strategy-budget p[role='alert'] {
+.ws-strategy-tested {
   margin: 0 0 var(--ui-space-2);
   font-size: var(--ui-font-small);
   line-height: 1.5;
 }
-.ws-strategy-budget p[role='alert'] {
-  flex-basis: 100%;
+.ws-strategy-tested p {
   margin: 0;
+}
+.ws-strategy-tested p[role='alert'] {
   color: var(--danger);
 }
 .ws-strategy-budget input[aria-invalid] {

@@ -31,7 +31,8 @@ export function getNumberSeparators(locale: string): NumberSeparators {
 /**
  * Reduce a user-typed string to the characters that carry meaning: an optional
  * leading minus, digits and at most one decimal separator (normalised to `.`).
- * Group separators — and anything else — are dropped.
+ * Group separators and other characters are dropped for caret mapping only.
+ * Never parse a submitted amount this way. See `normalizedAmount`.
  */
 export function stripGrouping(raw: string, separators: NumberSeparators): string {
   const negative = raw.trim().startsWith('-')
@@ -59,11 +60,59 @@ export function stripGrouping(raw: string, separators: NumberSeparators): string
   return `${sign}${digits}.${decimal}`
 }
 
-/** Parse a user-typed, possibly grouped string into a number (NaN when empty). */
-export function parseGroupedNumber(raw: string, separators: NumberSeparators): number {
-  const normalised = stripGrouping(raw, separators)
-  if (!normalised || normalised === '-' || normalised === '.' || normalised === '-.') return NaN
-  return Number(normalised)
+// A single ambiguous separator before three digits is a thousands
+// separator only in the active locale. With cents or several groups, the
+// grouping itself identifies the notation (1.250,50 and 1,250.50).
+const groupedInteger = /^[1-9]\d{0,2}([., ])\d{3}(?:\1\d{3})*$/
+
+/** Convert a complete entry to plain digits and an optional decimal point.
+ * Reject malformed input as a whole. Dropping punctuation, a sign or stray
+ * text could turn a refusal into a very different but plausible amount. */
+export function normalizedAmount(
+  raw: string,
+  separators: NumberSeparators,
+  maximumFractionDigits: 0 | 2
+): string | null {
+  // Keep the numeric token distinct from the optional currency and sign.
+  // Pasted columns or separate lines must never be treated as one number.
+  const source = raw.trim().replace(/[\u00a0\u202f]/g, ' ')
+  const match =
+    /^([+−-])? *(?:(€|EUR) *(?:([+−-]) *)?)?([\d.,](?:[\d., ]*[\d.,])?)(?: *(€|EUR))?$/i.exec(
+      source
+    )
+  if (!match) return null
+  const [, leading, prefix, following, text, suffix] = match
+  if ((leading && following) || (prefix && suffix)) return null
+  const negative = [leading, following].some((sign) => sign === '−' || sign === '-')
+  if (!/\d/.test(text)) return null
+
+  let whole = text
+  let fraction: string | null = null
+  const group = groupedInteger.exec(text)?.[1]
+  const last = Math.max(text.lastIndexOf('.'), text.lastIndexOf(','))
+  const groupedOnly = group && (group === separators.group || text.indexOf(group) !== last)
+  if (last !== -1 && !groupedOnly) {
+    whole = text.slice(0, last) || '0'
+    fraction = text.slice(last + 1)
+    if (!/^\d{0,2}$/.test(fraction) || whole.includes(text[last])) return null
+    if (maximumFractionDigits === 0 && /[1-9]/.test(fraction)) return null
+  }
+  if (!/^\d+$/.test(whole)) {
+    if (!groupedInteger.test(whole)) return null
+    whole = whole.replace(/[., ]/g, '')
+  }
+  if (!Number.isSafeInteger(Number(whole + (fraction ?? '')))) return null
+  return (negative ? '-' : '') + whole + (fraction === null ? '' : '.' + fraction)
+}
+
+/** Parse an entered amount. Empty, partial or malformed inputs stay unknown. */
+export function parseGroupedNumber(
+  raw: string,
+  separators: NumberSeparators,
+  maximumFractionDigits: 0 | 2 = 2
+): number {
+  const value = normalizedAmount(raw, separators, maximumFractionDigits)
+  return value === null ? NaN : Number(value)
 }
 
 /**

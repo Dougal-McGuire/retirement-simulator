@@ -198,9 +198,13 @@ test('the other market sliders accept exact values without jumping to a five-poi
     await expectNoHorizontalOverflow(page)
   }
   await page.getByTestId('command-save').click()
+  // The deep link restores this section. Clicking a folded header while
+  // it is opening would close it again.
+  await expect(page).toHaveURL(/#result:market$/)
   await page.reload()
   await waitForResults(page)
-  await openPanel(page, 'market')
+  await expect(page.getByTestId('edit-market')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#plan-editor-market')).toBeVisible()
   await expect(field(page, 'averageInflation').entry).toHaveValue('2.73')
   await expect(field(page, 'equityAllocationStart').entry).toHaveValue('67')
   await expect(field(page, 'equityAllocationEnd').entry).toHaveValue('32')

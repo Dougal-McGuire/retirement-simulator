@@ -213,3 +213,40 @@ test('setup shows the copy name before switching from the original', async ({ pa
   await expect(page.getByTestId('plan-menu-trigger')).toContainText('Base plan (2)')
   await expect.poll(() => names(page)).toEqual(['Base plan', 'Base plan 2', 'Base plan (2)'])
 })
+
+test('duplicating leaves an immediately focused age ready for typing and otherwise returns to the menu', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await gotoWorkspace(page)
+  const trigger = page.getByTestId('plan-menu-trigger')
+  const age = page.locator('#editor-currentAge')
+  await (await openPlanMenu(page)).getByTestId('plan-menu-duplicate').click()
+  const name = page.locator('#plan-menu-duplicate-name')
+  await expect(name).toBeFocused()
+  // Move focus at the first opportunity, between unmount and the dialog's
+  // deferred return to the menu. A second focus change would eat keystrokes.
+  await name.evaluate((field) => {
+    const closed = new MutationObserver(() => {
+      if (field.isConnected) return
+      closed.disconnect()
+      const input = document.querySelector<HTMLInputElement>('#editor-currentAge')!
+      input.focus()
+      input.select()
+    })
+    closed.observe(document.body, { childList: true, subtree: true })
+  })
+  await name.press('Enter')
+  await expect(name).toHaveCount(0)
+  await expect(trigger).toContainText('Base plan 2')
+  await expect(age).toBeFocused()
+  await page.keyboard.type('58')
+  await expect(age).toBeFocused()
+  await expect(age).toHaveValue('58')
+  await age.press('Enter')
+  await expect.poll(async () => (await readPersistedState(page))?.working?.currentAge).toBe(58)
+  await (await openPlanMenu(page)).getByTestId('plan-menu-duplicate').click()
+  await expect(name).toBeFocused()
+  await name.press('Escape')
+  await expect(trigger).toBeFocused()
+})

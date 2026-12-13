@@ -433,7 +433,7 @@ export default function SetupPage() {
                 groupThousands
                 min={0}
                 rangeMessage={t('validation.nonNegative')}
-                invalidMessage={t('validation.notANumber')}
+                invalidMessage={t('validation.wholeEuros')}
                 onInvalidChange={(invalid) => markInvalid('currentAssets', invalid)}
                 validation={{
                   typicalMax: 10_000_000,
@@ -463,7 +463,7 @@ export default function SetupPage() {
                 groupThousands
                 min={0}
                 rangeMessage={t('validation.nonNegative')}
-                invalidMessage={t('validation.notANumber')}
+                invalidMessage={t('validation.wholeEuros')}
                 onInvalidChange={(invalid) => markInvalid('annualSavings', invalid)}
                 validation={{
                   typicalMax: 200_000,

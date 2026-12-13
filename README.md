@@ -64,6 +64,11 @@ corridor looks like, and which levers move the result.
   Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to
   the starting value. If the number is outside the range, the field shows
   the limits and which value the simulation is using.
+- **Enter euro amounts** with a comma or decimal point where cents
+  are allowed. Pasting “4.200,75 €” or “€4,200.75” gives the same amount.
+  A single separator before three digits must match the local thousands
+  separator. If in doubt, type the digits without grouping. Whole-euro
+  fields flag cents so you can correct the amount before saving.
 - **Enter a percentage** for savings growth, bond returns, volatility or
   tax assumptions using a comma or a decimal point. You can paste a
   signed rate such as −1,125 % and keep the extra decimal place. The
@@ -175,8 +180,10 @@ corridor looks like, and which levers move the result.
   reporting minimum or, if unset, the unrounded retirement budget. The
   comparison counts actual recurring spending after scheduled expenses.
   Testing another amount updates the overview and rule details and
-  leaves the plan unchanged. Use the link below the
-  table to set a tested amount as the draft’s monthly reporting minimum.
+  leaves the plan unchanged. While you type, the label above the
+  table identifies the amount still in use. Press Enter to test the
+  new amount or Escape to return to the last one. The link below the
+  table sets the tested amount as the draft’s monthly reporting minimum.
 - **“Wann in Rente?”** checks a fixed monthly budget in today's
   euros against a target success rate. See the first age that meets the
   target alongside your planned age. Choose another age on the chart, in
