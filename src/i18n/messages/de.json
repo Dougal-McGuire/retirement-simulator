@@ -1603,7 +1603,7 @@
       "undone": "Zurücksetzen rückgängig gemacht"
     },
     "sections": {
-      "staleStats": "Ein Wert unten liegt außerhalb des gültigen Bereichs — diese Kennzahlen beschreiben noch die zuletzt übernommene Eingabe."
+      "staleStats": "Prüfe das markierte Feld. Dein Plan rechnet mit den letzten gültigen Werten."
     }
   },
   "withdrawalPlanner": {
@@ -2440,6 +2440,9 @@
       "once": "{amount} einmalig"
     },
     "column": {
+      "exactAgeError": "Ganze Jahre von {min} bis {max}. Im Plan {current}.",
+      "exactPrecisionError": "Maximal 2 Nachkommastellen. Im Plan {current}.",
+      "exactRateError": "Gib {min} bis {max} % ein. Im Plan {current}.",
       "jump": "Bereiche",
       "title": "Annahmen",
       "fold": "Annahmen einklappen",

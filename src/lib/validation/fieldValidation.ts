@@ -9,6 +9,8 @@
  * next to it, and the last value that made sense keeps driving the simulation.
  */
 
+import { parsePercentInput } from '@/lib/utils/numberFormat'
+
 /** Why a typed value cannot become the field's value. */
 export type RangeIssue = 'invalid' | 'below' | 'above'
 
@@ -71,6 +73,21 @@ export function evaluateNumericDraft(
   return { issue, value: issue === null ? parsed.value : null }
 }
 
+/** The typed value can fall between slider ticks. Reject extra precision
+ * instead of silently rounding or applying the slider's step. */
+export function sliderEntryValue(
+  raw: string,
+  bounds: { min: number; max: number },
+  type: 'age' | 'percent'
+): number | null {
+  const parse =
+    type === 'age'
+      ? (token: string) => (/^\d+$/.test(token) ? Number(token) : NaN)
+      : parsePercentInput
+  const { value } = evaluateNumericDraft(raw, bounds, parse)
+  return value !== null && Math.round(value * 100) / 100 === value ? value : null
+}
+
 /**
  * True once a parameter set says enough to be worth simulating for a preview.
  *
@@ -110,6 +127,7 @@ export function retirementSliderRange({ currentAge, retirementAge, endAge }: Tim
   const last = Math.min(endAge - 1, 100)
   const max = Math.max(last, retirementAge)
   return {
+    entryBounds: { min: first, max: last },
     min: Math.min(first, retirementAge, max - 1),
     max,
     disabled: first > last || (first === last && retirementAge === first),

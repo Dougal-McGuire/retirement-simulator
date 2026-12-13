@@ -48,6 +48,7 @@ export function PersonalGroup() {
   const personalFieldsInvalid = [
     'editor-currentAge',
     'editor-legalRetirementAge',
+    'editor-retirementAge',
     'editor-endAge',
   ].some((field) => invalidFields[field])
 
@@ -57,11 +58,13 @@ export function PersonalGroup() {
       statsStale={personalFieldsInvalid}
       statsStaleNote={t('sections.staleStats')}
     >
-      <PlanTimeline
-        params={params}
-        stale={personalFieldsInvalid || ageIssues.some((issue) => issue.severity === 'error')}
-        onEditPension={editPension}
-      />
+      {!personalFieldsInvalid && (
+        <PlanTimeline
+          params={params}
+          stale={ageIssues.some((issue) => issue.severity === 'error')}
+          onEditPension={editPension}
+        />
+      )}
       <div className="ws-time-fields">
         <LabeledNumberInput
           id="editor-currentAge"
@@ -110,12 +113,14 @@ export function PersonalGroup() {
       </div>
 
       <PlanSliderField
+        markInvalid={markInvalid}
         field="retirementAge"
         className="ws-retirement-slider"
         stepControls={{ decrease: timing('earlier'), increase: timing('later') }}
         label={timing('retirementAge')}
         value={params.retirementAge}
-        onValueChange={(value) => updateParams({ retirementAge: range.accept(value) })}
+        onValueChange={(value) => updateParams({ retirementAge: value })}
+        range={range}
         min={range.min}
         max={range.max}
         disabled={range.disabled}

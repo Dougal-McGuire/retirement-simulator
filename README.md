@@ -59,6 +59,11 @@ corridor looks like, and which levers move the result.
   change selected. When you scroll down, the change count in the results
   bar opens the same list. Undo stays beside the review button while
   the list is open.
+- **Type an exact value** in the box above a retirement age or market
+  slider. Enter a whole year or a percentage with up to two decimals.
+  Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to
+  the starting value. If the number is outside the range, the field shows
+  the limits and which value the simulation is using.
 - **Restore a slider** by tapping the saved value between its limits.
   The tick marks the saved position while you try a different retirement
   age or market setting. Undo brings back the value you just tried. On a

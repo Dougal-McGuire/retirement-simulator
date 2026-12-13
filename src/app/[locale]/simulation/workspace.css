@@ -1295,10 +1295,59 @@ html .compare-choices button:focus-visible {
   opacity: 0.45;
   cursor: default;
 }
-.ws-slider-steps > output {
-  min-width: 3ch;
+/* Type an exact value without losing the larger slider steps. Keep the
+   percentage outside the editable text and reserve its space at all times. */
+.ws-exact-value {
+  display: inline-grid;
+  position: relative;
+  grid-template-columns: 48px;
+  min-width: 0;
+  align-items: center;
+}
+.ws-exact-value[data-percent] {
+  grid-template-columns: 84px;
+}
+.ws-panel-body .ws-exact-value input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 4px;
   font-variant-numeric: tabular-nums;
   text-align: center;
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.ws-slider-steps .ws-exact-value input {
+  border-radius: 0;
+}
+.ws-exact-value[data-percent] input {
+  padding-inline: 4px 26px;
+  text-align: right;
+}
+.ws-exact-value[data-percent] > span {
+  position: absolute;
+  right: 8px;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-body);
+  pointer-events: none;
+}
+.ws-panel-body .ws-exact-value input:enabled:hover {
+  border-color: var(--ui-accent);
+}
+.ws-panel-body .ws-exact-value input[aria-invalid] {
+  border-color: var(--danger);
+}
+.ws-slider-heading:has(.ws-exact-error) {
+  row-gap: var(--ui-space-1);
+}
+.ws-exact-error {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+  line-height: 1.4;
+  font-size: var(--ui-font-body);
+  color: var(--danger);
 }
 
 /* Match label and track rows, including when a translated label wraps.
@@ -1318,17 +1367,13 @@ html .compare-choices button:focus-visible {
 .ws-panel-body #plan-editor-market .ws-slider-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
-  gap: var(--ui-space-3);
+  align-self: start;
+  gap: var(--ui-space-1) var(--ui-space-3);
 }
 .ws-panel-body #plan-editor-market .ws-slider-heading label {
   line-height: 1.35;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-.ws-panel-body #plan-editor-market .ws-slider-heading output {
-  min-width: 7ch;
-  text-align: right;
-  white-space: nowrap;
 }
 
 /* Leave the bounds and the next field in place when the reset appears.

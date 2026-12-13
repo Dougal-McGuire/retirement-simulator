@@ -11,23 +11,15 @@ import { useMoney } from '@/lib/hooks/useMoney'
  * now carries the group title.
  */
 
-export const isClose = (a: number, b: number, epsilon = 0.0005) => Math.abs(a - b) <= epsilon
-
 interface StatItem {
   label: string
   value: string
   hint?: string
 }
 
-/**
- * `stale` greys the whole strip out: while a field next to it is refusing what
- * was typed, these numbers describe the last accepted plan, not the one on
- * screen, and pretending otherwise is how "30 years in retirement" survived an
- * age change nobody committed.
- */
-function StatStrip({ items, stale = false }: { items: StatItem[]; stale?: boolean }) {
+function StatStrip({ items }: { items: StatItem[] }) {
   return (
-    <dl className="ws-stats" data-stale={stale || undefined} aria-hidden={stale || undefined}>
+    <dl className="ws-stats">
       {items.map((item) => (
         <div key={item.label}>
           <dt>{item.label}</dt>
@@ -100,11 +92,12 @@ export function PanelGroupBody({
 }) {
   return (
     <section id={id} data-testid={id} className={cn('flex flex-col gap-4', className)}>
-      {stats && stats.length > 0 && <StatStrip items={stats} stale={statsStale} />}
-      {statsStale && statsStaleNote && (
-        <p data-testid={`${id}-stats-stale`} className="ws-callout" data-tone="warn">
+      {statsStale && statsStaleNote ? (
+        <p data-testid={`${id}-stats-stale`} className="ws-callout ws-stats-note" data-tone="warn">
           {statsStaleNote}
         </p>
+      ) : (
+        stats && stats.length > 0 && <StatStrip items={stats} />
       )}
       <div id={`${id}-body`} className="flex flex-col gap-4">
         {children}

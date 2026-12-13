@@ -1603,7 +1603,7 @@
       "undone": "Reset undone"
     },
     "sections": {
-      "staleStats": "A value below is out of range — these figures still describe the last accepted entry."
+      "staleStats": "Check the highlighted field. Your plan uses the last valid values."
     }
   },
   "withdrawalPlanner": {
@@ -2440,6 +2440,9 @@
       "once": "{amount} once"
     },
     "column": {
+      "exactAgeError": "Enter {min}–{max} in whole years. Plan uses {current}.",
+      "exactPrecisionError": "Use up to 2 decimal places. Plan uses {current}.",
+      "exactRateError": "Enter {min}–{max}%. Plan uses {current}.",
       "jump": "Sections",
       "title": "Assumptions",
       "fold": "Hide assumptions",

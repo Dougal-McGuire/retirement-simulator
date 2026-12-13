@@ -4,6 +4,7 @@ import {
   hasTimelineErrors,
   parseNumericDraft,
   retirementSliderRange,
+  sliderEntryValue,
   timelineIssues,
 } from '@/lib/validation/fieldValidation'
 import { DEFAULT_PARAMS } from '@/types'
@@ -170,5 +171,40 @@ describe('timelineIssues', () => {
 
   it('passes the shipped defaults', () => {
     expect(timelineIssues(DEFAULT_PARAMS)).toEqual([])
+  })
+})
+
+describe('exact slider input', () => {
+  const ageRange = retirementSliderRange({
+    ...DEFAULT_PARAMS,
+    currentAge: 65,
+    retirementAge: 60,
+    endAge: 90,
+  })
+  it('uses the valid years even while the slider still shows an unavailable age', () => {
+    expect(ageRange.min).toBe(60)
+    expect(ageRange.entryBounds).toEqual({ min: 66, max: 89 })
+    expect(sliderEntryValue('60', ageRange.entryBounds, 'age')).toBeNull()
+    expect(sliderEntryValue(' 66 ', ageRange.entryBounds, 'age')).toBe(66)
+    expect(sliderEntryValue('89', ageRange.entryBounds, 'age')).toBe(89)
+    expect(sliderEntryValue('90', ageRange.entryBounds, 'age')).toBeNull()
+  })
+  it.each(['', '66.0', '6.7e1', '67%', '-67', '0x42'])('refuses a malformed age %s', (raw) => {
+    expect(sliderEntryValue(raw, ageRange.entryBounds, 'age')).toBeNull()
+  })
+  it.each([
+    ['7.37', 7.37],
+    ['7,37 %', 7.37],
+    ['7,370', 7.37],
+    ['12', 12],
+    ['3 %', 3],
+    ['12,01', null],
+    ['7,375', null],
+    ['7.3.0', null],
+    ['12e0', null],
+    ['', null],
+    ['%', null],
+  ] as const)('checks a pasted percentage %s without silently rounding', (raw, value) => {
+    expect(sliderEntryValue(raw, { min: 3, max: 12 }, 'percent')).toBe(value)
   })
 })

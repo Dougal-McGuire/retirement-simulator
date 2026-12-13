@@ -9,9 +9,12 @@ import { useDraftChanges } from '@/components/workspace/useDraftChanges'
 import { useDraftReview } from '@/components/workspace/DraftReviewProvider'
 import { useTakeBackChange } from '@/components/workspace/useTakeBackChange'
 import type { FieldChange } from '@/lib/simulation/draftChanges'
+import { useSliderEntry } from './useSliderEntry'
 import { useAssumptionValueFormatter } from '../useAssumptionFormat'
 
-type SliderProps = Omit<ComponentProps<typeof WizardSliderField>, 'id' | 'reference'> & {
+type SliderProps = Omit<ComponentProps<typeof WizardSliderField>, 'id' | 'reference' | 'entry'> & {
+  markInvalid: (field: string, invalid: boolean) => void
+  range?: { entryBounds: { min: number; max: number }; accept: (n: number) => number }
   field:
     | 'retirementAge'
     | 'averageROI'
@@ -65,13 +68,28 @@ function RestoreValue({ id, label, change }: { id: string; label: string; change
 }
 
 /** Only an active plan has a saved value. Setup uses the plain slider. */
-export function PlanSliderField({ field, ...props }: SliderProps) {
+export function PlanSliderField({ field, range, markInvalid, ...props }: SliderProps) {
   const id = `editor-${field}`
+  const entry = useSliderEntry({
+    ...props,
+    id,
+    type: field === 'retirementAge' ? 'age' : 'percent',
+    bounds: range?.entryBounds ?? props,
+    markInvalid,
+  })
+  // A date change can leave an unavailable age under the thumb. Snap a
+  // drag or step into range, but allow Escape to restore the previous age.
+  const slider = {
+    id,
+    entry,
+    ...props,
+    onValueChange: (n: number) => props.onValueChange(range?.accept(n) ?? n),
+  }
   const change = useDraftChanges().find(
     (item): item is FieldChange => item.type === 'field' && item.key === field
   )
   if (props.disabled || !change || typeof change.from !== 'number')
-    return <WizardSliderField id={id} {...props} />
+    return <WizardSliderField {...slider} />
   const saved = change.kind === 'rate' ? change.from * 100 : change.from
   const { min, max, label } = props
   // The working dates can move the lower or upper limit past the saved
@@ -79,8 +97,7 @@ export function PlanSliderField({ field, ...props }: SliderProps) {
   const fraction = (saved - min) / (max - min)
   return (
     <WizardSliderField
-      id={id}
-      {...props}
+      {...slider}
       reference={{
         marker: fraction >= 0 && fraction <= 1 && (
           <span className="ws-slider-reference" aria-hidden="true">

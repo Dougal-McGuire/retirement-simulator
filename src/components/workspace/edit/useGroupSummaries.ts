@@ -33,8 +33,7 @@ export function useGroupSummaries(): Record<ColumnGroup, string> {
     const combined = calculateCombinedExpenses(params.customExpenses ?? [])
     const monthly = t('flows', { amount: money.full(combined.combinedMonthly) })
     const usesRate =
-      params.withdrawalStrategy !== 'fixedReal' &&
-      params.withdrawalStrategy !== 'lifecycleDynamic'
+      params.withdrawalStrategy !== 'fixedReal' && params.withdrawalStrategy !== 'lifecycleDynamic'
     return {
       person: t('person', {
         current: params.currentAge,
@@ -57,7 +56,7 @@ export function useGroupSummaries(): Record<ColumnGroup, string> {
           ? t('marketHistorical', { from: HISTORICAL_FIRST_YEAR, to: HISTORICAL_LAST_YEAR })
           : t('market', {
               rate: percent(params.averageROI, 2),
-              inflation: percent(params.averageInflation),
+              inflation: percent(params.averageInflation, 2),
             }),
     }
   }, [params, t, format, money])

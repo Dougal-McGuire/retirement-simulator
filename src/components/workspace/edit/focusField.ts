@@ -21,8 +21,10 @@ export function revealFocusedField(body: HTMLElement) {
   // still fit while the step buttons and saved value drop below the bar.
   const age = target.closest('.ws-retirement-slider')?.getBoundingClientRect()
   const field = age && age.height <= bottom - top ? age : target.getBoundingClientRect()
-  if (field.top >= top && field.bottom <= bottom) return
-  body.scrollTop += field.top - top - Math.max(0, (bottom - top - field.height) / 2)
+  const warning = target.closest('.ws-slider-heading')?.querySelector('.ws-exact-error')
+  const end = Math.max(field.bottom, warning?.getBoundingClientRect().bottom ?? field.bottom)
+  if (field.top >= top && end <= bottom) return
+  body.scrollTop += field.top - top - Math.max(0, (bottom - top - (end - field.top)) / 2)
 }
 
 function isFocusable(el: HTMLElement): boolean {

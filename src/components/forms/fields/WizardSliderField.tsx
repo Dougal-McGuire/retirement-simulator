@@ -28,6 +28,8 @@ interface WizardSliderFieldProps {
   disabled?: boolean
   /** For values that benefit from exact one-step changes on a touch screen. */
   stepControls?: { decrease: string; increase: string }
+  /** Optional typed value in the editor. */
+  entry?: { input: ReactNode; feedback: ReactNode }
   /** A saved position, its text equivalent and the control for returning to it. */
   reference?: { marker: ReactNode; descriptionId: string; control: ReactNode }
   className?: string
@@ -52,6 +54,7 @@ export function WizardSliderField({
   meta,
   disabled = false,
   stepControls,
+  entry,
   reference,
   className,
 }: WizardSliderFieldProps) {
@@ -65,7 +68,7 @@ export function WizardSliderField({
         <span className="flex items-center gap-1.5">
           <Label
             id={`${id}-label`}
-            htmlFor={id}
+            htmlFor={entry ? `${id}-input` : id}
             className="text-[0.68rem] font-semibold   text-ink"
           >
             {label}
@@ -83,9 +86,11 @@ export function WizardSliderField({
             >
               <Minus size={16} aria-hidden="true" />
             </button>
-            <output htmlFor={id} aria-live="polite">
-              {valueLabel}
-            </output>
+            {entry?.input ?? (
+              <output htmlFor={id} aria-live="polite">
+                {valueLabel}
+              </output>
+            )}
             <button
               type="button"
               aria-label={stepControls.increase}
@@ -97,14 +102,17 @@ export function WizardSliderField({
             </button>
           </div>
         ) : (
-          <output
-            htmlFor={id}
-            aria-live="off"
-            className="rounded-sm border border-border bg-secondary px-2.5 py-0.5 text-xs font-bold tabular-nums text-secondary-foreground shadow-sm"
-          >
-            {valueLabel}
-          </output>
+          (entry?.input ?? (
+            <output
+              htmlFor={id}
+              aria-live="off"
+              className="rounded-sm border border-border bg-secondary px-2.5 py-0.5 text-xs font-bold tabular-nums text-secondary-foreground shadow-sm"
+            >
+              {valueLabel}
+            </output>
+          ))
         )}
+        {entry?.feedback}
       </div>
       <div className="rounded-sm border border-border bg-field px-4 pb-3 pt-5 shadow-sm">
         <Slider

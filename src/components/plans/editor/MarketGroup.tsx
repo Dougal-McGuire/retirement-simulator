@@ -1,5 +1,6 @@
 'use client'
 
+import { useReducer } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import { HOUSEHOLD_TYPES, MARKET_MODELS } from '@/types'
@@ -18,7 +19,7 @@ import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationSto
 import { useUsableResults } from '@/components/workspace/useUsableResults'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
 import { PlanSliderField } from './PlanSliderField'
-import { PanelGroupBody, PresetRow, isClose, useEditorFormat } from './shared'
+import { PanelGroupBody, PresetRow, useEditorFormat, useInvalidFields } from './shared'
 
 /** Slider labels use at most two decimal places. Avoid exposing values
  * such as 7.000000000000001 on the thumb when converting 0.07. */
@@ -45,6 +46,14 @@ export function MarketGroup() {
   const tControls = useTranslations('parameterControls')
   const tTax = useTranslations('parameterControls.fields.tax')
   const tWorkspace = useTranslations('workspace.editPanel')
+  const { markInvalid, invalidFields } = useInvalidFields()
+  // Reapplying a preset can leave the model unchanged. Discard only
+  // refused entries for that pair, even when the values already match.
+  const refusedReturns = invalidFields['editor-averageROI'] || invalidFields['editor-roiVolatility']
+  const refusedInflation =
+    invalidFields['editor-averageInflation'] || invalidFields['editor-inflationVolatility']
+  const [returnsKey, resetReturns] = useReducer((key: number) => key + 1, 0)
+  const [inflationKey, resetInflation] = useReducer((key: number) => key + 1, 0)
   const params = useSimulationParams()
   const results = useUsableResults()
   const updateParams = useUpdateParams()
@@ -62,14 +71,14 @@ export function MarketGroup() {
 
   const investmentPresetKey = INVESTMENT_PRESETS.find(
     (preset) =>
-      isClose(params.averageROI, preset.values.averageROI) &&
-      isClose(params.roiVolatility, preset.values.roiVolatility)
+      sliderPercent(params.averageROI) === sliderPercent(preset.values.averageROI) &&
+      sliderPercent(params.roiVolatility) === sliderPercent(preset.values.roiVolatility)
   )?.key
 
   const inflationPresetKey = INFLATION_PRESETS.find(
     (preset) =>
-      isClose(params.averageInflation, preset.values.averageInflation) &&
-      isClose(params.inflationVolatility, preset.values.inflationVolatility)
+      sliderPercent(params.averageInflation) === sliderPercent(preset.values.averageInflation) &&
+      sliderPercent(params.inflationVolatility) === sliderPercent(preset.values.inflationVolatility)
   )?.key
 
   // Tax readouts. The drag is measured by the engine over every simulated
@@ -83,6 +92,8 @@ export function MarketGroup() {
   return (
     <PanelGroupBody
       id="plan-editor-market"
+      statsStale={Object.values(invalidFields).some(Boolean)}
+      statsStaleNote={t('sections.staleStats')}
       stats={
         usesHistory
           ? [
@@ -100,7 +111,7 @@ export function MarketGroup() {
                 label: tControls('fields.glidePath.label'),
                 value: glideOn ? tControls('toggle.on') : tControls('toggle.off'),
                 hint: glideOn
-                  ? `${formatPercent(params.equityAllocationStart, 0)} → ${formatPercent(params.equityAllocationEnd, 0)}`
+                  ? `${formatPercent(params.equityAllocationStart, 2)} → ${formatPercent(params.equityAllocationEnd, 2)}`
                   : undefined,
               },
             ]
@@ -115,9 +126,9 @@ export function MarketGroup() {
                       label: tControls('fields.roiVolatility.label'),
                     })
                   : tControls('fields.roiVolatility.label'),
-                value: `± ${formatPercent(params.roiVolatility)}`,
+                value: `± ${formatPercent(params.roiVolatility, 2)}`,
                 hint: glideOn
-                  ? `${formatPercent(params.equityAllocationStart, 0)} → ${formatPercent(params.equityAllocationEnd, 0)}`
+                  ? `${formatPercent(params.equityAllocationStart, 2)} → ${formatPercent(params.equityAllocationEnd, 2)}`
                   : undefined,
               },
               {
@@ -164,7 +175,7 @@ export function MarketGroup() {
 
       <PresetRow
         label={tControls('presets.investment.title')}
-        activeKey={investmentPresetKey}
+        activeKey={refusedReturns ? undefined : investmentPresetKey}
         disabled={usesHistory}
         options={INVESTMENT_PRESETS.map((preset) => ({
           key: preset.key,
@@ -173,12 +184,16 @@ export function MarketGroup() {
         }))}
         onSelect={(key) => {
           const preset = INVESTMENT_PRESETS.find((entry) => entry.key === key)
-          if (preset) updateParams({ ...preset.values })
+          if (preset) {
+            if (refusedReturns) resetReturns()
+            updateParams({ ...preset.values })
+          }
         }}
       />
 
-      <div className="ws-slider-pair grid gap-x-5 gap-y-6 @md:grid-cols-2">
+      <div key={returnsKey} className="ws-slider-pair grid gap-x-5 gap-y-6 @md:grid-cols-2">
         <PlanSliderField
+          markInvalid={markInvalid}
           field="averageROI"
           disabled={usesHistory}
           label={
@@ -201,12 +216,13 @@ export function MarketGroup() {
             <p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
               {tControls('fields.averageROI.cagrHint', {
                 cagr: formatPercent(geometricReturn, 2),
-                volatility: formatPercent(params.roiVolatility, 1),
+                volatility: formatPercent(params.roiVolatility, 2),
               })}
             </p>
           }
         />
         <PlanSliderField
+          markInvalid={markInvalid}
           field="roiVolatility"
           disabled={usesHistory}
           label={
@@ -221,7 +237,7 @@ export function MarketGroup() {
           min={2}
           max={25}
           step={0.5}
-          valueLabel={formatPercent(params.roiVolatility, 1)}
+          valueLabel={formatPercent(params.roiVolatility, 2)}
           minLabel={formatPercent(0.02, 0)}
           maxLabel={formatPercent(0.25, 0)}
           helpText={tControls('fields.roiVolatility.tooltip')}
@@ -229,8 +245,8 @@ export function MarketGroup() {
             <p className="text-xs leading-relaxed text-muted-foreground tabular-nums">
               {tControls('fields.roiVolatility.range', {
                 range: '68%',
-                lower: formatPercent(params.averageROI - params.roiVolatility),
-                upper: formatPercent(params.averageROI + params.roiVolatility),
+                lower: formatPercent(params.averageROI - params.roiVolatility, 2),
+                upper: formatPercent(params.averageROI + params.roiVolatility, 2),
               })}
             </p>
           }
@@ -239,7 +255,7 @@ export function MarketGroup() {
 
       <PresetRow
         label={tControls('presets.inflation.title')}
-        activeKey={inflationPresetKey}
+        activeKey={refusedInflation ? undefined : inflationPresetKey}
         disabled={usesHistory}
         options={INFLATION_PRESETS.map((preset) => ({
           key: preset.key,
@@ -248,12 +264,17 @@ export function MarketGroup() {
         }))}
         onSelect={(key) => {
           const preset = INFLATION_PRESETS.find((entry) => entry.key === key)
-          if (preset) updateParams({ ...preset.values })
+          if (preset) {
+            if (refusedInflation) resetInflation()
+            updateParams({ ...preset.values })
+          }
         }}
       />
 
       <div className="grid gap-x-5 gap-y-6 @md:grid-cols-2">
         <PlanSliderField
+          markInvalid={markInvalid}
+          key={inflationKey}
           field="averageInflation"
           disabled={usesHistory}
           label={tWorkspace('meanInflation')}
@@ -262,7 +283,7 @@ export function MarketGroup() {
           min={1}
           max={6}
           step={0.1}
-          valueLabel={formatPercent(params.averageInflation, 1)}
+          valueLabel={formatPercent(params.averageInflation, 2)}
           minLabel={formatPercent(0.01, 0)}
           maxLabel={formatPercent(0.06, 0)}
         />
@@ -317,7 +338,7 @@ export function MarketGroup() {
             >
               <span aria-hidden="true" className="ws-switch-track" />
               {glideOn
-                ? `${formatPercent(params.equityAllocationStart, 0)} → ${formatPercent(params.equityAllocationEnd, 0)}`
+                ? `${formatPercent(params.equityAllocationStart, 2)} → ${formatPercent(params.equityAllocationEnd, 2)}`
                 : tControls('toggle.off')}
             </button>
           </div>
@@ -326,26 +347,28 @@ export function MarketGroup() {
             <div className="ws-module-card-body">
               <div className="ws-slider-pair grid gap-x-5 gap-y-6 @md:grid-cols-2">
                 <PlanSliderField
+                  markInvalid={markInvalid}
                   field="equityAllocationStart"
                   label={tControls('fields.glidePath.start')}
-                  value={Math.round(params.equityAllocationStart * 100)}
+                  value={sliderPercent(params.equityAllocationStart)}
                   onValueChange={(value) => updateParams({ equityAllocationStart: value / 100 })}
                   min={0}
                   max={100}
                   step={5}
-                  valueLabel={formatPercent(params.equityAllocationStart, 0)}
+                  valueLabel={formatPercent(params.equityAllocationStart, 2)}
                   minLabel={formatPercent(0, 0)}
                   maxLabel={formatPercent(1, 0)}
                 />
                 <PlanSliderField
+                  markInvalid={markInvalid}
                   field="equityAllocationEnd"
                   label={tControls('fields.glidePath.end')}
-                  value={Math.round(params.equityAllocationEnd * 100)}
+                  value={sliderPercent(params.equityAllocationEnd)}
                   onValueChange={(value) => updateParams({ equityAllocationEnd: value / 100 })}
                   min={0}
                   max={100}
                   step={5}
-                  valueLabel={formatPercent(params.equityAllocationEnd, 0)}
+                  valueLabel={formatPercent(params.equityAllocationEnd, 2)}
                   minLabel={formatPercent(0, 0)}
                   maxLabel={formatPercent(1, 0)}
                 />
@@ -355,9 +378,9 @@ export function MarketGroup() {
                 params={params}
                 label={tControls('fields.glidePath.sparklineLabel')}
                 caption={tControls('fields.glidePath.sparklineCaption', {
-                  start: formatPercent(params.equityAllocationStart, 0),
+                  start: formatPercent(params.equityAllocationStart, 2),
                   startAge: params.currentAge,
-                  end: formatPercent(params.equityAllocationEnd, 0),
+                  end: formatPercent(params.equityAllocationEnd, 2),
                   retirementAge: Math.max(params.currentAge, params.retirementAge),
                 })}
               />
@@ -407,7 +430,7 @@ export function MarketGroup() {
             <span className="ws-module-card-title">{tTax('title')}</span>
             <span className="ws-module-card-summary">
               {formatPercent(params.capitalGainsTax / 100, 1)} ·{' '}
-              {formatCurrency(effectiveAllowance)} · {formatPercent(params.equityFundExemption, 0)}
+              {formatCurrency(effectiveAllowance)} · {formatPercent(params.equityFundExemption, 2)}
             </span>
           </summary>
 
@@ -478,14 +501,15 @@ export function MarketGroup() {
             </div>
 
             <PlanSliderField
+              markInvalid={markInvalid}
               field="equityFundExemption"
               label={tTax('exemption.label')}
-              value={Math.round(params.equityFundExemption * 100)}
+              value={sliderPercent(params.equityFundExemption)}
               onValueChange={(value) => updateParams({ equityFundExemption: value / 100 })}
               min={0}
               max={50}
               step={5}
-              valueLabel={formatPercent(params.equityFundExemption, 0)}
+              valueLabel={formatPercent(params.equityFundExemption, 2)}
               minLabel={formatPercent(0, 0)}
               maxLabel={formatPercent(0.5, 0)}
               helpText={tTax('exemption.help')}
@@ -557,6 +581,8 @@ export function MarketGroup() {
           </summary>
           <div className="ws-module-card-body">
             <PlanSliderField
+              markInvalid={markInvalid}
+              key={inflationKey}
               field="inflationVolatility"
               disabled={usesHistory}
               label={tControls('fields.inflationVolatility.label')}
