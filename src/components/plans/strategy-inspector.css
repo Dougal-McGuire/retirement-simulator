@@ -237,14 +237,7 @@ html .rule-inspector[data-slot='dialog-content'] {
   font-weight: 600;
   line-height: 1.35;
 }
-.rule-spending h3 span {
-  margin-left: 4px;
-  color: var(--ui-muted);
-  font-size: var(--ui-font-small);
-  font-weight: 400;
-}
-.rule-levels,
-.rule-amounts {
+.rule-levels {
   display: grid;
   min-width: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -274,25 +267,74 @@ html .rule-inspector[data-slot='dialog-content'] {
     inset 0 0 0 1px var(--ui-accent),
     inset 0 -3px var(--ui-accent);
 }
+
+/* Compare a particular year's euros in both units. Keep the plot
+   stationary when the first tap replaces the retirement average. */
 .rule-amounts {
-  padding-block: 14px 10px;
+  width: 100%;
+  margin-block: 8px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
   text-align: right;
+  font-size: var(--ui-font-body);
 }
-.rule-amounts div {
-  padding-inline: var(--ui-space-4);
-  min-width: 0;
+.rule-spending .rule-amounts :is(th, td) {
+  padding: 0 6px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
-.rule-amounts div + div {
-  border-left: 1px solid var(--ui-border);
+.rule-amounts th {
+  color: var(--ui-muted);
+  font-weight: 500;
 }
-.rule-amounts dt {
+.rule-spending .rule-amounts th:first-child {
+  text-align: left;
+  width: 27%;
+  padding-left: 0;
+}
+.rule-spending .rule-amounts :is(th, td):nth-child(3) {
+  padding-right: 0;
+}
+.rule-amounts tbody tr {
+  height: 24px;
+}
+.rule-amounts tbody td:nth-child(2) {
+  font-weight: 600;
+  font-size: var(--ui-font-lead);
+}
+.rule-amounts tbody tr:last-child {
+  border-top: 1px solid var(--ui-border);
+}
+.rule-amounts td[rowspan] {
   color: var(--ui-muted);
   font-size: var(--ui-font-small);
+  text-wrap: balance;
 }
-.rule-amounts dd {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.4;
+@media (max-width: 430px), (max-height: 480px) {
+  .rule-amounts {
+    font-size: 13px;
+  }
+  .rule-spending .rule-amounts :is(th, td) {
+    padding-inline: 2px;
+  }
+  .rule-amounts th {
+    font-size: var(--ui-font-small);
+  }
+  .rule-amounts tbody td:nth-child(2) {
+    font-size: inherit;
+  }
+  .rule-amounts tbody tr {
+    height: 21px;
+  }
+}
+@media (max-height: 480px) {
+  .rule-amounts {
+    margin-block: 4px;
+  }
+  .rule-amounts tbody tr {
+    height: 18px;
+  }
 }
 .rule-history-title {
   border-top: 1px solid var(--ui-border);
@@ -363,12 +405,6 @@ html .rule-inspector[data-slot='dialog-content'] {
   min-height: 44px;
 }
 @media (max-width: 560px) {
-  .rule-amounts div {
-    padding-inline: 8px;
-  }
-  .rule-amounts dd {
-    font-size: 1.08rem;
-  }
   .rule-levels button,
   .rule-history-title,
   .rule-explainer {
@@ -416,12 +452,6 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-rates strong {
     font-size: var(--ui-font-body);
   }
-  .rule-amounts dd {
-    font-size: 1rem;
-  }
-  .rule-amounts div {
-    padding-inline: 4px;
-  }
   .rule-inspector > [data-slot='dialog-footer'] button {
     font-size: var(--ui-font-small);
     padding-inline: 8px;
@@ -464,9 +494,6 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-spending .ws-strategy-toolbar {
     margin-bottom: var(--ui-space-2);
   }
-  .rule-amounts {
-    padding-block: 8px;
-  }
   .rule-inspector > [data-slot='dialog-footer'] {
     padding-block: 8px;
   }
@@ -498,12 +525,6 @@ html .rule-inspector[data-slot='dialog-content'] {
   }
   .rule-spending:first-child .ws-strategy-toolbar {
     margin-bottom: 4px;
-  }
-  .rule-spending:first-child .rule-amounts {
-    padding-block: 4px;
-  }
-  .rule-spending:first-child .rule-amounts dd {
-    font-size: var(--ui-font-lead);
   }
 }
 @media (forced-colors: active) {
@@ -572,9 +593,6 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-spending .ws-strategy-toolbar {
     margin-bottom: var(--ui-space-2);
   }
-  .rule-amounts {
-    padding-block: 8px;
-  }
   .rule-spending .ws-difference-chart {
     height: clamp(84px, 11dvh, 100px);
   }
@@ -612,12 +630,14 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-inspector > [data-slot='dialog-header'] {
     padding-block: 4px;
   }
+  .rule-choice {
+    padding-block: 2px;
+  }
+  .rule-content {
+    padding-block: 4px;
+  }
   .rule-spending:first-child .ws-strategy-age {
     width: auto;
-  }
-  .rule-spending:first-child h3 span {
-    display: block;
-    margin-left: 0;
   }
   .rule-spending:first-child .ws-strategy-toolbar {
     flex-wrap: nowrap;

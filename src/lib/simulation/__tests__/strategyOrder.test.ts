@@ -36,7 +36,7 @@ function results() {
       medianFirstAge: [75, 79, null, 74, 70][index],
       medianAffectedYears: [6, 5, null, 2, 4][index],
     }
-    values[rule] = { summary, years: new Map([[70, at70]]), budget }
+    values[rule] = { summary, years: new Map([[70, at70]]), nominal: new Map(), budget }
   }
   return values
 }

@@ -87,3 +87,45 @@ describe('comparing the same retirement years and budget across rules', () => {
     expect(spendingAt(comparison, plan.retirementAge - 1)).toEqual(original)
   })
 })
+
+describe('the cash equivalent of spending in a single year', () => {
+  const result = runMonteCarloSimulation(plan)
+
+  it('reads the nominal distribution directly at the selected age without changing the real figures', () => {
+    const comparison = summarizeComparison(result)
+    const { spendingPercentiles, spendingPercentilesReal } = result
+    for (const [index, age] of result.ages.entries()) {
+      if (age < plan.retirementAge) {
+        expect(comparison.nominal.has(age)).toBe(false)
+        continue
+      }
+      expect(comparison.nominal.get(age)).toEqual({
+        p10: spendingPercentiles.p10[index],
+        median: spendingPercentiles.p50[index],
+        p90: spendingPercentiles.p90[index],
+      })
+      expect(spendingAt(comparison, age).typicalMedianMonthly).toBe(
+        spendingPercentilesReal!.p50[index]
+      )
+    }
+    expect(comparison.nominal.has(plan.endAge + 1)).toBe(false)
+  })
+
+  it('preserves zero spending and omits the row when a percentile is missing', () => {
+    const age = plan.retirementAge
+    const index = result.ages.indexOf(age)
+    const nominal = result.spendingPercentiles
+    const p50 = [...nominal.p50]
+    p50[index] = 0
+    p50[index + 1] = Number.NaN
+    const comparison = summarizeComparison({ ...result, spendingPercentiles: { ...nominal, p50 } })
+    expect(comparison.nominal.get(age)?.median).toBe(0)
+    expect(comparison.nominal.has(age + 1)).toBe(false)
+    expect(comparison.nominal.has(age + 2)).toBe(true)
+  })
+
+  it('omits dual figures for a result without separate real amounts', () => {
+    const comparison = summarizeComparison({ ...result, spendingPercentilesReal: undefined })
+    expect(comparison.nominal.size).toBe(0)
+  })
+})

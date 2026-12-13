@@ -31,8 +31,11 @@ function budgetOutcome({ params, shortfallDetails }: SimulationResults) {
   }
 }
 
-/** Keep only the real series the table can show. No worker run or estimate
- * from the annual percentiles is needed when changing the displayed age. */
+type MonthlyAmounts = { p10: number; median: number; p90: number }
+
+/** Rules are ranked on purchasing power. A particular year also has a
+ * nominal distribution in the engine output. Keep that separate from the
+ * real averages and floors and avoid estimating it from inflation. */
 export function summarizeComparison(result: SimulationResults) {
   const { params, ages } = result
   const retirement = Math.max(params.retirementAge, params.currentAge)
@@ -40,8 +43,14 @@ export function summarizeComparison(result: SimulationResults) {
   const planned = buildPlannedSpendingPaths(params, ages)
   const summary = summarizeStrategyOutcome(params, result, planned)
   const years = new Map<number, StrategyOutcomeMetrics>()
+  const nominal = new Map<number, MonthlyAmounts>()
   ages.forEach((age, index) => {
     if (age < retirement) return
+    if (result.spendingPercentilesReal) {
+      const { p10, p50, p90 } = result.spendingPercentiles
+      const amounts = { p10: p10[index], median: p50[index], p90: p90[index] }
+      if (Object.values(amounts).every(Number.isFinite)) nominal.set(age, amounts)
+    }
     const p10 = spent.p10[index]
     const p90 = spent.p90[index]
     years.set(age, {
@@ -54,7 +63,7 @@ export function summarizeComparison(result: SimulationResults) {
       volatilityRatio: p10 > 0 ? p90 / p10 : null,
     })
   })
-  return { summary, years, budget: budgetOutcome(result) }
+  return { summary, years, nominal, budget: budgetOutcome(result) }
 }
 
 export type ComparisonResult = ReturnType<typeof summarizeComparison>

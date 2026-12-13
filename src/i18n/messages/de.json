@@ -1867,7 +1867,13 @@
         "held": "Budget gedeckt",
         "trial": "Test mit {amount}/Monat. Beim Regelwechsel bleibt dein Minimum gleich.",
         "monthly": "Monatsausgaben",
-        "real": "Heutige €",
+        "basis": "Regel",
+        "today": "Heute",
+        "nominal": "Nominal",
+        "averageRow": "Monatsausgaben im Ruhestand · {level}",
+        "yearRow": "Monatsausgaben mit {age} · {level}",
+        "chooseYear": "Alter wählen für nominale Beträge.",
+        "missing": "Kein zweiter Wert für dieses Jahr.",
         "levels": "Perzentil der Monatsausgaben",
         "measure": {
           "p10": "Unten · P10",
@@ -1880,10 +1886,10 @@
           "p90": "P90 zeigt den oberen Rand der mittleren 80 % der Ausgaben im jeweiligen Jahr."
         },
         "mean": "Die Beträge zeigen den Durchschnitt der Jahreswerte im Ruhestand.",
-        "chart": "Monatliche Differenz nach Alter",
+        "chart": "Differenz pro Monat in heutigen €",
         "peak": "Größter Abstand mit {age}",
         "same": "Kein Unterschied",
-        "reading": "Alter {age}. Aktiv {base}, Alternative {candidate}, Differenz {amount} im Monat.",
+        "reading": "Mit {age} in heutigen Euro. Aktiv {base}, Alternative {candidate}, Differenz {amount} pro Monat.",
         "variant": "Als Plan speichern",
         "rules": {
           "fixedReal": "Die geplanten Ausgaben behalten ihre Kaufkraft. Bei schwachen Märkten kann das Depot früher aufgebraucht sein.",

@@ -1867,7 +1867,13 @@
         "held": "Budget met",
         "trial": "Testing {amount}/month. Changing the rule leaves your plan minimum unchanged.",
         "monthly": "Monthly spending",
-        "real": "Today’s €",
+        "basis": "Rule",
+        "today": "Today",
+        "nominal": "Nominal",
+        "averageRow": "Average monthly spending · {level}",
+        "yearRow": "Monthly spending at {age} · {level}",
+        "chooseYear": "Select an age to see nominal amounts.",
+        "missing": "No second amount for this year.",
         "levels": "Monthly spending percentile",
         "measure": {
           "p10": "Lower · P10",
@@ -1880,10 +1886,10 @@
           "p90": "P90 marks the upper edge of the middle 80% of spending amounts in each year."
         },
         "mean": "The figures average the yearly amounts over retirement.",
-        "chart": "Monthly difference by age",
+        "chart": "Monthly difference in today’s €",
         "peak": "Largest gap at {age}",
         "same": "No difference",
-        "reading": "Age {age}. Active {base}, alternative {candidate}, difference {amount} per month.",
+        "reading": "Age {age} in today’s euros. Active {base}, alternative {candidate}, difference {amount} per month.",
         "variant": "Save as variant",
         "rules": {
           "fixedReal": "Planned spending keeps the same purchasing power. A weaker market can shorten how long the portfolio lasts.",
