@@ -8,6 +8,8 @@ import { AlertTriangle, AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { evaluateNumericDraft, type RangeIssue } from '@/lib/validation/fieldValidation'
 import { parsePercentInput } from '@/lib/utils/numberFormat'
+import { useAssumptionIssue } from './AssumptionIssues'
+import { RevertEntry } from './RevertEntry'
 import { useGroupedNumber } from './useGroupedNumber'
 
 export interface ValidationRule {
@@ -137,6 +139,9 @@ export function LabeledNumberInput({
   const [touched, setTouched] = useState(false)
   const [draftValue, setDraftValue] = useState(() => String(value))
   const [isEditing, setIsEditing] = useState(false)
+  // Use one snapshot for the whole edit. The original handler also knows
+  // the linked values, e.g. the opening gain before the assets passed 0.
+  const edit = useRef<{ start: number; text: string; apply: (next: number) => void } | null>(null)
   /**
    * Set once an entry has been *refused*. While it is set the rejected text
    * stays in the box — silently replacing it with the clamped value was the
@@ -191,6 +196,7 @@ export function LabeledNumberInput({
   // non-interactive.
   useEffect(() => {
     if (!disabled) return
+    edit.current = null
     setIsEditing(false)
     if (rangeIssueRef.current === null) return
     rangeIssueRef.current = null
@@ -241,34 +247,40 @@ export function LabeledNumberInput({
 
   const handleDraft = (raw: string) => {
     const { issue, value: parsed } = evaluate(raw)
+    const source = (edit.current ??= { start: value, text: restValue, apply: onChange })
+    // 99 is a valid prefix of 990. Never let a refused number or an
+    // incomplete entry leave that prefix in the working copy.
+    const next = parsed ?? source.start
+    if (!Object.is(next, value)) source.apply(next)
+    if (parsed !== null) applyIssue(null)
+    else if (issue !== null && rangeIssue !== null) applyIssue(issue)
+  }
 
-    if (parsed !== null) {
-      applyIssue(null)
-      if (parsed !== value) onChange(parsed)
-      return
-    }
+  const cancel = () => {
+    const source = edit.current
+    edit.current = null
+    if (source && !Object.is(source.start, value)) source.apply(source.start)
+    setDraftValue(source?.text ?? restValue)
+    applyIssue(null)
+  }
 
-    // Out of range mid-typing ("1" on the way to "16") stays silent until the
-    // field has been left once; after that it re-checks on every keystroke so
-    // the message disappears the moment the entry becomes usable.
-    if (issue !== null && rangeIssue !== null) applyIssue(issue)
+  const inEditor = useAssumptionIssue(id, rangeIssue !== null, cancel)
+
+  const finish = () => {
+    setTouched(true)
+    if (!edit.current) return rangeIssueRef.current === null
+    const { issue } = evaluate(draftValue)
+    applyIssue(issue)
+    if (issue !== null) return false
+    edit.current = null
+    setDraftValue(restValue)
+    return true
   }
 
   const handleBlur = () => {
-    setTouched(true)
+    finish()
+    edit.current = null
     setIsEditing(false)
-
-    const { issue, value: parsed } = evaluate(draftValue)
-
-    if (parsed !== null) {
-      applyIssue(null)
-      if (parsed !== value) onChange(parsed)
-      return
-    }
-
-    // Empty or half-typed: nothing was asked for, so snap back to the value in
-    // force rather than inventing an error.
-    applyIssue(issue)
   }
 
   const descriptionIds: string[] = []
@@ -286,7 +298,7 @@ export function LabeledNumberInput({
       className={cn('space-y-2', disabled && 'opacity-55')}
       aria-disabled={disabled || undefined}
     >
-      <div className="flex items-center gap-1.5">
+      <div className="ws-number-caption flex items-center gap-1.5">
         <Label htmlFor={id} className="text-xs font-semibold   text-ink">
           {label}
         </Label>
@@ -306,7 +318,7 @@ export function LabeledNumberInput({
           />
         )}
       </div>
-      <div className="relative">
+      <div className="ws-number-control relative">
         <Input
           id={id}
           ref={groupThousands ? grouped.inputRef : undefined}
@@ -335,8 +347,21 @@ export function LabeledNumberInput({
           }}
           onBlur={handleBlur}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.currentTarget.blur()
+            if (e.nativeEvent.isComposing) return
+            if (e.key === 'Escape' && (edit.current || rangeIssue)) {
+              e.preventDefault()
+              e.stopPropagation()
+              cancel()
+            } else if (e.key === 'Enter') {
+              e.preventDefault()
+              if (finish()) e.currentTarget.blur()
+            } else if (
+              (e.ctrlKey || e.metaKey) &&
+              e.key.toLowerCase() === 's' &&
+              !e.shiftKey &&
+              !e.altKey
+            ) {
+              if (!finish()) e.preventDefault()
             }
           }}
           aria-describedby={describedBy}
@@ -360,37 +385,54 @@ export function LabeledNumberInput({
       </div>
 
       {/* Validation message */}
-      {showValidation && (
-        <div
-          id={`${id}-validation-message`}
-          data-testid={`${id}-validation-message`}
-          role={validationState === 'error' ? 'alert' : 'status'}
-          className={cn(
-            'rounded-sm flex items-start gap-2 border px-3 py-2 text-xs font-medium leading-relaxed',
-            validationState === 'error' && 'border-danger/60 bg-danger/10 text-danger',
-            validationState === 'warning' && 'border-viz-orange/60 bg-viz-orange/10 text-ink'
-          )}
-        >
-          <span className="mt-0.5 flex-shrink-0">
-            {validationState === 'error' ? (
-              <AlertCircle className="h-3.5 w-3.5" />
-            ) : (
-              <AlertTriangle className="h-3.5 w-3.5 text-viz-orange" />
-            )}
-          </span>
-          <span className="flex-1">
+      {inEditor && rangeIssue ? (
+        <div className="ws-number-correction">
+          <p id={`${id}-validation-message`} data-testid={`${id}-validation-message`} role="alert">
+            <strong className="ws-correction-label" aria-hidden="true">
+              {label}{' '}
+            </strong>
             {validationMessage}
-            {rangeIssue === null &&
-              formatValue &&
-              validation &&
-              validation.typicalMin !== undefined &&
-              validation.typicalMax !== undefined && (
-                <span className="mt-0.5 block text-muted-foreground">
-                  {formatValue(validation.typicalMin)} – {formatValue(validation.typicalMax)}
-                </span>
-              )}
-          </span>
+          </p>
+          <RevertEntry
+            id={id}
+            showValue={integer}
+            value={restValue ? [restValue, unit].filter(Boolean).join(' ') : ''}
+            onRevert={cancel}
+          />
         </div>
+      ) : (
+        showValidation && (
+          <div
+            id={`${id}-validation-message`}
+            data-testid={`${id}-validation-message`}
+            role={validationState === 'error' ? 'alert' : 'status'}
+            className={cn(
+              'rounded-sm flex items-start gap-2 border px-3 py-2 text-xs font-medium leading-relaxed',
+              validationState === 'error' && 'border-danger/60 bg-danger/10 text-danger',
+              validationState === 'warning' && 'border-viz-orange/60 bg-viz-orange/10 text-ink'
+            )}
+          >
+            <span className="mt-0.5 flex-shrink-0">
+              {validationState === 'error' ? (
+                <AlertCircle className="h-3.5 w-3.5" />
+              ) : (
+                <AlertTriangle className="h-3.5 w-3.5 text-viz-orange" />
+              )}
+            </span>
+            <span className="flex-1">
+              {validationMessage}
+              {rangeIssue === null &&
+                formatValue &&
+                validation &&
+                validation.typicalMin !== undefined &&
+                validation.typicalMax !== undefined && (
+                  <span className="mt-0.5 block text-muted-foreground">
+                    {formatValue(validation.typicalMin)} – {formatValue(validation.typicalMax)}
+                  </span>
+                )}
+            </span>
+          </div>
+        )
       )}
 
       {meta}

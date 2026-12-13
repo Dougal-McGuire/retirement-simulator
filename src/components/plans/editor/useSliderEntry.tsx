@@ -1,11 +1,12 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useState, type KeyboardEvent } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { parsePercentInput } from '@/lib/utils/numberFormat'
 import { sliderEntryValue } from '@/lib/validation/fieldValidation'
-import { revealFocusedField } from '@/components/workspace/edit/focusField'
+import { useAssumptionIssue } from '@/components/forms/fields/AssumptionIssues'
+import { RevertEntry } from '@/components/forms/fields/RevertEntry'
 
 interface SliderEntry {
   id: string
@@ -44,7 +45,6 @@ export function useSliderEntry({
   const t = useTranslations('workspace.column')
   const plan = useSimulationStore((s) => s.activePlanId)
   const [draft, setDraft] = useState<EntryDraft | null>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
   if (draft && (disabled || draft.plan !== plan || draft.applied !== value)) setDraft(null)
   const age = type === 'age'
   const display = (n: number) => format.number(n, { useGrouping: false, maximumFractionDigits: 2 })
@@ -65,17 +65,6 @@ export function useSliderEntry({
   const hintIds = [helpText && `${id}-help`, !age && unitId, activeError && errorId]
     .filter(Boolean)
     .join(' ')
-  useLayoutEffect(() => {
-    const input = inputRef.current
-    if (!input || input !== document.activeElement) return
-    // Wait for the group summary to reflect this change. Do not follow a
-    // Tab or click which has already taken focus to a different control.
-    const frame = requestAnimationFrame(() => {
-      const panel = input.closest<HTMLElement>('.ws-panel-body')
-      if (panel && input === document.activeElement) revealFocusedField(panel)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [activeError])
 
   function edit(raw: string) {
     const start = draft?.start ?? value
@@ -93,13 +82,18 @@ export function useSliderEntry({
     setDraft(null)
     return true
   }
+  function cancel() {
+    if (draft && !Object.is(value, draft.start)) onValueChange(draft.start)
+    setDraft(null)
+  }
+  useAssumptionIssue(`${id}-input`, activeError, cancel)
+
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return
     if (event.key === 'Escape' && draft) {
       event.preventDefault()
       event.stopPropagation()
-      if (value !== draft.start) onValueChange(draft.start)
-      setDraft(null)
+      cancel()
     } else if (event.key === 'Enter') {
       event.preventDefault()
       if (finish()) event.currentTarget.blur()
@@ -117,7 +111,6 @@ export function useSliderEntry({
     input: (
       <span className="ws-exact-value" data-percent={!age || undefined}>
         <input
-          ref={inputRef}
           id={`${id}-input`}
           type="text"
           inputMode={age ? 'numeric' : 'decimal'}
@@ -136,13 +129,16 @@ export function useSliderEntry({
       </span>
     ),
     feedback: activeError && (
-      <p id={errorId} role="alert" className="ws-exact-error">
-        {t(correction, {
-          min: display(bounds.min),
-          max: display(bounds.max),
-          current: valueLabel,
-        })}
-      </p>
+      <div className="ws-exact-error ws-number-correction">
+        <p id={errorId} role="alert">
+          {t(correction, {
+            min: display(bounds.min),
+            max: display(bounds.max),
+            current: valueLabel,
+          })}
+        </p>
+        <RevertEntry id={id} inputId={`${id}-input`} value={valueLabel} onRevert={cancel} />
+      </div>
     ),
   }
 }

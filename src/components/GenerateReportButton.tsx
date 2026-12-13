@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { toast } from '@/components/ui/toast'
+import { useCheckAssumptions } from '@/components/workspace/useCheckAssumptions'
 import { useBudgetEditor } from '@/components/workspace/useBudgetEditor'
 import { selectResultsStale } from '@/components/workspace/useRunStatus'
 import { downloadReport } from '@/components/workspace/reportDownload'
@@ -47,6 +48,7 @@ export function ReportProvider({ children }: { children: ReactNode }) {
   const displayReal = useDisplayReal()
   const status = useSimulationStore(availability)
   const planId = useActivePlanId()
+  const { check } = useCheckAssumptions()
   const { field, commit, commitAmount, keepAmountFocus, pendingItem } = useBudgetEditor()
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
@@ -87,7 +89,12 @@ export function ReportProvider({ children }: { children: ReactNode }) {
   }
 
   function request(button: HTMLButtonElement, onItemPrompt?: () => void) {
-    if (status !== 'ready' || inFlight.current || !commitAmount()) return
+    if (status !== 'ready' || inFlight.current) return
+    if (!check()) {
+      onItemPrompt?.()
+      return
+    }
+    if (!commitAmount()) return
     const name = pendingItem()?.name
     if (!name) {
       void generate()

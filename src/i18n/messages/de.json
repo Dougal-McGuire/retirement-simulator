@@ -278,7 +278,7 @@
           "label": "Heutiger Buchgewinn oder -verlust (%)",
           "help": "Übernimm den Buchgewinn oder -verlust in Prozent des Kaufpreises aus deiner Depotübersicht, bei Verlust mit Minuszeichen. Der Anschaffungswert beträgt {basis}.",
           "basisReadout": "Anschaffungswert: {basis}",
-          "range": "Bei positivem Depotwert muss die Rendite über −100 % liegen.",
+          "range": "Gib eine Rendite über −100 % ein.",
           "zeroBasis": "Der gespeicherte Anschaffungswert beträgt 0 €. Eine prozentuale Rendite ist dafür nicht definiert. Eine neue Prozentangabe ersetzt diesen Wert."
         },
         "annualSavings": {
@@ -1603,7 +1603,7 @@
       "undone": "Zurücksetzen rückgängig gemacht"
     },
     "sections": {
-      "staleStats": "Prüfe das markierte Feld. Dein Plan rechnet mit den letzten gültigen Werten."
+      "staleStats": "Dein Plan rechnet mit den letzten gültigen Werten."
     }
   },
   "withdrawalPlanner": {
@@ -2440,6 +2440,9 @@
       "once": "{amount} einmalig"
     },
     "column": {
+      "checkEntry": "Eingabe prüfen",
+      "revertEntry": "Wieder {value} verwenden",
+      "cancelEntry": "Eingabe zurücknehmen",
       "exactAgeError": "Ganze Jahre von {min} bis {max}. Im Plan {current}.",
       "exactPrecisionError": "Maximal 2 Nachkommastellen. Im Plan {current}.",
       "exactRateError": "Gib {min} bis {max} % ein. Im Plan {current}.",

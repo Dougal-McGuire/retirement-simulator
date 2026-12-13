@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { AssumptionIssuesProvider } from '@/components/forms/fields/AssumptionIssues'
 import type { AssumptionPanel, ColumnGroup } from '@/components/plans/planSections'
 import {
   FlowGuardContext,
@@ -132,6 +133,23 @@ export function useWorkspaceInternals(): WorkspaceInternals {
 /** Runs `fn` after the next paint (two frames), when React has committed and laid out. */
 function afterPaint(fn: () => void) {
   window.requestAnimationFrame(() => window.requestAnimationFrame(fn))
+}
+
+/** Opening Inputs can take two frames. If the reader already chose a
+ * field in that time, moving to the heading would interrupt their edit. */
+function focusColumnTitle(fromTop = false) {
+  const previous = document.activeElement
+  afterPaint(() => {
+    const current = document.activeElement
+    if (current !== previous && current && current !== document.body) return
+    const title = document.getElementById('edit-panel-title')
+    if (!title?.getClientRects().length) return
+    if (fromTop) {
+      const body = document.querySelector<HTMLElement>('#edit-panel .ws-panel-body')
+      if (body) body.scrollTop = 0
+    }
+    title.focus({ preventScroll: true })
+  })
 }
 
 /** Polls for an element for up to `timeout` ms (dynamic chunks load asynchronously). */
@@ -304,11 +322,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         writeHash(sectionHash(ui.activeSection))
       }
       if (!opts.focus || !changed) return
+      if (open) return focusColumnTitle()
       afterPaint(() => {
-        if (open) {
-          document.getElementById('edit-panel-title')?.focus({ preventScroll: true })
-          return
-        }
         // On phones the heading may be several screens above the reader.
         // The active link is always visible without moving the canvas.
         const candidates = [
@@ -431,9 +446,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           beginProgrammaticScroll()
           window.scrollTo({ top: 0, behavior: 'instant' })
           setColumnOpen(true)
-          afterPaint(() =>
-            document.getElementById('edit-panel-title')?.focus({ preventScroll: true })
-          )
+          focusColumnTitle()
           return
         }
         if (opts.section) {
@@ -540,12 +553,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       focusColumn: () => {
         const ui = useWorkspaceUiStore.getState()
         ui.setColumnOpen(true)
-        afterPaint(() => {
-          const panel = document.getElementById('edit-panel')
-          const body = panel?.querySelector<HTMLElement>('.ws-panel-body')
-          if (body) body.scrollTop = 0
-          document.getElementById('edit-panel-title')?.focus({ preventScroll: true })
-        })
+        focusColumnTitle(true)
       },
       enterCompare: (source) => enterCompare(null, source),
       finishExitCompare,
@@ -659,7 +667,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   return (
     <WorkspaceContext.Provider value={api}>
       <WorkspaceInternalsContext.Provider value={internals}>
-        <BudgetEditorProvider>{children}</BudgetEditorProvider>
+        <AssumptionIssuesProvider>
+          <BudgetEditorProvider>{children}</BudgetEditorProvider>
+        </AssumptionIssuesProvider>
       </WorkspaceInternalsContext.Provider>
     </WorkspaceContext.Provider>
   )

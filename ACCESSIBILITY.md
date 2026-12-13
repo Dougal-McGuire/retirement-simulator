@@ -7,6 +7,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 - **Skip links** (`src/components/navigation/SkipLinks.tsx`) and a correct `<html lang>` per locale.
 - **Workspace navigation** marks the active link with `aria-current` and focuses the heading when changing sections. F6 moves between the active section and the inputs. It leaves open dialogs in control of focus.
 - **Folding the inputs** leaves focus on the same button. F6 opens hidden inputs. Following an edit link and pressing Escape returns to the link and restores a folded desktop pane. Save brings an invalid expense back into view for correction.
+- **Corrections** stay linked to their input. A button with a 44 px target and an accessible name restores the previous value. Escape restores it from the keyboard. Opening Inputs keeps focus on a field the user already chose. Saving or exporting reveals an outstanding error and moves focus to the field, including from a folded group or the phone menu.
 - **Exact values** above the retirement age and market sliders have named number or decimal inputs. Enter accepts an edit. Escape cancels it without closing Inputs. Rejected values have a linked alert with the permitted range or precision and the current value. The field and correction stay in view together on short screens.
 - **Input sliders** announce the current value and any help text. Changed sliders also announce the saved value. The next button restores it and returns focus to the thumb. Rotating the screen keeps the focused slider in view. Incompatible dates or an unfinished expense open the review first. On phones, Undo and Close stay in the Inputs header so the next field remains accessible.
 - **Expanded charts** move focus to the return button in a named dialog. Tab stays in the chart. Escape closes the chart options first, then returns focus to the expand button in the plan. The cash flow link takes you directly to the selected year.
@@ -38,6 +39,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Impact units, signed bars, touch targets and button names | `tests/flow-switches.spec.ts`, `src/components/workspace/levers/__tests__/useLeverMeasurements.test.ts` |
 | Keyboard and touch selection, pending results, retry, saving a combination and Undo | `tests/combined-impact.spec.ts` |
 | Touch targets during initial ranking, partial progress, recovery and keyboard focus in each impact list | `tests/dashboard.spec.ts`, `tests/flow-switches.spec.ts` |
+| Typing a rejected number, recovery with Escape or touch, guarded submission, folding and focus on entry | `tests/assumption-entry.spec.ts` |
 | Exact age and percentage entry, keyboard shortcuts, error recovery and short phone screens | `tests/slider-entry.spec.ts` |
 | Restoring saved slider values, keyboard focus, touch targets and related edits | `tests/slider-restoration.spec.ts` |
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |

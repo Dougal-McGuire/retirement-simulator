@@ -32,6 +32,7 @@ import { showPlanStatus } from '@/components/plans/planFeedback'
 import { CompactPlanName } from '@/components/plans/CompactPlanName'
 import { MAX_PLAN_NAME_LENGTH, planDisplayName } from '@/lib/plans/planName'
 import { suggestDuplicateName } from '@/lib/stores/plans'
+import { useCheckAssumptions } from '@/components/workspace/useCheckAssumptions'
 import { useBudgetEditor } from './useBudgetEditor'
 import {
   useSimulationStore,
@@ -84,6 +85,7 @@ export function PlanMenu({
   const duplicatePlan = useDuplicatePlan()
   const renamePlan = useRenamePlan()
   const { field, commit, leave } = useBudgetEditor()
+  const { check } = useCheckAssumptions()
   const dirty = usePlanIsDirty() || Boolean(field)
   const successRates = usePlanSuccessRates()
 
@@ -244,7 +246,7 @@ export function PlanMenu({
     else if (action === 'compare') onCompare?.(triggerRef.current)
     else if (action === 'saveAsNew') onSaveAsNew?.(triggerRef.current)
     else if (action === 'delete') leave(() => setDialog(action))
-    else setDialog(action)
+    else if (check()) setDialog(action)
   }
 
   const handleRenameSubmit = (event: FormEvent<HTMLFormElement>) => {

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import '@/components/plans/plan-prompt.css'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
+import { useCheckAssumptions } from '@/components/workspace/useCheckAssumptions'
 import { useBudgetEditor } from '../useBudgetEditor'
 import { planDisplayName } from '@/lib/plans/planName'
 import { useActivePlan, useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
@@ -27,6 +28,7 @@ export function ResetToDefaults() {
   const updateParams = useUpdateParams()
   const runWithUndo = usePlanUndo()
   const { commit } = useBudgetEditor()
+  const { cancelRejected } = useCheckAssumptions()
   const activePlan = useActivePlan()
   const [resetOpen, setResetOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -42,6 +44,7 @@ export function ResetToDefaults() {
     // Read at click time: subscribing to the params would re-render this
     // button on every keystroke anywhere on the page.
     const { oneOffIncomeTiming } = useSimulationStore.getState().params
+    cancelRejected()
     runWithUndo(
       {
         testId: 'plan-reset-toast',

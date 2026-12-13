@@ -278,7 +278,7 @@
           "label": "Unrealised gain or loss today (%)",
           "help": "Enter the unrealised return on purchase cost from your portfolio overview. Use a minus sign for a loss. The opening cost basis is {basis}.",
           "basisReadout": "Opening cost basis: {basis}",
-          "range": "With a positive portfolio value, the return must be greater than −100%.",
+          "range": "Enter a return above −100%.",
           "zeroBasis": "The saved cost basis is zero, so the percentage return is undefined. Enter a percentage to replace this cost basis."
         },
         "annualSavings": {
@@ -1603,7 +1603,7 @@
       "undone": "Reset undone"
     },
     "sections": {
-      "staleStats": "Check the highlighted field. Your plan uses the last valid values."
+      "staleStats": "Your plan uses the last valid values."
     }
   },
   "withdrawalPlanner": {
@@ -2440,6 +2440,9 @@
       "once": "{amount} once"
     },
     "column": {
+      "checkEntry": "Check entry",
+      "revertEntry": "Use {value} again",
+      "cancelEntry": "Cancel this edit",
       "exactAgeError": "Enter {min}–{max} in whole years. Plan uses {current}.",
       "exactPrecisionError": "Use up to 2 decimal places. Plan uses {current}.",
       "exactRateError": "Enter {min}–{max}%. Plan uses {current}.",

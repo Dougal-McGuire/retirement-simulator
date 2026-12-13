@@ -1960,8 +1960,28 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   align-items: end;
   gap: var(--ui-space-3);
 }
-.ws-time-fields > div:has([role='alert']) {
-  align-self: start;
+/* Let a correction use the whole row. A narrow age column would push
+   the two unaffected controls down by several lines on a phone. */
+.ws-time-fields:has(.ws-number-correction) {
+  row-gap: var(--ui-space-1);
+}
+.ws-time-fields:has(.ws-number-correction) > div {
+  display: contents;
+}
+.ws-time-fields:has(.ws-number-correction) .ws-number-caption {
+  grid-row: 1;
+  margin-block: 0;
+}
+.ws-time-fields:has(.ws-number-correction) .ws-number-control {
+  grid-row: 2;
+  margin-block: 0;
+}
+.ws-correction-label {
+  display: none;
+}
+.ws-time-fields .ws-correction-label {
+  display: inline;
+  margin-right: var(--ui-space-1);
 }
 @container (max-width: 379px) {
   .ws-stats {

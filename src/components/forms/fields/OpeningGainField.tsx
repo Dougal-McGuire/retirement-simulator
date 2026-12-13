@@ -24,12 +24,16 @@ export function OpeningGainField({
 
   const rate = openingReturnPercent({ currentAssets: assets, initialUnrealizedGain: gain })
 
+  const displayed = rate === null ? NaN : Number(rate.toFixed(12))
+
   return (
     <LabeledNumberInput
       id={id}
       label={t('assets.fields.initialUnrealizedGain.label')}
-      value={rate === null ? NaN : Number(rate.toFixed(12))}
-      onChange={(percent) => onChange(gainFromOpeningReturn(assets, percent))}
+      value={displayed}
+      onChange={(percent) =>
+        onChange(Object.is(percent, displayed) ? gain : gainFromOpeningReturn(assets, percent))
+      }
       helpText={
         rate === null
           ? t('assets.fields.initialUnrealizedGain.zeroBasis')

@@ -21,7 +21,9 @@ export function revealFocusedField(body: HTMLElement) {
   // still fit while the step buttons and saved value drop below the bar.
   const age = target.closest('.ws-retirement-slider')?.getBoundingClientRect()
   const field = age && age.height <= bottom - top ? age : target.getBoundingClientRect()
-  const warning = target.closest('.ws-slider-heading')?.querySelector('.ws-exact-error')
+  const warning =
+    target.closest('.ws-slider-heading')?.querySelector('.ws-exact-error') ??
+    target.parentElement?.parentElement?.querySelector(':scope > .ws-number-correction')
   const end = Math.max(field.bottom, warning?.getBoundingClientRect().bottom ?? field.bottom)
   if (field.top >= top && end <= bottom) return
   body.scrollTop += field.top - top - Math.max(0, (bottom - top - (end - field.top)) / 2)
@@ -91,6 +93,7 @@ export function focusField(
     el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
   scroller.scrollTop = Math.max(0, offset - (options.offset ?? scroller.clientHeight / 3))
 
+  if (target.matches('[aria-invalid=true]')) revealFocusedField(body)
   if (options.flash === false) return true
   const wrapper = fieldWrapper(el, body)
   const previous = flashTimers.get(wrapper)

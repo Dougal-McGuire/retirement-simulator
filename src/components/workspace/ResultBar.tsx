@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import { ArrowLeftRight, Check, ChevronDown, CopyPlus, Download, Save, Undo2 } from 'lucide-react'
 import { MAX_PLANS, type Plan } from '@/types'
 import { useDraftReview, reviewIntent } from './DraftReviewProvider'
+import { useCheckAssumptions } from '@/components/workspace/useCheckAssumptions'
 import { useBudgetEditor } from './useBudgetEditor'
 import {
   useActivePlan,
@@ -106,6 +107,7 @@ const BarDraft = memo(function BarDraft({
   const revert = useRevertPlanDraft()
   const { field, incomplete, commit, keepAmountFocus, commitAmount } = useBudgetEditor()
   const { openEditor } = useWorkspace()
+  const { check, cancelRejected, refused } = useCheckAssumptions()
   const hasDraft = usePlanIsDirty()
   // At the plan limit there is no room for a variant: the item stays in its
   // place but says why it does nothing, like the plan menu's item.
@@ -141,6 +143,7 @@ const BarDraft = memo(function BarDraft({
   const discard = () => {
     // Include a valid open item in the snapshot that Undo can recover.
     if (!commit()) return
+    cancelRejected()
     noteFocus()
     runWithUndo(
       {
@@ -157,9 +160,26 @@ const BarDraft = memo(function BarDraft({
   }
 
   const saveNow = () => {
-    if (!commit()) return
+    if (!check() || !commit()) return
     noteFocus()
     save()
+  }
+
+  if (!hasDraft && !field && refused) {
+    return (
+      <div className="ws-bar-draft" ref={clusterRef} data-bottom-chrome>
+        <button
+          type="button"
+          className="ws-bar-marker"
+          data-state="dirty"
+          data-testid="bar-check-assumption"
+          onClick={check}
+        >
+          <span className="workspace-dirty-dot" aria-hidden="true" />
+          <span>{t('column.checkEntry')}</span>
+        </button>
+      </div>
+    )
   }
 
   // The only edit is an incomplete item. There is no plan change to save
@@ -242,7 +262,7 @@ const BarDraft = memo(function BarDraft({
                   data-testid="command-save-more"
                   onMouseDown={keepAmountFocus}
                   onClick={(event) => {
-                    if (commitAmount()) props.onClick?.(event)
+                    if (check() && commitAmount()) props.onClick?.(event)
                   }}
                   aria-label={t('bar.saveMore')}
                   title={t('bar.saveMore')}
@@ -347,7 +367,8 @@ export function ResultBar() {
   const activePlan = useActivePlan()
   const planCount = useSimulationStore((state) => state.plans.length)
   const { field, commit, leave } = useBudgetEditor()
-  const dirty = usePlanIsDirty() || Boolean(field)
+  const { check, refused } = useCheckAssumptions()
+  const dirty = usePlanIsDirty() || Boolean(field) || refused
   const setComparisonSelection = useSetComparisonSelection()
   const { status, needsRun } = useRunStatus()
   const { mode, enterCompare, panelMode } = useWorkspace()
@@ -372,7 +393,7 @@ export function ResultBar() {
       if (event.defaultPrevented) return
       event.preventDefault()
       if (document.querySelector('[aria-modal="true"][data-state="open"]')) return
-      if (!commit(true)) return
+      if (!check() || !commit(true)) return
       const state = useSimulationStore.getState()
       if (!state.isDirty) return
       state.savePlanDraft()
@@ -380,7 +401,7 @@ export function ResultBar() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [tp, commit])
+  }, [tp, commit, check])
 
   // ---- Elevation once the page scrolls -----------------------------------
 
@@ -406,12 +427,12 @@ export function ResultBar() {
   const saveAsInvokerRef = useRef<HTMLElement | null>(null)
   const saveAsNew = useCallback(
     (trigger: HTMLElement | null) => {
-      if (!commit() || !useSimulationStore.getState().isDirty) return
+      if (!check() || !commit() || !useSimulationStore.getState().isDirty) return
       saveAsInvokerRef.current = trigger
       setSaveAsMounted(true)
       setSaveAsOpen(true)
     },
-    [commit]
+    [check, commit]
   )
   const compareWithNew = useCallback(
     (sourceId: string, newPlanId: string) => {
@@ -425,13 +446,14 @@ export function ResultBar() {
   // Stable, so the memoized plan menu does not re-render with the bar.
   const manage = useCallback(
     (trigger: HTMLButtonElement | null) => {
+      if (!check()) return
       leave(() => {
         planTriggerRef.current = trigger
         setManagerMounted(true)
         setManagerOpen(true)
       })
     },
-    [leave]
+    [check, leave]
   )
 
   const compare = useCallback(

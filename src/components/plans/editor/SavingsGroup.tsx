@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
+import { resizeOpeningGain } from '@/lib/simulation/openingReturn'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
@@ -18,7 +19,7 @@ export function SavingsGroup() {
   const params = useSimulationParams()
   const updateParams = useUpdateParams()
   const { openEditor } = useWorkspace()
-  const { markInvalid } = useInvalidFields()
+  const { markInvalid, invalidFields } = useInvalidFields()
   const { formatCurrency, formatPercent, numberRange, atLeast, notANumber } = useEditorFormat()
 
   const expenses = params.customExpenses ?? []
@@ -32,6 +33,8 @@ export function SavingsGroup() {
   return (
     <PanelGroupBody
       id="plan-editor-income"
+      statsStale={Object.values(invalidFields).some(Boolean)}
+      statsStaleNote={t('sections.staleStats')}
       stats={[
         {
           label: t('summary.savingsRate'),
@@ -49,7 +52,12 @@ export function SavingsGroup() {
           id="editor-currentAssets"
           label={tSetup('assets.fields.currentAssets.label')}
           value={params.currentAssets}
-          onChange={(value) => updateParams({ currentAssets: value })}
+          onChange={(value) =>
+            updateParams({
+              currentAssets: value,
+              initialUnrealizedGain: resizeOpeningGain(params, value),
+            })
+          }
           helpText={tSetup('assets.fields.currentAssets.help')}
           className="w-full"
           unit={tSetup('units.currency')}
@@ -99,11 +107,7 @@ export function SavingsGroup() {
       {/* One-off income is a cash flow like any other, so the flows panel owns
           it — two editors writing the same list is how they drift apart. The
           pointer switches the panel in place. */}
-      <button
-        type="button"
-        className="ws-pointer"
-        onClick={() => openEditor({ panel: 'flows' })}
-      >
+      <button type="button" className="ws-pointer" onClick={() => openEditor({ panel: 'flows' })}>
         <span>{t('groups.cashFlows.incomePointer', { count: onceIncomeCount })}</span>
         <span className="ws-pointer-link">
           {tWorkspace('toFlows')}

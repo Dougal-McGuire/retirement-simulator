@@ -64,6 +64,11 @@ corridor looks like, and which levers move the result.
   Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to
   the starting value. If the number is outside the range, the field shows
   the limits and which value the simulation is using.
+- **Correct a rejected number** in Inputs. “Eingabe prüfen” takes you
+  back to the field, even in a folded group. Fix it or tap the arrow
+  beside the warning to use the previous value. Escape does the same.
+  Save and PDF export return to unresolved entries. Discard drops those
+  entries along with the draft. Undo restores the valid changes.
 - **Restore a slider** by tapping the saved value between its limits.
   The tick marks the saved position while you try a different retirement
   age or market setting. Undo brings back the value you just tried. On a

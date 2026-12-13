@@ -6,6 +6,7 @@ import { PlanSwitchGuard } from '@/components/plans/PlanSwitchGuard'
 import { useHasPendingItem } from '@/components/forms/fields/flowEditorGuard'
 import { planDisplayName } from '@/lib/plans/planName'
 import { useActivePlan, usePlans, useSimulationStore } from '@/lib/stores/simulationStore'
+import { useCheckAssumptions } from '@/components/workspace/useCheckAssumptions'
 import { useBudgetEditor } from './useBudgetEditor'
 
 type Options = { after?: () => void; invoker?: HTMLElement | null }
@@ -26,6 +27,7 @@ export function PlanSwitchProvider({ children }: { children: ReactNode }) {
   const active = useActivePlan()
   const plans = usePlans()
   const { commit } = useBudgetEditor()
+  const { refused, check } = useCheckAssumptions()
   const hasPendingItem = useHasPendingItem()
   const [pending, setPending] = useState<(Options & { from: string; to: string }) | null>(null)
   if (pending && (active?.id !== pending.from || !plans.some((plan) => plan.id === pending.to))) {
@@ -37,7 +39,7 @@ export function PlanSwitchProvider({ children }: { children: ReactNode }) {
       const state = useSimulationStore.getState()
       if (!state.plans.some((plan) => plan.id === id)) return
       if (state.activePlanId !== id) {
-        if (state.isDirty || hasPendingItem()) {
+        if (state.isDirty || hasPendingItem() || refused) {
           setPending({ from: state.activePlanId, to: id, ...options })
           return
         }
@@ -45,7 +47,7 @@ export function PlanSwitchProvider({ children }: { children: ReactNode }) {
       }
       options?.after?.()
     },
-    [hasPendingItem]
+    [hasPendingItem, refused]
   )
 
   return (
@@ -55,7 +57,7 @@ export function PlanSwitchProvider({ children }: { children: ReactNode }) {
         <PlanSwitchGuard
           pendingPlanId={pending.to}
           activeName={planDisplayName(active, t)}
-          beforeSave={commit}
+          beforeSave={() => check() && commit()}
           onDone={() => setPending(null)}
           onSwitched={pending.after}
           onCloseAutoFocus={(event) => {

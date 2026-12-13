@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useCheckAssumptions } from '@/components/workspace/useCheckAssumptions'
 import { useBudgetEditor } from '@/components/workspace/useBudgetEditor'
 import type { RestoreRequest } from './planDeleteUndo'
 import './plan-prompt.css'
@@ -30,6 +31,7 @@ export function RestorePlanDialog({
   const active = useActivePlan()
   const atLimit = usePlans().length >= MAX_PLANS
   const { commit } = useBudgetEditor()
+  const { check } = useCheckAssumptions()
   const focus = useRef<'undo' | 'editor' | 'plan'>('undo')
   const cancel = () => {
     close()
@@ -39,7 +41,7 @@ export function RestorePlanDialog({
     const current = useSimulationStore.getState()
     if (current.activePlanId !== request.activeId || current.plans.length >= MAX_PLANS)
       return cancel()
-    if (!commit()) {
+    if (!check() || !commit()) {
       focus.current = 'editor'
       cancel()
       return

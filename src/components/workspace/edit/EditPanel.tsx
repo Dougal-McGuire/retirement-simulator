@@ -1,6 +1,8 @@
 'use client'
 
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { AssumptionGroup, useAssumptionIssues } from '@/components/forms/fields/AssumptionIssues'
+import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { FlowGuardContext, leaveFlowEditor } from '@/components/forms/fields/flowEditorGuard'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react'
@@ -48,6 +50,8 @@ const ColumnGroupSection = memo(function ColumnGroupSection({
   onToggle,
 }: GroupProps) {
   const Content = PANEL_CONTENT[group]
+  const refused = useAssumptionIssues().some((issue) => issue.group === group)
+  const t = useTranslations('workspace.column')
   const headerId = `edit-${group}-header`
   const bodyId = `edit-${group}-body`
   return (
@@ -70,8 +74,12 @@ const ColumnGroupSection = memo(function ColumnGroupSection({
               <span className="sr-only">{changedLabel}</span>
             </span>
           )}
-          <span className="ws-group-summary" data-testid={`assumption-card-${group}`}>
-            {summary}
+          <span
+            className="ws-group-summary"
+            data-refused={(!open && refused) || undefined}
+            data-testid={`assumption-card-${group}`}
+          >
+            {!open && refused ? t('checkEntry') : summary}
           </span>
         </button>
       </h3>
@@ -84,9 +92,13 @@ const ColumnGroupSection = memo(function ColumnGroupSection({
       >
         {/* A body that fails (or whose chunk does not arrive) keeps the
             column and the other groups usable. */}
-        {open && (
+        {/* A closed group normally unmounts. Retain a refused entry so
+            folding the group cannot silently replace it on submission. */}
+        {(open || refused) && (
           <SectionBoundary name={`panel-${group}`}>
-            <Content />
+            <AssumptionGroup.Provider value={group}>
+              <Content />
+            </AssumptionGroup.Provider>
           </SectionBoundary>
         )}
       </div>
@@ -106,6 +118,7 @@ function ColumnGroups() {
     },
     [toggleGroup, budgetGuard]
   )
+  const planId = useSimulationStore((state) => state.activePlanId)
   const openGroups = useOpenGroups()
   const summaries = useGroupSummaries()
   const changes = useDraftChanges()
@@ -114,7 +127,7 @@ function ColumnGroups() {
     <>
       {COLUMN_GROUPS.map(({ id, titleKey }) => (
         <ColumnGroupSection
-          key={id}
+          key={id === 'flows' ? id : `${planId}-${id}`}
           group={id}
           title={t(`groups.${titleKey}`)}
           summary={summaries[id]}
