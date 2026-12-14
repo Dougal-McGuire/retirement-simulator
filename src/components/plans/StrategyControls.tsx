@@ -4,8 +4,11 @@ import type { BudgetDraft } from '@/components/workspace/useWorkspaceUiStore'
 import { localAmountDraft } from '@/lib/utils/groupedEntry'
 import { useGroupedNumber } from '@/components/forms/fields/useGroupedNumber'
 
+import { ageOption, CalendarYear } from '@/components/workspace/YearStepper'
+
 interface AgeControlProps {
   testId?: string
+  currentAge: number
   start: number
   end: number
   age: number | null
@@ -13,6 +16,7 @@ interface AgeControlProps {
 }
 
 export function StrategyAge({
+  currentAge,
   start,
   end,
   age,
@@ -32,6 +36,17 @@ export function StrategyAge({
         <ChevronLeft size={16} aria-hidden="true" />
       </button>
       <label>
+        <span
+          className="ws-strategy-period"
+          aria-hidden="true"
+          data-longest={t('age', { age: end })}
+          data-average={t('average')}
+        >
+          <span>
+            {age === null ? t('average') : t('age', { age })}
+            {age !== null && <CalendarYear currentAge={currentAge} age={age} />}
+          </span>
+        </span>
         <select
           data-testid={testId}
           aria-label={t('period')}
@@ -43,7 +58,7 @@ export function StrategyAge({
           <option value="average">{t('average')}</option>
           {ages.map((value) => (
             <option key={value} value={value}>
-              {t('age', { age: value })}
+              {ageOption(t('age', { age: value }), value, currentAge)}
             </option>
           ))}
         </select>

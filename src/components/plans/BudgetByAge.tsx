@@ -1,19 +1,19 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { budgetYears } from '@/lib/simulation/strategyComparison'
 import { useMoney } from '@/lib/hooks/useMoney'
-import { YearColumns, YearStepper } from '@/components/workspace/YearStepper'
+import { AgeStepper, YearColumns } from '@/components/workspace/YearStepper'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 
 interface Props {
   data: NonNullable<ReturnType<typeof budgetYears>>
+  currentAge: number
   selected: number
   choose: (age: number) => void
 }
 
-export function BudgetByAge({ data, selected, choose }: Props) {
+export function BudgetByAge({ currentAge, data, selected, choose }: Props) {
   const t = useTranslations('withdrawalPlanner.compare.breakdown.byAge')
   const explain = useTranslations('withdrawalPlanner.compare.breakdown')
   const counts = useTranslations('withdrawalPlanner.compare')
@@ -39,24 +39,14 @@ export function BudgetByAge({ data, selected, choose }: Props) {
     <div className="budget-years" data-testid="budget-years">
       <div className="budget-years-header">
         <h3 id="budget-years-title">{t('axis')}</h3>
-        <YearStepper index={index} ages={ages} onSelect={jump}>
-          <span className="ws-year-picker">
-            {year('age', { age })}
-            <ChevronDown size={14} aria-hidden="true" />
-            <select
-              aria-label={t('age')}
-              data-testid="breakdown-age"
-              value={age}
-              onChange={(event) => jump(Number(event.currentTarget.value))}
-            >
-              {ages.map((next) => (
-                <option key={next} value={next}>
-                  {year('age', { age: next })}
-                </option>
-              ))}
-            </select>
-          </span>
-        </YearStepper>
+        <AgeStepper
+          index={index}
+          ages={ages}
+          onSelect={jump}
+          currentAge={currentAge}
+          label={t('age')}
+          testId="breakdown-age"
+        />
       </div>
       <dl className="budget-years-readout">
         <div>

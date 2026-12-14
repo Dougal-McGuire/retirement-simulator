@@ -1,4 +1,3 @@
-import { ChevronDown } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useMemo, useRef, useState } from 'react'
 import { revealWorkspaceRegion } from '../workspaceNav'
@@ -8,20 +7,20 @@ import { useMoney } from '@/lib/hooks/useMoney'
 import type { ShortfallSummary } from '@/types'
 import { yearlyGaps, type FundingGapTimeline } from '../fundingGapsByAge'
 import { useYearCursor } from '../useYearCursor'
-import { YearCashflowLink, YearColumns, YearStepper, useYearSelection } from '../YearStepper'
+import { YearCashflowLink, YearColumns, AgeStepper, useYearSelection } from '../YearStepper'
 
 interface Props {
   timeline: FundingGapTimeline
   ages: number[]
+  currentAge: number
   paths: number
   byAge: ShortfallSummary['byAge']
 }
 
 /** One bar per age, either first gaps or all gaps at that age. Moving the pointer only previews a different
  * year. A selection also moves the asset chart and cash-flow ledger. */
-export function FundingGapChart({ timeline, ages, paths, byAge }: Props) {
+export function FundingGapChart({ currentAge, timeline, ages, paths, byAge }: Props) {
   const t = useTranslations('workspace.shortfalls.gaps')
-  const year = useTranslations('workspace.year')
   const format = useFormatter()
   const { selection, setSelection } = useYearSelection()
   const money = useMoney()
@@ -93,24 +92,14 @@ export function FundingGapChart({ timeline, ages, paths, byAge }: Props) {
         )}
       </div>
       <div className="ws-gaps-toolbar">
-        <YearStepper ages={ages} index={index} onSelect={select}>
-          <span className="ws-year-picker">
-            {year('age', { age })}
-            <ChevronDown size={14} aria-hidden="true" />
-            <select
-              data-testid="gap-age"
-              aria-label={t('pick')}
-              value={age}
-              onChange={(event) => select(Number(event.target.value))}
-            >
-              {ages.map((choice) => (
-                <option key={choice} value={choice}>
-                  {year('age', { age: choice })}
-                </option>
-              ))}
-            </select>
-          </span>
-        </YearStepper>
+        <AgeStepper
+          ages={ages}
+          index={index}
+          onSelect={select}
+          currentAge={currentAge}
+          label={t('pick')}
+          testId="gap-age"
+        />
         <dl>
           <div>
             <dt>{t(title, { age })}</dt>

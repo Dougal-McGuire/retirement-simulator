@@ -17,6 +17,7 @@ const levels = ['p10', 'median', 'p90'] as const
 type Level = (typeof levels)[number]
 
 interface Props {
+  currentAge: number
   reference: ComparisonResult
   alternative: ComparisonResult
   age: number | null
@@ -25,7 +26,7 @@ interface Props {
 
 /** Compare corresponding percentiles of actual monthly spending. A
  * retirement average uses the engine's summary of each annual series. */
-export function StrategySpending({ reference, alternative, age, selectAge }: Props) {
+export function StrategySpending({ currentAge, reference, alternative, age, selectAge }: Props) {
   const t = useTranslations('withdrawalPlanner.compare.inspect')
   const money = useMoney()
   const [level, setLevel] = useState<Level>('median')
@@ -72,6 +73,7 @@ export function StrategySpending({ reference, alternative, age, selectAge }: Pro
       <div className="ws-strategy-toolbar">
         <h3>{t('monthly')}</h3>
         <StrategyAge
+          currentAge={currentAge}
           testId="strategy-age"
           start={ages[0]}
           end={ages[bars.last]}

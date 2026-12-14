@@ -235,7 +235,12 @@ export function StrategyBreakdown({
           </div>
           {editing && <p data-testid="breakdown-pending">{t('pending')}</p>}
           {byAge && years && age !== undefined ? (
-            <BudgetByAge data={years} selected={age} choose={select} />
+            <BudgetByAge
+              currentAge={params.currentAge}
+              data={years}
+              selected={age}
+              choose={select}
+            />
           ) : (
             <>
               <dl className="budget-totals" aria-live="polite" aria-atomic="true">

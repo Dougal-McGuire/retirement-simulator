@@ -18,7 +18,7 @@
 }
 .ws-strategy-toolbar button,
 .ws-strategy-more,
-.ws-strategy-age select,
+.ws-strategy-age label,
 .ws-strategy-budget input {
   min-height: 44px;
   padding-inline: var(--ui-space-2);
@@ -38,7 +38,7 @@
   min-width: 44px;
   color: var(--ui-accent);
 }
-.ws-strategy-age :is(select, button) {
+.ws-strategy-age :is(label, button) {
   border-radius: 0;
 }
 .ws-strategy-age button:first-child {
@@ -49,13 +49,51 @@
 }
 .ws-strategy-age label {
   position: relative;
-}
-.ws-strategy-age select {
-  max-width: 100%;
-  appearance: none;
-  font-size: var(--ui-font-body);
+  justify-content: center;
+  overflow: clip;
   padding-right: 28px;
   text-align: center;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+.ws-strategy-age label:focus-within {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+.ws-strategy-age select {
+  contain: layout;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  font: inherit;
+}
+/* Share the same width for the average and any year, including three-digit
+   ages. Reserve space for both labels without moving the chart on selection. */
+.ws-strategy-period {
+  display: grid;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.ws-strategy-period > span,
+.ws-strategy-period::before,
+.ws-strategy-period::after {
+  grid-area: 1/1;
+}
+.ws-strategy-period::before {
+  content: attr(data-longest);
+  visibility: hidden;
+}
+.ws-strategy-period::after {
+  content: attr(data-average);
+  visibility: hidden;
+}
+.ws-strategy-period .ws-calendar-year {
+  display: block;
+  margin-top: 1px;
 }
 .ws-strategy-age label svg {
   position: absolute;
@@ -548,7 +586,7 @@
   .ws-strategy-budget .ws-strategy-check {
     padding-inline: 4px;
   }
-  .ws-strategy-age select {
+  .ws-strategy-age label {
     font-size: var(--ui-font-body);
     padding-inline: 6px 22px;
   }

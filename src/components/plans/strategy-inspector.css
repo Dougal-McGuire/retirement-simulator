@@ -434,9 +434,6 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-spending .ws-strategy-age label {
     flex: 1;
   }
-  .rule-spending .ws-strategy-age select {
-    width: 100%;
-  }
   .rule-inspector > [data-slot='dialog-footer'] button {
     flex: 1;
   }
@@ -650,7 +647,7 @@ html .rule-inspector[data-slot='dialog-content'] {
   .rule-spending:first-child h3 {
     font-size: var(--ui-font-body);
   }
-  .rule-spending:first-child .ws-strategy-age select {
+  .rule-spending:first-child .ws-strategy-age label {
     font-size: var(--ui-font-body);
     padding-inline: 5px 22px;
   }

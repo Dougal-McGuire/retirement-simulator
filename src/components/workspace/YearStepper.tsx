@@ -3,7 +3,7 @@
 import { useChartNavigation } from './ChartViewport'
 import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { LedgerSelection } from '@/components/charts/cashflowSankeyModel'
 import { yearForAge } from '@/lib/simulation/cashFlows'
 import { useActivePlanId } from '@/lib/stores/simulationStore'
@@ -48,6 +48,41 @@ interface YearStepperProps {
   index: number
   onSelect: (year: number) => void
   children: ReactNode
+}
+
+/** A result at a particular age. The period is the same in coverage,
+ * the funding chart and an individual rule's annual spending breakdown. */
+export function AgeStepper({
+  ages,
+  index,
+  onSelect,
+  currentAge,
+  label,
+  testId,
+}: Omit<YearStepperProps, 'children'> & { currentAge: number; label: string; testId: string }) {
+  const t = useTranslations('workspace.year')
+  const age = ages[index]
+  return (
+    <YearStepper ages={ages} index={index} onSelect={onSelect}>
+      <span className="ws-year-picker">
+        {t('age', { age })}
+        <ChevronDown size={14} aria-hidden="true" />
+        <CalendarYear age={age} currentAge={currentAge} />
+        <select
+          aria-label={label}
+          data-testid={testId}
+          value={age}
+          onChange={(event) => onSelect(Number(event.target.value))}
+        >
+          {ages.map((choice) => (
+            <option key={choice} value={choice}>
+              {ageOption(t('age', { age: choice }), choice, currentAge)}
+            </option>
+          ))}
+        </select>
+      </span>
+    </YearStepper>
+  )
 }
 
 export function YearStepper({ ages, index, onSelect, children }: YearStepperProps) {

@@ -226,7 +226,7 @@
   }
 }
 @container ws-withdrawal (max-width:315px) {
-  .ws-strategy-age select {
+  .ws-strategy-age label {
     font-size: var(--ui-font-small);
   }
   .ws-strategy-toolbar .ws-strategy-history {

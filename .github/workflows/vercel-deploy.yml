@@ -130,9 +130,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # WebKit needs its system packages. The runner's Microsoft apt feed
-      # has intermittently returned 403 during apt-get update. Retry the
-      # complete install once for this response within the same time limit.
+      # WebKit needs the Ubuntu libraries. The unrelated Microsoft index
+      # can keep returning 403, even on a second apt-get update.
       - name: Install Playwright WebKit
         timeout-minutes: 10
         shell: bash
@@ -148,6 +147,17 @@ jobs:
           fi
           echo "::warning::Microsoft's apt feed returned 403. Retrying the full WebKit install once."
           sleep 15
+          # Use the runner's signed Ubuntu mirrors (including security)
+          # for this retry. Playwright runs apt under sudo, so a shell
+          # APT_CONFIG would not reach it. Restore on both success and error.
+          if [[ -s /etc/apt/sources.list.d/ubuntu.sources ]]; then
+            config=$(sudo mktemp /etc/apt/apt.conf.d/99-webkit-XXXXXXXX)
+            trap 'sudo unlink -- "$config"' EXIT
+            sudo tee "$config" >/dev/null <<'APT'
+          Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";
+          Dir::Etc::sourceparts "-";
+          APT
+          fi
           pnpm exec playwright install --with-deps webkit
       - name: E2E against the production build (webkit-ipad)
         run: pnpm test:e2e:webkit --shard=${{ matrix.shard }}/2

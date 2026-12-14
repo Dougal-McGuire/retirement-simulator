@@ -138,7 +138,13 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
     <div className="ws-strategies">
       <div ref={toolbar} className="ws-strategy-toolbar">
         {!budgetView ? (
-          <StrategyAge start={start} end={params.endAge} age={age} onChange={selectAge} />
+          <StrategyAge
+            currentAge={params.currentAge}
+            start={start}
+            end={params.endAge}
+            age={age}
+            onChange={selectAge}
+          />
         ) : (
           <StrategyBudget
             target={target}
@@ -576,6 +582,7 @@ function ComparisonTable({
         outcomes[active] &&
         inspecting.rule !== active && (
           <StrategyInspector
+            currentAge={params.currentAge}
             request={inspecting}
             outcomes={outcomes}
             reference={outcomes[active]}

@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { useMemo, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,7 @@ import { selectProjectionIssue, selectResultsStale } from './useRunStatus'
 import { useUsableStoreResults } from './useUsableResults'
 import { useSavedComparison } from './useSavedPlanResults'
 import { useYearCursor } from './useYearCursor'
-import { YearStepper, useYearSelection } from './YearStepper'
+import { AgeStepper, useYearSelection } from './YearStepper'
 import { coverageAt, spendingCoverage, sharedAge, type Coverage } from './coverage'
 import { CoveragePlot } from './CoveragePlot'
 import './coverage.css'
@@ -82,7 +82,7 @@ function InspectCoverage({ current, results, close, cashflow, budget }: Inspecti
   const saved = useMemo(() => (dirty ? spendingCoverage(baseline) : null), [dirty, baseline])
   const {
     ages,
-    params: { endAge, retirementAge, legacyTargetReal },
+    params: { currentAge, endAge, retirementAge, legacyTargetReal },
   } = results
   const [selection, choose] = useState<number | null>(null)
   const reader = useYearCursor(ages, selection, current.median ?? endAge, choose)
@@ -111,24 +111,14 @@ function InspectCoverage({ current, results, close, cashflow, budget }: Inspecti
       <div role="region" aria-label={t('chart')} tabIndex={0} className="coverage-content">
         <div className="coverage-controls">
           <span>{t('through')}</span>
-          <YearStepper ages={ages} index={index} onSelect={pick}>
-            <span className="ws-year-picker">
-              {year('age', { age })}
-              <ChevronDown size={14} aria-hidden="true" />
-              <select
-                aria-label={year('pickYear')}
-                value={age}
-                data-testid="coverage-age"
-                onChange={(event) => pick(Number(event.target.value))}
-              >
-                {ages.map((choice) => (
-                  <option value={choice} key={choice}>
-                    {year('age', { age: choice })}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </YearStepper>
+          <AgeStepper
+            ages={ages}
+            index={index}
+            onSelect={pick}
+            currentAge={currentAge}
+            label={year('pickYear')}
+            testId="coverage-age"
+          />
         </div>
         <div aria-live="polite" aria-atomic="true">
           <span className="sr-only">{year('age', { age })}</span>

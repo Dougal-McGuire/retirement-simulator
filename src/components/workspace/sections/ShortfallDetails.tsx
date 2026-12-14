@@ -92,6 +92,7 @@ export function ShortfallDetails() {
           <TypicalShortfall summary={funding} />
           {timeline && (
             <FundingGapChart
+              currentAge={results.params.currentAge}
               timeline={timeline}
               ages={results.ages}
               paths={paths}

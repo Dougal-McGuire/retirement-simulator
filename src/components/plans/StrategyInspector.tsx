@@ -31,6 +31,7 @@ export interface InspectedRule {
 
 interface Props {
   request: InspectedRule
+  currentAge: number
   reference: ComparisonResult
   outcomes: StrategyOutcomes
   active: WithdrawalStrategy
@@ -92,6 +93,7 @@ function Rates({
 }
 
 export function StrategyInspector({
+  currentAge,
   request,
   reference,
   outcomes,
@@ -131,6 +133,7 @@ export function StrategyInspector({
       Boolean(baseBudget.byAge && otherBudget.byAge))
   const spending = (
     <StrategySpending
+      currentAge={currentAge}
       reference={reference}
       alternative={alternative}
       age={age}
