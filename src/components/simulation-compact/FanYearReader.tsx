@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { ChevronDown } from 'lucide-react'
 import { useMoney } from '@/lib/hooks/useMoney'
@@ -8,6 +8,7 @@ import { Popover } from '@/components/workspace/Popover'
 import { YearCashflowLink } from '@/components/workspace/YearStepper'
 import { FAN_H, type FanGeometry } from './fanGeometry'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
+import { FanValuePin } from './FanValuePin'
 import { FanAgePicker, FanPlot } from './FanTimeline'
 import { FanYearTable, type FanPercentiles } from './FanYearTable'
 import type { YearDifferences } from '@/components/workspace/differencesByAge'
@@ -53,6 +54,7 @@ export function FanYearReader({
   const chart = useTranslations('simulationCompact.chart')
   const money = useMoney()
   const reader = useYearCursor(ages, selectedAge, retirementAge, setSelection)
+  const amount = useRef<HTMLElement>(null)
   if (ages.length === 0) return null
   const { age, index } = reader
   const median = money.full(values.p50[index])
@@ -129,6 +131,14 @@ export function FanYearReader({
             }}
           />
         )}
+        <FanValuePin
+          amount={amount}
+          geometry={geometry}
+          age={age}
+          median={values.p50[index]}
+          dragging={reader.dragging}
+          preview={reader.preview !== null || tableOpen}
+        />
       </FanPlot>
       <FanYearTable
         ages={ages}
@@ -148,7 +158,9 @@ export function FanYearReader({
               <span>
                 {t('median')} <ChevronDown size={14} aria-hidden="true" />
               </span>
-              <strong data-testid="year-median">{median}</strong>
+              <strong ref={amount} data-testid="year-median">
+                {median}
+              </strong>
             </button>
           )}
         >

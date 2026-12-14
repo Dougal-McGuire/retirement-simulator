@@ -1244,6 +1244,71 @@
 .ws-fan > .ws-chart-axis > span:last-child {
   transform: translateX(-100%);
 }
+/* Reserve space for the result above the plot and its age reader below.
+   A narrow chart wraps its legend onto a second line. Keep the plot
+   and its table the same height through edits and orientation changes. */
+@media (min-width: 761px) {
+  .ws-head {
+    --ws-fan-cap: var(--ws-fan-plot-h);
+  }
+  .ws-head-chart {
+    --ws-chart-surround: 470px;
+    --ws-fan-plot-h: clamp(180px, 100svh - var(--ws-chart-surround), var(--ws-fan-cap));
+  }
+  @container ws-head (min-width:711px) {
+    .ws-head-chart {
+      --ws-chart-surround: 444px;
+    }
+  }
+}
+@media (min-width: 1180px) {
+  @container ws-head (max-width:710px) {
+    .ws-head-chart {
+      --ws-chart-surround: 500px;
+    }
+  }
+}
+@media (min-width: 1180px) and (max-height: 700px) {
+  .ws-page[data-mode='plan'] {
+    --ws-canvas-start: 8px;
+  }
+  .ws-head {
+    gap: 8px;
+  }
+}
+/* Keep labels out of the three rows reserved for dated markers. The
+   surrounding layer has its own size without changing plot coordinates. */
+.ws-fan-pin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container: fan-pin / size;
+}
+.ws-fan-pin > span {
+  position: absolute;
+  padding: 4px 6px;
+  font-size: var(--ui-font-small);
+  line-height: 16px;
+  color: var(--ui-surface);
+  background: var(--ui-text);
+  border-radius: var(--ui-radius);
+  width: max-content;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(10px);
+  box-shadow: 0 1px 3px #0001;
+}
+.ws-fan-pin > [data-side='before'] {
+  transform: translateX(calc(-100% - 10px));
+}
+.ws-fan-pin strong {
+  display: block;
+  font-weight: 600;
+}
+@container fan-pin (max-height:124px) or (max-width:205px) {
+  .ws-fan-pin > span {
+    display: none;
+  }
+}
 .ws-fan-pending-marker {
   position: absolute;
   inset-block: 0;
