@@ -1311,3 +1311,170 @@ html .proposal-dialog.setup-changes[data-slot='dialog-content'] {
     grid-column: auto;
   }
 }
+/* The preview has one set of results. Keep the edit form in place when
+   changing samples or opening the spending details on a small screen. */
+.setup-live-metrics:has(.setup-budget) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  column-gap: var(--ui-space-2);
+}
+.setup-live-metrics .setup-live-numbers {
+  grid-column: 1/-1;
+}
+.setup-budget {
+  display: grid;
+  align-content: center;
+  text-align: left;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 4px 0 var(--ui-space-4);
+  cursor: pointer;
+  font-size: var(--ui-font-small);
+  font-variant-numeric: tabular-nums;
+}
+.setup-budget > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+.setup-budget > span:first-child {
+  column-gap: 2px;
+  color: var(--ui-accent);
+  flex-wrap: nowrap;
+}
+.setup-budget svg {
+  flex-shrink: 0;
+}
+.setup-budget > span:last-child {
+  align-items: baseline;
+  color: var(--ui-muted);
+}
+.setup-budget b {
+  font-size: var(--ui-font-body);
+  color: var(--ui-text);
+}
+.setup-budget strong,
+.setup-budget b {
+  font-weight: 600;
+}
+.setup-budget-compact,
+.setup-success-short {
+  display: none;
+}
+.setup-budget:hover:not(:disabled) strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.setup-budget:disabled {
+  cursor: progress;
+}
+@container setup-live (max-width:342px) {
+  .setup-budget-full {
+    display: none;
+  }
+  .setup-budget-compact {
+    display: inline;
+  }
+  .setup-budget > span:last-child > [aria-hidden='true'] {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .setup-budget {
+    margin: 0 0 -4px;
+  }
+}
+@media (431px <= width <= 760px) {
+  .setup-live-metrics:has(.setup-budget) {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+  }
+  .setup-live-metrics:has(.setup-budget) .setup-live-foot {
+    display: contents;
+  }
+  .setup-budget {
+    margin-top: 0;
+  }
+}
+@media (431px <= width <= 560px) {
+  .setup-budget-full,
+  .setup-budget > span:last-child > [aria-hidden='true'] {
+    display: none;
+  }
+  .setup-budget-compact {
+    display: inline;
+  }
+  .setup-live-metrics:has(.setup-budget) .workspace-euro-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .setup-live-metrics:has(.setup-budget) .workspace-euro-short {
+    display: inline;
+  }
+  .setup-live-metrics:has(.setup-budget) .workspace-euro button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 430px) {
+  .setup-live-metrics:has(.setup-budget) {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr) minmax(0, 1.18fr);
+    gap: 0 4px;
+    margin-top: var(--ui-space-1);
+  }
+  .setup-live-metrics:has(.setup-budget) .setup-live-numbers {
+    grid-template-columns: subgrid;
+    grid-row: 1;
+    align-items: center;
+    margin: 0;
+  }
+  .setup-live-metrics:has(.setup-budget) .setup-live-numbers > div:last-child {
+    grid-column: 3;
+  }
+  .setup-live-metrics:has(.setup-budget) .setup-live-numbers dd,
+  .setup-budget b {
+    font-size: clamp(15px, 5.9cqi, 19px);
+    line-height: 1.25;
+  }
+  .setup-live-metrics:has(.setup-budget) .setup-success-full,
+  .setup-budget-full,
+  .setup-budget > span:last-child > [aria-hidden='true'] {
+    display: none;
+  }
+  .setup-live-metrics:has(.setup-budget) .setup-success-short,
+  .setup-budget-compact {
+    display: inline;
+  }
+  .setup-budget {
+    grid-row: 1;
+    grid-column: 2;
+    border-inline: 1px solid var(--ui-border);
+    margin: 0;
+    z-index: 1;
+  }
+  .setup-budget > span {
+    justify-content: center;
+  }
+  .setup-budget > span:first-child {
+    column-gap: 0;
+  }
+  .setup-live-metrics .setup-live-foot {
+    grid-column: 1/-1;
+  }
+}
+
+/* Keep the minimum and the end balance on one line each at 320px. */
+@media (max-width: 364px) {
+  .setup-live-metrics:has(.setup-budget) {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.12fr) minmax(0, 1.1fr);
+  }
+  .setup-live-metrics:has(.setup-budget) .setup-live-numbers dd,
+  .setup-budget b {
+    font-size: min(5.6cqi, 17px);
+  }
+  .setup-budget svg {
+    width: 12px;
+  }
+}

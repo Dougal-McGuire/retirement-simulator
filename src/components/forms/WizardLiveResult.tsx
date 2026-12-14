@@ -12,6 +12,7 @@ import { isPreviewable } from '@/lib/validation/fieldValidation'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount } from '@/lib/simulation/context'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
+import { PreviewBudget } from './PreviewBudget'
 import { WizardProjection } from './WizardProjection'
 
 // Default size while editing. A full plan uses the selected count in
@@ -138,54 +139,58 @@ export function WizardLiveResult({
         </div>
       ) : (
         <>
-          <dl className="setup-live-numbers" aria-live="polite" aria-atomic="true">
-            <div>
-              <dt>
-                {t('successRate')}
-                {runs && (
-                  <span className="sr-only">
-                    {' '}
-                    · {t(historical ? 'historical' : 'paths', { runs })}
-                  </span>
-                )}
-              </dt>
-              <dd data-testid="wizard-live-success">
-                {results ? formatSimulationRate(results.successRate, locale) : '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>
-                {t('medianEnd', { age: results?.params.endAge ?? params.endAge })}
-                <span className="sr-only"> · {basis}</span>
-              </dt>
-              <dd
-                data-testid="wizard-live-median"
-                data-value={end === undefined ? undefined : Math.round(end)}
-                title={end === undefined ? undefined : money.full(end)}
+          <div className="setup-live-metrics">
+            <dl className="setup-live-numbers" aria-live="polite" aria-atomic="true">
+              <div>
+                <dt>
+                  <span className="setup-success-full">{t('successRate')}</span>
+                  <span className="setup-success-short">{t('successShort')}</span>
+                  {runs && (
+                    <span className="sr-only">
+                      {' '}
+                      · {t(historical ? 'historical' : 'paths', { runs })}
+                    </span>
+                  )}
+                </dt>
+                <dd data-testid="wizard-live-success">
+                  {results ? formatSimulationRate(results.successRate, locale) : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  {t('medianEnd', { age: results?.params.endAge ?? params.endAge })}
+                  <span className="sr-only"> · {basis}</span>
+                </dt>
+                <dd
+                  data-testid="wizard-live-median"
+                  data-value={end === undefined ? undefined : Math.round(end)}
+                  title={end === undefined ? undefined : money.full(end)}
+                >
+                  {end === undefined ? '—' : money.compact(end)}
+                </dd>
+              </div>
+            </dl>
+            {results && <PreviewBudget results={results} pending={pending} />}
+            <div className="setup-live-foot">
+              {results && !results.assetPercentilesReal ? (
+                <span>{basis}</span>
+              ) : (
+                <EuroDisplay testId="setup-euro" />
+              )}
+              <button
+                type="button"
+                className="setup-show-chart"
+                aria-expanded={expanded}
+                aria-controls="setup-preview-chart"
+                disabled={!results}
+                onClick={() => {
+                  if (!expanded) returnTo.current = window.scrollY
+                  setExpanded((open) => !open)
+                }}
               >
-                {end === undefined ? '—' : money.compact(end)}
-              </dd>
+                {t(expanded ? 'hide' : 'show')} <ChevronDown size={16} aria-hidden="true" />
+              </button>
             </div>
-          </dl>
-          <div className="setup-live-foot">
-            {results && !results.assetPercentilesReal ? (
-              <span>{basis}</span>
-            ) : (
-              <EuroDisplay testId="setup-euro" />
-            )}
-            <button
-              type="button"
-              className="setup-show-chart"
-              aria-expanded={expanded}
-              aria-controls="setup-preview-chart"
-              disabled={!results}
-              onClick={() => {
-                if (!expanded) returnTo.current = window.scrollY
-                setExpanded((open) => !open)
-              }}
-            >
-              {t(expanded ? 'hide' : 'show')} <ChevronDown size={16} aria-hidden="true" />
-            </button>
           </div>
           <div id="setup-preview-chart">
             {results && series && (

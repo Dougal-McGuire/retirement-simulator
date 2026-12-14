@@ -21,7 +21,12 @@ corridor looks like, and which levers move the result.
   you finished. Inspect the preview by age as you edit. It starts with up
   to 300 simulated paths or all historical start years. Choose **All** in
   the preview to use every path in your plan. Editing the path count
-  returns to the quick preview. Choose nominal or today's
+  returns to the quick preview. Tap the budget figure to see how many
+  paths cover the starting amount for everyday spending in every retirement
+  year. If you have a monthly minimum, the preview checks that amount.
+  The breakdown uses the same paths as the preview. It keeps amounts in
+  today's euros even when the asset chart shows nominal values.
+  Choose nominal or today's
   euros beside the balance. This switches the chart and its year values,
   and your choice carries through to results. The results page runs
   the plan with your selected settings. You can type the retirement age,

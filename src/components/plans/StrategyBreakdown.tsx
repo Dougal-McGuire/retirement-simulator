@@ -32,7 +32,7 @@ interface Props {
   target: number
   params: SimulationParams
   editing: boolean
-  editBudget: () => void
+  editBudget?: () => void
   close: () => void
 }
 
@@ -184,7 +184,7 @@ export function StrategyBreakdown({
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
-          if (follow.current) {
+          if (follow.current && editBudget) {
             editBudget()
             return
           }
@@ -284,18 +284,20 @@ export function StrategyBreakdown({
           >
             {t('close')}
           </button>
-          <button
-            className="workspace-button workspace-button-primary"
-            type="button"
-            data-testid="breakdown-change"
-            onClick={() => {
-              follow.current = true
-              close()
-            }}
-          >
-            {standalone ? report('compare') : t('change')}
-            <ArrowRight size={16} aria-hidden="true" />
-          </button>
+          {editBudget && (
+            <button
+              className="workspace-button workspace-button-primary"
+              type="button"
+              data-testid="breakdown-change"
+              onClick={() => {
+                follow.current = true
+                close()
+              }}
+            >
+              {standalone ? report('compare') : t('change')}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

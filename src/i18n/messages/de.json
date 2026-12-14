@@ -633,6 +633,10 @@
     "liveResult": {
       "label": "Live-Vorschau",
       "successRate": "Erfolgsquote",
+      "successShort": "Erfolg",
+      "budgetShort": "Budgetziel",
+      "minimumShort": "Minimum",
+      "everyYear": "In jedem Rentenjahr",
       "medianEnd": "Median mit {age}",
       "computing": "Berechne…",
       "short": "Vorschau",

@@ -76,6 +76,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Age labels and euro scale on the interactive asset charts, expanded and narrow layouts | `tests/asset-axes.spec.ts` |
 | Typing exact ages, rates and path counts in setup, touch steps and preview feedback | `tests/setup-sliders.spec.ts` |
 | Comparing a setup draft before saving, returning to a saved plan and keeping the typed name | `tests/setup-review.spec.ts` |
+| Inspecting budget coverage from setup by keyboard or touch, including a personal minimum and historical starts | `tests/setup-budget.spec.ts` |
 | Choosing the preview size, handling a late answer and retrying a failed full run | `tests/setup-sample.spec.ts` |
 | Same euro display across setup and results, year selection and chart announcements | `tests/setup-display.spec.ts` |
 | Setup corrections, leaving with invalid numbers, language changes and focus on return | `tests/setup-entry.spec.ts` |
