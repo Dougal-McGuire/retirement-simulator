@@ -1979,6 +1979,8 @@
       "ageRange": "Monatsausgaben mit {age} · Der Strich zeigt den Median, der Balken die Spanne von P10 bis P90.",
       "budgetKey": "Auch eine erfolgreiche Regel kann deine Ausgaben kürzen. „Budget gedeckt“ zählt nur Verläufe, in denen das Geld in jedem Rentenjahr für dein Monatsziel reicht.",
       "budgetNote": "Der Vergleich startet mit deinem Monatsminimum oder, wenn du keines festlegst, mit dem ungerundeten Startbudget. Ein Monatsminimum ändert nur die Auswertung. Für das Monatsziel zählen die tatsächlich bezahlten laufenden Ausgaben nach Abzug von Einmalzahlungen und befristeten Ausgaben. Die drei Angaben zur Lücke sind Medianwerte der betroffenen Verläufe. Die monatliche Lücke ist je Verlauf der Durchschnitt in den Jahren unter dem Ziel. Die Erfolgsquote prüft die Ausgaben nach der jeweiligen Regel und ein mögliches Erbziel.",
+      "atAge": "Mit {age}",
+      "perMonth": "{amount}/Monat",
       "shortPaths": "{runs} Pfade · Heutige €",
       "interval": "{low}–{high} €",
       "adopt": "{amount} als Monatsminimum in den Plan übernehmen",

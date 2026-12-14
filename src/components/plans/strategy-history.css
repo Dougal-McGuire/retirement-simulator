@@ -57,7 +57,9 @@
   touch-action: pan-y pinch-zoom;
   user-select: none;
   height: 52px;
-  scroll-margin-top: calc(var(--ws-sticky-top) + 72px);
+  scroll-margin-top: calc(
+    var(--ws-sticky-top) + var(--scope-height) + var(--strategy-head-height, 64px) + 8px
+  );
   border-bottom: 1px solid var(--ui-border);
   background: linear-gradient(
     to bottom,

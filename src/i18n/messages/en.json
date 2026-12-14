@@ -1979,6 +1979,8 @@
       "ageRange": "Monthly spending at {age} · The marker shows the median and the bar spans P10 to P90.",
       "budgetKey": "A rule can succeed by cutting spending. “Budget met” counts only paths that covered your monthly target every year in retirement.",
       "budgetNote": "The test starts with your plan minimum or, if unset, the unrounded starting budget. This minimum only affects reporting. We count actual spending after deducting one-off and time-limited expenses. The three gap figures are medians across paths that missed the target. For each of these paths, the monthly gap averages only the years below target. The success rate tests each rule’s own spending and any bequest goal.",
+      "atAge": "Age {age}",
+      "perMonth": "{amount}/month",
       "shortPaths": "{runs} paths · Today’s €",
       "interval": "€{low}–{high}",
       "adopt": "Use {amount} as the plan’s monthly minimum",

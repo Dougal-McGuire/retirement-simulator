@@ -100,6 +100,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |
 | Spending gaps and budget counts by rule, switching strategies, focus and unfinished entries | `tests/strategy-breakdown.spec.ts`, `src/lib/simulation/__tests__/budgetBreakdown.test.ts` |
 | Budget links from coverage and spending gaps, field visibility, draft continuity and focus during loading | `tests/budget-links.spec.ts` |
+| Age, budget and euro basis while scrolling the strategy table, focus after rotating | `tests/strategy-headings.spec.ts` |
 | Spending and budget coverage by rule, shared age slider, narrow screens and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-order.spec.ts`, `tests/strategy-inspector.spec.ts`, `tests/strategy-monthly.spec.ts` |
 | Calendar years for the planned age, the comparison chart and table, and the combined trial | `tests/trial-years.spec.ts` |
 | Age selection, keyboard and touch, focus when moving between the chart, settings and table, saving a copy, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts`, `tests/age-variants.spec.ts` |

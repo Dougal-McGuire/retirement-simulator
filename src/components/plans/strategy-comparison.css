@@ -176,10 +176,26 @@
   font-size: var(--ui-font-small);
   color: var(--ui-muted);
 }
+.ws-strategy-tables {
+  --scope-height: 0px;
+  clear: both;
+}
 .ws-strategies-context {
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-bottom: var(--ui-space-2);
+  min-height: 28px;
+  position: sticky;
+  top: var(--ws-sticky-top);
+  z-index: 2;
+  background: var(--ui-bg);
+}
+.ws-strategies-context p strong {
+  color: var(--ui-accent);
+  margin-right: var(--ui-space-1);
+  white-space: nowrap;
+}
+.ws-strategies-context p strong[data-overview] {
+  display: none;
 }
 .ws-strategies-context p {
   margin: 0;
@@ -195,11 +211,13 @@
 }
 .ws-strategies-table thead {
   position: sticky;
-  top: var(--ws-sticky-top);
+  top: calc(var(--ws-sticky-top) + var(--scope-height));
   z-index: 1;
 }
-.ws-strategies-table button {
-  scroll-margin-top: calc(var(--ws-sticky-top) + 72px);
+.ws-strategies-table tbody :is(tr, th, td, button) {
+  scroll-margin-top: calc(
+    var(--ws-sticky-top) + var(--scope-height) + var(--strategy-head-height, 64px) + 8px
+  );
 }
 .ws-strategy-brief {
   display: none;
@@ -780,5 +798,92 @@ th:not([aria-sort]) .ws-strategy-sort svg {
   }
   .ws-strategy-success-short {
     display: inline;
+  }
+}
+
+/* In landscape, release the buttons before the single line explaining
+   the values. The last row still has room above the bottom navigation. */
+@media (max-height: 479px) {
+  .ws-strategy-tables {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    align-items: center;
+    column-gap: var(--ui-space-2);
+  }
+  .ws-strategy-tables .ws-strategies-context {
+    display: contents;
+  }
+  .ws-strategies-context > * {
+    grid-row: 1;
+  }
+  .ws-strategy-tables .ws-strategies-context .ws-strategy-more {
+    grid-column: 3;
+  }
+  .ws-strategy-tables .ws-strategies-context .ws-find-budget {
+    grid-column: 2;
+  }
+  .ws-strategy-tables .ws-strategies-context .ws-strategy-full,
+  .ws-strategy-tables .ws-strategies-context .ws-strategy-overview {
+    display: none;
+  }
+  .ws-strategy-tables .ws-strategy-history-key {
+    grid-column: 1/-1;
+    justify-content: flex-end;
+  }
+  .ws-strategies-context p strong[data-overview],
+  .ws-strategies-context p .ws-strategy-brief {
+    display: inline;
+  }
+  .ws-strategy-tables .ws-strategies-context p {
+    position: sticky;
+    top: var(--ws-sticky-top);
+    background: var(--ui-bg);
+    padding-block: 4px;
+    grid-column: 1/-1;
+    grid-row: 2;
+    z-index: 2;
+    font-size: var(--ui-font-small);
+  }
+  .ws-strategy-tables .ws-strategies-table {
+    /* Without a Details button the first row is empty. Keep the table
+       after the scope instead of letting the grid fill that gap. */
+    grid-row: 3;
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+
+  /* Use the width of a landscape phone to fit the complete expanded
+     entry between its headings and the bottom navigation. */
+  @container ws-withdrawal (min-width:425px) and (max-width:639px) {
+    .ws-strategies .ws-strategies-table tbody tr :is(th, td):nth-child(n) {
+      padding-block: 4px;
+    }
+    .ws-strategies-table tbody td:nth-child(n + 4) .ws-strategy-label {
+      min-height: auto;
+      margin-bottom: 2px;
+    }
+  }
+  @container ws-withdrawal (min-width:500px) and (max-width:639px) {
+    .ws-strategies
+      .ws-strategies-table[data-overview][data-expanded='true']
+      tbody
+      tr
+      td[data-column='held'] {
+      grid-column: 2/-1;
+      grid-row: 2;
+      padding: 0 6px;
+    }
+    .ws-strategies
+      .ws-strategies-table[data-overview][data-expanded='true']
+      tbody
+      tr
+      td[data-column='lifetimeSpending'] {
+      grid-column: 1;
+      grid-row: 2;
+      padding-block: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
   }
 }

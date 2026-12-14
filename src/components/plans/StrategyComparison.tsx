@@ -11,6 +11,7 @@ import {
   Target,
 } from 'lucide-react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { ageOption } from '@/components/workspace/YearStepper'
 import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
@@ -271,6 +272,33 @@ interface TableProps extends StrategyComparisonProps {
   onAdopt?: () => void
 }
 
+// The scope can wrap when the editor opens, or when the budget tools
+// replace the age picker. Only the status line stays pinned in landscape.
+function watchScope(scope: HTMLDivElement) {
+  const box = scope.parentElement
+  const status = scope.querySelector('p')
+  const head = box?.querySelector('thead')
+  if (!box || !status || !head || typeof ResizeObserver === 'undefined') return
+  const measure = () => {
+    const height = scope.getBoundingClientRect().height || status.getBoundingClientRect().height
+    box.style.setProperty('--scope-height', `${height}px`)
+    box.style.setProperty('--strategy-head-height', `${head.getBoundingClientRect().height}px`)
+  }
+  const resize = new ResizeObserver(measure)
+  resize.observe(scope)
+  resize.observe(status)
+  resize.observe(head)
+  measure()
+  return () => resize.disconnect()
+}
+
+function revealRule(button: HTMLElement) {
+  const table = button.closest('table')
+  if (!table?.tHead) return
+  const scope = parseFloat(getComputedStyle(table).getPropertyValue('--scope-height')) || 0
+  revealWorkspaceRegion(button, button, table.tHead.offsetHeight + scope)
+}
+
 function ComparisonTable({
   params,
   visible,
@@ -316,7 +344,7 @@ function ComparisonTable({
           const current = document.activeElement
           if (current && current !== document.body && current !== button) return
           button.focus({ preventScroll: true })
-          revealWorkspaceRegion(button, button, button.closest('table')?.tHead?.offsetHeight)
+          revealRule(button)
         },
       })
     }
@@ -382,188 +410,218 @@ function ComparisonTable({
     legend.current?.focus({ preventScroll: true })
   }
 
+  const period =
+    !showHistory && !budgetView && selectedAge !== null
+      ? ageOption(t('atAge', { age: selectedAge }), selectedAge, params.currentAge)
+      : null
+  const tested =
+    (budgetView || overview) && target !== null
+      ? t('perMonth', { amount: money.full(target, { cents: 'auto' }) })
+      : null
   return (
     <div ref={ref}>
-      <div className="ws-strategies-context" data-history={showHistory || undefined}>
-        <p role="status">
-          {failed ? (
-            t('error')
-          ) : ready ? (
-            <>
-              {!overview && <span className="ws-strategy-full">{t('paths', { runs })}</span>}
-              <span className={overview ? undefined : 'ws-strategy-brief'}>
-                {t('shortPaths', { runs })}
-              </span>
-              {overview && <span className="ws-strategy-full"> · {t('relative')}</span>}
-            </>
-          ) : waiting ? (
-            t('waiting')
-          ) : (
-            t('progress', { done: total - pending.length, total })
-          )}
-        </p>
-        {failed && (
-          <button className="ws-text-link" type="button" onClick={retry}>
-            {t('rerun')}
-          </button>
-        )}
-        {showHistory ? (
-          <div className="ws-strategy-history-key">
-            <span>{t('historyMedian')}</span>
-            <span>{t('historyBand')}</span>
-            <span>{t('historyReference')}</span>
-          </div>
-        ) : (
-          <>
-            {overview ? (
-              <span
-                className="ws-strategy-overview"
-                id="strategy-overview-target"
-                data-testid="strategy-overview-target"
-              >
-                {t(source)} ·{' '}
-                <strong>
-                  {t('tested', {
-                    target: money.full(target, { cents: 'auto' }),
-                  })}
-                </strong>
-              </span>
-            ) : (
-              <span className="ws-strategy-full">{t('basis')}</span>
-            )}
-            {budgetView && target !== null && (
-              <BudgetLevels
-                active={active}
-                rules={rules}
-                outcomes={outcomes}
-                target={target}
-                pending={editing}
-                test={testBudget}
-              />
-            )}
-            <button
-              className="ws-strategy-more"
-              type="button"
-              data-testid="strategy-compare-details"
-              aria-expanded={expanded}
-              aria-controls="strategy-values"
-              onClick={onExpand}
-            >
-              {t(expanded ? 'less' : overview ? 'totals' : 'more')}{' '}
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          </>
-        )}
-      </div>
-      <table
-        id="strategy-values"
-        data-expanded={!showHistory && expanded}
-        data-history={showHistory || undefined}
-        data-budget={budgetView}
-        data-overview={overview || undefined}
-        aria-describedby={overview ? 'strategy-overview-target' : undefined}
-        className="ws-strategies-table"
-        role="table"
-        data-testid="strategy-compare-table"
-        aria-busy={!ready && !failed}
-        aria-label={steps('compare')}
-      >
-        <thead role="rowgroup">
-          <tr role="row">
-            {showHistory ? (
+      <div className="ws-strategy-tables">
+        <div
+          ref={watchScope}
+          className="ws-strategies-context"
+          data-history={showHistory || undefined}
+        >
+          <p role="status" id="strategy-scope" data-testid="strategy-scope">
+            {failed ? (
+              t('error')
+            ) : ready ? (
               <>
-                <th scope="col" role="columnheader">
-                  {t('columns.strategy')}
-                </th>
-                <th scope="col" role="columnheader" data-column="success">
-                  {t('columns.success')}
-                </th>
-                <th scope="col" role="columnheader" data-column="monthly">
-                  {t('historyMonthly', { age })}
-                </th>
-                <th scope="col" role="columnheader" data-column="history">
-                  {history ? <StrategyAxis history={history} /> : t('history')}
-                </th>
+                {period && <strong>{period} ·</strong>}
+                {tested && (
+                  <strong data-overview={overview || undefined} aria-hidden={overview || undefined}>
+                    {tested} ·
+                  </strong>
+                )}
+                {(period || tested) && ' '}
+                {!overview && (
+                  <span className="ws-strategy-full">
+                    {t('paths', { runs })}
+                    <span className="sr-only"> · {t('basis')}</span>
+                  </span>
+                )}
+                <span className={overview ? undefined : 'ws-strategy-brief'}>
+                  {t('shortPaths', { runs })}
+                </span>
+                {overview && <span className="ws-strategy-full"> · {t('relative')}</span>}
               </>
+            ) : waiting ? (
+              t('waiting')
             ) : (
-              <StrategyHeaders
-                columns={columns}
-                age={age}
-                ready={ready}
-                order={order}
-                onOrder={onOrder}
-              />
+              t('progress', { done: total - pending.length, total })
             )}
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {rules.map((rule) => {
-            const result = outcomes[rule]
-            const row = result && spendingAt(result, displayedAge)
-            const budget = result?.budget?.target === target ? result.budget : null
-            const selected = rule === active
-            const label = labels(`${rule}.label`)
-            const action = { rule, label, open: openDetails(rule) }
-            return (
-              <tr
-                role="row"
-                key={rule}
-                data-testid="strategy-compare-row"
-                data-strategy={rule}
-                data-active={selected || undefined}
+          </p>
+          {failed && (
+            <button className="ws-text-link" type="button" onClick={retry}>
+              {t('rerun')}
+            </button>
+          )}
+          {showHistory ? (
+            <div className="ws-strategy-history-key">
+              <span>{t('historyMedian')}</span>
+              <span>{t('historyBand')}</span>
+              <span>{t('historyReference')}</span>
+            </div>
+          ) : (
+            <>
+              {overview ? (
+                <span
+                  className="ws-strategy-overview"
+                  id="strategy-overview-target"
+                  data-testid="strategy-overview-target"
+                >
+                  {t(source)} ·{' '}
+                  <strong>
+                    {t('tested', {
+                      target: money.full(target, { cents: 'auto' }),
+                    })}
+                  </strong>
+                </span>
+              ) : (
+                <span className="ws-strategy-full">{t('basis')}</span>
+              )}
+              {budgetView && target !== null && (
+                <BudgetLevels
+                  active={active}
+                  rules={rules}
+                  outcomes={outcomes}
+                  target={target}
+                  pending={editing}
+                  test={testBudget}
+                />
+              )}
+              <button
+                className="ws-strategy-more"
+                type="button"
+                data-testid="strategy-compare-details"
+                aria-expanded={expanded}
+                aria-controls="strategy-values"
+                onClick={onExpand}
               >
-                <th scope="row" role="rowheader">
-                  <button
-                    type="button"
-                    aria-pressed={selected}
-                    aria-disabled={selected || !ready}
-                    onClick={() => apply(rule)}
-                    data-testid={`strategy-compare-apply-${rule}`}
-                  >
-                    {label}
-                    <span>
-                      {selected ? (
-                        <>
-                          <Check size={14} aria-hidden="true" />
-                          {t('active')}
-                        </>
-                      ) : (
-                        <>
-                          {t('apply')}
-                          <ArrowRight size={14} aria-hidden="true" />
-                        </>
-                      )}
-                    </span>
-                  </button>
-                </th>
-                <StrategyFigures
-                  inspect={!selected && ready && reference && row ? action : undefined}
-                  breakdown={ready && budget?.breakdown ? action : undefined}
+                {t(expanded ? 'less' : overview ? 'totals' : 'more')}{' '}
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
+        <table
+          id="strategy-values"
+          data-expanded={!showHistory && expanded}
+          data-history={showHistory || undefined}
+          data-budget={budgetView}
+          data-overview={overview || undefined}
+          aria-describedby={overview ? 'strategy-overview-target strategy-scope' : 'strategy-scope'}
+          onFocusCapture={(event) => {
+            if (event.target.matches(':focus-visible') && event.target.closest('tbody'))
+              revealRule(event.target)
+          }}
+          className="ws-strategies-table"
+          role="table"
+          data-testid="strategy-compare-table"
+          aria-busy={!ready && !failed}
+          aria-label={steps('compare')}
+        >
+          <thead role="rowgroup">
+            <tr role="row">
+              {showHistory ? (
+                <>
+                  <th scope="col" role="columnheader">
+                    {t('columns.strategy')}
+                  </th>
+                  <th scope="col" role="columnheader" data-column="success">
+                    {t('columns.success')}
+                  </th>
+                  <th scope="col" role="columnheader" data-column="monthly">
+                    {t('historyMonthly', { age })}
+                  </th>
+                  <th scope="col" role="columnheader" data-column="history">
+                    {history ? <StrategyAxis history={history} /> : t('history')}
+                  </th>
+                </>
+              ) : (
+                <StrategyHeaders
                   columns={columns}
                   age={age}
-                  row={row}
-                  reference={selected ? undefined : reference}
-                  budget={budget}
-                  best={{ success: best, held: bestBudget }}
-                  scale={scale}
-                  failed={failed}
+                  ready={ready}
+                  order={order}
+                  onOrder={onOrder}
                 />
-                {showHistory && (
-                  <td role="cell" data-column="history">
-                    {history ? (
-                      <StrategySeries history={history} rule={rule} active={selected} />
-                    ) : failed ? (
-                      t('none')
-                    ) : (
-                      <span className="ws-skeleton" aria-hidden="true" />
-                    )}
-                  </td>
-                )}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+              )}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {rules.map((rule) => {
+              const result = outcomes[rule]
+              const row = result && spendingAt(result, displayedAge)
+              const budget = result?.budget?.target === target ? result.budget : null
+              const selected = rule === active
+              const label = labels(`${rule}.label`)
+              const action = { rule, label, open: openDetails(rule) }
+              return (
+                <tr
+                  role="row"
+                  key={rule}
+                  data-testid="strategy-compare-row"
+                  data-strategy={rule}
+                  data-active={selected || undefined}
+                >
+                  <th scope="row" role="rowheader">
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      aria-disabled={selected || !ready}
+                      onClick={() => apply(rule)}
+                      data-testid={`strategy-compare-apply-${rule}`}
+                    >
+                      {label}
+                      <span>
+                        {selected ? (
+                          <>
+                            <Check size={14} aria-hidden="true" />
+                            {t('active')}
+                          </>
+                        ) : (
+                          <>
+                            {t('apply')}
+                            <ArrowRight size={14} aria-hidden="true" />
+                          </>
+                        )}
+                      </span>
+                    </button>
+                  </th>
+                  <StrategyFigures
+                    inspect={!selected && ready && reference && row ? action : undefined}
+                    breakdown={ready && budget?.breakdown ? action : undefined}
+                    columns={columns}
+                    age={age}
+                    row={row}
+                    reference={selected ? undefined : reference}
+                    budget={budget}
+                    best={{ success: best, held: bestBudget }}
+                    scale={scale}
+                    failed={failed}
+                  />
+                  {showHistory && (
+                    <td role="cell" data-column="history">
+                      {history ? (
+                        <StrategySeries history={history} rule={rule} active={selected} />
+                      ) : failed ? (
+                        t('none')
+                      ) : (
+                        <span className="ws-skeleton" aria-hidden="true" />
+                      )}
+                    </td>
+                  )}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
       {inspecting?.detail === 'breakdown' && ready && target !== null && (
         <StrategyBreakdown
           initialAge={selectedAge}

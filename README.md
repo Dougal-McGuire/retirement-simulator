@@ -320,7 +320,10 @@ corridor looks like, and which levers move the result.
   planned floor and spread. A year selected on the asset chart, in cash
   flow or on the spending chart carries into the comparison. Choosing a
   year in the comparison moves the other charts to it. Return to the
-  retirement average to keep the last year on those charts.
+  retirement average to keep the last year on those charts. As you
+  scroll, the column headings keep the selected age or tested amount
+  and euro basis in view. An unsubmitted entry leaves the figures and
+  their label on the previous test.
 
   Select a **budget percentage** to see how the two checks overlap.
   The table counts paths where spending stayed covered but the everyday
