@@ -134,6 +134,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Funding age, stable chart width, focus and taps on the list of changes with Inputs open | `tests/result-strip.spec.ts` |
 | Folding desktop inputs, keyboard navigation and saving with unfinished inputs | `tests/desktop-inputs.spec.ts` |
 | Comparing results across end ages, switching euro units and returning focus | `tests/outcome-details.spec.ts` |
+| Annual budget coverage before and after restoring selected edits, including rotation and no selection | `tests/review-budget.spec.ts` |
 | Reviewing unsaved changes, previewing a selection, retry focus and short-screen controls | `tests/draft-review.spec.ts`, `tests/review-impact.spec.ts` |
 | Saving a variant, keyboard focus, a long change list and access to actions in phone landscape | `tests/save-variant.spec.ts` |
 | Switching, renaming and comparing plans on narrow screens, focus after actions and Ctrl/Cmd+Z inside the manager | `tests/plan-manager.spec.ts` |

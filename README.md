@@ -121,7 +121,10 @@ corridor looks like, and which levers move the result.
 - **Review changes** by tapping the change count next to the plan name.
   Compare saved and draft values, jump to the exact field with its pencil
   or select several changes to take back together. Preview the success
-  rate and median end assets before you confirm. Each row shows the age
+  rate, median end assets and share of paths that covered the budget
+  every year. Each row uses its own starting budget or minimum in today's
+  euros. On a small screen, switch between results and budget coverage
+  without changing which edits you selected. Each row shows the age
   at which its projection ends. The amount and the on/off switch for an
   item can be restored separately. The saved line stays on the chart
   throughout a long edit. If its calculation stops after a reload,

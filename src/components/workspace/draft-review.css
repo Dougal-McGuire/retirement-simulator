@@ -222,7 +222,7 @@ html .draft-review[data-slot='dialog-content'] {
   }
 }
 
-/* Same four columns in every state, including while a worker is busy.
+/* Keep the same columns within a view while a worker is busy.
  * Keep the selections still when an answer arrives. */
 .draft-review .review-impact {
   border-collapse: collapse;
@@ -243,19 +243,83 @@ html .draft-review[data-slot='dialog-content'] {
 .draft-review .review-impact th {
   font-weight: 500;
 }
-.draft-review .review-impact th:first-child {
+/* Keep the saved, draft and restored amounts in the same position while
+   their simulations finish. In a narrow column the two views share those
+   four columns. The wider review shows the two budget figures alongside. */
+.draft-review .review-impact .review-version {
   text-align: left;
   padding-inline-start: var(--ui-space-2);
   width: 29%;
 }
-.draft-review .review-impact th:nth-child(2) {
+.draft-review .review-impact .review-horizon {
   width: 12%;
-}
-.draft-review .review-impact tr > :nth-child(2):not([colspan]) {
   text-align: center;
 }
-.draft-review .review-impact th:nth-child(3) {
+.draft-review .review-impact .review-rate {
   width: 20%;
+}
+.draft-review .review-impact .review-amount,
+.draft-review .review-impact .review-end-value {
+  overflow-wrap: anywhere;
+}
+.draft-review .review-impact .review-percent {
+  width: 21%;
+}
+.draft-review .review-impact[data-view='budget'] .review-amount {
+  width: 38%;
+}
+.draft-review .review-impact[data-view='both'] .review-version {
+  width: 16%;
+}
+.draft-review .review-impact[data-view='both'] .review-horizon {
+  width: 7%;
+}
+.draft-review .review-impact[data-view='both'] .review-rate {
+  width: 11%;
+}
+.draft-review .review-impact[data-view='both'] .review-end-value {
+  width: 21%;
+  padding-inline-end: 12px;
+}
+.draft-review .review-impact[data-view='both'] .review-amount {
+  width: 23%;
+  border-inline-start: 1px solid var(--ui-border);
+}
+.draft-review .review-impact[data-view='both'] .review-percent {
+  width: 22%;
+}
+.review-target-views {
+  display: flex;
+  width: 100%;
+  flex: none;
+  margin-bottom: var(--ui-space-1);
+}
+.review-target-views button {
+  background: var(--ui-subtle);
+  border: 1px solid var(--ui-border);
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  flex: 1;
+  min-height: 44px;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.review-target-views button[aria-checked='true'] {
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+  border-color: currentColor;
+  font-weight: 600;
+  box-shadow: inset 0 -2px;
+}
+.review-target-views button:hover {
+  color: var(--ui-accent);
+}
+.review-target-views button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.review-target-views + .review-impact {
+  margin-bottom: var(--ui-space-2);
 }
 .draft-review .review-impact :is(th, td):last-child {
   overflow-wrap: anywhere;
