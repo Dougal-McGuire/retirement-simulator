@@ -11,7 +11,9 @@ export function BudgetSnapshot({
   results,
   trigger,
   close,
+  planName,
 }: {
+  planName?: string
   results: SimulationResults
   trigger: HTMLButtonElement | null
   close: () => void
@@ -29,6 +31,7 @@ export function BudgetSnapshot({
   }
   return (
     <StrategyBreakdown
+      planName={planName}
       initialAge={null}
       outcomes={{ [rule]: outcome }}
       request={{ rule, restoreFocus }}

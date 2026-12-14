@@ -378,3 +378,9 @@
     white-space: normal;
   }
 }
+
+.budget-plan-name {
+  font-weight: 600;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}

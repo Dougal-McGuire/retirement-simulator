@@ -793,6 +793,9 @@
         "coverage": "„Ohne Lücke“ zählt Verläufe, in denen bis {age} jedes Jahr mindestens 99 % der geplanten Ausgaben gedeckt waren. Dazu gehören die Jahre vor dem Ruhestand. Ein Erbziel zählt hier nicht mit.",
         "range": "Mit „Ab“ und „Bis“ springst du zum ersten oder letzten sichtbaren Jahr, in dem du bei allen Plänen im Ruhestand bist."
       },
+      "annualBudget": "Budget jedes Jahr gedeckt",
+      "shortBudget": "Budget",
+      "monthlyToday": "€/Monat heute",
       "compactKpi": {
         "success": "Erfolg",
         "lastsTo": "Reicht bis",

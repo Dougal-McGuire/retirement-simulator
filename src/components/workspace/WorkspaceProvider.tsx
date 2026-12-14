@@ -638,7 +638,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     // the header, so the exit button never moves under a pointer.
     const reveal = (event: FocusEvent) => {
       const target = event.target
-      if (!(target instanceof HTMLElement) || target.closest('[data-testid="compare-exit"]')) return
+      // A pointer press can focus a chip before the click. On short
+      // screens, scrolling the dock back then moves it away from the pointer.
+      if (
+        !(target instanceof HTMLElement) ||
+        !target.matches(':focus-visible') ||
+        target.closest('[data-testid="compare-exit"]')
+      )
+        return
       const { stickyTop } = useWorkspaceUiStore.getState()
       if (target.getBoundingClientRect().top >= stickyTop) return
       // The header leads the view, so the view's top is the header's own place.

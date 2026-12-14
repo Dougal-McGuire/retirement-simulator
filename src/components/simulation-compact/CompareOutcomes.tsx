@@ -2,14 +2,16 @@
 
 import type { ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import type { Plan, SimulationParams } from '@/types'
+import type { Plan, SimulationParams, SimulationResults } from '@/types'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/simulationRate'
+import { CompareBudget } from './CompareBudget'
 import type { CompactKpis } from './metrics'
 
 interface Outcome {
   plan: Plan
   params: SimulationParams
+  results: SimulationResults
   kpis: CompactKpis
 }
 
@@ -99,6 +101,13 @@ export function CompareOutcomes({ base, others, displayReal, name }: CompareOutc
               return difference(delta, formatSimulationRateDelta(delta, locale, tRateChange))
             }
           )}
+          <CompareBudget
+            columns={runs.map(({ plan, results }) => ({
+              id: plan.id,
+              name: name(plan),
+              result: results,
+            }))}
+          />
           {metric(
             'lastsTo',
             (run) => run.kpis.lastsToMedian ?? run.params.endAge + '+',

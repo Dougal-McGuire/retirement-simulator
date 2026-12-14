@@ -143,6 +143,11 @@ corridor looks like, and which levers move the result.
   setup wizard accepts the same notation for savings growth. Use **±** to
   enter a loss or change the sign of a growth rate or bond return on a
   keyboard without a minus key.
+- **Compare annual budget coverage.** The outcome table shows each
+  plan's monthly reference in today's euros. Choose a rate to see the
+  starting budget or minimum, the paths that met it and the figures for
+  each year. The details follow the comparison's sample size. A change
+  in coverage points only appears for matching budgets and plan horizons.
 - **Compare spending at the same age.** Move along the comparison chart
   or choose a year in its table. Each plan shows monthly spending at P10
   and the median alongside the share of paths with no spending gap through

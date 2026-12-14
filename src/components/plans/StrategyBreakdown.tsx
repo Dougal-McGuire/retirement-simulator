@@ -25,6 +25,7 @@ import './strategy-breakdown.css'
 type Counts = NonNullable<BudgetResult['breakdown']>
 
 interface Props {
+  planName?: string
   initialAge: number | null
   request: Pick<InspectedRule, 'restoreFocus' | 'rule'>
   standalone?: boolean
@@ -119,6 +120,7 @@ function BudgetMisses({ budget }: { budget: BudgetResult }) {
 }
 
 export function StrategyBreakdown({
+  planName,
   initialAge,
   request,
   standalone = false,
@@ -196,6 +198,11 @@ export function StrategyBreakdown({
             {t('title')}
           </DialogTitle>
           <DialogDescription aria-live="polite" data-testid="breakdown-status">
+            {planName && (
+              <strong className="budget-plan-name" data-testid="breakdown-plan">
+                {planName} ·{' '}
+              </strong>
+            )}
             {standalone
               ? report(params.lifestyleFloorMonthlyReal ? 'personal' : 'starting', {
                   rule: labels(`${chosen}.label`),

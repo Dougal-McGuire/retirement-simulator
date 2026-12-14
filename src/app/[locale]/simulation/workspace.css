@@ -946,6 +946,11 @@ html .compare-choices button:focus-visible {
 .compare-metric-short {
   display: none;
 }
+/* When only the alternative has a change below the amount, keep
+   both figures on the same baseline. */
+.compare-outcomes tr:has(.compare-delta) td {
+  vertical-align: baseline;
+}
 .compare-outcomes td {
   font-weight: 500;
 }
@@ -2003,5 +2008,38 @@ html .compare-choices button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .ws-flows-composer {
     animation: none;
+  }
+}
+.compare-body .compare-outcomes .compare-budget td {
+  padding: 0;
+}
+.compare-budget button {
+  display: grid;
+  width: 100%;
+  padding: 6px 10px;
+  min-height: 50px;
+  cursor: pointer;
+  align-content: center;
+  justify-items: end;
+  text-align: right;
+  color: var(--ui-muted);
+}
+.compare-budget button strong {
+  color: var(--ui-accent);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.compare-budget small {
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+  display: block;
+  font-weight: 400;
+}
+@container outcomes (max-width:425px) {
+  .compare-budget button {
+    padding-inline: 4px;
+  }
+  .compare-outcomes[data-count='3'] .compare-budget button {
+    padding-inline: 3px;
   }
 }
