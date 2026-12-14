@@ -1,5 +1,6 @@
 import type { CashFlow, CustomExpense, SimulationParams, SimulationResults } from '@/types'
 import {
+  applyCashFlows,
   cashFlowsEqual,
   isCashFlowEnabled,
   netPensionAnnualAtAge,
@@ -273,7 +274,28 @@ export function buildScenarioBaselineParams(params: SimulationParams): Simulatio
   return { ...params, simulationRuns: scenarioPreviewRuns(params) }
 }
 
-export function buildScenarioParams(params: SimulationParams) {
+export interface ScenarioOptions {
+  /** These bills stay at their current amounts for this trial only. */
+  keepExpenses?: readonly string[]
+}
+
+function spendingScenario(params: SimulationParams, options: ScenarioOptions) {
+  const kept = new Set(options.keepExpenses)
+  if (!kept.size)
+    return {
+      customExpenses: scaleExpenses(params.customExpenses),
+      cashFlows: (params.cashFlows ?? []).map(lowerRecurringExpense),
+    }
+  // A limited period may not have a corresponding legacy expense.
+  // Restore each selected amount by id, then project the monthly budget.
+  const cashFlows = params.cashFlows.map((flow) =>
+    kept.has(flow.id) ? flow : lowerRecurringExpense(flow)
+  )
+  const projected = applyCashFlows({ ...params, cashFlows })
+  return { cashFlows: projected.cashFlows, customExpenses: projected.customExpenses }
+}
+
+export function buildScenarioParams(params: SimulationParams, options: ScenarioOptions = {}) {
   const previewRuns = scenarioPreviewRuns(params)
   // The projection accepts a retirement age up to 100, even on a longer
   // horizon. The measured scenario and the draft must use the same age.
@@ -300,8 +322,7 @@ export function buildScenarioParams(params: SimulationParams) {
       id: 'lowerSpending',
       params: {
         ...params,
-        customExpenses: scaleExpenses(params.customExpenses),
-        cashFlows: (params.cashFlows ?? []).map(lowerRecurringExpense),
+        ...spendingScenario(params, options),
         simulationRuns: previewRuns,
       },
     },
@@ -364,11 +385,19 @@ export function buildScenarioPatch(
  * once. The combined projection uses the draft's original full run count. */
 export function buildScenarioSelection(
   base: SimulationParams,
-  ids: readonly ScenarioId[]
+  ids: readonly ScenarioId[],
+  options: ScenarioOptions = {}
 ): Partial<SimulationParams> {
   const patch: Partial<SimulationParams> = {}
-  for (const { id, params } of buildScenarioParams(base)) {
-    if (ids.includes(id)) Object.assign(patch, pickScenarioKeys(id, params))
+  for (const { id, params } of buildScenarioParams(base, options)) {
+    if (!ids.includes(id)) continue
+    if (
+      id === 'lowerSpending' &&
+      options.keepExpenses?.length &&
+      cashFlowsEqual(base.cashFlows, params.cashFlows)
+    )
+      continue
+    Object.assign(patch, pickScenarioKeys(id, params))
   }
   return patch
 }

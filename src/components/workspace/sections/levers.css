@@ -273,10 +273,10 @@
 .ws-spending-changes summary::-webkit-details-marker {
   display: none;
 }
-.ws-spending-changes svg {
+.ws-spending-changes summary svg {
   flex: none;
 }
-.ws-spending-changes[open] svg {
+.ws-spending-changes[open] summary svg {
   transform: rotate(180deg);
 }
 .ws-spending-changes summary:hover {
@@ -299,7 +299,7 @@
 .ws-spending-changes li strong {
   font-weight: 600;
 }
-.ws-spending-changes li span,
+.ws-spending-changes .ws-spending-name > span,
 .ws-spending-changes dt,
 .ws-spending-changes p {
   display: block;
@@ -348,6 +348,62 @@
   }
 }
 
+.ws-spending-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  padding-bottom: var(--ui-space-2);
+}
+.ws-spending-select span {
+  flex: 1 1 270px;
+  color: var(--ui-muted);
+  line-height: 1.5;
+}
+.ws-spending-select button {
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ui-accent);
+  cursor: pointer;
+}
+.ws-spending-select button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ws-spending-select button:focus-visible,
+.ws-spending-changes label:has(:focus-visible) {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+.ws-spending-changes label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding-inline: var(--ui-space-1);
+  cursor: pointer;
+  min-height: 44px;
+}
+.ws-spending-changes label:hover {
+  background: var(--ui-tint-accent);
+}
+.ws-spending-changes li[data-kept] dl div:nth-child(2) dd {
+  font-weight: 400;
+}
+.ws-spending-changes label + dl {
+  align-self: center;
+}
+.ws-spending-changes li:has(label) {
+  align-items: center;
+}
+.ws-spending-changes label .ws-combine-box input:focus-visible {
+  outline: 0;
+}
+@container spending (max-width:539px) {
+  .ws-spending-changes label + dl {
+    padding-bottom: var(--ui-space-1);
+  }
+}
 .ws-levers-effect {
   display: flex;
   grid-column: 2;

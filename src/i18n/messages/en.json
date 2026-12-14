@@ -2515,7 +2515,15 @@
         "current": "Current",
         "next": "Proposed",
         "change": "Change",
-        "hint": "One-off payments and items you switched off stay the same."
+        "hint": "One-off payments and items you switched off stay the same.",
+        "edited": "{count} of {total} expenses selected",
+        "instruction": "Only selected expenses fall by 10%. Uncheck a bill to keep its current amount.",
+        "reduce": "Reduce {name} by 10%",
+        "all": "Select all",
+        "none": "Clear selection",
+        "partial": "Reduce selected expenses by 10%",
+        "empty": "No expenses selected",
+        "selectedName": "{count, plural, one {# expense} other {# expenses}} −10%"
       },
       "combine": {
         "open": "Try together",

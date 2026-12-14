@@ -155,6 +155,10 @@ corridor looks like, and which levers move the result.
   proposal and difference per month or year. Expenses that only apply
   for part of the plan come first. Reviewing the list leaves the draft
   unchanged.
+  In the combined trial, uncheck individual bills you want to keep at
+  their current amount. The result updates using only the selected items.
+  Clear the selection to try a cut on just one expense, or select all
+  to restore the original trial.
 - **Save a variant** from the arrow beside Save. Check each change against
   the saved plan and name the variant. The original stays active with its
   saved values. Open the copy or compare both from the confirmation.

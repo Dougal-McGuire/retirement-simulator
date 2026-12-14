@@ -24,6 +24,7 @@ import { selectResultsStale } from '../useRunStatus'
 import { useReviewProjection } from '../useReviewProjection'
 import { CombinedOutcome } from './CombinedOutcome'
 import { ExpenseChanges } from './ExpenseChanges'
+import { expenseChanges } from '@/lib/insights/expenseChanges'
 import { useLeverPreview } from './useLeverPreview'
 import './combined-impact.css'
 
@@ -47,21 +48,49 @@ export function CombinedImpact({
   const [saved, setSaved] = useState<SimulationParams>()
   const returnTo = useRef<HTMLElement | null>(null)
   const [excluded, setExcluded] = useState<ScenarioId[]>([])
+  const te = useTranslations('workspace.levers.expenses')
+  const [kept, setKept] = useState<string[]>([])
+  const limits = useMemo(() => ({ keepExpenses: kept }), [kept])
+  const spending = useMemo(
+    () => buildScenarioParams(base).find(({ id }) => id === 'lowerSpending')!.params,
+    [base]
+  )
+  const bills = useMemo(() => expenseChanges(base, spending), [base, spending])
+  const changed = bills.filter(({ flow }) => !kept.includes(flow.id)).length
+  const partial = changed < bills.length
+  const none = partial && changed === 0
   const options = useMemo(
     () =>
-      buildScenarioParams(base).map(({ id, params }) => ({
-        id,
-        name: nameOf(id, base.retirementAge, params.retirementAge),
-        ...previewOf(id, base, params),
-      })),
-    [base, nameOf, previewOf]
+      buildScenarioParams(base, limits).map(({ id, params }) => {
+        if (id === 'lowerSpending' && partial)
+          return {
+            id,
+            name: te('partial'),
+            text: none ? te('empty') : previewOf(id, base, params).text,
+            enabled: true,
+          }
+        return {
+          id,
+          name: nameOf(id, base.retirementAge, params.retirementAge),
+          ...previewOf(id, base, params),
+        }
+      }),
+    [base, limits, nameOf, previewOf, te, none, partial]
   )
   const selected = useMemo(
     () =>
-      options.filter(({ id, enabled }) => enabled && !excluded.includes(id)).map(({ id }) => id),
-    [options, excluded]
+      options
+        .filter(
+          ({ id, enabled }) =>
+            enabled && !excluded.includes(id) && !(id === 'lowerSpending' && none)
+        )
+        .map(({ id }) => id),
+    [options, excluded, none]
   )
-  const patch = useMemo(() => buildScenarioSelection(base, selected), [base, selected])
+  const patch = useMemo(
+    () => buildScenarioSelection(base, selected, limits),
+    [base, selected, limits]
+  )
   const proposal = useMemo(
     () => (selected.length ? { ...base, ...patch } : null),
     [base, patch, selected]
@@ -117,11 +146,12 @@ export function CombinedImpact({
     return undefined
   }
   const suggestion = selected
-    .map((id) =>
-      id === 'laterRetirement'
-        ? t('name.laterRetirement', { age: proposal?.retirementAge ?? base.retirementAge })
-        : t(`name.${id}`)
-    )
+    .map((id) => {
+      if (id === 'laterRetirement')
+        return t('name.laterRetirement', { age: proposal?.retirementAge ?? base.retirementAge })
+      if (id === 'lowerSpending' && partial) return te('selectedName', { count: changed })
+      return t(`name.${id}`)
+    })
     .join(' · ')
   return (
     <>
@@ -193,6 +223,7 @@ export function CombinedImpact({
                     data-testid={`combine-${id}`}
                     onChange={(event) => {
                       const include = event.currentTarget.checked
+                      if (id === 'lowerSpending' && include && none) setKept([])
                       setExcluded((list) =>
                         include ? list.filter((other) => other !== id) : [...list, id]
                       )
@@ -208,8 +239,8 @@ export function CombinedImpact({
             )
           })}
         </fieldset>
-        {selected.includes('lowerSpending') && proposal && (
-          <ExpenseChanges base={base} proposal={proposal} />
+        {bills.length > 0 && !excluded.includes('lowerSpending') && (
+          <ExpenseChanges base={base} proposal={spending} selection={{ kept, onKeep: setKept }} />
         )}
         <CombinedOutcome
           age={base.endAge}

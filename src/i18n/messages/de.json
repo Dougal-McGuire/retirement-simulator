@@ -2515,7 +2515,15 @@
         "current": "Aktuell",
         "next": "Vorschlag",
         "change": "Änderung",
-        "hint": "Einmalige und ausgeschaltete Posten bleiben unverändert."
+        "hint": "Einmalige und ausgeschaltete Posten bleiben unverändert.",
+        "edited": "{count} von {total} Ausgaben ausgewählt",
+        "instruction": "Nur markierte Ausgaben sinken um 10 %. Entferne den Haken bei Posten, die gleich bleiben sollen.",
+        "reduce": "{name} um 10 % senken",
+        "all": "Alle auswählen",
+        "none": "Auswahl aufheben",
+        "partial": "Einzelne Ausgaben um 10 % senken",
+        "empty": "Keine Ausgaben ausgewählt",
+        "selectedName": "{count, plural, one {# Ausgabe} other {# Ausgaben}} −10 %"
       },
       "combine": {
         "open": "Gemeinsam testen",
