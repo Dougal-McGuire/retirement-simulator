@@ -1017,6 +1017,14 @@ html .compare-choices button:focus-visible {
 /* The spending table follows the comparison's age picker. On tablets it
    sits beside the chart so a change in assets and in spending can be read
    at the same age without moving the working plan's cursor. */
+.compare-calendar {
+  display: block;
+  color: var(--ui-muted);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
 .compare-spending {
   grid-area: spending;
   container: compare-paid / inline-size;

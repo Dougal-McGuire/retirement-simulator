@@ -745,6 +745,7 @@
       "difference": "Difference",
       "reference": "Reference",
       "outside": "Outside this plan",
+      "differentDates": "The same age falls in different calendar years. A dash marks an age outside the plan.",
       "missingYears": "A dash marks an age outside the plan. Each line starts and ends with its own projection.",
       "outcomes": "Outcomes by plan",
       "differentPeriods": "These plans cover different ages. Use the chart to compare balances at the same age.",

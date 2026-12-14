@@ -6,9 +6,12 @@ import { useLocale, useTranslations } from 'next-intl'
 import { CompactPlanName } from '@/components/plans/CompactPlanName'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { useMoney } from '@/lib/hooks/useMoney'
+import { yearForAge } from '@/lib/simulation/cashFlows'
+import { calendarAt, ComparisonYear } from './ComparisonYear'
 import { commonRetirement, spendingAtAge, type ComparisonSpending } from './comparisonSpending'
 
 interface Props {
+  currentAge: number | undefined
   plans: { id: string; name: string; spending: ComparisonSpending }[]
   age: number
   first: number
@@ -17,7 +20,7 @@ interface Props {
   onPick: (age: number) => void
 }
 
-export function CompareSpending({ plans, age, first, last, real, onPick }: Props) {
+export function CompareSpending({ currentAge, plans, age, first, last, real, onPick }: Props) {
   const t = useTranslations('simulationCompact.compare.spending')
   const tc = useTranslations('simulationCompact.compare')
   const coverage = useTranslations('workspace.coverage')
@@ -56,7 +59,10 @@ export function CompareSpending({ plans, age, first, last, real, onPick }: Props
       data-age={age}
     >
       <div className="compare-spending-head">
-        <h3 id="compare-spending-title">{t('title', { age })}</h3>
+        <h3 id="compare-spending-title">
+          {t('title', { age })}
+          {currentAge !== undefined && <ComparisonYear year={yearForAge(age, currentAge)} />}
+        </h3>
         {shared && (
           <div className="compare-spending-range">
             <button
@@ -96,10 +102,12 @@ export function CompareSpending({ plans, age, first, last, real, onPick }: Props
         <tbody>
           {plans.map(({ id, name, spending }) => {
             const row = spendingAtAge(spending, age)
+            const year = currentAge === undefined ? calendarAt(spending.ages, age) : null
             return (
               <tr key={id}>
-                <th scope="row" aria-label={name}>
+                <th scope="row" aria-label={year === null ? name : `${name} · ${year}`}>
                   <CompactPlanName name={name} />
+                  <ComparisonYear year={year} />
                 </th>
                 {row.kind === 'retired' ? (
                   <>

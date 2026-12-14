@@ -14,6 +14,8 @@ import {
 import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
+import { ageOption } from '@/components/workspace/YearStepper'
+import { calendarAt, ComparisonYear } from './ComparisonYear'
 import { FanAgePicker, FanPlot } from './FanTimeline'
 import type { ComparisonSpending } from './comparisonSpending'
 import { CompareSpending } from './CompareSpending'
@@ -77,12 +79,18 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
   if (!base || !ages.length) return null
 
   const { age } = reader
+  // The axis is age. A shared date would be misleading if the plans
+  // have different ages today, including after zooming the chart.
+  const mixed = lines.some((line) => line.ages[0] !== base.ages[0])
+  const currentAge = mixed ? undefined : base.ages[0]
   const reference = lines.find((line) => line.id === base.id)?.median.get(age)
   const valueText = [
-    year('age', { age }),
+    ageOption(year('age', { age }), age, currentAge),
     ...lines.map((line) => {
       const amount = line.median.get(age)
-      return line.name + ', ' + (amount === undefined ? t('outside') : money.full(amount))
+      if (amount === undefined) return line.name + ', ' + t('outside')
+      const name = mixed ? ageOption(line.name, age, line.ages[0]) : line.name
+      return name + ', ' + money.full(amount)
     }),
   ].join('. ')
   const dots = lines.flatMap(({ median, color }) => {
@@ -92,14 +100,17 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
   const details = (index: number) => (
     <div className="ws-year-values">
       <strong>
-        {year('age', { age: ages[index] })} · {year('median')}
+        {ageOption(year('age', { age: ages[index] }), ages[index], currentAge)} · {year('median')}
       </strong>
       <dl>
-        {lines.map(({ id, name, median }) => {
+        {lines.map(({ id, name, median, ages: lineAges }) => {
           const value = median.get(ages[index])
           return (
             <div key={id}>
-              <dt>{name}</dt>
+              <dt>
+                {name}
+                {mixed && <ComparisonYear year={calendarAt(lineAges, ages[index])} />}
+              </dt>
               <dd>{value === undefined ? '—' : money.full(value)}</dd>
             </div>
           )
@@ -140,6 +151,7 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
             <ComparePaths lines={lines} geometry={geometry} ages={ages} />
           </FanPlot>
           <CompareYearTable
+            mixed={mixed}
             ages={ages}
             lines={lines}
             active={table ? reader.index : null}
@@ -147,7 +159,7 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
           />
           <div className="compare-reader">
             <div className="compare-reader-head">
-              <FanAgePicker reader={reader} />
+              <FanAgePicker reader={reader} currentAge={currentAge} />
               <span>{tt('medianShort')}</span>
               {lines.length > 1 && <span>{t('difference')}</span>}
             </div>
@@ -164,7 +176,10 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
                         style={{ borderColor: line.color, borderTopStyle: lineStyle(i) }}
                         aria-hidden="true"
                       />
-                      <span>{line.name}</span>
+                      <span>
+                        {line.name}
+                        {mixed && <ComparisonYear year={calendarAt(line.ages, age)} />}
+                      </span>
                     </dt>
                     <dd
                       data-testid="compare-year-amount"
@@ -181,12 +196,15 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
                 )
               })}
             </dl>
-            {differentPeriods && <p className="ws-footnote">{t('missingYears')}</p>}
+            {differentPeriods && (
+              <p className="ws-footnote">{t(mixed ? 'differentDates' : 'missingYears')}</p>
+            )}
           </div>
         </div>
       </div>
       {lines.length > 1 && (
         <CompareSpending
+          currentAge={currentAge}
           plans={lines}
           age={age}
           first={ages[0]}
@@ -283,9 +301,10 @@ const ComparePaths = memo(function ComparePaths({
 const CompareYearTable = memo(function CompareYearTable({
   lines,
   ages,
+  mixed,
   active,
   onSelect,
-}: WindowProps & { active: number | null; onSelect: (year: number) => void }) {
+}: WindowProps & { mixed: boolean; active: number | null; onSelect: (year: number) => void }) {
   const t = useTranslations('simulationCompact.compare')
   const money = useMoney()
   return (
@@ -302,11 +321,12 @@ const CompareYearTable = memo(function CompareYearTable({
       ))}
     >
       {(age) =>
-        lines.map(({ id, median, base }) => {
+        lines.map(({ id, median, base, ages: lineAges }) => {
           const value = median.get(age)
           return (
             <td key={id} className={base ? 'ds-num ws-chart-table-strong' : 'ds-num'}>
               {value === undefined ? '—' : money.full(value)}
+              {mixed && active !== null && <ComparisonYear year={calendarAt(lineAges, age)} />}
             </td>
           )
         })

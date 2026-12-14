@@ -30,7 +30,7 @@ export function useYearSelection() {
 
 /** A plan has one calendar for its booked ages. The first visible year
  * can be a zoom boundary or retirement, so callers supply today's age.
- * The public example and comparisons across plans use ages alone. */
+ * The public example and comparisons across different starting ages use ages alone. */
 export function ageOption(label: string, age: number, currentAge?: number) {
   return currentAge === undefined ? label : `${label} · ${yearForAge(age, currentAge)}`
 }

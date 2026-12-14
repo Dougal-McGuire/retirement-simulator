@@ -132,6 +132,10 @@ corridor looks like, and which levers move the result.
   and the median alongside the share of paths with no spending gap through
   that year. The two age buttons jump to the first and last retirement
   years all plans have in common within the visible range.
+  If the plans start at different ages, the year appears beside each
+  plan instead of above the group. For example, a plan starting at 58
+  reaches age 60 three years before one starting at 55. The asset chart
+  and spending table still compare the same age.
 - **Check the assumptions side by side.** The count beside Assumptions
   tells you how many rows differ. Each value in bold differs from the
   first plan. The plan names stay in view as you scroll. Choose a name

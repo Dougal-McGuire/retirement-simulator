@@ -745,6 +745,7 @@
       "difference": "Differenz",
       "reference": "Referenz",
       "outside": "Außerhalb des Plans",
+      "differentDates": "Gleiches Alter, unterschiedliche Kalenderjahre. Ein Strich steht für ein Alter außerhalb des Plans.",
       "missingYears": "Ein Strich steht für ein Alter außerhalb des Plans. Jede Linie zeigt nur den Zeitraum ihres Plans.",
       "outcomes": "Ergebnisse nach Plan",
       "differentPeriods": "Die Zeiträume weichen ab. Im Diagramm siehst du die Vermögen im selben Alter.",
