@@ -458,6 +458,7 @@
 /* Compare and non-overview tabs: the dock is pinned over the top of the canvas; make room for it. */
 @container ws-viewport (min-width: 1180px) {
   .ws-page[data-mode='compare'] .ws-main,
+  .ws-page:has(.ws-timing-dock) .ws-main,
   .ws-page:has(.ws-sections[data-section]:not([data-section='result'])) .ws-main {
     padding-top: calc(var(--ws-dock-h) + var(--ui-space-4));
   }

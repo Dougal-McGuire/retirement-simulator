@@ -22,6 +22,9 @@ import { PlanUndoProvider } from '@/components/workspace/PlanUndo'
 import { PlanSwitchProvider } from '@/components/workspace/PlanSwitchProvider'
 import { SavedPlanResultsProvider } from '@/components/workspace/useSavedPlanResults'
 import { ResultBar } from '@/components/workspace/ResultBar'
+import { useTimelineField } from '@/components/workspace/useCheckAssumptions'
+import { TimelineHold } from '@/components/workspace/TimelineHold'
+import { WorkspaceSection } from '@/components/workspace/sections/WorkspaceSection'
 import { ResultDock } from '@/components/workspace/ResultDock'
 import { ModeBar, SectionAnchors } from '@/components/workspace/SectionIndex'
 import { MAX_PLANS } from '@/types'
@@ -54,6 +57,19 @@ hardenPersistence()
 const CompareView = lazyComponent(() =>
   import('@/components/simulation-compact/CompareView').then((module) => module.CompareView)
 )
+
+function PausedSection() {
+  const t = useTranslations('workspace')
+  const active = useActiveSection()
+  return (
+    <div className="ws-sections" data-section={active}>
+      <SectionAnchors />
+      <WorkspaceSection id={active} title={t(`sections.${active}.title`)}>
+        <TimelineHold />
+      </WorkspaceSection>
+    </div>
+  )
+}
 
 /** The canvas, top to bottom: the result head, then the three sections under it. */
 const SECTIONS = [
@@ -206,6 +222,7 @@ function WorkspacePage() {
   const error = useSimulationStore((state) => state.error)
   const run = useSimulationStore((state) => state.runSimulation)
   const activePlan = useActivePlan()
+  const blocked = Boolean(useTimelineField())
   const { mode, exitCompare, panelMode, scrollToSection, setColumnOpen } = useWorkspace()
 
   useEffect(() => {
@@ -267,8 +284,8 @@ function WorkspacePage() {
         <h1 className="sr-only">{t('pageTitle', { plan })}</h1>
         <StorageNotice className="ws-storage-notice" />
         {error && <WorkspaceError />}
-        <WorkspaceSections hidden={mode === 'compare'} />
-        {mode === 'compare' && (
+        {blocked ? <PausedSection /> : <WorkspaceSections hidden={mode === 'compare'} />}
+        {!blocked && mode === 'compare' && (
           <SectionBoundary name="compare">
             <CompareView
               onExit={() => exitCompare()}
@@ -280,7 +297,7 @@ function WorkspacePage() {
       <EditPanel />
       <ModeBar />
       {/* The one live region for results; outside everything that can go inert. */}
-      <ResultAnnouncer />
+      {!blocked && <ResultAnnouncer />}
     </WorkspaceFrame>
   )
 }

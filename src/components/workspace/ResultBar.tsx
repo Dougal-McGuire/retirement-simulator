@@ -107,7 +107,7 @@ const BarDraft = memo(function BarDraft({
   const revert = useRevertPlanDraft()
   const { field, incomplete, commit, keepAmountFocus, commitAmount } = useBudgetEditor()
   const { openEditor } = useWorkspace()
-  const { check, cancelRejected, refused } = useCheckAssumptions()
+  const { check, cancelRejected, refused, timing } = useCheckAssumptions()
   const hasDraft = usePlanIsDirty()
   // At the plan limit there is no room for a variant: the item stays in its
   // place but says why it does nothing, like the plan menu's item.
@@ -237,84 +237,95 @@ const BarDraft = memo(function BarDraft({
           {/* "Speichern ▾": the button saves; the caret beside it offers the
               same and "Als Variante speichern …" (the plan stays as saved,
               the changes become a plan of their own). */}
-          <div className="ws-bar-save-group">
+          {timing ? (
             <button
               type="button"
-              className="workspace-button workspace-button-primary ws-bar-save"
-              data-testid="command-save"
-              aria-label={tp('dirty.ariaSave', { name: activeName })}
-              title={t('bar.saveTitle')}
-              onMouseDown={keepAmountFocus}
-              onClick={saveNow}
+              className="workspace-button"
+              data-testid="command-check-timing"
+              onClick={check}
             >
-              <Save size={16} aria-hidden="true" />
-              {tc('saveButton')}
+              {t('timelineHold.check')}
             </button>
-            <Popover
-              kind="menu"
-              label={t('bar.saveMenu')}
-              testId="command-save-menu"
-              className="ws-bar-save-menu"
-              trigger={(props) => (
-                <button
-                  {...props}
-                  className="workspace-button workspace-button-primary ws-bar-save-more"
-                  data-testid="command-save-more"
-                  onMouseDown={keepAmountFocus}
-                  onClick={(event) => {
-                    if (check() && commitAmount()) props.onClick?.(event)
-                  }}
-                  aria-label={t('bar.saveMore')}
-                  title={t('bar.saveMore')}
-                >
-                  <ChevronDown size={16} aria-hidden="true" />
-                </button>
-              )}
-            >
-              {(close) => (
-                <>
+          ) : (
+            <div className="ws-bar-save-group">
+              <button
+                type="button"
+                className="workspace-button workspace-button-primary ws-bar-save"
+                data-testid="command-save"
+                aria-label={tp('dirty.ariaSave', { name: activeName })}
+                title={t('bar.saveTitle')}
+                onMouseDown={keepAmountFocus}
+                onClick={saveNow}
+              >
+                <Save size={16} aria-hidden="true" />
+                {tc('saveButton')}
+              </button>
+              <Popover
+                kind="menu"
+                label={t('bar.saveMenu')}
+                testId="command-save-menu"
+                className="ws-bar-save-menu"
+                trigger={(props) => (
                   <button
-                    type="button"
-                    role="menuitem"
-                    className="ws-menu-item"
-                    data-testid="command-save-plain"
-                    onClick={() => {
-                      close()
-                      saveNow()
+                    {...props}
+                    className="workspace-button workspace-button-primary ws-bar-save-more"
+                    data-testid="command-save-more"
+                    onMouseDown={keepAmountFocus}
+                    onClick={(event) => {
+                      if (check() && commitAmount()) props.onClick?.(event)
                     }}
+                    aria-label={t('bar.saveMore')}
+                    title={t('bar.saveMore')}
                   >
-                    <Save size={16} aria-hidden="true" />
-                    {tc('saveButton')}
+                    <ChevronDown size={16} aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="ws-menu-item"
-                    data-testid="command-save-as-new"
-                    aria-haspopup={atPlanLimit ? undefined : 'dialog'}
-                    aria-disabled={atPlanLimit || undefined}
-                    aria-describedby={atPlanLimit ? limitHintId : undefined}
-                    onClick={() => {
-                      if (atPlanLimit) return
-                      close()
-                      // `close` put focus on the caret: the dialog returns it there.
-                      onSaveAsNew(document.activeElement as HTMLElement | null)
-                    }}
-                  >
-                    <CopyPlus size={16} aria-hidden="true" />
-                    <span>
-                      {t('bar.saveAsNew')}
-                      {atPlanLimit && (
-                        <span id={limitHintId} className="ws-menu-item-hint">
-                          {limitHint}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </>
-              )}
-            </Popover>
-          </div>
+                )}
+              >
+                {(close) => (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="ws-menu-item"
+                      data-testid="command-save-plain"
+                      onClick={() => {
+                        close()
+                        saveNow()
+                      }}
+                    >
+                      <Save size={16} aria-hidden="true" />
+                      {tc('saveButton')}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="ws-menu-item"
+                      data-testid="command-save-as-new"
+                      aria-haspopup={atPlanLimit ? undefined : 'dialog'}
+                      aria-disabled={atPlanLimit || undefined}
+                      aria-describedby={atPlanLimit ? limitHintId : undefined}
+                      onClick={() => {
+                        if (atPlanLimit) return
+                        close()
+                        // `close` put focus on the caret: the dialog returns it there.
+                        onSaveAsNew(document.activeElement as HTMLElement | null)
+                      }}
+                    >
+                      <CopyPlus size={16} aria-hidden="true" />
+                      <span>
+                        {t('bar.saveAsNew')}
+                        {atPlanLimit && (
+                          <span id={limitHintId} className="ws-menu-item-hint">
+                            {limitHint}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  </>
+                )}
+              </Popover>
+            </div>
+          )}
         </>
       ) : (
         <span
@@ -458,6 +469,7 @@ export function ResultBar() {
 
   const compare = useCallback(
     (trigger: HTMLButtonElement | null) => {
+      if (!check()) return
       leave(() => {
         const { plans, activePlanId } = useSimulationStore.getState()
         // Keep a stored lineup that still names the active plan and a challenger;
@@ -472,7 +484,7 @@ export function ResultBar() {
         enterCompare(trigger)
       })
     },
-    [enterCompare, setComparisonSelection, leave]
+    [check, enterCompare, setComparisonSelection, leave]
   )
 
   return (

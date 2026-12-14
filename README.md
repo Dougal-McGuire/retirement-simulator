@@ -52,6 +52,12 @@ corridor looks like, and which levers move the result.
   Elsewhere, tap the small chart there to return to results.
   F6 moves between the active section and the inputs. Edits update
   a draft that you can save or discard.
+- **Check the ages** if the calculation pauses. Retirement must fall
+  after your current age and before the plan ends. “Zeit prüfen” takes
+  you to an editable field, even when the retirement slider has no valid
+  choice. The draft stays available after a reload. Saving, PDF export
+  and results resume once the ages fit. Retirement after the pension
+  age alone is a warning and keeps the calculation available.
 - **Retry a calculation** with “Wiederholen” if a result is missing or
   out of date. Your changes stay in the draft. In Wirkung you can retry
   directly above either list. The comparisons and suggestions return

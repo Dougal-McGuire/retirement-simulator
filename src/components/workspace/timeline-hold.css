@@ -1,0 +1,121 @@
+.ws-timing-dock {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding-inline: var(--ws-canvas-pad);
+  height: 100%;
+  line-height: 1.3;
+}
+.ws-timing-dock > svg {
+  color: var(--danger);
+  flex-shrink: 0;
+}
+.ws-timing-dock [role='status'] {
+  font-weight: 650;
+}
+.ws-timing-guidance {
+  color: var(--ui-muted);
+  flex: 1;
+  text-wrap: pretty;
+}
+.ws-timing-dock button,
+.ws-timing-hold button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 44px;
+  line-height: 1.25;
+  white-space: normal;
+}
+.ws-timing-dock button {
+  flex-shrink: 0;
+  max-width: 55%;
+  margin-inline-start: auto;
+  text-align: end;
+  justify-content: flex-end;
+}
+.ws-timing-dock button svg,
+.ws-timing-hold button svg {
+  flex-shrink: 0;
+}
+@container ws-dock (max-width: 899px) {
+  .ws-timing-guidance {
+    display: none;
+  }
+}
+@container ws-dock (max-width: 465px) {
+  .ws-timing-dock {
+    gap: 8px;
+  }
+  .ws-timing-dock > svg {
+    display: none;
+  }
+}
+.ws-timing-hold {
+  max-width: 42rem;
+  margin-block: var(--ui-space-3);
+  color: var(--ui-text);
+}
+.ws-timing-hold h3 {
+  font-size: var(--ui-font-section);
+  line-height: 1.3;
+  font-weight: 650;
+}
+.ws-timing-hold p {
+  margin-block-start: var(--ui-space-2);
+  color: var(--ui-muted);
+  text-wrap: pretty;
+}
+.ws-timing-hold dl {
+  margin-block: var(--ui-space-6);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--ui-border);
+}
+.ws-timing-hold dl > div {
+  padding: 12px clamp(4px, 1vw, 12px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 2px solid var(--ui-border);
+}
+.ws-timing-hold [data-repair] {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+}
+.ws-timing-hold dt {
+  font-size: var(--ui-font-small);
+  line-height: 1.3;
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+.ws-timing-hold dd {
+  font-size: var(--ui-font-title);
+  font-weight: 650;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.ws-timing-hold [data-repair] dd {
+  color: var(--danger);
+}
+
+.compare-check-ages {
+  display: flex;
+  gap: 0 var(--ui-space-3);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-inline: var(--ui-space-3);
+  margin-top: var(--ui-space-3);
+  border-inline-start: 2px solid var(--danger);
+  background: var(--ui-subtle);
+}
+.compare-check-ages span {
+  overflow-wrap: anywhere;
+  padding-top: var(--ui-space-2);
+  padding-bottom: var(--ui-space-2);
+}
+.compare-check-ages button {
+  min-height: 44px;
+}

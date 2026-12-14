@@ -2,6 +2,8 @@
 
 import { memo, useEffect } from 'react'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
+import { TimelineHold } from './TimelineHold'
+import { useTimelineField } from './useCheckAssumptions'
 import { FirstDrawLink } from './FirstDrawLink'
 import { CoverageFigure } from './CoverageFigure'
 import { useTranslations } from 'next-intl'
@@ -42,12 +44,12 @@ const BAR_HEIGHT = 48
  * half of it is on screen under the bar, the dock takes over — no scroll
  * handler, no layout work while scrolling.
  */
-function useDockPinning() {
+function useDockPinning(blocked: boolean) {
   const { panelMode, mode } = useWorkspace()
   const activeSection = useActiveSection()
   useEffect(() => {
     const { setDockPinned } = useWorkspaceUiStore.getState()
-    if (panelMode !== 'docked' || mode === 'compare' || activeSection !== 'result') {
+    if (blocked || panelMode !== 'docked' || mode === 'compare' || activeSection !== 'result') {
       setDockPinned(true)
       return
     }
@@ -62,7 +64,7 @@ function useDockPinning() {
     )
     observer.observe(chart)
     return () => observer.disconnect()
-  }, [panelMode, mode, activeSection])
+  }, [panelMode, mode, activeSection, blocked])
 }
 
 /** The dock's picture: the head's fan in small, with the saved plan's median as a ghost. */
@@ -200,7 +202,8 @@ const DockFigures = memo(function DockFigures() {
  */
 export const ResultDock = memo(function ResultDock() {
   const t = useTranslations('workspace.dock')
-  useDockPinning()
+  const blocked = Boolean(useTimelineField())
+  useDockPinning(blocked)
   const pinned = useDockPinned()
   const { panelMode } = useWorkspace()
   // From 1180 px the dock is out of the way (and out of the tab order)
@@ -217,14 +220,18 @@ export const ResultDock = memo(function ResultDock() {
       aria-label={t('label')}
       inert={idle}
     >
-      <div className="ws-dock-inner">
-        <DockFigures />
-        <DockChart />
-        <div className="ws-dock-changes-slot">
-          <FoldedExample />
-          <ChangeMenu />
+      {blocked ? (
+        <TimelineHold compact />
+      ) : (
+        <div className="ws-dock-inner">
+          <DockFigures />
+          <DockChart />
+          <div className="ws-dock-changes-slot">
+            <FoldedExample />
+            <ChangeMenu />
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 })

@@ -202,6 +202,19 @@ export function timelineIssues(ages: TimelineAges): TimelineIssue[] {
   return issues
 }
 
+/** Link to an editable field. The retirement picker is disabled when
+ * the horizon leaves no room. At the model limit even a later end
+ * cannot make space, so check the current age first. */
+export function timelineRepair(ages: TimelineAges) {
+  if (!hasTimelineErrors(ages)) return null
+  const {
+    entryBounds: { min, max },
+  } = retirementSliderRange(ages)
+  if (min > 100) return 'currentAge'
+  if (min > max || ages.endAge <= ages.retirementAge) return 'endAge'
+  return 'retirementAge'
+}
+
 /** True when nothing about the timeline is outright broken. */
 export function hasTimelineErrors(ages: TimelineAges): boolean {
   return timelineIssues(ages).some((issue) => issue.severity === 'error')

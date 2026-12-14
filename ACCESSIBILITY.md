@@ -69,6 +69,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Choosing the preview size, handling a late answer and retrying a failed full run | `tests/setup-sample.spec.ts` |
 | Same euro display across setup and results, year selection and chart announcements | `tests/setup-display.spec.ts` |
 | Setup corrections, leaving with invalid numbers, language changes and focus on return | `tests/setup-entry.spec.ts` |
+| Pause projections for conflicting ages, focus the next editable field and restore the draft after reload | `tests/timeline-projection.spec.ts` |
 | Age entry by keyboard, invalid punctuation, pasted text, setup and one-time income | `tests/age-entry.spec.ts` |
 | Restoring saved slider values, keyboard focus, touch targets and related edits | `tests/slider-restoration.spec.ts` |
 | Focus handling of the edit panel, Escape layering, Tab containment, compare mode focus return, reduced motion | `tests/onepage.spec.ts` |

@@ -719,6 +719,9 @@
       "title": "Compare plans",
       "addPlan": "+ Add plan as a copy",
       "copyHint": "Add a copy of the active plan, including your changes. The copy becomes active, ready for you to edit.",
+      "agesMissing": "No result for “{name}”. Its ages are out of order.",
+      "checkAges": "Check ages",
+      "checkPlan": "Check ages for “{name}”",
       "selectAnother": "Choose another plan to see the differences.",
       "choose": "Choose plans",
       "chooseHint": "Select up to {max} plans, including your active plan as the reference.",
@@ -2591,6 +2594,22 @@
       "grossAverage": "Gross average in year 1",
       "badCaseHint": "Open shortfall details",
       "firstDrawReal": "1st draw (today’s €)"
+    },
+    "timelineHold": {
+      "paused": "Calculation paused",
+      "check": "Check ages",
+      "heading": {
+        "currentAge": "Check your current age",
+        "retirementAge": "When will you retire?",
+        "endAge": "How long should the plan run?"
+      },
+      "limit": "The latest retirement age in this model is 100. Your current age must be below 100 to plan a future retirement.",
+      "extend": "Extend the plan to at least age {end} to leave room for retirement after your current age.",
+      "only": "Only retirement at age {age} fits between your current age and the end of the plan.",
+      "range": "Retirement must start after your current age. Choose an age from {min} to {max}.",
+      "currentAge": "Check current age",
+      "retirementAge": "Change retirement age",
+      "endAge": "Change end age"
     },
     "dock": {
       "draw": "Draw at {age}",

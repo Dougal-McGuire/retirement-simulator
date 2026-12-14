@@ -23,6 +23,9 @@ import { CompareFanChart, type CompareFanSeries } from './CompareFanChart'
 import { CompareInputs } from './CompareInputs'
 import { CompareOutcomes } from './CompareOutcomes'
 import { createCompareRunQueue, type CompareRunJob, type CompareRunQueue } from './compareRunQueue'
+import { usePlanSwitch } from '@/components/workspace/PlanSwitchProvider'
+import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
+import { timelineFieldId } from '@/components/workspace/useCheckAssumptions'
 import { Skeleton } from '@/components/workspace/Skeleton'
 import { ComparePlans, comparisonColor } from './ComparePlans'
 
@@ -66,6 +69,8 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const format = useFormatter()
   const locale = useLocale()
   const plans = usePlans()
+  const switchPlan = usePlanSwitch()
+  const { openEditor } = useWorkspace()
   const activePlanId = useActivePlanId()
   const workingParams = useSimulationParams()
   const duplicatePlan = useDuplicatePlan()
@@ -109,7 +114,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
     })
   }, [plans, activePlanId])
 
-  const selectedPlans = useMemo(
+  const chosenPlans = useMemo(
     () =>
       selectedIds
         .map((id) => plans.find((plan) => plan.id === id))
@@ -117,6 +122,13 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
     [selectedIds, plans]
   )
 
+  // A plan saved by an earlier release may have ages in the wrong
+  // order. Keep it selectable for repair, but exclude it from the
+  // common sample size, the worker queue and every result surface.
+  const selectedPlans = useMemo(
+    () => chosenPlans.filter((plan) => !timelineFieldId(savedOrDraft(plan))),
+    [chosenPlans, savedOrDraft]
+  )
   const selectedParams = useMemo(
     () => selectedPlans.map(savedOrDraft),
     [selectedPlans, savedOrDraft]
@@ -203,7 +215,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const base = ready.find((run) => run.plan.id === activePlanId)
   const alts = useMemo(() => ready.filter((run) => run !== base), [ready, base])
 
-  const planChoices = [...selectedPlans, ...plans.filter((plan) => !selectedIds.includes(plan.id))]
+  const planChoices = [...chosenPlans, ...plans.filter((plan) => !selectedIds.includes(plan.id))]
   const calculating = running || staleJobs.length > 0
   const status = calculating
     ? t('running')
@@ -262,6 +274,29 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
         </div>
       </header>
 
+      {chosenPlans.map((plan) => {
+        const fieldId = timelineFieldId(savedOrDraft(plan))
+        if (!fieldId) return null
+        const name = planDisplayName(plan, tPlans)
+        return (
+          <p className="compare-check-ages" key={plan.id} data-testid="compare-check-ages">
+            <span>{t('agesMissing', { name })}</span>
+            <button
+              type="button"
+              className="ws-link-button"
+              aria-label={t('checkPlan', { name })}
+              onClick={(event) =>
+                switchPlan(plan.id, {
+                  invoker: event.currentTarget,
+                  after: () => openEditor({ panel: 'person', fieldId }),
+                })
+              }
+            >
+              {t('checkAges')}
+            </button>
+          </p>
+        )
+      })}
       {selectedIds.length === 1 && (
         <p className="compare-hint">{plans.length === 1 ? t('copyHint') : t('selectAnother')}</p>
       )}

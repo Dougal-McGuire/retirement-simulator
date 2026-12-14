@@ -719,6 +719,9 @@
       "title": "Pläne vergleichen",
       "addPlan": "+ Plan als Kopie hinzufügen",
       "copyHint": "Füge eine Kopie des aktiven Plans mit deinen Änderungen hinzu. Die Kopie wird aktiv und du kannst sie direkt bearbeiten.",
+      "agesMissing": "Für „{name}“ fehlt das Ergebnis. Die Altersangaben passen nicht zusammen.",
+      "checkAges": "Zeit prüfen",
+      "checkPlan": "Zeit prüfen für „{name}“",
       "selectAnother": "Wähle einen weiteren Plan, um die Unterschiede zu sehen.",
       "choose": "Pläne auswählen",
       "chooseHint": "Wähle bis zu {max} Pläne aus. Dein aktiver Plan bleibt die Referenz.",
@@ -2591,6 +2594,22 @@
       "grossAverage": "Ø brutto im 1. Jahr",
       "badCaseHint": "Ausgabenlücken im Detail öffnen",
       "firstDrawReal": "1. Entnahme (heute €)"
+    },
+    "timelineHold": {
+      "paused": "Berechnung pausiert",
+      "check": "Zeit prüfen",
+      "heading": {
+        "currentAge": "Stimmt dein aktuelles Alter?",
+        "retirementAge": "Wann beginnt dein Ruhestand?",
+        "endAge": "Bis wann möchtest du planen?"
+      },
+      "limit": "Das Modell erlaubt einen Ruhestand bis spätestens 100. Dafür muss dein aktuelles Alter unter 100 liegen.",
+      "extend": "Der Plan muss über den Rentenbeginn hinausreichen. Wähle als Planende mindestens {end} Jahre.",
+      "only": "Zwischen deinem aktuellen Alter und dem Planende ist nur ein Ruhestand mit {age} möglich.",
+      "range": "Der Ruhestand muss nach deinem aktuellen Alter beginnen. Wähle dafür ein Alter von {min} bis {max}.",
+      "currentAge": "Alter prüfen",
+      "retirementAge": "Ruhestand ändern",
+      "endAge": "Planende ändern"
     },
     "dock": {
       "draw": "Entnahme mit {age}",

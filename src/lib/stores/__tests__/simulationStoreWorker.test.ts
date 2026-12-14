@@ -99,3 +99,56 @@ describe('runSimulation → worker', () => {
     }
   })
 })
+
+describe('drafts that cannot contain a retirement year', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it('keeps the working copy but clears old figures and refuses to save or compute it', async () => {
+    const saved = store.getState().plans
+    const run = store.getState().runSimulation()
+    resolveRun?.(results(store.getState().params))
+    await run
+    expect(store.getState().results).not.toBeNull()
+    store.getState().updateParams({ currentAge: 100 })
+    expect(store.getState().results).toBeNull()
+    expect(store.getState().resultsComputedAt).toBeNull()
+    store.getState().savePlanDraft()
+    expect(store.getState().saveDraftAsNewPlan('Invalid')).toBeNull()
+    expect(store.getState().draftParams?.currentAge).toBe(100)
+    expect(store.getState().plans).toEqual(saved)
+    expect(store.getState().isDirty).toBe(true)
+    void store.getState().runSimulation()
+    jest.advanceTimersByTime(200)
+    expect(calls).toHaveLength(1)
+    expect(store.getState().pendingRun).toBe(false)
+    expect(store.getState().isLoading).toBe(false)
+    store.getState().revertPlanDraft()
+    jest.advanceTimersByTime(200)
+    expect(store.getState().params.currentAge).toBe(DEFAULT_PARAMS.currentAge)
+    expect(calls).toHaveLength(2)
+  })
+
+  it('drops a late reply, skips an impossible follow-up and resumes on correction', async () => {
+    const requested = store.getState().params
+    const run = store.getState().runSimulation()
+    store.getState().updateParams({ endAge: requested.retirementAge })
+    resolveRun?.(results(requested))
+    await run
+    jest.advanceTimersByTime(200)
+    expect(calls).toHaveLength(1)
+    expect(store.getState().results).toBeNull()
+    expect(store.getState().isLoading).toBe(false)
+    expect(store.getState().pendingRun).toBe(false)
+    store.getState().updateParams({ endAge: 95, retirementAge: 74, legalRetirementAge: 67 })
+    jest.advanceTimersByTime(200)
+    expect(calls).toHaveLength(2)
+    expect(calls[1].params.retirementAge).toBe(74)
+    store.getState().savePlanDraft()
+    expect(store.getState().isDirty).toBe(false)
+  })
+})

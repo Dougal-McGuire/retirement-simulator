@@ -20,6 +20,7 @@ import {
   type Plan,
   type PlanSyncMeta,
 } from '@/types'
+import { hasTimelineErrors } from '@/lib/validation/fieldValidation'
 import { isUsableResults } from '@/lib/results/usableResults'
 import { planResultKey, recentResult, rememberResult } from '@/lib/results/planResultsCache'
 import { runMonteCarloSimulation } from '@/lib/simulation/engine'
@@ -340,8 +341,10 @@ const hydrateState = (persisted: unknown, current: SimulationStore): SimulationS
     state.isDirty = false
   }
 
-  // Rates of plans that no longer exist (deleted in another tab) go.
-  const planIds = new Set(state.plans.map((plan) => plan.id))
+  // Do not revive a rate for a deleted plan or an impossible saved timeline.
+  const planIds = new Set(
+    state.plans.filter((plan) => !hasTimelineErrors(plan.params)).map((plan) => plan.id)
+  )
   state.planSuccessRates = Object.fromEntries(
     Object.entries(sanitizeNumberMap(state.planSuccessRates)).filter(([id]) => planIds.has(id))
   )
@@ -375,7 +378,11 @@ const hydrateState = (persisted: unknown, current: SimulationStore): SimulationS
   // the params just loaded.
   // `results.params` is the engine's normalised copy, so the comparison has to
   // read both sides the way the engine does (a raw fingerprint never matches).
-  if (state.results && !areSimulationParamsEqual(state.params, state.results.params)) {
+  if (
+    state.results &&
+    (hasTimelineErrors(state.params) ||
+      !areSimulationParamsEqual(state.params, state.results.params))
+  ) {
     state.results = null
     state.resultsComputedAt = null
   }
@@ -434,7 +441,13 @@ export const useSimulationStore = create<SimulationStore>()(
         // An ordinary edit can keep the previous figure while the worker
         // catches up. Returning to an exact recent draft (e.g. Undo) can
         // restore its own figure and chart immediately.
-        const matched = recentResult(planResultKey(nextParams))
+        // An impossible timeline has no meaningful last estimate. Keep
+        // the draft itself available for correction, including after reload.
+        const blocked = hasTimelineErrors(nextParams)
+        if (blocked) clearScheduledRun()
+        const matched = blocked
+          ? { ...noResults, pendingRun: false }
+          : recentResult(planResultKey(nextParams))
         set({
           ...(matched ?? (dirty ? {} : noResults)),
           params: nextParams,
@@ -448,7 +461,9 @@ export const useSimulationStore = create<SimulationStore>()(
        * snapshot. A different plan's values must never appear under its name. */
       const adoptPlanParams = (plan: Plan) => {
         set({
-          ...(recentResult(planResultKey(plan.params)) ?? noResults),
+          ...(hasTimelineErrors(plan.params)
+            ? noResults
+            : (recentResult(planResultKey(plan.params)) ?? noResults)),
           activePlanId: plan.id,
           params: plan.params,
           draftParams: null,
@@ -511,7 +526,7 @@ export const useSimulationStore = create<SimulationStore>()(
 
         savePlanDraft: () => {
           const { plans, activePlanId, params, isDirty } = get()
-          if (!isDirty) return
+          if (!isDirty || hasTimelineErrors(params)) return
           if (!plans.some((plan) => plan.id === activePlanId)) return
 
           // Never at or before the stamp the plan already has: sync compares
@@ -548,7 +563,7 @@ export const useSimulationStore = create<SimulationStore>()(
 
         saveDraftAsNewPlan: (name: string) => {
           const { plans, activePlanId, isDirty, params } = get()
-          if (!isDirty) return null
+          if (!isDirty || hasTimelineErrors(params)) return null
           const source = findPlan(activePlanId)
           if (!source) return null
           if (plans.length >= MAX_PLANS) {
@@ -827,6 +842,7 @@ export const useSimulationStore = create<SimulationStore>()(
           }
 
           applyParams(newParams)
+          if (hasTimelineErrors(newParams)) return
 
           // Auto-run simulation after parameter update unless suspended
           if (!get().autoRunSuspended) {
@@ -838,6 +854,11 @@ export const useSimulationStore = create<SimulationStore>()(
         },
 
         runSimulation: async () => {
+          if (hasTimelineErrors(get().params)) {
+            clearScheduledRun()
+            set({ ...noResults, pendingRun: false })
+            return
+          }
           if (get().isLoading) {
             set({ pendingRun: true })
             return
@@ -850,7 +871,7 @@ export const useSimulationStore = create<SimulationStore>()(
             if (planResultKey(get().params) === key) return false
             // The newer request owns both the result and the error surface.
             // The finally block starts it when auto-run is enabled again.
-            set({ isLoading: false, error: null, pendingRun: true })
+            set({ isLoading: false, error: null, pendingRun: !hasTimelineErrors(get().params) })
             return true
           }
 

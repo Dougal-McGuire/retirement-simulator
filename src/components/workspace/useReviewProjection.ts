@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { SimulationParams, SimulationResults, SimulationStore } from '@/types'
+import { hasTimelineErrors } from '@/lib/validation/fieldValidation'
 import { isUsableResults } from '@/lib/results/usableResults'
 import {
   planResultKey,
@@ -22,7 +23,7 @@ export function useReviewProjection(
   params: SimulationParams | null,
   kind: 'preview' | 'saved' = 'preview'
 ) {
-  const key = params ? planResultKey(params) : null
+  const key = params && !hasTimelineErrors(params) ? planResultKey(params) : null
   const cached = useSyncExternalStore(
     subscribeToPlanResults,
     () => (key ? (recentResult(key)?.results ?? null) : null),

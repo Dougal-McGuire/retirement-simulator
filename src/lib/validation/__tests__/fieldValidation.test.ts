@@ -6,6 +6,7 @@ import {
   retirementSliderRange,
   sliderEntryValue,
   timelineIssues,
+  timelineRepair,
 } from '@/lib/validation/fieldValidation'
 import { DEFAULT_PARAMS } from '@/types'
 
@@ -118,6 +119,16 @@ describe('evaluateNumericDraft', () => {
 
 describe('timelineIssues', () => {
   const base = { currentAge: 40, retirementAge: 63, legalRetirementAge: 67, endAge: 90 }
+
+  it('points to an editable field even when the retirement scale cannot move', () => {
+    expect(timelineRepair(base)).toBeNull()
+    expect(timelineRepair({ ...base, retirementAge: 70 })).toBeNull()
+    expect(timelineRepair({ ...base, currentAge: 63 })).toBe('retirementAge')
+    expect(timelineRepair({ ...base, currentAge: 88 })).toBe('retirementAge')
+    expect(timelineRepair({ ...base, retirementAge: 90 })).toBe('endAge')
+    expect(timelineRepair({ ...base, currentAge: 89 })).toBe('endAge')
+    expect(timelineRepair({ ...base, currentAge: 100, endAge: 110 })).toBe('currentAge')
+  })
 
   it('is silent for a coherent timeline', () => {
     expect(timelineIssues(base)).toEqual([])
