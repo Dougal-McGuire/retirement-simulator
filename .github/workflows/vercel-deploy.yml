@@ -244,11 +244,13 @@ jobs:
 
       - name: Deploy
         id: deploy
+        # A prebuilt Next app contains many individual files. Archive them so
+        # repeated releases use fewer requests against Vercel's upload limit.
         run: |
           if [[ "$VERCEL_TARGET" == "production" ]]; then
-            url="$(vercel deploy --prebuilt --prod)"
+            url="$(vercel deploy --prebuilt --archive=tgz --prod)"
           else
-            url="$(vercel deploy --prebuilt)"
+            url="$(vercel deploy --prebuilt --archive=tgz)"
           fi
           echo "deployment_url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed $COMMIT_SHA to $VERCEL_TARGET: $url" >> "$GITHUB_STEP_SUMMARY"

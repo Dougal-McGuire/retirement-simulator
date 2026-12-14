@@ -21,6 +21,7 @@ push to main / PR to main
 - **When it fails on main**, production keeps the previous deployment. The `report-failure` job opens an issue titled `Production deploy blocked: <sha>` with the commit and run link, or comments on the open one. Download the `playwright-report-*` artifact from the run and open `playwright-report/index.html` (`pnpm exec playwright show-report <dir>`); traces are under `test-results/`. Close the issue once a later push deploys.
 - **Concurrency**: one run per ref. A new push to a PR cancels the older run; runs on `main` always finish.
 - **Vercel CLI** is pinned (`VERCEL_CLI_VERSION` in the workflow). Dependabot does not see it; bump it by hand.
+- **Upload limits**. Both targets use [`vercel deploy --prebuilt --archive=tgz`](https://vercel.com/docs/cli/deploy#archive) to bundle the build output and reduce the number of file uploads. If the owner reaches the [daily upload limit](https://vercel.com/docs/limits), wait for capacity to return before rerunning the failed deploy job. The normal smoke test still gates the release tag.
 
 ## Build id
 
