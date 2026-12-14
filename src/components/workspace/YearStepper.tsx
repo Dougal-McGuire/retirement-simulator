@@ -5,6 +5,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { LedgerSelection } from '@/components/charts/cashflowSankeyModel'
+import { yearForAge } from '@/lib/simulation/cashFlows'
 import { useActivePlanId } from '@/lib/stores/simulationStore'
 import { useWorkspace } from './WorkspaceProvider'
 import { useWorkspaceUiStore } from './useWorkspaceUiStore'
@@ -25,6 +26,21 @@ export function useYearSelection() {
     [planId]
   )
   return { selection, setSelection }
+}
+
+/** A plan has one calendar for its booked ages. The first visible year
+ * can be a zoom boundary or retirement, so callers supply today's age.
+ * The public example and comparisons across plans use ages alone. */
+export function ageOption(label: string, age: number, currentAge?: number) {
+  return currentAge === undefined ? label : `${label} · ${yearForAge(age, currentAge)}`
+}
+export function CalendarYear({ age, currentAge }: { age: number; currentAge?: number }) {
+  if (currentAge === undefined) return null
+  return (
+    <small aria-hidden="true" className="ws-calendar-year">
+      {yearForAge(age, currentAge)}
+    </small>
+  )
 }
 
 interface YearStepperProps {

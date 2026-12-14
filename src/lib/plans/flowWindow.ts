@@ -88,10 +88,7 @@ export function paymentYearMismatch(
 ) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(date) || !Number.isSafeInteger(age) || age < 0) return null
   const recorded = Number(date.slice(0, 4))
-  const year = yearForAge(age, context.currentAge, {
-    baseYear,
-    legalRetirementAge: context.legalRetirementAge,
-  })
+  const year = yearForAge(age, context.currentAge, { baseYear })
   if (recorded === year || year < 1000 || year > 9999) return null
   return { year, dateAge: context.currentAge + recorded - baseYear }
 }

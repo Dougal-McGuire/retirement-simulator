@@ -247,6 +247,7 @@ export function FanChartCard({
         </FanToolbar>
 
         <FanYearReader
+          currentAge={results.params.currentAge}
           band={band}
           selectedAge={range.picked}
           setSelection={range.setSelection}

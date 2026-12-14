@@ -20,6 +20,7 @@ interface FanYearReaderProps {
   ages: readonly number[]
   selectedAge: number | null
   setSelection: (age: number | null) => void
+  currentAge: number
   retirementAge: number
   pensionAge?: number
   values: FanPercentiles
@@ -37,6 +38,7 @@ export function FanYearReader({
   ages,
   selectedAge,
   setSelection,
+  currentAge,
   retirementAge,
   pensionAge,
   values,
@@ -137,7 +139,7 @@ export function FanYearReader({
         onSelect={setSelection}
       />
       <div className="ws-year-reader" data-compare={changes ? true : undefined}>
-        <FanAgePicker reader={reader} pensionAge={pensionAge} />
+        <FanAgePicker reader={reader} currentAge={currentAge} pensionAge={pensionAge} />
         <Popover
           label={t('age', { age })}
           className="ws-year-median"

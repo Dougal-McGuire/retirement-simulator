@@ -91,7 +91,11 @@ export function WizardProjection({
         </svg>
       </FanPlot>
       <div className="setup-year-reader">
-        <FanAgePicker reader={reader} pensionAge={mainPension(params)?.startAge} />
+        <FanAgePicker
+          reader={reader}
+          currentAge={params.currentAge}
+          pensionAge={mainPension(params)?.startAge}
+        />
         <div aria-live="polite">
           <span>{year('median')}</span>
           <strong>{median}</strong>

@@ -57,7 +57,7 @@ function ChangePicker({ changes, reader }: { changes: number[]; reader: YearCurs
         'previous',
         changes.findLast((age) => age < reader.age)
       )}
-      <FanAgePicker reader={reader} />
+      <FanAgePicker reader={reader} currentAge={reader.ages[0]} />
       {jump(
         'next',
         changes.find((age) => age > reader.age)

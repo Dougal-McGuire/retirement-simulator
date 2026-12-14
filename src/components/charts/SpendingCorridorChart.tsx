@@ -18,6 +18,7 @@ import './spending-corridor.css'
 
 export interface SpendingCorridorChartProps {
   points: SpendingCorridorPoint[]
+  currentAge: number
   retirementAge: number
   pensionAge?: number
   hasFloor: boolean
@@ -43,6 +44,7 @@ function CorridorContent({ sale, children }: { sale: ReactNode; children: ReactN
  * selection in another view is left alone until a year is picked here. */
 export const SpendingCorridorChart = memo(function SpendingCorridorChart({
   points,
+  currentAge,
   retirementAge,
   pensionAge,
   hasFloor,
@@ -104,7 +106,7 @@ export const SpendingCorridorChart = memo(function SpendingCorridorChart({
           </div>
         </div>
         <div className="ws-corridor-reader" data-large={largeAmounts || undefined}>
-          <FanAgePicker reader={reader} pensionAge={pensionAge} />
+          <FanAgePicker reader={reader} currentAge={currentAge} pensionAge={pensionAge} />
           <CorridorReadings columns={primary} point={selected} />
           <YearCashflowLink age={selected.age} testId="corridor-cashflow" />
         </div>

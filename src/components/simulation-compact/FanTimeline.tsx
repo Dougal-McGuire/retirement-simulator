@@ -6,7 +6,7 @@ import { visibleFanTicks } from './fanTicks'
 import type { YearCursor } from '@/components/workspace/useYearCursor'
 import { useTranslations } from 'next-intl'
 import { ChevronDown } from 'lucide-react'
-import { YearStepper } from '@/components/workspace/YearStepper'
+import { ageOption, CalendarYear, YearStepper } from '@/components/workspace/YearStepper'
 import { FAN_H, type FanGeometry } from './fanGeometry'
 
 interface FanPlotProps {
@@ -120,7 +120,15 @@ function FanAgeAxis({ geometry, selected }: { geometry: FanGeometry; selected: n
   )
 }
 
-export function FanAgePicker({ reader, pensionAge }: { reader: YearCursor; pensionAge?: number }) {
+export function FanAgePicker({
+  reader,
+  pensionAge,
+  currentAge,
+}: {
+  reader: YearCursor
+  pensionAge?: number
+  currentAge?: number
+}) {
   const t = useTranslations('workspace.year')
   const chart = useTranslations('simulationCompact.chart')
   const { ages, age, index, retirementAge, picked, canFollow, setSelection, cancel } = reader
@@ -129,6 +137,7 @@ export function FanAgePicker({ reader, pensionAge }: { reader: YearCursor; pensi
       <span className="ws-year-picker">
         {t('age', { age })}
         <ChevronDown size={14} aria-hidden="true" />
+        <CalendarYear currentAge={currentAge} age={age} />
         <select
           aria-label={t('pickYear')}
           value={picked < 0 && canFollow ? 'follow' : age}
@@ -137,12 +146,20 @@ export function FanAgePicker({ reader, pensionAge }: { reader: YearCursor; pensi
             setSelection(event.target.value === 'follow' ? null : Number(event.target.value))
           }}
         >
-          {canFollow && <option value="follow">{t('follow', { age: retirementAge })}</option>}
+          {canFollow && (
+            <option value="follow">
+              {ageOption(t('follow', { age: retirementAge }), retirementAge, currentAge)}
+            </option>
+          )}
           {ages.map((year) => (
             <option key={year} value={year}>
-              {year === pensionAge
-                ? chart('pensionMarker', { age: year })
-                : t('age', { age: year })}
+              {ageOption(
+                year === pensionAge
+                  ? chart('pensionMarker', { age: year })
+                  : t('age', { age: year }),
+                year,
+                currentAge
+              )}
             </option>
           ))}
         </select>

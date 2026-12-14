@@ -166,7 +166,11 @@ export function oneOffSpendableAge(bookedAge: number, timing?: OneOffIncomeTimin
 export const currentBaseYear = (): number => new Date().getFullYear()
 
 /** Calendar year a plan age falls in. */
-export function yearForAge(age: number, currentAge: number, context: PensionContext): number {
+export function yearForAge(
+  age: number,
+  currentAge: number,
+  context: Pick<PensionContext, 'baseYear'> = {}
+): number {
   return (context.baseYear ?? currentBaseYear()) + (age - currentAge)
 }
 

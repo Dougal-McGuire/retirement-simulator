@@ -211,6 +211,9 @@ corridor looks like, and which levers move the result.
   the selected age. Choose “Ruhestart folgen” to track the planned
   retirement age again. The chart options let you focus on working years,
   retirement or a range of ages you choose.
+  In setup, assets, the budget timeline, cash flow and the withdrawal
+  chart, the age selector also shows the calendar year. Today’s age falls
+  in this year. Zooming or changing the view leaves that reference intact.
   Choose “8 von 10” or “6 von 10” to read the middle 80% or 60% of balances.
   The vertical marker and amounts follow the selected band. The compact
   table opens at the same age with the matching columns.

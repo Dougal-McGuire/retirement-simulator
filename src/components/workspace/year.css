@@ -33,9 +33,7 @@
 }
 .ws-year-picker {
   position: relative;
-  /* WebKit can include the invisible select's full “follow retirement”
-     option in the stepper's scroll width. Keep the native control inside
-     the visible age label. The focus outline is drawn inside it too. */
+  /* The native overlay and its focus ring stay inside the age label. */
   overflow: clip;
   display: inline-flex;
   justify-content: center;
@@ -43,7 +41,25 @@
   gap: 2px;
   min-height: 44px;
 }
+.ws-year-picker:has(.ws-calendar-year) {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-content: center;
+  line-height: 1.2;
+  row-gap: 1px;
+}
+.ws-calendar-year {
+  grid-column: 1/-1;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 .ws-year-picker select {
+  /* WebKit can add the full native option to the label's scroll width
+     after a rotation. The label already sizes this transparent control. */
+  contain: layout;
   position: absolute;
   inset: 0;
   width: 100%;

@@ -70,7 +70,7 @@ test('cash-flow touch targets keep their size across narrow phones, including th
     const over = await root.evaluate((el) =>
       Array.from(
         el.querySelectorAll<HTMLElement>(
-          '.ws-flowtable-wrap,.ws-flowtable td,.ws-flowtable th,.cf-pick-year,.cf-jumps,.ws-year-picker'
+          '.ws-flowtable-wrap,.ws-flowtable td,.ws-flowtable th,.cf-pick-year,.cf-jumps,.cf-choose,.ws-year-picker'
         )
       )
         .filter((n) => n.offsetWidth && n.scrollWidth > n.clientWidth + 1)

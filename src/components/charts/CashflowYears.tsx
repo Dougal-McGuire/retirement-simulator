@@ -16,7 +16,12 @@ import { ChevronDown, ChevronLeft, ChevronRight, Table2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { AnnualCashFlow } from '@/types'
 import { useMoney } from '@/lib/hooks/useMoney'
-import { YearColumns, YearStepper } from '@/components/workspace/YearStepper'
+import {
+  ageOption,
+  CalendarYear,
+  YearColumns,
+  YearStepper,
+} from '@/components/workspace/YearStepper'
 import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import {
@@ -187,6 +192,7 @@ export function CashflowControls({
 }: ControlProps) {
   const t = useTranslations('cashflowResults')
   const ts = useTranslations('cashflowSankey')
+  const currentAge = ages[0]
   const hasRetirement = ages.includes(retirementAge)
   const isYear = (age: number) => !selected.sum && selected.fromAge === age
   return (
@@ -203,6 +209,7 @@ export function CashflowControls({
               </span>
             )}
             <ChevronDown size={14} aria-hidden="true" />
+            {!selected.sum && <CalendarYear age={selected.fromAge} currentAge={currentAge} />}
             <select
               ref={selectRef}
               data-testid="cashflow-year-select"
@@ -219,7 +226,7 @@ export function CashflowControls({
               {hasRetirement && <option value={RETIREMENT_SUM}>{ts('wholeRetirement')}</option>}
               {ages.map((age) => (
                 <option key={age} value={age}>
-                  {t('age')} {age}
+                  {ageOption(`${t('age')} ${age}`, age, currentAge)}
                 </option>
               ))}
             </select>

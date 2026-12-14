@@ -500,6 +500,7 @@ export function WithdrawalOutcome() {
                 <SpendingCorridorChart
                   title={corridorHeading}
                   points={corridor.points}
+                  currentAge={(results?.params ?? params).currentAge}
                   retirementAge={retirementAge}
                   pensionAge={mainPension(results?.params ?? params)?.startAge}
                   hasFloor={corridor.paths.hasFloor}

@@ -378,6 +378,9 @@
   color: var(--ui-accent);
 }
 .cf-choose select {
+  /* WebKit can add the full native option to the label's scroll width
+     after a rotation. The label already sizes this transparent control. */
+  contain: layout;
   position: absolute;
   inset: 0;
   width: 100%;
