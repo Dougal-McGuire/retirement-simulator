@@ -98,6 +98,9 @@ export function WizardSliderField({
     const ticks = event.shiftKey || key.startsWith('Page') ? 10 : 1
     stepBy(up ? ticks : -ticks)
   }
+  // The thumb can still represent an old choice. The labels describe
+  // what can actually be chosen, including an empty or single-year span.
+  const showBounds = !range || range.entryBounds.min < range.entryBounds.max
   const helpId = helpText ? `${id}-help` : undefined
   return (
     <div
@@ -164,7 +167,7 @@ export function WizardSliderField({
           aria-valuetext={valueLabel}
         />
         <div className="ws-slider-bounds mt-2.5 flex items-center justify-between text-[0.65rem] font-medium tabular-nums text-muted-foreground">
-          <span>{minLabel}</span>
+          <span>{showBounds && minLabel}</span>
           {kind === 'age' && currentAge !== undefined && range && (
             <RetirementYear
               id={id}
@@ -176,7 +179,7 @@ export function WizardSliderField({
             />
           )}
           {reference?.control}
-          <span>{maxLabel}</span>
+          <span>{showBounds && maxLabel}</span>
         </div>
       </div>
       {meta}

@@ -215,6 +215,7 @@
       "nonNegative": "This value cannot be negative.",
       "typicalBetween": "Unusual value — typical entries fall between {min} and {max}.",
       "retirementAfterCurrent": "Your intended retirement age should be later than your current age.",
+      "retirementAboveLimit": "The latest retirement age in this model is 100.",
       "horizonAfterRetirement": "Your planning horizon should extend beyond your retirement age.",
       "range": "Enter a value between {min} and {max}.",
       "atLeast": "Enter {min} or more.",
@@ -1693,7 +1694,7 @@
       "undone": "Reset undone"
     },
     "sections": {
-      "staleStats": "Your plan uses the last valid values."
+      "staleStats": "Check your entries. The plan keeps the last values it accepted."
     }
   },
   "withdrawalPlanner": {
@@ -2725,7 +2726,11 @@
       "limit": "The latest retirement age in this model is 100. Your current age must be below 100 to plan a future retirement.",
       "extend": "Extend the plan to at least age {end} to leave room for retirement after your current age.",
       "only": "Only retirement at age {age} fits between your current age and the end of the plan.",
-      "range": "Retirement must start after your current age. Choose an age from {min} to {max}.",
+      "range": "Retirement must be later than your current age. Choose an age from {min} to {max}.",
+      "latest": "The saved retirement age is above the model limit of 100. The latest start in this plan is age {age}.",
+      "chooseRetirement": "Set retirement to {age} · {year}",
+      "chooseEnd": "Plan to age {age} · {year}",
+      "extendFirst": "Retirement cannot fit between ages {current} and {end}. Extend the plan to at least {age}, then choose a retirement age.",
       "currentAge": "Check current age",
       "retirementAge": "Change retirement age",
       "endAge": "Change end age"

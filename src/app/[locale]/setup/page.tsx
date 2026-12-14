@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { taxContext } from '@/lib/simulation/engine'
-import { AlertTriangle, ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { useTranslations, useFormatter } from 'next-intl'
 import { Link, useRouter } from '@/navigation'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,11 @@ import { LabeledNumberInput, LabeledRateInput } from '@/components/forms/fields/
 import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
 import { sliderPercent } from '@/lib/utils/numberFormat'
 import { setupPreviewRuns, WizardLiveResult } from '@/components/forms/WizardLiveResult'
-import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
+import {
+  PLAN_END_RANGE,
+  retirementSliderRange,
+  timelineIssues,
+} from '@/lib/validation/fieldValidation'
 import { WizardSliderField } from '@/components/forms/fields/WizardSliderField'
 import { oneOffCreditLabel } from '@/lib/plans/flowWindow'
 import { OneTimeIncomeList } from '@/components/forms/fields/OneTimeIncomeList'
@@ -47,7 +51,7 @@ import { planDisplayName } from '@/lib/plans/planName'
 import type { CashFlow, OneTimeIncome } from '@/types'
 import { WorkspaceAccountMenu, WorkspaceBrand } from '@/components/workspace/WorkspaceShell'
 import { InfoTip } from '@/components/ui/info-tip'
-import { cn } from '@/lib/utils'
+import { TimelineNotice } from '@/components/forms/fields/TimelineNotice'
 import { hardenPersistence } from '@/lib/storage/hardenPersistence'
 import { StorageNotice } from '@/components/errors/StorageNotice'
 import { useMoney } from '@/lib/hooks/useMoney'
@@ -355,16 +359,16 @@ export default function SetupPage() {
                 helpText={t('personal.fields.endAge.help')}
                 tooltip={t('personal.fields.endAge.tooltip')}
                 className="w-full"
-                min={65}
-                max={110}
-                rangeMessage={t('validation.ageRange', { min: 65, max: 110 })}
+                min={PLAN_END_RANGE.min}
+                max={PLAN_END_RANGE.max}
+                rangeMessage={t('validation.ageRange', PLAN_END_RANGE)}
                 integer
                 invalidMessage={t('validation.wholeAge')}
                 onInvalidChange={(invalid) => markInvalid('endAge', invalid)}
                 validation={{
                   typicalMin: 85,
                   typicalMax: 100,
-                  errorMessage: t('validation.ageRange', { min: 65, max: 110 }),
+                  errorMessage: t('validation.ageRange', PLAN_END_RANGE),
                   warningMessage: t('validation.typicalBetween', { min: 85, max: 100 }),
                 }}
               />
@@ -388,8 +392,9 @@ export default function SetupPage() {
               valueLabel={t('personal.fields.retirementAge.valueLabel', {
                 value: formatInteger(params.retirementAge),
               })}
-              minLabel={formatInteger(ageRange.min)}
-              maxLabel={formatInteger(ageRange.max)}
+              detailId={hasAgeError ? 'setup-age-issues-message' : undefined}
+              minLabel={formatInteger(ageRange.entryBounds.min)}
+              maxLabel={formatInteger(ageRange.entryBounds.max)}
               helpText={t('personal.fields.retirementAge.help')}
               meta={
                 <PlanTimeline
@@ -405,27 +410,7 @@ export default function SetupPage() {
               }
             />
 
-            {ageIssues.length > 0 && (
-              <div
-                role={hasAgeError ? 'alert' : 'status'}
-                id="setup-age-issues"
-                tabIndex={-1}
-                data-testid="wizard-timeline-issues"
-                className={cn(
-                  'rounded-sm flex items-start gap-3 border px-4 py-3',
-                  ageIssues.some((issue) => issue.severity === 'error')
-                    ? 'border-danger bg-danger/10'
-                    : 'border-viz-orange bg-viz-orange/10'
-                )}
-              >
-                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-viz-orange" />
-                <div className="space-y-1 text-xs font-medium leading-relaxed text-ink">
-                  {ageIssues.map((issue) => (
-                    <p key={issue.id}>{t(`validation.${issue.id}`)}</p>
-                  ))}
-                </div>
-              </div>
-            )}
+            <TimelineNotice setup ages={params} issues={ageIssues} refused={timelineStale} />
           </div>
         )
 

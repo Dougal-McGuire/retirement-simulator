@@ -3,7 +3,7 @@
 import { ArrowRight, CalendarClock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
-import { retirementSliderRange, timelineRepair } from '@/lib/validation/fieldValidation'
+import { useTimelineCorrection } from '@/components/forms/fields/useTimelineCorrection'
 import { useTimelineField } from './useCheckAssumptions'
 import { useWorkspace } from './WorkspaceProvider'
 import './timeline-hold.css'
@@ -18,19 +18,9 @@ export function TimelineHold({ compact = false }: { compact?: boolean }) {
   const { openEditor } = useWorkspace()
   const params = useSimulationStore((state) => state.params)
   const fieldId = useTimelineField()
-  const field = timelineRepair(params)
-  if (!field || !fieldId) return null
-  const {
-    entryBounds: { min, max },
-  } = retirementSliderRange(params)
-  const message =
-    field === 'currentAge'
-      ? t('limit')
-      : field === 'endAge'
-        ? t('extend', { end: Math.max(params.retirementAge + 1, min + 1) })
-        : min === max
-          ? t('only', { age: min })
-          : t('range', { min, max })
+  const correction = useTimelineCorrection(params)
+  if (!correction || !fieldId) return null
+  const { field, message } = correction
   const action = (
     <button
       type="button"

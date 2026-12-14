@@ -2,12 +2,16 @@
 
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
-import { AlertTriangle } from 'lucide-react'
+import { TimelineNotice } from '@/components/forms/fields/TimelineNotice'
 import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
 import { useBudgetEditor } from '@/components/workspace/useBudgetEditor'
 import { LabeledNumberInput } from '@/components/forms/fields/LabeledNumberInput'
-import { retirementSliderRange, timelineIssues } from '@/lib/validation/fieldValidation'
+import {
+  PLAN_END_RANGE,
+  retirementSliderRange,
+  timelineIssues,
+} from '@/lib/validation/fieldValidation'
 import { useSimulationParams, useUpdateParams } from '@/lib/stores/simulationStore'
 import { PlanSliderField } from './PlanSliderField'
 import { PanelGroupBody, useEditorFormat, useInvalidFields } from './shared'
@@ -32,9 +36,6 @@ export function PersonalGroup() {
 
   const range = retirementSliderRange(params)
 
-  // Cross-field checks. The wizard has had this callout since the first
-  // release; the editor let the same four ages contradict each other in
-  // silence, which is where "retire at 67, currently 100" came from.
   const ageIssues = useMemo(
     () =>
       timelineIssues({
@@ -103,9 +104,9 @@ export function PersonalGroup() {
           helpText={tSetup('personal.fields.endAge.help')}
           tooltip={tSetup('personal.fields.endAge.tooltip')}
           className="w-full"
-          min={65}
-          max={110}
-          rangeMessage={ageRange(65, 110)}
+          min={PLAN_END_RANGE.min}
+          max={PLAN_END_RANGE.max}
+          rangeMessage={ageRange(PLAN_END_RANGE.min, PLAN_END_RANGE.max)}
           integer
           invalidMessage={tSetup('validation.wholeAge')}
           onInvalidChange={(invalid) => markInvalid('editor-endAge', invalid)}
@@ -127,26 +128,17 @@ export function PersonalGroup() {
         disabled={range.disabled}
         step={1}
         valueLabel={formatInteger(params.retirementAge)}
-        minLabel={formatInteger(range.min)}
-        maxLabel={formatInteger(range.max)}
+        detailId={
+          ageIssues.some((issue) => issue.severity === 'error')
+            ? 'editor-age-issues-message'
+            : undefined
+        }
+        minLabel={formatInteger(range.entryBounds.min)}
+        maxLabel={formatInteger(range.entryBounds.max)}
         helpText={tSetup('personal.fields.retirementAge.help')}
       />
 
-      {ageIssues.length > 0 && (
-        <div
-          role="alert"
-          data-testid="editor-timeline-issues"
-          className="ws-callout ws-callout-row"
-          data-tone={ageIssues.some((issue) => issue.severity === 'error') ? 'danger' : 'warn'}
-        >
-          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-          <div className="space-y-1">
-            {ageIssues.map((issue) => (
-              <p key={issue.id}>{tSetup(`validation.${issue.id}`)}</p>
-            ))}
-          </div>
-        </div>
-      )}
+      <TimelineNotice ages={params} issues={ageIssues} refused={personalFieldsInvalid} />
     </PanelGroupBody>
   )
 }

@@ -215,6 +215,7 @@
       "nonNegative": "Dieser Wert darf nicht negativ sein.",
       "typicalBetween": "Ungewöhnlicher Wert — typische Angaben liegen zwischen {min} und {max}.",
       "retirementAfterCurrent": "Dein geplantes Renteneintrittsalter sollte über deinem aktuellen Alter liegen.",
+      "retirementAboveLimit": "Im Modell muss der Ruhestand spätestens mit 100 beginnen.",
       "horizonAfterRetirement": "Dein Planungshorizont sollte über das Renteneintrittsalter hinausgehen.",
       "range": "Bitte einen Wert zwischen {min} und {max} eingeben.",
       "atLeast": "Bitte {min} oder mehr eingeben.",
@@ -1693,7 +1694,7 @@
       "undone": "Zurücksetzen rückgängig gemacht"
     },
     "sections": {
-      "staleStats": "Dein Plan rechnet mit den letzten gültigen Werten."
+      "staleStats": "Prüfe deine Eingaben. Im Plan bleiben die zuletzt übernommenen Werte."
     }
   },
   "withdrawalPlanner": {
@@ -2722,10 +2723,14 @@
         "retirementAge": "Wann beginnt dein Ruhestand?",
         "endAge": "Bis wann möchtest du planen?"
       },
-      "limit": "Das Modell erlaubt einen Ruhestand bis spätestens 100. Dafür muss dein aktuelles Alter unter 100 liegen.",
-      "extend": "Der Plan muss über den Rentenbeginn hinausreichen. Wähle als Planende mindestens {end} Jahre.",
+      "limit": "Im Modell beginnt der Ruhestand spätestens mit 100. Dein aktuelles Alter muss unter 100 liegen.",
+      "extend": "Der Plan muss über den Beginn deines Ruhestands hinausreichen. Plane mindestens bis {end}.",
       "only": "Zwischen deinem aktuellen Alter und dem Planende ist nur ein Ruhestand mit {age} möglich.",
       "range": "Der Ruhestand muss nach deinem aktuellen Alter beginnen. Wähle dafür ein Alter von {min} bis {max}.",
+      "latest": "Der gespeicherte Beginn deines Ruhestands liegt über der Altersgrenze von 100. In diesem Plan kannst du spätestens mit {age} in den Ruhestand gehen.",
+      "chooseRetirement": "Ruhestand auf {age} setzen · {year}",
+      "chooseEnd": "Bis {age} planen · {year}",
+      "extendFirst": "Zwischen {current} und {end} ist kein Ruhestand möglich. Plane mindestens bis {age} und wähle dann den Beginn deines Ruhestands.",
       "currentAge": "Alter prüfen",
       "retirementAge": "Ruhestand ändern",
       "endAge": "Planende ändern"

@@ -5,10 +5,64 @@ import {
   parseNumericDraft,
   retirementSliderRange,
   sliderEntryValue,
+  isPreviewable,
+  timelineCorrection,
   timelineIssues,
   timelineRepair,
 } from '@/lib/validation/fieldValidation'
 import { DEFAULT_PARAMS } from '@/types'
+
+describe('timelineCorrection', () => {
+  const base = { currentAge: 55, retirementAge: 60, endAge: 90, legalRetirementAge: 67 }
+  it('leaves valid and unusual dates alone and never decides a current age', () => {
+    expect(timelineCorrection(base)).toBeNull()
+    expect(timelineCorrection({ ...base, retirementAge: 76 })).toBeNull()
+    expect(timelineCorrection({ ...base, currentAge: 100 })).toEqual({
+      field: 'currentAge',
+      age: null,
+    })
+  })
+  it('offers just one dated edit, including the end of a plan that currently has no possible retirement age', () => {
+    expect(timelineCorrection({ ...base, currentAge: 63 })).toEqual({
+      field: 'retirementAge',
+      age: 64,
+      max: 89,
+    })
+    expect(timelineCorrection({ ...base, currentAge: 89 })).toEqual({ field: 'endAge', age: 91 })
+    expect(timelineCorrection({ ...base, currentAge: 89, endAge: 91 })).toEqual({
+      field: 'retirementAge',
+      age: 90,
+      max: 90,
+    })
+    expect(timelineCorrection({ ...base, endAge: 60 })).toEqual({ field: 'endAge', age: 65 })
+    expect(timelineCorrection({ ...base, currentAge: 99, endAge: 75 })).toEqual({
+      field: 'endAge',
+      age: 101,
+    })
+    expect(timelineCorrection({ ...base, retirementAge: 100 })).toEqual({
+      field: 'endAge',
+      age: 101,
+    })
+  })
+  it('only offers end and retirement ages the editor accepts, including for previously stored plans', () => {
+    const past = { ...base, retirementAge: 104, endAge: 110 }
+    expect(timelineIssues(past)).toContainEqual({
+      id: 'retirementAboveLimit',
+      severity: 'error',
+      fields: ['retirementAge'],
+    })
+    expect(isPreviewable({ ...past, currentAssets: 100000, annualSavings: 1000 })).toBe(false)
+    expect(timelineCorrection(past)).toEqual({ field: 'retirementAge', age: 100, max: 100 })
+    expect(timelineCorrection({ ...past, endAge: 90 })).toEqual({
+      field: 'retirementAge',
+      age: 89,
+      max: 89,
+    })
+    expect(
+      timelineCorrection({ ...past, currentAge: 99, retirementAge: 120, endAge: 100 })
+    ).toEqual({ field: 'endAge', age: 101 })
+  })
+})
 
 describe('retirementSliderRange', () => {
   it('lets the editor revisit every applicable age in a comparison', () => {

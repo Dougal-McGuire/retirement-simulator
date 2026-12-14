@@ -102,6 +102,8 @@ export function sliderEntryValue(
   return value !== null && Math.round(value * 100) / 100 === value ? value : null
 }
 
+export const LAST_RETIREMENT_AGE = 100
+
 /**
  * True once a parameter set says enough to be worth simulating for a preview.
  *
@@ -118,6 +120,7 @@ export function isPreviewable(params: {
   return (
     Number.isFinite(params.currentAge) &&
     params.currentAge < params.retirementAge &&
+    params.retirementAge <= LAST_RETIREMENT_AGE &&
     params.retirementAge < params.endAge &&
     params.currentAssets + params.annualSavings > 0
   )
@@ -138,7 +141,7 @@ export interface TimelineAges {
  */
 export function retirementSliderRange({ currentAge, retirementAge, endAge }: TimelineAges) {
   const first = currentAge + 1
-  const last = Math.min(endAge - 1, 100)
+  const last = Math.min(endAge - 1, LAST_RETIREMENT_AGE)
   const max = Math.max(last, retirementAge)
   return {
     entryBounds: { min: first, max: last },
@@ -152,6 +155,7 @@ export function retirementSliderRange({ currentAge, retirementAge, endAge }: Tim
 export type TimelineIssueId =
   | 'retirementAfterCurrent'
   | 'horizonAfterRetirement'
+  | 'retirementAboveLimit'
   | 'retirementAfterLegal'
 
 export interface TimelineIssue {
@@ -179,6 +183,12 @@ export function timelineIssues(ages: TimelineAges): TimelineIssue[] {
       severity: 'error',
       fields: ['currentAge', 'retirementAge'],
     })
+  }
+
+  // The engine caps retirement at 100. An older plan may have a later
+  // date even when the ages appear to be in chronological order.
+  if (ages.retirementAge > LAST_RETIREMENT_AGE) {
+    issues.push({ id: 'retirementAboveLimit', severity: 'error', fields: ['retirementAge'] })
   }
 
   if (ages.endAge <= ages.retirementAge) {
@@ -210,9 +220,33 @@ export function timelineRepair(ages: TimelineAges) {
   const {
     entryBounds: { min, max },
   } = retirementSliderRange(ages)
-  if (min > 100) return 'currentAge'
-  if (min > max || ages.endAge <= ages.retirementAge) return 'endAge'
+  if (min > LAST_RETIREMENT_AGE) return 'currentAge'
+  if (min > max) return 'endAge'
+  if (ages.retirementAge > LAST_RETIREMENT_AGE) return 'retirementAge'
+  if (ages.endAge <= ages.retirementAge) return 'endAge'
   return 'retirementAge'
+}
+
+export const PLAN_END_RANGE = { min: 65, max: 110 } as const
+
+/**
+ * Offer a single edit with an explicit value. Never infer a different
+ * current age. When the horizon is too short for any retirement year,
+ * extending it is a separate choice from setting a new retirement age.
+ */
+export function timelineCorrection(ages: TimelineAges) {
+  const field = timelineRepair(ages)
+  if (!field) return null
+  const { min, max } = retirementSliderRange(ages).entryBounds
+  if (field === 'currentAge') return { field, age: null } as const
+  if (field === 'endAge') {
+    // For an unsupported later start the next step is to choose a
+    // retirement year. Never offer an end beyond the editor's range.
+    const start = Math.min(ages.retirementAge, LAST_RETIREMENT_AGE)
+    return { field, age: Math.max(PLAN_END_RANGE.min, start + 1, min + 1) } as const
+  }
+  if (ages.retirementAge > LAST_RETIREMENT_AGE) return { field, age: max, max } as const
+  return { field, age: min, max } as const
 }
 
 /** True when nothing about the timeline is outright broken. */

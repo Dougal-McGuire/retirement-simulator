@@ -63,6 +63,12 @@ corridor looks like, and which levers move the result.
   choice. The draft stays available after a reload. Saving, PDF export
   and results resume once the ages fit. Retirement after the pension
   age alone is a warning and keeps the calculation available.
+  Setup and the editor show a possible age and calendar year. You
+  can accept that change or enter a different age. If the plan is too
+  short, extend it first and then choose a retirement year. A start
+  after age 100 in an older plan also pauses the calculation because
+  the model only supports retirement through age 100. You always
+  enter your own current age.
 - **Retry a calculation** with “Wiederholen” if a result is missing or
   out of date. Your changes stay in the draft. In Wirkung you can retry
   directly above either list. The comparisons and suggestions return

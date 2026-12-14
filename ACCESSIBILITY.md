@@ -71,6 +71,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Comparison column alignment, keyboard focus, per-plan differences and editing on phones | `tests/compare-inputs.spec.ts` |
 | Offsetting expenses, tax modes, pension shares and growth rates in the differences filter | `tests/compare-cash-flows.spec.ts`, `src/lib/simulation/__tests__/planDiff.test.ts` |
 | Cent and rate precision in shortfalls, change labels, the comparison filter and PDF text | `tests/assumption-precision.spec.ts`, `src/lib/pdf-generator/__tests__/formatters.test.ts` |
+| Accepting an explicit age and year, retaining a refused entry and checking the next editable field when only one year fits | `tests/timeline-repair.spec.ts` |
 | Choosing a retirement year by age and date, correcting an unavailable age and restoring the saved one | `tests/retirement-year.spec.ts` |
 | Exact age and percentage entry, keyboard shortcuts, error recovery and short phone screens | `tests/slider-entry.spec.ts` |
 | Exact withdrawal rates, negative yearly limits, guardrail examples and saving after switching rules | `tests/rule-entry.spec.ts` |
