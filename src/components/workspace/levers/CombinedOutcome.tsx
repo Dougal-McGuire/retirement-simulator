@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef } from 'react'
+import { Fragment, useMemo, useRef } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import type { SimulationResults } from '@/types'
@@ -9,6 +9,7 @@ import { formatSimulationRateDelta } from '@/lib/format/simulationRate'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { simulationContextOf } from '@/lib/stores/useSimulationContext'
+import { TrialBudget } from './TrialBudget'
 import { useRateFormat } from '../ResultFigures'
 
 function figures(result: SimulationResults | null, displayReal: boolean) {
@@ -92,33 +93,36 @@ export function CombinedOutcome({
             const format = key === 'success' ? rate : money.full
             const delta = before && after ? after[key] - before[key] : null
             return (
-              <div key={key} className="ws-combine-metric">
-                <dt>{t(key)}</dt>
-                <dd className="ws-combine-values">
-                  <span>
-                    <span className="sr-only">{t('draft')} </span>
-                    {before ? format(before[key]) : '—'}
-                  </span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                  <strong>
-                    <span className="sr-only">{t('proposed')} </span>
-                    {after ? format(after[key]) : '—'}
-                  </strong>
-                </dd>
-                <dd
-                  className="ws-combine-diff"
-                  data-direction={
-                    delta === null || delta === 0 ? undefined : delta > 0 ? 'gain' : 'loss'
-                  }
-                >
-                  <span className="sr-only">{t('difference')} </span>
-                  {delta === null
-                    ? '—'
-                    : key === 'success'
-                      ? formatSimulationRateDelta(delta, locale, points)
-                      : money.signed(delta)}
-                </dd>
-              </div>
+              <Fragment key={key}>
+                <div className="ws-combine-metric">
+                  <dt>{t(key)}</dt>
+                  <dd className="ws-combine-values">
+                    <span>
+                      <span className="sr-only">{t('draft')} </span>
+                      {before ? format(before[key]) : '—'}
+                    </span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                    <strong>
+                      <span className="sr-only">{t('proposed')} </span>
+                      {after ? format(after[key]) : '—'}
+                    </strong>
+                  </dd>
+                  <dd
+                    className="ws-combine-diff"
+                    data-direction={
+                      delta === null || delta === 0 ? undefined : delta > 0 ? 'gain' : 'loss'
+                    }
+                  >
+                    <span className="sr-only">{t('difference')} </span>
+                    {delta === null
+                      ? '—'
+                      : key === 'success'
+                        ? formatSimulationRateDelta(delta, locale, points)
+                        : money.signed(delta)}
+                  </dd>
+                </div>
+                {key === 'success' && <TrialBudget current={current} projected={projected} />}
+              </Fragment>
             )
           })}
         </dl>

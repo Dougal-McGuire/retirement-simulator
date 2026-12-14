@@ -183,6 +183,12 @@ corridor looks like, and which levers move the result.
   not divide evenly, the average is a guide only. The exact annual
   figure stays in the trial. You can also try saving less or start
   from zero.
+- **Compare budgets before applying a trial.** The combined result
+  shows the monthly amount, the first age and the number of paths
+  that meet it every retirement year. Both amounts use today's euros.
+  If a spending change lowers the starting budget, the difference
+  column flags the new amount. It only compares coverage rates for
+  the same amount, including a personal minimum.
 - **Choose a spending reduction.** In a combined trial, tap the
   proposed spending amount to choose a cut from 1 to 100%. The default
   is 10%. Each selected recurring cost is rounded separately. Whole

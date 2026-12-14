@@ -54,6 +54,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Choosing individual expenses by keyboard and touch, clearing the selection, applying and undoing a partial change | `tests/spending-choices.spec.ts` |
 | Trying an earlier or later retirement age alongside other choices | `tests/trial-age.spec.ts` |
 | Exact annual and monthly savings, invalid entries and cancelling a trial | `tests/trial-savings.spec.ts` |
+| Comparing annual budget coverage across a trial with the original amount, changed budget or no target | `tests/trial-budget.spec.ts` |
 | Changing a trial percentage, protecting expenses, applying and saving a copy | `tests/trial-reduction.spec.ts` |
 | Keyboard and touch selection, pending results, retry, saving a combination and Undo | `tests/combined-impact.spec.ts` |
 | Touch targets during initial ranking, partial progress, recovery and keyboard focus in each impact list | `tests/dashboard.spec.ts`, `tests/flow-switches.spec.ts` |
