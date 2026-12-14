@@ -224,6 +224,18 @@ test('restoring the exact budget while typing keeps the field visible as the ans
   const budget = planner.getByRole('spinbutton', { name: 'Living costs (€/month)' })
   await expect(budget).toBeFocused()
   const old = await budget.inputValue()
+  // The initial monthly display rounds the €62,900 year. Typing those
+  // cents explicitly is a different test. Establish that exact run first.
+  await budget.press('End')
+  await budget.press('Backspace')
+  await page.keyboard.type(old.slice(-1))
+  await expect(budget).toHaveValue(old)
+  await expect(planner.getByTestId('age-year-budget')).toContainText('€62,900.04')
+  await expect(table).toHaveCount(0)
+  await planner.getByRole('button', { name: 'Compare ages', exact: true }).click()
+  await expect(table).toBeVisible({ timeout: 60000 })
+  await planner.getByTestId('age-goals').click()
+  await expect(budget).toBeFocused()
   const visible = () =>
     budget.evaluate((el) => {
       const r = el.getBoundingClientRect()

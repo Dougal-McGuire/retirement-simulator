@@ -338,6 +338,11 @@ corridor looks like, and which levers move the result.
   the selector or via a success rate in the full table. The comparison
   shows the change in success rate and supported monthly spending relative
   to your plan's age. The table shows the gain for one extra working year.
+  The initial fixed budget uses the full annual cost of the plan’s
+  ordinary expenses. When that total cannot be split exactly into twelve
+  monthly amounts in cents, the result also shows the annual total.
+  Entering a monthly amount uses those exact cents. Reset restores the
+  original annual cost.
   “Test ändern” accepts a monthly budget with cents and a whole percent
   target. It shows the yearly cost and the minimum number of paths or
   historical start years that must succeed. The last age tested follows

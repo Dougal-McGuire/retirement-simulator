@@ -197,7 +197,7 @@ test('stepping a budget keeps the cents and Escape restores only the active entr
   await expect(budget).toHaveValue('4201.75')
   await expect(annual).toContainText('€50,421')
   await budget.press('Escape')
-  await expect(budget).toHaveValue('5242')
+  await expect(budget).toHaveValue('5241.67')
   await expect(rows).toBeVisible()
   await goal.press('ArrowDown')
   await expect(goal).toHaveValue('89')

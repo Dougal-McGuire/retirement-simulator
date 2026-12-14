@@ -2114,6 +2114,8 @@
         "target": "Enter a whole percentage from 1 to 100.",
         "blocked": "Check the highlighted values before comparing ages.",
         "year": "Enter an age from {min} to {max} in whole years.",
+        "planAnnual": "{amount} per year · monthly amount rounded",
+        "monthlyEstimate": "about {monthly} ({annual} per year)",
         "annual": "{amount} per year",
         "paths": "At least {hits, number} of {paths, number} paths",
         "history": "At least {hits, number} of {paths, number} start years",

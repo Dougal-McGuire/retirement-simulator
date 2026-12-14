@@ -94,6 +94,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Budget links from coverage and spending gaps, field visibility, draft continuity and focus during loading | `tests/budget-links.spec.ts` |
 | Spending and budget coverage by rule, shared age slider, narrow screens and keyboard focus when saving a rule | `tests/strategy-budget.spec.ts`, `tests/strategy-order.spec.ts`, `tests/strategy-inspector.spec.ts`, `tests/strategy-monthly.spec.ts` |
 | Age selection, keyboard and touch, focus when moving between the chart, settings and table, saving a copy, Undo | `tests/age-explorer.spec.ts`, `tests/retirement-age-planner.spec.ts`, `tests/age-variants.spec.ts` |
+| Full annual cost in age trials, rounded monthly display, explicit cents, Escape and reset | `tests/age-cost.spec.ts` |
 | Monthly budget, target success count, age limits, keyboard steps, Escape and focus after a refused comparison | `tests/age-targets.spec.ts` |
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |

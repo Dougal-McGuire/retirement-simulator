@@ -108,7 +108,7 @@ test('the trial amount, end age, income and probability stay separate from a sav
   await page.getByTestId('plan-created-toast-switch').click()
   await expect(page.getByTestId('plan-menu-trigger')).toContainText('Retire at 62')
   await expect(planner.getByTestId('age-planned')).toContainText('62', { timeout: 60000 })
-  await expect(inputs.nth(0)).toHaveValue('5242')
+  await expect(inputs.nth(0)).toHaveValue('5241.67')
   await expect(planner.getByTestId('age-planner-include-income')).toHaveAttribute(
     'aria-checked',
     'true'

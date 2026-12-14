@@ -121,7 +121,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
     {
       currentAge: params.currentAge,
       endAge: params.endAge,
-      monthlyBudget: Math.round(calculateCombinedExpenses(params.customExpenses).combinedMonthly),
+      monthlyBudget: calculateCombinedExpenses(params.customExpenses).combinedAnnual / 12,
     },
     locale
   )
@@ -430,7 +430,12 @@ function AgeComparisonForm({ scope }: { scope: string }) {
             {data && (
               <p className="ws-age-result">
                 {t('explore.caption', {
-                  budget: money(budget, { cents: !Number.isInteger(budget) }),
+                  budget: targets.budget.rounded
+                    ? t('input.monthlyEstimate', {
+                        monthly: money(targets.budget.displayed, { cents: 'auto' }),
+                        annual: money(targets.budget.yearly, { cents: 'auto' }),
+                      })
+                    : money(targets.budget.displayed, { cents: 'auto' }),
                   goal: percent(probability),
                   end,
                 })}

@@ -42,7 +42,18 @@ export function ageTargets(
     budgetOverride && (budgetOverride.locale === locale || !Number.isFinite(amount) || amount < 0)
       ? budgetOverride.text
       : plainBudget(amount, locale)
-  const budget = field(text, amount, plan.monthlyBudget, 0)
+  // A plan year need not divide evenly into twelve whole-cent amounts.
+  // Keep the worker's input intact. Only the editable text and its keyboard
+  // steps use the displayed cents. An explicit monthly entry is already exact.
+  const displayed = budgetOverride ? amount : Number(plainBudget(amount, 'en'))
+  const yearCents = Math.round(amount * 1200)
+  const budget = {
+    ...field(text, amount, plan.monthlyBudget, 0),
+    displayed,
+    yearly: yearCents / 100,
+    rounded:
+      !budgetOverride && Number.isFinite(amount) && Math.round(displayed * 100) * 12 !== yearCents,
+  }
   const goal = field(probability, targetPercent(probability), 90, 1, 100)
   const rawEnd = endOverride ?? String(plan.endAge)
   const end = field(rawEnd, parseWholeNumber(rawEnd), plan.endAge, plan.currentAge, 120)

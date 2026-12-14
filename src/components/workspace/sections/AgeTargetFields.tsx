@@ -42,11 +42,11 @@ export function AgeTargetFields({ targets, settings, edit, beforeEdit, paths, hi
     }
     switch (name) {
       case 'budget': {
-        const annual = (Math.round(value * 100) * 12) / 100
+        const { yearly, rounded } = targets.budget
         return (
           <span data-testid="age-year-budget">
-            {t('input.annual', {
-              amount: money.full(annual, { cents: !Number.isInteger(annual) }),
+            {t(rounded ? 'input.planAnnual' : 'input.annual', {
+              amount: money.full(yearly, { cents: 'auto' }),
             })}
           </span>
         )
@@ -87,7 +87,7 @@ export function AgeTargetFields({ targets, settings, edit, beforeEdit, paths, hi
               change(name, display(Number(raw)))
             },
           },
-          field.value
+          name === 'budget' ? targets.budget.displayed : field.value
         )
 
         return (
@@ -106,6 +106,15 @@ export function AgeTargetFields({ targets, settings, edit, beforeEdit, paths, hi
               onFocus={() => {
                 start.current = settings
               }}
+              // Pasting the displayed digits over a rounded plan amount can
+              // fire a native input event without changing the text.
+              onInput={
+                name === 'budget' && targets.budget.rounded
+                  ? (event) => {
+                      if (event.currentTarget.value === field.raw) change('budget', field.raw)
+                    }
+                  : undefined
+              }
               onChange={(event) => change(name, event.target.value)}
               onBlur={() => {
                 if (field.valid && field.raw !== display(field.value))
