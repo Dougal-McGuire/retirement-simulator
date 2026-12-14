@@ -107,6 +107,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Full-screen comparison, keyboard return, table and zoom after rotation | `tests/compare-expanded.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
 | The same retirement year across strategy trends, details, cash flow and assets | `tests/strategy-year.spec.ts` |
+| Annual total and rounding differences in the monthly budget’s accessible description | `tests/budget-rounding.spec.ts` |
 | Time periods in comparison headings, sort options and expanded phone rows | `tests/strategy-periods.spec.ts` |
 | Selected year and whole-retirement budget counts, chart taps and keyboard control | `tests/strategy-year-budget.spec.ts` |
 | Budget shortfalls by year, switching rules at a fixed age, focus after closing | `tests/strategy-budget-years.spec.ts` |

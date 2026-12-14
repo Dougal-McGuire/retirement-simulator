@@ -22,7 +22,8 @@ import {
 } from '@/components/workspace/useWorkspaceUiStore'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
-import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
+import { baselineMonthlySpending, corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
+import { BUDGET_TOLERANCE } from '@/lib/simulation/shortfalls'
 import {
   orderedStrategies,
   type StrategyOrder,
@@ -54,6 +55,33 @@ export type StrategyComparisonProps = { params: SimulationParams; visible: boole
 export function StrategyComparison(props: StrategyComparisonProps) {
   const planId = useSimulationStore((state) => state.activePlanId)
   return <CompareRules key={planId} planId={planId} {...props} />
+}
+
+// An annual amount can split into fractions of a cent per month.
+// Only explain the rounding when it can affect the count for a budget.
+function YearlyTarget({ target, params }: { target: number; params: SimulationParams }) {
+  const money = useMoney()
+  const t = useTranslations('withdrawalPlanner.compare')
+  const starting = useMemo(() => baselineMonthlySpending(params), [params])
+  const difference = target - starting
+  const magnitude = Math.abs(difference)
+  const near = starting > 0 && magnitude > BUDGET_TOLERANCE && magnitude < 0.01 - BUDGET_TOLERANCE
+  return (
+    <>
+      {' · '}
+      <span data-testid="strategy-yearly-target">
+        {t('yearlyTarget', { amount: money.full(target * 12, { cents: 'auto' }) })}
+      </span>
+      {near && (
+        <span className="ws-budget-rounding" data-testid="strategy-rounding">
+          {t(difference > 0 ? 'aboveStart' : 'belowStart', {
+            change: money.withCents(magnitude * 12),
+            start: money.full(starting * 12, { cents: 'auto' }),
+          })}
+        </span>
+      )}
+    </>
+  )
 }
 
 function CompareRules({ planId, params, visible }: StrategyComparisonProps & { planId: string }) {
@@ -212,6 +240,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
                 {t('tested', { target: targetLabel })}
                 {' · '}
                 {t(source)}
+                <YearlyTarget target={target} params={params} />
               </>
             )}
           </p>

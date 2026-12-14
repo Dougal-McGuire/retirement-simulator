@@ -146,6 +146,11 @@
 .ws-strategy-tested p {
   margin: 0;
 }
+.ws-budget-rounding {
+  display: block;
+  color: var(--ui-text);
+  text-wrap: pretty;
+}
 .ws-strategy-tested p[role='alert'] {
   color: var(--danger);
 }
