@@ -355,6 +355,10 @@ corridor looks like, and which levers move the result.
   positive amount to test it across the five rules without editing the
   plan. An unfinished entry stays in the field until tested or reset.
 
+  Choose an age to inspect spending in that year. The headers and the
+  sort menu name the periods for each amount. Success still runs through
+  the plan's end age, and the total still spans every retirement year.
+
   Tap a column heading to sort, tap again to reverse the order and a third
   time to return to the original order. “Strategie” also offers every
   ordering on phones, including the figures below each rule. Missing

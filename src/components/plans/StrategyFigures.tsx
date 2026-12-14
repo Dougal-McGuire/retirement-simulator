@@ -89,7 +89,7 @@ interface FigureProps {
   inspect?: InspectRule
   breakdown?: InspectRule
   columns: readonly Column[]
-  age: number
+  heading: (column: Column) => string
   row?: StrategyOutcomeMetrics
   reference?: StrategyOutcomeMetrics
   budget: BudgetResult | null
@@ -102,7 +102,7 @@ export function StrategyFigures({
   columns,
   inspect,
   breakdown,
-  age,
+  heading,
   row,
   reference,
   budget,
@@ -216,7 +216,7 @@ export function StrategyFigures({
         data-testid={`strategy-compare-${column}`}
         data-highest={highest || undefined}
       >
-        <span className="ws-strategy-label">{t(`columns.${column}`, { age })}</span>
+        <span className="ws-strategy-label">{heading(column)}</span>
         {valueFor(column) ??
           (failed ? t('none') : <span aria-hidden="true" className="ws-skeleton" />)}
       </td>

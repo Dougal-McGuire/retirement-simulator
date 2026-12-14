@@ -94,6 +94,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Asset range buttons, spoken endpoints, shared table columns and interval labels | `tests/asset-bands.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
 | The same retirement year across strategy trends, details, cash flow and assets | `tests/strategy-year.spec.ts` |
+| Time periods in comparison headings, sort options and expanded phone rows | `tests/strategy-periods.spec.ts` |
 | Selected year and whole-retirement budget counts, chart taps and keyboard control | `tests/strategy-year-budget.spec.ts` |
 | Budget shortfalls by year, switching rules at a fixed age, focus after closing | `tests/strategy-budget-years.spec.ts` |
 | Budget amounts by share of paths, keyboard focus on return and protection for an unfinished amount | `tests/budget-levels.spec.ts` |

@@ -1953,6 +1953,7 @@
           "lifecycleDynamic": "Der jährliche Anteil hängt von den verbleibenden Jahren und künftigen Renten ab. Die Ausgaben können mit dem Depotwert schwanken."
         }
       },
+      "retirementTotal": "Gesamt {start}–{end}",
       "historyMonthly": "Monatlich mit {age}",
       "historyMedian": "Median",
       "historyBand": "P10 bis P90",

@@ -23,7 +23,11 @@ import {
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount, simulationFingerprint } from '@/lib/simulation/context'
 import { corridorReferenceAge } from '@/lib/simulation/spendingCorridor'
-import { orderedStrategies, type StrategyOrder } from '@/lib/simulation/strategyOrder'
+import {
+  orderedStrategies,
+  type StrategyOrder,
+  type StrategyMetric,
+} from '@/lib/simulation/strategyOrder'
 import { StrategyHeaders } from './StrategyHeaders'
 import { comparisonBudget, spendingAt } from '@/lib/simulation/strategyComparison'
 import { useSimulationStore, useUpdateParams } from '@/lib/stores/simulationStore'
@@ -368,6 +372,22 @@ function ComparisonTable({
   const displayedAge = history?.age ?? selectedAge
   const reference = outcomes[active] && spendingAt(outcomes[active], displayedAge)
   const age = displayedAge ?? corridorReferenceAge(params)
+  // The chosen age drives monthly spending. The plan's success
+  // condition and the sum over retirement keep their original periods.
+  const heading = (column: StrategyMetric, short = false) => {
+    if (!budgetView && (showHistory || displayedAge !== null)) {
+      if (column === 'success') return t('inspect.successTo', { age: params.endAge })
+      if (column === 'monthly') return t('historyMonthly', { age })
+      if (column === 'lifetimeSpending')
+        return t('retirementTotal', {
+          start: Math.max(params.currentAge, params.retirementAge),
+          end: params.endAge,
+        })
+    }
+    return short && column === 'success'
+      ? t('order.short.success')
+      : t(`columns.${column}`, { age })
+  }
   const best = ready ? Math.max(...rows.map((row) => row.summary.successRate)) : null
   const bestBudget =
     ready && target !== null ? Math.max(...rows.map((row) => row.budget?.rate ?? 0)) : null
@@ -533,10 +553,10 @@ function ComparisonTable({
                     {t('columns.strategy')}
                   </th>
                   <th scope="col" role="columnheader" data-column="success">
-                    {t('columns.success')}
+                    {heading('success')}
                   </th>
                   <th scope="col" role="columnheader" data-column="monthly">
-                    {t('historyMonthly', { age })}
+                    {heading('monthly')}
                   </th>
                   <th scope="col" role="columnheader" data-column="history">
                     {history ? <StrategyAxis history={history} /> : t('history')}
@@ -545,7 +565,7 @@ function ComparisonTable({
               ) : (
                 <StrategyHeaders
                   columns={columns}
-                  age={age}
+                  heading={heading}
                   ready={ready}
                   order={order}
                   onOrder={onOrder}
@@ -597,7 +617,7 @@ function ComparisonTable({
                     inspect={!selected && ready && reference && row ? action : undefined}
                     breakdown={ready && budget?.breakdown ? action : undefined}
                     columns={columns}
-                    age={age}
+                    heading={heading}
                     row={row}
                     reference={selected ? undefined : reference}
                     budget={budget}

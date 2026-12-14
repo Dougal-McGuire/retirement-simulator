@@ -793,6 +793,10 @@ th:not([aria-sort]) .ws-strategy-sort svg {
   }
 }
 @container ws-withdrawal (max-width: 359px) {
+  /* A three-digit end age fits on the second line alongside “to age”. */
+  th[data-column='success'] .ws-strategy-sort {
+    padding-inline: 2px;
+  }
   .ws-strategy-success-title {
     display: none;
   }

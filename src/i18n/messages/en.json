@@ -1953,6 +1953,7 @@
           "lifecycleDynamic": "The annual share depends on remaining years and future pension income. Monthly spending can vary with the portfolio."
         }
       },
+      "retirementTotal": "Total {start}–{end}",
       "historyMonthly": "Monthly at {age}",
       "historyMedian": "Median",
       "historyBand": "P10 to P90",

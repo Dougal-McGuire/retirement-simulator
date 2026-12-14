@@ -11,7 +11,7 @@ import {
 
 type OrderProps = {
   columns: readonly StrategyMetric[]
-  age: number
+  heading: (column: StrategyMetric, short?: boolean) => string
   ready: boolean
   order: StrategyOrder | null
   onOrder: (order: StrategyOrder | null) => void
@@ -28,7 +28,7 @@ function optionValue({ by, direction }: StrategyOrder) {
 
 /** A native picker reaches every metric even when the narrow table puts
  * some figures under the row, where their column headers are hidden. */
-function StrategyOrderPicker({ columns, age, order, onOrder }: OrderProps) {
+function StrategyOrderPicker({ columns, heading, order, onOrder }: OrderProps) {
   const t = useTranslations('withdrawalPlanner.compare')
   const options = columns.flatMap(strategyOrders)
   // Two numeric headers remain visible on phones. Only replace the first
@@ -64,7 +64,7 @@ function StrategyOrderPicker({ columns, age, order, onOrder }: OrderProps) {
           <option value="original">{t('order.original')}</option>
           {options.map((item) => (
             <option key={optionValue(item)} value={optionValue(item)}>
-              {t(`order.${item.direction}`, { name: t(`columns.${item.by}`, { age }) })}
+              {t(`order.${item.direction}`, { name: heading(item.by) })}
             </option>
           ))}
         </select>
@@ -74,7 +74,7 @@ function StrategyOrderPicker({ columns, age, order, onOrder }: OrderProps) {
 }
 
 export function StrategyHeaders(props: OrderProps) {
-  const { columns, age, order, onOrder } = props
+  const { columns, heading, order, onOrder } = props
   const t = useTranslations('withdrawalPlanner.compare')
   return (
     <>
@@ -82,7 +82,7 @@ export function StrategyHeaders(props: OrderProps) {
       {columns.map((column) => {
         const current = order?.by === column ? order : null
         const next = nextStrategyOrder(current, column)
-        const label = t(`columns.${column}`, { age })
+        const label = heading(column)
         const action = next ? t(`order.${next.direction}`, { name: label }) : t('order.original')
         return (
           <th
@@ -104,7 +104,7 @@ export function StrategyHeaders(props: OrderProps) {
               {column === 'success' ? (
                 <>
                   <span className="ws-strategy-success-title">{label}</span>
-                  <span className="ws-strategy-success-short">{t('order.short.success')}</span>
+                  <span className="ws-strategy-success-short">{heading('success', true)}</span>
                 </>
               ) : (
                 <span>{label}</span>
