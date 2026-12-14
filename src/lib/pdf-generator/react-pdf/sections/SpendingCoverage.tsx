@@ -1,3 +1,4 @@
+import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { Text, View } from '@react-pdf/renderer'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
 import { reportCoverage } from '@/lib/pdf-generator/insights/spendingCoverage'
@@ -26,7 +27,14 @@ export function SpendingCoverage({ content }: { content: ReportContent }) {
               alignItems: 'baseline',
             }}
           >
-            <Text style={{ fontSize: tokens.fontSize.sm, color: tokens.colors.ink[800] }}>
+            <Text
+              style={{
+                fontSize: tokens.fontSize.sm,
+                color: tokens.colors.ink[800],
+                flexShrink: 1,
+                marginRight: 6,
+              }}
+            >
               {label}
             </Text>
             <Text
@@ -36,7 +44,7 @@ export function SpendingCoverage({ content }: { content: ReportContent }) {
                 color: tokens.colors.accent[800],
               }}
             >
-              {count}
+              {count} · {formatSimulationRate(fraction * 100, content.locale)}
             </Text>
           </View>
           <View style={{ backgroundColor: tokens.colors.ink[150], height: 4, marginTop: 3 }}>
@@ -52,6 +60,7 @@ export function SpendingCoverage({ content }: { content: ReportContent }) {
           </View>
         </View>
       ))}
+      {panel.reference && <Text style={[body, { marginBottom: 4 }]}>{panel.reference}</Text>}
       <Text style={body}>{panel.note}</Text>
       {panel.duration && (
         <View

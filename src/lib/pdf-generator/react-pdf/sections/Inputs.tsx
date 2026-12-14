@@ -1,5 +1,6 @@
 import { View, Text } from '@react-pdf/renderer'
 import { styles, tokens } from '../styles'
+import { yearForAge } from '@/lib/simulation/cashFlows'
 import { SpendingCoverage } from './SpendingCoverage'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
 import type { ReportContent } from '@/lib/pdf-generator/reportTypes'
@@ -28,18 +29,26 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
   const strategyLabel = withdrawalStrategyLabel(assumptions.withdrawalStrategy, isGerman)
 
   const { person } = profile
+  // The plan starts in the year shown in the report header, including in
+  // a historical run. The start dates of the market samples are unrelated.
+  const baseYear = new Date(content.metadata.generatedAt).getFullYear()
+  const yearsToRetirement = person.retireAge - person.currentAge
   const timelineRows = [
     {
       label: isGerman ? 'Aktuelles Alter' : 'Current Age',
       value: person.currentAge,
-      note: isGerman ? 'Start der Simulation' : 'Simulation start',
+      note: isGerman ? 'Planbeginn' : 'Plan starts',
     },
     {
       label: isGerman ? 'Ruhestand geplant' : 'Retirement Age',
       value: person.retireAge,
       note: isGerman
-        ? `in ${person.retireAge - person.currentAge} Jahren`
-        : `in ${person.retireAge - person.currentAge} years`,
+        ? yearsToRetirement === 1
+          ? 'in 1 Jahr'
+          : `in ${yearsToRetirement} Jahren`
+        : yearsToRetirement === 1
+          ? 'in 1 year'
+          : `in ${yearsToRetirement} years`,
     },
     {
       label: isGerman ? 'Rentenbeginn' : 'Pension start',
@@ -53,8 +62,8 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
             ? 'Keine Rente eingeplant'
             : 'No pension included'
           : isGerman
-            ? `Gesetzliches Rentenalter ${person.pensionAge}`
-            : `Statutory pension age ${person.pensionAge}`,
+            ? `Regelalter ${person.pensionAge}`
+            : `Statutory age ${person.pensionAge}`,
     },
     {
       label: isGerman ? 'Planungsende' : 'Planning Horizon',
@@ -221,11 +230,11 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
         lead={
           isGerman
             ? simulation.marketModel === 'historical'
-              ? `Parameter des aktuellen Szenarios. Im historischen Modus liefert die Marktgeschichte ${simulation.historicalFirstYear}–${simulation.historicalLastYear} Rendite und Inflation — die folgenden Rendite- und Inflationsannahmen werden dabei nicht verwendet.`
-              : `Parameter des aktuellen Szenarios, direkt aus der App-Konfiguration übernommen. Grundlage sind ${fmtNumber(simulation.effectiveRuns, { locale })} Monte-Carlo-Läufe.`
+              ? `Die Rechnung verwendet die historischen Renditen und Inflationsraten von ${simulation.historicalFirstYear} bis ${simulation.historicalLastYear}. Die Annahmen zu Rendite und Inflation in der Tabelle haben hier keinen Einfluss.`
+              : `Für Ihren Plan wurden ${fmtNumber(simulation.effectiveRuns, { locale })} Marktverläufe mit der Monte-Carlo-Methode simuliert.`
             : simulation.marketModel === 'historical'
-              ? `Scenario parameters as configured. In historical mode the ${simulation.historicalFirstYear}–${simulation.historicalLastYear} market record supplies returns and inflation — the return and inflation assumptions below are not used.`
-              : `Scenario parameters derived directly from the current app configuration, run over ${fmtNumber(simulation.effectiveRuns, { locale })} Monte Carlo paths.`
+              ? `The calculation uses recorded returns and inflation from ${simulation.historicalFirstYear} to ${simulation.historicalLastYear}. The assumptions for returns and inflation in the table have no effect here.`
+              : `Your plan was tested across ${fmtNumber(simulation.effectiveRuns, { locale })} simulated market paths using the Monte Carlo method.`
         }
       />
 
@@ -271,7 +280,7 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
                 {isGerman ? 'Alter' : 'Age'}
               </TableCell>
               <TableCell header width="46%" align="right">
-                {isGerman ? 'Hinweis' : 'Note'}
+                {isGerman ? 'Jahr und Hinweis' : 'Year and note'}
               </TableCell>
             </TableRow>
             {timelineRows.map((row, index) => (
@@ -283,7 +292,15 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
                   </Text>
                 </TableCell>
                 <TableCell width="46%" align="right">
-                  <Text style={{ fontSize: 7, color: tokens.colors.ink[500] }}>{row.note}</Text>
+                  <Text style={{ fontSize: 7, color: tokens.colors.ink[700] }}>
+                    {row.value !== undefined && Number.isFinite(baseYear) && (
+                      <Text style={{ fontWeight: 600 }}>
+                        {yearForAge(row.value, person.currentAge, { baseYear })}
+                        {' · '}
+                      </Text>
+                    )}
+                    {row.note}
+                  </Text>
                 </TableCell>
               </TableRow>
             ))}
@@ -316,8 +333,8 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
           </Text>
           <Text style={{ fontSize: 7, color: tokens.colors.ink[500], marginBottom: 4 }}>
             {isGerman
-              ? `Wie die Simulation die Jahre gebucht hat: Durchschnitt pro Jahr der Phase, ${meanOfRuns}, ${unitCopy.tag}. Depotfluss vor Marktrendite; Entnahmen einschließlich der Steuern auf Kursgewinne.`
-              : `As the simulation booked the years: average per year of the phase, ${meanOfRuns}, ${unitCopy.tag}. Portfolio flow before market returns; withdrawals include the tax on gains.`}
+              ? `Jahresdurchschnitt je Phase, ${meanOfRuns}, ${unitCopy.tag}. Die Beträge zeigen den Depotfluss vor der Marktrendite. Entnahmen enthalten die Steuern auf Kursgewinne.`
+              : `Annual averages by phase, ${meanOfRuns}, ${unitCopy.tag}. Portfolio flows are shown before market returns. Withdrawals include tax on gains.`}
           </Text>
           <Table>
             <TableRow header>

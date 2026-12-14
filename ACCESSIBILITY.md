@@ -70,6 +70,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Monthly spending, coverage, common ages and definitions in the plan comparison | `tests/compare-spending.spec.ts`, `src/components/simulation-compact/__tests__/compareSpending.test.ts` |
 | Comparison column alignment, keyboard focus, per-plan differences and editing on phones | `tests/compare-inputs.spec.ts` |
 | Offsetting expenses, tax modes, pension shares and growth rates in the differences filter | `tests/compare-cash-flows.spec.ts`, `src/lib/simulation/__tests__/planDiff.test.ts` |
+| Funding and budget counts in the downloaded PDF, independent of bar length and colour | `tests/report-budget.spec.ts` |
 | Cent and rate precision in shortfalls, change labels, the comparison filter and PDF text | `tests/assumption-precision.spec.ts`, `src/lib/pdf-generator/__tests__/formatters.test.ts` |
 | Accepting an explicit age and year, retaining a refused entry and checking the next editable field when only one year fits | `tests/timeline-repair.spec.ts` |
 | Choosing a retirement year by age and date, correcting an unavailable age and restoring the saved one | `tests/retirement-year.spec.ts` |

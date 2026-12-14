@@ -216,6 +216,13 @@ export const ShortfallDetailsSchema = z.object({
   bequestOnlyPaths: z.number().min(0),
   fundedPathsBelowLifestyleFloor: z.number().min(0),
   funding: ShortfallSummarySchema,
+  startingBudget: z
+    .object({
+      target: z.number().positive(),
+      summary: ShortfallSummarySchema,
+      fundedBelow: z.number().min(0),
+    })
+    .optional(),
   lifestyle: ShortfallSummarySchema.nullable(),
 })
 

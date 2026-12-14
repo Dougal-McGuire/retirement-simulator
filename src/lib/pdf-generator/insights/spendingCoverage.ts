@@ -1,5 +1,5 @@
 import type { ShortfallDetails, ShortfallSummary } from '@/types'
-import { budgetBreakdown } from '@/lib/simulation/budgetBreakdown'
+import { budgetBreakdown, startingBudgetOutcome } from '@/lib/simulation/budgetBreakdown'
 import type { ReportLocale } from '../reportTypes'
 import { fmtMonthlyGap, fmtNumber } from '../formatters'
 
@@ -59,17 +59,43 @@ export function reportCoverage({ details, minimum, runs, endAge, locale }: Cover
         ? 'In allen Verläufen waren jedes Jahr mindestens 99 % der geplanten Ausgaben gedeckt.'
         : 'Every path funded at least 99% of planned spending in every year.'
     } else if (de) {
-      const ending = all
-        ? `Mit ${endAge} ${one ? 'war dieser Verlauf' : 'waren alle diese Verläufe'} betroffen.`
-        : `Mit ${endAge} betraf das ${last} davon.`
+      const ending =
+        funding.atHorizon === 0
+          ? `Mit ${endAge} gab es in keinem Verlauf eine Lücke.`
+          : all
+            ? `Mit ${endAge} ${one ? 'war dieser Verlauf' : 'waren alle diese Verläufe'} betroffen.`
+            : `Mit ${endAge} betraf das ${last} davon.`
       note = `In ${affected} ${one ? 'Verlauf' : 'Verläufen'} fehlte mindestens einmal mehr als 1 % der Jahresausgaben. ${ending}`
     } else {
-      const ending = all
-        ? `${one ? 'That path had' : 'All these paths had'} a gap at age ${endAge}.`
-        : `At age ${endAge} this affected ${last} of them.`
+      const ending =
+        funding.atHorizon === 0
+          ? `At age ${endAge}, no path had a funding gap.`
+          : all
+            ? `${one ? 'That path had' : 'All these paths had'} a gap at age ${endAge}.`
+            : `At age ${endAge} this affected ${last} of them.`
       note = `In ${affected} ${one ? 'path' : 'paths'}, more than 1% of planned spending went unpaid in at least one year. ${ending}`
     }
-    return { title, rows, note, gap: null, duration }
+    // No minimum has been assumed. Keep the engine's full precision,
+    // including the path intersection, even in a nominal report.
+    const start = minimum === 0 && !lifestyle ? startingBudgetOutcome(details) : null
+    let reference = null
+    if (start?.breakdown && validSummary(start, runs)) {
+      rows.push(row(de ? 'Startbudget erreicht' : 'Starting budget met', start.held))
+      const amount = fmtMonthlyGap(start.target, language)
+      const missed = start.breakdown.fundedBelow
+      const count = number(missed)
+      const label = de
+        ? `Das Startbudget für den Alltag beträgt monatlich ${amount} in heutigen Euro. Für jedes Rentenjahr zählt der ungerundete Betrag.`
+        : `The starting budget for everyday spending is ${amount} a month in today’s euros. Each retirement year is checked against the unrounded amount.`
+      const overlap =
+        missed === 0
+          ? ''
+          : de
+            ? ` In ${count} ${missed === 1 ? 'Verlauf' : 'Verläufen'} waren alle Planjahre gedeckt, doch nach Sonderausgaben blieb zeitweise weniger als das Startbudget.`
+            : ` In ${count} ${missed === 1 ? 'path' : 'paths'}, spending was funded every year but the amount left after scheduled expenses fell below that budget.`
+      reference = label + overlap
+    }
+    return { title, rows, note, gap: null, duration, reference }
   }
 
   const counts = budgetBreakdown(details)
@@ -98,5 +124,5 @@ export function reportCoverage({ details, minimum, runs, endAge, locale }: Cover
       ? `Monatlich fehlten ${amount} in heutigen Euro (Median der betroffenen Verläufe, je Verlauf im Schnitt über die Jahre unter dem Minimum).`
       : `The monthly gap was ${amount} in today’s euros (median across affected paths, averaging only years below the minimum in each path).`
   }
-  return { title, rows, note, gap, duration: null }
+  return { title, rows, note, gap, duration: null, reference: null }
 }

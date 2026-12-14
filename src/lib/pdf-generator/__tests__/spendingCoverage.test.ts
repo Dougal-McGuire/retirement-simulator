@@ -67,6 +67,58 @@ describe('spending coverage in the report', () => {
     expect(panel.gap).toContain('<€0.01')
     expect(panel.gap).toContain('today')
   })
+  it('keeps the initial reference distinct from a minimum and from the legacy goal', () => {
+    const initial = {
+      ...details,
+      lifestyle: null,
+      fundedPathsBelowLifestyleFloor: 0,
+      startingBudget: { target: 62900 / 12, summary: lifestyle, fundedBelow: 436 },
+    }
+    const panel = reportCoverage({ ...options, minimum: 0, details: initial })!
+    expect(panel.rows.map((r) => r.count)).toEqual(['455 von 500', '19 von 500'])
+    expect(panel.rows[1]).toMatchObject({ label: 'Startbudget erreicht', fraction: 19 / 500 })
+    expect(panel.reference).toContain('5.241,67')
+    expect(panel.reference).toContain('heutigen Euro')
+    expect(panel.reference).toContain('ungerundet')
+    expect(panel.reference).toContain('436')
+    expect(panel.note).toContain('45')
+    expect(panel.duration?.value).toBe('2')
+    const en = reportCoverage({ ...options, locale: 'en', minimum: 0, details: initial })!
+    expect(en.reference).toContain('€5,241.67')
+    expect(en.reference).toContain('unrounded')
+    expect(en.reference).toContain('436')
+    expect(en.reference).not.toContain('minimum')
+    expect(details.lifestyle).toBe(lifestyle)
+  })
+
+  it('avoids a second figure when the starting reference is missing or inconsistent', () => {
+    for (const start of [
+      undefined,
+      { target: 0, summary: lifestyle, fundedBelow: 436 },
+      { target: 5100, summary: lifestyle, fundedBelow: 456 },
+      { target: 5100, summary: { ...lifestyle, atHorizon: 490 }, fundedBelow: 436 },
+    ]) {
+      const report = reportCoverage({
+        ...options,
+        minimum: 0,
+        details: {
+          ...details,
+          lifestyle: null,
+          fundedPathsBelowLifestyleFloor: 0,
+          startingBudget: start,
+        },
+      })!
+      expect(report.rows).toHaveLength(1)
+      expect(report.reference).toBeNull()
+    }
+    const plan = reportCoverage({
+      ...options,
+      details: { ...details, startingBudget: { target: 1, summary: clean, fundedBelow: 0 } },
+    })!
+    expect(plan.rows[1].label).toBe('Monatsminimum erreicht')
+    expect(plan.reference).toBeNull()
+  })
+
   it('shows gaps in the last year separately from any gap when no minimum is active', () => {
     const panel = reportCoverage({
       ...options,
@@ -86,6 +138,21 @@ describe('spending coverage in the report', () => {
     expect(panel.duration).toEqual({ label: 'Years with a gap (median)', value: '2' })
     expect(panel.gap).toBeNull()
   })
+  it('distinguishes a past gap from a clear final year without saying zero of them', () => {
+    const earlier = {
+      ...details,
+      lifestyle: null,
+      fundedPathsBelowLifestyleFloor: 0,
+      funding: { ...funding, affectedPaths: 1, atHorizon: 0 },
+    }
+    const panel = reportCoverage({ ...options, minimum: 0, details: earlier })!
+    expect(panel.note).toContain('In 1 Verlauf')
+    expect(panel.note).toContain('Mit 90 gab es in keinem Verlauf eine Lücke.')
+    const en = reportCoverage({ ...options, locale: 'en', minimum: 0, details: earlier })!
+    expect(en.note).toContain('In 1 path')
+    expect(en.note).toContain('At age 90, no path had a funding gap.')
+  })
+
   it('avoids a repeated path count when the same paths all fell short in the final year', () => {
     const panel = reportCoverage({
       ...options,

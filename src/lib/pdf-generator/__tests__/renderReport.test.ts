@@ -81,7 +81,10 @@ const percentRulePlan = applyCashFlows({ ...basePlan, withdrawalStrategy: 'perce
 
 const LONG_NAME = 'Früher Ruhestand mit Teilzeit, Abfindung & Pflegevorsorge – Variante konservativ'
 
+const nextYear = applyCashFlows({ ...basePlan, retirementAge: basePlan.currentAge + 1 })
 const VARIANTS = {
+  'next-de': { params: nextYear, locale: 'de', displayReal: false, planName: 'Nächstes Jahr' },
+  'next-en': { params: nextYear, locale: 'en', displayReal: true, planName: 'Next year' },
   'de-nominal': { params: basePlan, locale: 'de', displayReal: false, planName: 'Basisplan' },
   'de-real': { params: basePlan, locale: 'de', displayReal: true, planName: 'Basisplan' },
   'en-nominal': { params: basePlan, locale: 'en', displayReal: false, planName: 'Base plan' },
@@ -576,6 +579,60 @@ describe('the report opens with the plan’s result', () => {
       /Komfortschwelle|usual 85% threshold|Ab 85 % gilt|Above 85% a plan/
     )
   })
+
+  it.each([
+    'de-nominal',
+    'de-real',
+    'en-nominal',
+    'en-real',
+    'historical',
+    'historical-de',
+    'bequest',
+  ] as const)('%s keeps funding and the unrounded starting budget on the same page', (name) => {
+    const { pdf, content } = get(name)
+    const page = clean(pdf.pages[3])
+    const de = content.locale === 'de'
+    const history = String(name).startsWith('historical')
+    const { paths, startingBudget } = content.projections.shortfallDetails!
+    expect(startingBudget?.target).toBeCloseTo(62900 / 12, 6)
+    expect(paths).toBe(history ? 125 : 150)
+    const held = history ? 16 : 8
+    expect(paths - startingBudget!.summary.affectedPaths).toBe(held)
+    expect(page).toContain(
+      (de ? 'Startbudget erreicht ' : 'Starting budget met ') +
+        held +
+        (de ? ' von ' : ' of ') +
+        paths
+    )
+    expect(page).toContain(de ? '5.241,67' : '€5,241.67')
+    expect(page).toContain(de ? 'ungerundet' : 'unrounded')
+    expect(page).toContain(String(history ? 107 : 125) + (de ? ' Verläufen' : ' paths'))
+    expect(page).toContain(de ? 'Phasen des Plans' : 'Phases of the Plan')
+    expect(page).not.toContain(de ? 'Monatsminimum erreicht' : 'Monthly minimum met')
+  })
+
+  it.each(['next-de', 'next-en', 'historical', 'custom-pension', 'pension-off'] as const)(
+    '%s places plan years beside ages and keeps a separate statutory pension age',
+    (name) => {
+      const { pdf, content } = get(name)
+      const page = clean(pdf.pages[3])
+      const de = content.locale === 'de'
+      const baseYear = new Date(content.metadata.generatedAt).getFullYear()
+      const soon = name.startsWith('next')
+      expect(page).toContain((de ? 'Aktuelles Alter 55 ' : 'Current Age 55 ') + baseYear)
+      expect(page).toContain(
+        (de ? 'Ruhestand geplant ' : 'Retirement Age ') +
+          (soon ? '56 ' : '60 ') +
+          (baseYear + (soon ? 1 : 5))
+      )
+      if (soon) expect(page).toContain(de ? 'in 1 Jahr ' : 'in 1 year ')
+      if (name === 'custom-pension')
+        expect(page).toContain('Rentenbeginn 70 ' + (baseYear + 15) + ' · Regelalter 67')
+      if (name === 'pension-off') expect(page).toContain('Rente ausgeschaltet')
+      expect(page).toContain((de ? 'Planungsende 90 ' : 'Planning Horizon 90 ') + (baseYear + 35))
+      expect(page).not.toMatch(/App-Konfiguration|app configuration/i)
+    }
+  )
 
   it('prints the independent minimum with observed counts even for a nominal report with a bequest', () => {
     const { pdf, content } = get('minimum')

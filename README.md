@@ -721,11 +721,17 @@ continue editing, or apply the item to the draft and export the recalculated
 result. Neither choice overwrites the saved plan. A draft is marked on the
 cover, in the running headers and in the filename.
 
-The timeline includes the count of paths that funded spending through the
-last year of the plan. If the plan has a monthly minimum, the report also
-shows how many paths met it throughout retirement and how often a funded
-plan still missed it. The monthly gap uses today's euros in either display
-mode. A temporary comparison budget stays out of the report until applied.
+The timeline pairs ages with calendar years for the plan, even when
+the simulation uses historical returns. A pension can start at a
+different age from the statutory pension age.
+
+The figures below the timeline show two counts and percentages. One
+tracks spending through the last year of the plan. The other tracks
+the monthly minimum in every retirement year. Without a minimum, the
+report checks the original monthly budget at its full precision.
+It also shows how many funded paths fell below that amount. Budgets
+and monthly gaps use today's euros in either display mode.
+A temporary comparison budget stays out of the report until applied.
 
 The browser lazy-loads `src/lib/pdf-generator/client/generateReportPdf.ts`, which
 maps the plan and its results into report content and renders the document with

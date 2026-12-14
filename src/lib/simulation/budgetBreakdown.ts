@@ -56,18 +56,23 @@ function measuredBudget(target: number, shortfallDetails: SimulationResults['sho
   }
 }
 
+export function startingBudgetOutcome(details: ShortfallDetails) {
+  const start = details.startingBudget
+  if (!start || details.lifestyle) return null
+  return measuredBudget(start.target, {
+    ...details,
+    lifestyle: start.summary,
+    fundedPathsBelowLifestyleFloor: start.fundedBelow,
+  })
+}
+
 /** The result page uses the full run. Without a minimum, show the
  * starting reference, keeping the minimum and its statistics unset. */
 export function reportedBudget(result: SimulationResults) {
   const { shortfallDetails: details, params } = result
-  const start = details?.startingBudget
   const budget =
-    details && start && !params.lifestyleFloorMonthlyReal
-      ? measuredBudget(start.target, {
-          ...details,
-          lifestyle: start.summary,
-          fundedPathsBelowLifestyleFloor: start.fundedBelow,
-        })
+    details && !params.lifestyleFloorMonthlyReal
+      ? startingBudgetOutcome(details)
       : budgetOutcome(result)
   return budget?.breakdown ? budget : null
 }
