@@ -86,7 +86,10 @@ export function WizardFinishDialog({
           onCloseAutoFocus={(event) => {
             if (pending || !returnFocusRef.current?.isConnected) return
             event.preventDefault()
-            returnFocusRef.current.focus()
+            // The dialog restores focus after removal. Keep a field
+            // already selected by the user ready for the next keystroke.
+            const focused = document.activeElement
+            if (!focused || focused === document.body) returnFocusRef.current.focus()
           }}
         >
           <DialogHeader>

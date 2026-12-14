@@ -132,6 +132,7 @@ test('an unchanged saved base plan skips naming and review, then allows a delibe
   await expect(update).toHaveText('View results')
   await expect(dialog.getByTestId('setup-changes-open')).toHaveCount(0)
   await page.keyboard.press('Escape')
+  await expect(page.locator('.theme-wizard-actions button').last()).toBeFocused()
   await page.locator('#averageInflation-input').fill('2.33')
   await finish(page)
   await expect(update).toHaveText('Update plan')
@@ -168,4 +169,37 @@ test('saving the original age again still leaves a returning plan with update an
   await finish(page)
   await expect(page.getByTestId('wizard-finish-new')).toBeEnabled()
   await expect(page.getByTestId('wizard-finish-update')).toHaveText('Update plan')
+})
+
+test('closing the review respects a field selected as soon as the dialog leaves the page', async ({
+  page,
+}) => {
+  test.slow()
+  await startWithSavedAge(page, 'en', 568, 320)
+  const dialog = await finish(page)
+  const field = page.locator('#averageInflation-input')
+  await expect(dialog.getByTestId('wizard-finish-update')).toHaveText('View results')
+  // Choose the next field between removal and the dialog's deferred
+  // return of focus. This makes the fast keyboard path deterministic.
+  await dialog.evaluate((review) => {
+    const input = document.getElementById('averageInflation-input')!
+    const removed = new MutationObserver(() => {
+      if (review.isConnected) return
+      removed.disconnect()
+      input.focus()
+    })
+    removed.observe(document.body, { childList: true })
+  })
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  // Keyboard input goes to the user's selection. A locator fill would
+  // move focus back to the input and could hide the interruption.
+  await page.keyboard.type('2.33')
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue('2.33')
+  const next = await finish(page)
+  await expect(next.getByTestId('wizard-finish-update')).toHaveText('Update plan')
+  await next.getByTestId('setup-changes-open').tap()
+  await expect(page.getByTestId('setup-change-list')).toContainText(/2\.33\s*%/)
+  expect((await readPersistedState(page))?.storedPlan?.averageInflation).toBeCloseTo(0.025)
 })
