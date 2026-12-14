@@ -39,7 +39,10 @@ const flow = (overrides: Partial<CashFlow>): CashFlow => ({
 })
 
 const label = (locale: 'en' | 'de', entry: CashFlow, ctx = context) =>
-  flowWindowLabel(entry, ctx, translator(locale), { formatMonth: formatMonth(locale) })
+  flowWindowLabel(entry, ctx, translator(locale), {
+    baseYear: 2025,
+    formatMonth: formatMonth(locale),
+  })
 
 describe('flowWindowLabel', () => {
   it.each([
@@ -105,4 +108,21 @@ describe('flowWindowKey', () => {
       }
     }
   })
+})
+
+it('distinguishes the year of a booked age from an earlier calendar note', () => {
+  const entry = flow({ frequency: 'once', startAge: 62, startDate: '2042-05' })
+  const describeYear = (baseYear: number) =>
+    flowWindowLabel(entry, context, translator('en'), { baseYear, formatMonth: formatMonth('en') })
+  expect(describeYear(2025)).toBe('May 2042 · age 62')
+  expect(describeYear(2026)).toBe('Age 62 · 2043 · Recorded May 2042')
+  expect(describeYear(2024)).toBe('Age 62 · 2041 · Recorded May 2042')
+  expect(entry.startDate).toBe('2042-05')
+  expect(entry.startAge).toBe(62)
+  expect(
+    flowWindowLabel(entry, context, translator('de'), {
+      baseYear: 2026,
+      formatMonth: formatMonth('de'),
+    })
+  ).toBe('Alter 62 · 2043 · Notiert Mai 2042')
 })

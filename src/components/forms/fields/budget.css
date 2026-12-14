@@ -536,6 +536,34 @@ html .budget-table td.budget-edit {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+.budget-calendar-hint:has(.budget-date-resolution) {
+  flex-direction: column;
+  align-items: start;
+  gap: 0;
+}
+.budget-date-resolution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  padding: 10px;
+  background: var(--ui-subtle);
+  border-inline-start: 2px solid var(--ui-accent);
+}
+.budget-date-resolution p {
+  flex-basis: 100%;
+}
+.budget-date-resolution button {
+  max-width: 100%;
+  border: 1px solid currentColor;
+  padding: 6px 10px;
+  text-decoration: none;
+  color: var(--ui-accent);
+}
+.budget-date-resolution button:hover {
+  background: var(--ui-tint-accent);
+}
 @container flow-form (width < 340px) {
   .budget-payment-ages button {
     flex-direction: column;

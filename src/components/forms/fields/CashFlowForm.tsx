@@ -40,6 +40,7 @@ import {
   type PensionContext,
   yearForAge,
 } from '@/lib/simulation/cashFlows'
+import { monthFormatter, paymentYearMismatch } from '@/lib/plans/flowWindow'
 import { flowDraft, saveFlowDraft, type FlowDraft } from './cashFlowEntry'
 import {
   cashFlowDraftIssues,
@@ -120,6 +121,15 @@ export function CashFlowForm({
   const start = flowAge(draft.startAge) ?? (pension ? tax.legalRetirementAge : currentAge)
   const end = once ? start : (flowAge(draft.endAge) ?? endAge)
   const baseYear = tax.baseYear ?? currentBaseYear()
+  const mismatch =
+    once && draft.startDate
+      ? paymentYearMismatch(
+          draft.startDate,
+          start,
+          { currentAge, legalRetirementAge: tax.legalRetirementAge },
+          baseYear
+        )
+      : null
   const amount = amountField.parse(draft.amount)
   const issues = cashFlowDraftIssues({
     name: draft.name,
@@ -385,7 +395,45 @@ export function CashFlowForm({
           )}
           {once && (
             <div className="budget-calendar-hint">
-              <p id={fieldId('date-hint')}>{t('fields.startDateHint')}</p>
+              {mismatch ? (
+                <div data-testid="payment-year-difference" className="budget-date-resolution">
+                  <p id={fieldId('date-hint')} role="status">
+                    {t('fields.paymentMismatch', {
+                      age: start,
+                      year: String(mismatch.year),
+                      date: monthFormatter(format)(draft.startDate),
+                    })}
+                  </p>
+                  <button
+                    type="button"
+                    data-testid="payment-keep-age"
+                    onClick={() => {
+                      patch({
+                        startDate: dateForAge(String(start), draft.startDate, currentAge, baseYear),
+                      })
+                      focusBudgetControl(fieldId('date-year'))
+                    }}
+                  >
+                    {t('fields.paymentKeepAge', { year: String(mismatch.year) })}
+                  </button>
+                  {mismatch.dateAge >= currentAge && mismatch.dateAge <= endAge ? (
+                    <button
+                      type="button"
+                      data-testid="payment-keep-year"
+                      onClick={() => {
+                        changeStart(String(mismatch.dateAge))
+                        focusBudgetControl(fieldId('start'))
+                      }}
+                    >
+                      {t('fields.paymentKeepYear', { age: mismatch.dateAge })}
+                    </button>
+                  ) : (
+                    <p>{t('fields.paymentOutside')}</p>
+                  )}
+                </div>
+              ) : (
+                <p id={fieldId('date-hint')}>{t('fields.startDateHint')}</p>
+              )}
               {draft.startDate && (
                 <button
                   type="button"

@@ -441,6 +441,10 @@
         "taxablePortionHint": "Anteil dieser Rente, der mit deinem Einkommensteuersatz besteuert wird. Leer = Plan-Standard von {portion}.",
         "pensionIndexedOff": "Aktiviere die Anpassung, wenn deine Rente der Inflation folgt.",
         "startDate": "Monat & Jahr (optional)",
+        "paymentMismatch": "Der Plan rechnet mit Alter {age} im Jahr {year}. Notiert ist {date}.",
+        "paymentKeepAge": "Auf {year} ändern",
+        "paymentKeepYear": "Auf Alter {age} verschieben",
+        "paymentOutside": "Das notierte Datum liegt außerhalb des Plans.",
         "startDateHint": "Alter und Jahr ändern sich gemeinsam. Der Monat dient nur als Notiz.",
         "selectAge": "Festes Alter für diese Zahlung wählen",
         "atRetirement": "Ruhestand",
@@ -481,7 +485,8 @@
         "from": "Ab Alter {age}",
         "until": "Bis Alter {age}",
         "at": "Mit {age}",
-        "atDate": "{date} · Alter {age}"
+        "atDate": "{date} · Alter {age}",
+        "dateMismatch": "Alter {age} · {year} · Notiert {date}"
       },
       "table": {
         "item": "Posten",

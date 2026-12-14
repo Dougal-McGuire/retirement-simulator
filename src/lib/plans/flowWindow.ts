@@ -1,4 +1,4 @@
-import { oneOffSpendableAge } from '@/lib/simulation/cashFlows'
+import { currentBaseYear, oneOffSpendableAge, yearForAge } from '@/lib/simulation/cashFlows'
 import type { CashFlow, OneOffIncomeTiming, SimulationParams } from '@/types'
 
 /**
@@ -64,6 +64,7 @@ export type FlowWindowMessage =
   | 'window.until'
   | 'window.at'
   | 'window.atDate'
+  | 'window.dateMismatch'
 
 /**
  * A translator scoped to `setup.cashFlows` — `useTranslations('setup.cashFlows')`
@@ -74,7 +75,29 @@ export type FlowWindowTranslator = (
   values: Record<string, string | number>
 ) => string
 
+/**
+ * The engine books an age. An optional month can refer to an older
+ * calendar, for instance after correcting today's age or reopening a
+ * plan next year. Reading it must never move a payment.
+ */
+export function paymentYearMismatch(
+  date: string,
+  age: number,
+  context: FlowWindowContext,
+  baseYear = currentBaseYear()
+) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(date) || !Number.isSafeInteger(age) || age < 0) return null
+  const recorded = Number(date.slice(0, 4))
+  const year = yearForAge(age, context.currentAge, {
+    baseYear,
+    legalRetirementAge: context.legalRetirementAge,
+  })
+  if (recorded === year || year < 1000 || year > 9999) return null
+  return { year, dateAge: context.currentAge + recorded - baseYear }
+}
+
 export interface FlowWindowLabelOptions {
+  baseYear?: number
   /**
    * Formats a payment month (`YYYY-MM`), e.g. "Mai 2031". Without it a single
    * payment reads by age alone.
@@ -101,7 +124,10 @@ export function oneOffCreditLabel(
   currentAge: number,
   endAge: number,
   timing: OneOffIncomeTiming | undefined,
-  t: (key: 'credit.open' | 'credit.legacy' | 'credit.close' | 'credit.outside', values: { age: number }) => string
+  t: (
+    key: 'credit.open' | 'credit.legacy' | 'credit.close' | 'credit.outside',
+    values: { age: number }
+  ) => string
 ): string {
   if (bookedAge < currentAge || bookedAge > endAge) return t('credit.outside', { age: bookedAge })
   const age = oneOffSpendableAge(bookedAge, timing)
@@ -118,10 +144,14 @@ export function flowWindowLabel(
 ): string {
   const window = flowWindow(flow, context)
   switch (window.type) {
-    case 'at':
-      return window.date && options.formatMonth
-        ? t('window.atDate', { date: options.formatMonth(window.date), age: window.age })
-        : t('window.at', { age: window.age })
+    case 'at': {
+      if (!window.date || !options.formatMonth) return t('window.at', { age: window.age })
+      const date = options.formatMonth(window.date)
+      const mismatch = paymentYearMismatch(window.date, window.age, context, options.baseYear)
+      return mismatch
+        ? t('window.dateMismatch', { age: window.age, date, year: String(mismatch.year) })
+        : t('window.atDate', { date, age: window.age })
+    }
     case 'range':
       return t('window.range', { from: window.from, to: window.to })
     case 'from':

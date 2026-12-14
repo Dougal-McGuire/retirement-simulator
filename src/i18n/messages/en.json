@@ -441,6 +441,10 @@
         "taxablePortionHint": "Share of this pension taxed at your income-tax rate. Blank = the plan’s default of {portion}.",
         "pensionIndexedOff": "Turn on inflation adjustment if your pension tracks inflation.",
         "startDate": "Month & year (optional)",
+        "paymentMismatch": "The plan uses age {age}, in {year}. The saved date is {date}.",
+        "paymentKeepAge": "Change year to {year}",
+        "paymentKeepYear": "Move to age {age}",
+        "paymentOutside": "The saved date is outside the plan.",
         "startDateHint": "Age and year move together. The month is for reference only.",
         "selectAge": "Set a fixed age for this payment",
         "atRetirement": "Retirement",
@@ -481,7 +485,8 @@
         "from": "From age {age}",
         "until": "Until age {age}",
         "at": "At age {age}",
-        "atDate": "{date} · age {age}"
+        "atDate": "{date} · age {age}",
+        "dateMismatch": "Age {age} · {year} · Recorded {date}"
       },
       "table": {
         "item": "Item",

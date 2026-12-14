@@ -103,6 +103,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
 | Switching languages during a budget test, including unsubmitted values and ambiguous separators | `tests/budget-language.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |
+| Recorded and simulated payment years, correction from either field and focus after reconciling a date | `tests/payment-year.spec.ts` |
 | Focus after a frequency choice, one-off ages, keeping the month and clearing the date on touch screens | `tests/payment-date.spec.ts` |
 | Long change lists above Save, touch targets, focus after removal and access to related edits | `tests/quick-changes.spec.ts` |
 | Funding age, stable chart width, focus and taps on the list of changes with Inputs open | `tests/result-strip.spec.ts` |

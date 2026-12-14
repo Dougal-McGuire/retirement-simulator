@@ -267,6 +267,10 @@ corridor looks like, and which levers move the result.
   fixed age. The optional calendar follows your age edits and keeps the
   chosen month. Clear the date to keep just the age. If you leave both
   empty, the payment falls in the first year of the plan.
+  If a saved date and the calendar year of the booked age no longer agree,
+  the list shows both. The simulator still uses the age. In the editor,
+  update the date or move the payment to the age that now matches the date.
+  The latter option is available for years within the plan.
 - **Preview annual growth** in a recurring item’s advanced options.
   The example applies one year of growth to the amount you entered. It
   shows today’s euros for an inflation-linked payment and nominal euros
