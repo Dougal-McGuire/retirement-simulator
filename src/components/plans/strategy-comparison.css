@@ -397,13 +397,49 @@
   content: '';
   left: 45%;
 }
-.ws-strategies .ws-strategy-adopt {
+.ws-budget-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 4px;
+  border-top: 1px solid var(--ui-border);
+  padding: 8px 0;
+}
+.ws-budget-actions strong {
+  flex: auto;
+  font-weight: 600;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+.ws-budget-actions button {
+  display: inline-flex;
+  justify-content: space-between;
   min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ui-font-body);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
   white-space: normal;
   text-align: left;
 }
-.ws-strategy-adopt svg {
+.ws-budget-actions button svg {
   flex: none;
+}
+@container ws-withdrawal (max-width:570px) {
+  .ws-budget-actions strong {
+    flex-basis: 100%;
+  }
+}
+@container ws-withdrawal (max-width:430px) {
+  .ws-budget-actions button {
+    width: 100%;
+  }
+  .ws-budget-actions {
+    row-gap: 0;
+  }
 }
 .ws-strategy-label {
   display: none;

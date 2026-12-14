@@ -61,6 +61,7 @@ export interface WorkspaceUiState {
    * The next explicit year selection clears the average. */
   inspection: { planId: string; year: LedgerSelection; strategyAverage?: true } | null
   withdrawalTab: WithdrawalTab
+  ageBudgetRequest: { scope: string; amount: number } | null
   ageTrial: AgeTrial | null
   /** A language change remounts the workspace. Keep only the controls,
    * scoped to the current plan. The numbers are computed in the new view. */
@@ -96,6 +97,7 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>()((set) => ({
   activeSection: 'result',
   inspection: null,
   withdrawalTab: 'corridor',
+  ageBudgetRequest: null,
   ageTrial: null,
   strategyView: null,
   comparison: null,

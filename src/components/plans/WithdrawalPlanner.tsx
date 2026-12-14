@@ -340,7 +340,7 @@ export function WithdrawalOutcome() {
   const [visited, setVisited] = useState<WithdrawalTab[]>([activeTab])
   if (!visited.includes(activeTab)) setVisited([...visited, activeTab])
   function selectTab(tab: WithdrawalTab) {
-    useWorkspaceUiStore.setState({ withdrawalTab: tab })
+    useWorkspaceUiStore.setState({ withdrawalTab: tab, ageBudgetRequest: null })
   }
   const t = useTranslations('withdrawalPlanner')
   const tSpending = useTranslations('spendingChart')

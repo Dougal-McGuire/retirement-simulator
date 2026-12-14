@@ -12,6 +12,33 @@ const trial = (settings: Partial<AgeTargetSettings> = {}, locale = 'en') =>
   ageTargets({ ...defaults, ...settings }, plan, locale)
 
 describe('retirement age trial settings', () => {
+  it('retains a transferred budget across languages, distinct from an explicit cent entry', () => {
+    const amount = 62900 / 12
+    for (const [locale, text] of [
+      ['de', '5241,67'],
+      ['en', '5241.67'],
+    ]) {
+      const carried = trial({ budgetOverride: { amount } }, locale)
+      expect(carried.budget).toMatchObject({
+        raw: text,
+        value: amount,
+        displayed: 5241.67,
+        yearly: 62900,
+        rounded: true,
+      })
+      expect(carried.valid).toBe(true)
+      expect(trial({ budgetOverride: { text, locale } }, locale).budget).toMatchObject({
+        value: 5241.67,
+        yearly: 62900.04,
+        rounded: false,
+      })
+      expect(trial({ budgetOverride: { amount: 4200.75 } }, locale).budget).toMatchObject({
+        yearly: 50409,
+        rounded: false,
+      })
+    }
+  })
+
   it('starts with the plan and follows the horizon until the user picks a limit', () => {
     const fields = trial()
     expect(fields.valid).toBe(true)

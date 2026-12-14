@@ -94,7 +94,12 @@ corridor looks like, and which levers move the result.
   while missing the original budget. Select the figure to see the overlap,
   the years affected and the gaps. This check uses the complete run and
   your monthly minimum, or the unrounded starting budget if you have no
-  minimum. A separate five-rule test keeps its own amount.
+  minimum. A separate five-rule test keeps its own amount. From its results
+  you can try that amount as a fixed monthly budget at different retirement
+  ages. A transfer keeps the original unrounded value until you type a new
+  one. If two amounts round to the same cents, compare their annual costs
+  before choosing. Other age targets stay in place. You choose whether to replace an
+  earlier test amount. Only the separate minimum action edits the plan.
 - **Check spending coverage** by tapping the age under “Reicht bis”.
   Pick a year to see how many paths covered spending every year through
   that age, including the years before retirement. The curve counts the

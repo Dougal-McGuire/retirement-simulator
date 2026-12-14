@@ -2003,7 +2003,8 @@
       "perMonth": "{amount}/Monat",
       "shortPaths": "{runs} Pfade · Heutige €",
       "interval": "{low}–{high} €",
-      "adopt": "{amount} als Monatsminimum in den Plan übernehmen",
+      "asMinimum": "Als Minimum übernehmen",
+      "checkAges": "Rentenalter mit Festbudget testen",
       "adopted": "Monatsminimum im Entwurf auf {amount} gesetzt."
     },
     "breakdown": {
@@ -2176,6 +2177,15 @@
   },
   "workspace": {
     "agePlanner": {
+      "transfer": {
+        "yearTitle": "Mit {amount} im Jahr testen?",
+        "yearDetail": "Bisher testest du mit {amount} im Jahr. Beide Beträge ergeben gerundet {monthly} pro Monat. Dein Plan bleibt unverändert.",
+        "title": "Mit {amount} pro Monat testen?",
+        "unfinished": "Dein bisheriger Betrag ist noch unvollständig. Der Test ändert deinen Plan nicht.",
+        "earlier": "Bisher testest du mit {amount} pro Monat. Dein Plan bleibt unverändert.",
+        "keep": "Eingabe behalten",
+        "use": "Neu testen"
+      },
       "input": {
         "amount": "Ab 0 Euro, höchstens zwei Nachkommastellen.",
         "target": "Ganze Zahl von 1 bis 100 eingeben.",

@@ -2003,7 +2003,8 @@
       "perMonth": "{amount}/month",
       "shortPaths": "{runs} paths · Today’s €",
       "interval": "€{low}–{high}",
-      "adopt": "Use {amount} as the plan’s monthly minimum",
+      "asMinimum": "Use as plan minimum",
+      "checkAges": "Test ages with a fixed budget",
       "adopted": "Monthly minimum set to {amount} in your draft."
     },
     "breakdown": {
@@ -2176,6 +2177,15 @@
   },
   "workspace": {
     "agePlanner": {
+      "transfer": {
+        "yearTitle": "Test {amount} a year?",
+        "yearDetail": "Your current test uses {amount} a year. Both amounts round to {monthly} a month. Your plan stays the same.",
+        "title": "Test {amount} a month?",
+        "unfinished": "You have an unfinished entry. This test leaves your plan unchanged.",
+        "earlier": "Your current test uses {amount} a month. Your plan stays the same.",
+        "keep": "Keep entry",
+        "use": "Run new test"
+      },
       "input": {
         "amount": "Enter €0 or more with up to two decimals.",
         "target": "Enter a whole percentage from 1 to 100.",

@@ -3,7 +3,9 @@ import { getNumberSeparators, parseGroupedNumber } from '@/lib/utils/numberForma
 import { parseWholeNumber } from '@/lib/utils/wholeNumber'
 
 export interface AgeTargetSettings {
-  budgetOverride: { text: string; locale: string } | null
+  // A transferred budget can be an exact fraction of an annual cost.
+  // The first follow-up edit replaces it with the user's own text.
+  budgetOverride: { text: string; locale: string } | { amount: number } | null
   probability: string
   endOverride: string | null
   maxOverride: string | null
@@ -35,24 +37,26 @@ export function ageTargets(
   locale: string
 ) {
   // A language switch must not reinterpret a refused “4,200” as €4,200.
-  const amount = budgetOverride
-    ? parseGroupedNumber(budgetOverride.text, getNumberSeparators(budgetOverride.locale))
-    : plan.monthlyBudget
+  const typed = budgetOverride && 'text' in budgetOverride ? budgetOverride : null
+  const amount = typed
+    ? parseGroupedNumber(typed.text, getNumberSeparators(typed.locale))
+    : budgetOverride && 'amount' in budgetOverride
+      ? budgetOverride.amount
+      : plan.monthlyBudget
   const text =
-    budgetOverride && (budgetOverride.locale === locale || !Number.isFinite(amount) || amount < 0)
-      ? budgetOverride.text
+    typed && (typed.locale === locale || !Number.isFinite(amount) || amount < 0)
+      ? typed.text
       : plainBudget(amount, locale)
   // A plan year need not divide evenly into twelve whole-cent amounts.
   // Keep the worker's input intact. Only the editable text and its keyboard
   // steps use the displayed cents. An explicit monthly entry is already exact.
-  const displayed = budgetOverride ? amount : Number(plainBudget(amount, 'en'))
+  const displayed = typed ? amount : Number(plainBudget(amount, 'en'))
   const yearCents = Math.round(amount * 1200)
   const budget = {
     ...field(text, amount, plan.monthlyBudget, 0),
     displayed,
     yearly: yearCents / 100,
-    rounded:
-      !budgetOverride && Number.isFinite(amount) && Math.round(displayed * 100) * 12 !== yearCents,
+    rounded: !typed && Number.isFinite(amount) && Math.round(displayed * 100) * 12 !== yearCents,
   }
   const goal = field(probability, targetPercent(probability), 90, 1, 100)
   const rawEnd = endOverride ?? String(plan.endAge)

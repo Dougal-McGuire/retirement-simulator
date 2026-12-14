@@ -42,6 +42,7 @@ import {
 import { BudgetLevels } from './BudgetLevels'
 import { StrategyAge, StrategyBudget } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
+import { BudgetActions } from './BudgetActions'
 import { StrategyBreakdown } from './StrategyBreakdown'
 import { StrategyInspector, type InspectedRule } from './StrategyInspector'
 import { useStrategyComparison } from './useStrategyComparison'
@@ -693,16 +694,8 @@ function ComparisonTable({
         </p>
       )}
       {overview && <p className="ws-strategies-key">{t('budgetKey')}</p>}
-      {budgetView && target !== null && onAdopt && ready && (
-        <button
-          type="button"
-          className="ws-text-link ws-strategy-adopt"
-          data-testid="strategy-budget-adopt"
-          onClick={() => adopt(target)}
-        >
-          {t('adopt', { amount: money.full(target, { cents: 'auto' }) })}
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
+      {budgetView && !editing && target !== null && ready && (
+        <BudgetActions amount={target} adopt={onAdopt ? adopt : undefined} />
       )}
       <details className="ws-withdrawal-disclosure">
         <summary>{t('details')}</summary>

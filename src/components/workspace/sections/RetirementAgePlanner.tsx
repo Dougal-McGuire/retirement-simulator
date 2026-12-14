@@ -38,6 +38,8 @@ import {
 } from '@/lib/simulation/retirementFrontier'
 import type { CashFlow, SimulationParams } from '@/types'
 import { BASE_STORE_KEY, storageKey } from '@/lib/stores/persistenceKey'
+import { useWorkspaceUiStore } from '../useWorkspaceUiStore'
+import { AgeBudgetChoice } from './AgeBudgetChoice'
 import { useAgeTrial } from './useAgeTrial'
 import { AgeComparison } from './AgeComparison'
 import { RetirementAgeTable } from './RetirementAgeTable'
@@ -111,7 +113,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
   const [restart, setRestart] = useState(0)
   const answer = useRef<HTMLElement>(null)
   const selection = useRef<HTMLSelectElement>(null)
-  const revealAnswer = useRef(false)
+  const landing = useRef<'answer' | 'fromRules' | 'settings' | null>(null)
   const fieldAnchor = useRef<{ field: HTMLElement; top: number } | null>(null)
   const worker = useRef<Worker | null>(null)
   const fallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -204,6 +206,56 @@ function AgeComparisonForm({ scope }: { scope: string }) {
   const near = useNearViewport(answer, '0px')
   const untouched = useRef(autoStart)
   const initialRequest = useRef(false)
+  // Transfers are scoped to this plan and only last while its age tab
+  // is open. An unfinished age test needs a decision before replacement.
+  const offer = useWorkspaceUiStore((state) => state.ageBudgetRequest)
+  const active = useWorkspaceUiStore((state) => state.withdrawalTab === 'age')
+  const request = active && offer?.scope === scope ? offer : null
+  const protect =
+    request &&
+    settings.budgetOverride !== null &&
+    (!targets.budget.valid || budget !== request.amount)
+  function clearOffer() {
+    if (offer && useWorkspaceUiStore.getState().ageBudgetRequest === offer)
+      useWorkspaceUiStore.setState({ ageBudgetRequest: null })
+  }
+  function focusAnswer(fromRules: boolean) {
+    const lead = answer.current
+    if (!lead) return
+    lead.focus({ preventScroll: true })
+    // Keep the way back in sight after a transfer. In phone landscape
+    // reserve the little space between the two bars for the answer.
+    const { stickyTop, bottomInset } = useWorkspaceUiStore.getState()
+    const tabs =
+      fromRules && window.innerHeight - stickyTop - bottomInset >= 320
+        ? lead.closest('.ws-withdrawal')?.querySelector<HTMLElement>('.ws-withdrawal-tabs')
+        : null
+    ;(tabs ?? lead).scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+  function takeBudget() {
+    if (!request || request !== useWorkspaceUiStore.getState().ageBudgetRequest) return
+    clearOffer()
+    untouched.current = false
+    fieldAnchor.current = null
+    const same = targets.budget.valid && budget === request.amount
+    if (!same || settings.budgetOverride === null)
+      edit({ budgetOverride: { amount: request.amount } })
+    if (same && (running || data)) {
+      focusAnswer(true)
+      return
+    }
+    landing.current = 'fromRules'
+    cancelPending()
+    setRestart((version) => version + 1)
+  }
+  useEffect(() => {
+    if (!request) {
+      clearOffer()
+      return
+    }
+    untouched.current = false
+    if (!protect) takeBudget()
+  }, [request, offer])
   useEffect(() => {
     if (!near || !untouched.current || typeof Worker === 'undefined') return
     initialRequest.current = true
@@ -213,8 +265,10 @@ function AgeComparisonForm({ scope }: { scope: string }) {
 
   function compare(event: FormEvent) {
     event.preventDefault()
+    clearOffer()
     fieldAnchor.current = null
     if (!targets.valid) {
+      landing.current = null
       const field = form.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')
       if (field && !initialRequest.current) {
         field.focus({ preventScroll: true })
@@ -226,7 +280,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
     const token = runToken.current
     const automatic = initialRequest.current
     untouched.current = false
-    revealAnswer.current = !automatic
+    if (!automatic) landing.current ??= 'answer'
     setInspected(null)
     const state = { inputs }
     const request = {
@@ -318,23 +372,31 @@ function AgeComparisonForm({ scope }: { scope: string }) {
     }
   })
   useLayoutEffect(() => {
-    if (!running || !revealAnswer.current) return
-    revealAnswer.current = false
-    answer.current?.focus({ preventScroll: true })
-    answer.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }, [running])
+    if (!active) {
+      landing.current = null
+      return
+    }
+    // Position the field after React has removed the prompt above it.
+    if (offer || !landing.current) return
+    if (landing.current === 'settings') showSettings()
+    else if (running) focusAnswer(landing.current === 'fromRules')
+    else return
+    landing.current = null
+  }, [active, offer, running])
   useEffect(() => {
     // Submit after the inputs show the plan values, including the default
     // maximum age for its current horizon.
     if (restart > 0) form.current?.requestSubmit()
   }, [restart])
   function reset() {
+    clearOffer()
     fieldAnchor.current = null
     cancelPending()
     resetSettings()
     setRestart((version) => version + 1)
   }
   function beginEdit(field: HTMLElement) {
+    clearOffer()
     untouched.current = false
     rememberField(field)
   }
@@ -388,6 +450,17 @@ function AgeComparisonForm({ scope }: { scope: string }) {
       aria-labelledby="ws-age-title"
       data-testid="retirement-age-planner"
     >
+      {protect && request && (
+        <AgeBudgetChoice
+          amount={request.amount}
+          previous={targets.budget.valid ? budget : null}
+          keep={() => {
+            landing.current = 'settings'
+            clearOffer()
+          }}
+          replace={takeBudget}
+        />
+      )}
       <header
         ref={answer}
         className="ws-age-lead"
