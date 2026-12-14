@@ -322,9 +322,11 @@ corridor looks like, and which levers move the result.
   or monthly spending to see path counts and compare that rule with the
   active one. The selected measure comes first. Explore the monthly
   difference by age at P10, the median or P90. Choose a year to compare
-  the two rules in both today’s euros and nominal euros. The difference
-  chart and the retirement average stay in today’s euros so you can
-  compare purchasing power over time. “Als Plan speichern” copies
+  the two rules in both today’s euros and nominal euros. The budget
+  comparison shows how often the spending target was met at that age
+  alongside the stricter test of meeting it in every retirement year.
+  The difference chart and the retirement average stay in today’s euros
+  so you can compare purchasing power over time. “Als Plan speichern” copies
   the draft with the chosen rule, preserving the original run count and
   monthly minimum. “Übernehmen” applies the rule to the draft with Undo.
   “Budget prüfen” shows when gaps begin, how long they last and how much

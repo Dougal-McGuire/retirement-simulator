@@ -160,7 +160,7 @@ export function StrategySpending({ reference, alternative, age, selectAge }: Pro
         })}
       />
       <p className="rule-explainer">
-        {t(`meaning.${level}`)} {displayed === null && t('mean')}
+        {t(`meaning.${level}`)} {t('mean')}
       </p>
     </section>
   )

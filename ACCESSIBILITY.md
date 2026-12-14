@@ -88,6 +88,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Asset range buttons, spoken endpoints, shared table columns and interval labels | `tests/asset-bands.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
 | The same retirement year across strategy trends, details, cash flow and assets | `tests/strategy-year.spec.ts` |
+| Selected year and whole-retirement budget counts, chart taps and keyboard control | `tests/strategy-year-budget.spec.ts` |
 | Spending by rule in both euro settings, fixed chart position when choosing a year | `tests/strategy-money.spec.ts` |
 | First draw shortcut, gross and net proceeds by age, disclosure and monthly and annual tax table | `tests/corridor-withdrawal.spec.ts` |
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |

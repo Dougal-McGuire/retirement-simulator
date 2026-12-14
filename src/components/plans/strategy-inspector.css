@@ -655,3 +655,46 @@ html .rule-inspector[data-slot='dialog-content'] {
     padding-inline: 5px 22px;
   }
 }
+
+.rule-rates [data-measure='year'] {
+  background: var(--ui-tint-accent);
+}
+@media (min-width: 660px) {
+  /* Put the short sample counts next to their rates where they fit.
+     The year then fits in the same space as the two full-period rows. */
+  .rule-rates[data-yearly] :is(strong, small) {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .rule-rates[data-yearly] small {
+    margin-inline-start: var(--ui-space-2);
+  }
+  .rule-inspector .rule-rates[data-yearly] tbody :is(th, td) {
+    vertical-align: middle;
+    padding: 5px 8px;
+  }
+}
+
+/* Keep the scale still during the first touch. In the average view,
+   this space explains how to open the two yearly rates. */
+.rule-rates[data-yearly] tbody th {
+  text-wrap: balance;
+}
+.rule-inspector .rule-rates [data-measure='choose'] td {
+  color: var(--ui-muted);
+  padding-inline-start: var(--ui-space-3);
+  text-align: right;
+  font-size: var(--ui-font-small);
+  font-weight: 400;
+  text-wrap: balance;
+}
+.rule-inspector .rule-rates :is([data-measure='year'], [data-measure='choose']) :is(th, td) {
+  vertical-align: middle;
+  height: 34px;
+  padding-block: 5px;
+}
+@media (width<660px) {
+  .rule-inspector .rule-rates :is([data-measure='year'], [data-measure='choose']) :is(th, td) {
+    height: 51px;
+  }
+}

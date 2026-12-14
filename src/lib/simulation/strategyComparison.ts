@@ -72,3 +72,31 @@ export type BudgetResult = NonNullable<ComparisonResult['budget']>
 export function spendingAt(result: ComparisonResult, age: number | null): StrategyOutcomeMetrics {
   return age === null ? result.summary : (result.years.get(age) ?? result.summary)
 }
+
+/** A per-year test uses all paths at that age, including paths that
+ * recovered. The whole-period test is the stricter intersection. */
+export function coverageAtAge(result: ComparisonResult, age: number | null, target: number | null) {
+  const budget = result.budget
+  if (age === null || !result.years.has(age) || !budget?.byAge || budget.target !== target)
+    return null
+  const { paths, byAge } = budget
+  const gap = byAge[age]
+  const affected = gap?.affectedPaths ?? 0
+  const held = paths - affected
+  if (
+    !Number.isSafeInteger(paths) ||
+    paths <= 0 ||
+    !Number.isSafeInteger(affected) ||
+    affected < 0 ||
+    held < budget.held
+  )
+    return null
+  if (gap && (!affected || !Number.isFinite(gap.meanMonthlyGapReal) || gap.meanMonthlyGapReal <= 0))
+    return null
+  return {
+    held,
+    paths,
+    rate: observedSuccessPercent(held, paths),
+    meanMonthlyGapReal: gap?.meanMonthlyGapReal ?? null,
+  }
+}

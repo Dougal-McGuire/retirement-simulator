@@ -5,7 +5,12 @@ import {
   buildPlannedSpendingPaths,
   summarizeStrategyOutcome,
 } from '../spendingCorridor'
-import { comparisonBudget, summarizeComparison, spendingAt } from '../strategyComparison'
+import {
+  comparisonBudget,
+  summarizeComparison,
+  spendingAt,
+  coverageAtAge,
+} from '../strategyComparison'
 
 const plan: SimulationParams = { ...DEFAULT_PARAMS, simulationRuns: 60 }
 
@@ -128,4 +133,33 @@ describe('the cash equivalent of spending in a single year', () => {
     const comparison = summarizeComparison({ ...result, spendingPercentilesReal: undefined })
     expect(comparison.nominal.size).toBe(0)
   })
+})
+
+it('relates each age to the full budget test without inferring coverage from a spending percentile', () => {
+  const target = comparisonBudget(plan)
+  const row = summarizeComparison(
+    runMonteCarloSimulation({
+      ...plan,
+      simulationRuns: 500,
+      withdrawalStrategy: 'vanguardDynamic',
+      lifestyleFloorMonthlyReal: target,
+    })
+  )
+  expect(row.budget?.held).toBe(19)
+  expect(coverageAtAge(row, 60, target)).toEqual({
+    held: 500,
+    paths: 500,
+    rate: 100,
+    meanMonthlyGapReal: null,
+  })
+  expect(coverageAtAge(row, 78, target)).toMatchObject({ held: 245, paths: 500, rate: 49 })
+  expect(coverageAtAge(row, 78, target)?.meanMonthlyGapReal).toBeCloseTo(1165.74, 2)
+  expect(coverageAtAge(row, 78, target + 0.01)).toBeNull()
+  for (const age of [null, 59, 91, 60.5]) expect(coverageAtAge(row, age, target)).toBeNull()
+  expect(coverageAtAge({ ...row, budget: null }, 78, target)).toBeNull()
+  expect(
+    coverageAtAge({ ...row, budget: { ...row.budget!, byAge: undefined } }, 78, target)
+  ).toBeNull()
+  const bad = { ...row.budget!, byAge: { 78: { affectedPaths: 482, meanMonthlyGapReal: 50 } } }
+  expect(coverageAtAge({ ...row, budget: bad }, 78, target)).toBeNull()
 })

@@ -4,7 +4,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
 import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/simulationRate'
 import { useMoney } from '@/lib/hooks/useMoney'
-import type { ComparisonResult } from '@/lib/simulation/strategyComparison'
+import { coverageAtAge, type ComparisonResult } from '@/lib/simulation/strategyComparison'
 import { useSimulationStore } from '@/lib/stores/simulationStore'
 import { Button } from '@/components/ui/button'
 import {
@@ -53,7 +53,7 @@ function Rates({
   preview: number
   runs: number
   label: string
-  metric: 'rate' | 'held'
+  metric: 'rate' | 'held' | 'year'
 }) {
   const t = useTranslations('withdrawalPlanner.compare')
   const locale = useLocale()
@@ -78,7 +78,7 @@ function Rates({
     )
   }
   return (
-    <tr role="row">
+    <tr role="row" data-measure={metric}>
       <th scope="row" role="rowheader">
         {label}
       </th>
@@ -119,6 +119,16 @@ export function StrategyInspector({
   const otherBudget = alternative.budget
   // Keep the requested metric in the first screenful even in landscape.
   const monthlyFirst = request.detail === 'monthly'
+  const baseYear = coverageAtAge(reference, age, target)
+  const otherYear = coverageAtAge(alternative, age, target)
+  const hasYear = baseYear && otherYear && baseYear.paths === otherYear.paths && age !== null
+  const yearly =
+    hasYear ||
+    (age === null &&
+      target !== null &&
+      baseBudget?.target === target &&
+      otherBudget?.target === target &&
+      Boolean(baseBudget.byAge && otherBudget.byAge))
   const spending = (
     <StrategySpending
       reference={reference}
@@ -175,11 +185,11 @@ export function StrategyInspector({
         <div className="rule-content" role="region" aria-label={t('outcomes')} tabIndex={0}>
           {monthlyFirst && spending}
           <p className="rule-explainer">{t(`rules.${chosen}`)}</p>
-          <table className="rule-rates" role="table">
+          <table className="rule-rates" data-yearly={yearly || undefined} role="table">
             <thead role="rowgroup">
               <tr role="row">
                 <th scope="col" role="columnheader">
-                  {t('until', { age: last })}
+                  {yearly ? t('metric') : t('until', { age: last })}
                 </th>
                 <th scope="col" role="columnheader">
                   {t('base')}
@@ -198,7 +208,7 @@ export function StrategyInspector({
                 preview={alternative.summary.successRate}
                 runs={runs}
                 metric="rate"
-                label={t('success')}
+                label={yearly ? t('successTo', { age: last }) : t('success')}
               />
               {target !== null &&
                 baseBudget?.target === target &&
@@ -208,9 +218,28 @@ export function StrategyInspector({
                     preview={otherBudget.rate}
                     runs={runs}
                     metric="held"
-                    label={t('held')}
+                    label={t(yearly ? 'heldEvery' : 'held')}
                   />
                 )}
+              {hasYear && (
+                <Rates
+                  base={baseYear.rate}
+                  preview={otherYear.rate}
+                  runs={baseYear.paths}
+                  metric="year"
+                  label={t('heldAt', { age })}
+                />
+              )}
+              {yearly && !hasYear && (
+                <tr role="row" data-measure="choose">
+                  <th scope="row" role="rowheader">
+                    {t('heldByAge')}
+                  </th>
+                  <td role="cell" colSpan={3}>
+                    {t('inspectAge')}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
           {target !== null && (
