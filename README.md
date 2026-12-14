@@ -157,6 +157,9 @@ corridor looks like, and which levers move the result.
   setup wizard accepts the same notation for savings growth. Use **±** to
   enter a loss or change the sign of a growth rate or bond return on a
   keyboard without a minus key.
+- **Edit a plan from its column.** Select the plan name above the
+  outcomes or inputs to open its editor. If the current plan has unsaved
+  changes, you can save, discard or stay in the comparison.
 - **Compare annual budget coverage.** The outcome table shows each
   plan's monthly reference in today's euros. Choose a rate to see the
   starting budget or minimum, the paths that met it and the figures for

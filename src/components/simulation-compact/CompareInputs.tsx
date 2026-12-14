@@ -23,7 +23,6 @@ import {
 import { planDisplayName } from '@/lib/plans/planName'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import { flowWindowLabel, monthFormatter } from '@/lib/plans/flowWindow'
-import { usePlanSwitch } from '@/components/workspace/PlanSwitchProvider'
 
 /** Flow rows shown before "Show n more items". */
 const MAX_FLOW_ROWS = 8
@@ -53,10 +52,11 @@ const CORE_COVERED_ASSUMPTION_KEYS = new Set([
 
 interface CompareInputsProps {
   ready: { plan: Plan; params: SimulationParams; kpis: CompactKpis }[]
+  onEditPlan: (id: string, invoker: HTMLButtonElement) => void
   onOpenPlanEditor: () => void
 }
 
-export function CompareInputs({ ready, onOpenPlanEditor }: CompareInputsProps) {
+export function CompareInputs({ ready, onOpenPlanEditor, onEditPlan }: CompareInputsProps) {
   const t = useTranslations('simulationCompact.compare')
   const tPlans = useTranslations('plans')
   const tSwitch = useTranslations('plans.comparison.flowSwitch')
@@ -64,7 +64,6 @@ export function CompareInputs({ ready, onOpenPlanEditor }: CompareInputsProps) {
   const tSetting = useTranslations('workspace.recover')
   const format = useFormatter()
   const formatAssumption = useAssumptionValueFormatter()
-  const switchPlan = usePlanSwitch()
 
   // These strings also decide which rows appear under Differences only.
   // Never round an entered rate to the precision of the output figures.
@@ -282,12 +281,7 @@ export function CompareInputs({ ready, onOpenPlanEditor }: CompareInputsProps) {
                       className="compare-edit-plan"
                       data-testid={`compare-edit-plan-${run.plan.id}`}
                       title={t('editPlanAria', { name })}
-                      onClick={(event) =>
-                        switchPlan(run.plan.id, {
-                          after: onOpenPlanEditor,
-                          invoker: event.currentTarget,
-                        })
-                      }
+                      onClick={(event) => onEditPlan(run.plan.id, event.currentTarget)}
                     >
                       <Pencil size={14} aria-hidden="true" />
                       <span className="compare-edit-label">{t('editPlan')}</span>{' '}

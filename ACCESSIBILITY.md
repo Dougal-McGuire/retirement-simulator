@@ -63,6 +63,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Exact cent tests, unrounded starting budgets and reset on desktop and phone | `tests/budget-precision.spec.ts` |
 | Formatted euro amounts, caret position, validation, budget tests and restoring the previous amount | `tests/amount-entry.spec.ts`, `src/lib/utils/__tests__/groupedEntry.test.ts` |
 | Shared and plan-specific calendar years in the slider value, asset table and spending rows | `tests/compare-calendar.spec.ts` |
+| Edit from a result column with touch or keyboard, keep a draft and cancel a switch | `tests/compare-edit.spec.ts` |
 | Annual coverage by plan, aligned figures, keyboard return, adding a plan after scrolling and comparisons across different budgets or periods | `tests/compare-budget.spec.ts` |
 | Switching the comparison to signed differences in the plot, age reader and table | `tests/compare-difference.spec.ts` |
 | Direct jumps to the plan list, assets, spending and assumptions, with focus at the heading | `tests/compare-sections.spec.ts` |

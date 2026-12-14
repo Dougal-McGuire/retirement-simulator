@@ -1035,6 +1035,63 @@ html .compare-choices button:focus-visible {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+/* The plan heading doubles as a shortcut to its assumptions. Keep the
+   age range in the same column and preserve the table's reading order. */
+.compare-body .compare-outcomes thead th:not(:first-child) {
+  padding: 0;
+}
+.compare-outcomes .compare-edit-heading {
+  position: relative;
+  min-height: 46px;
+  min-width: 44px;
+  display: block;
+  width: 100%;
+  text-align: right;
+  font: inherit;
+  color: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  padding: 7px 10px;
+}
+.compare-outcomes thead th .compare-edit-heading > span:first-child {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+}
+.compare-edit-heading > span svg {
+  flex: none;
+  margin-top: 0.15em;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+}
+.compare-outcomes thead th .compare-edit-heading:is(:hover, :focus-visible) > span:first-child {
+  text-decoration-style: solid;
+}
+.compare-edit-heading:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@container outcomes (max-width:425px) {
+  .compare-outcomes .compare-edit-heading {
+    padding-inline: 4px;
+  }
+  .compare-outcomes[data-count='3'] .compare-edit-heading {
+    padding-inline: 3px;
+  }
+}
+@container outcomes (max-width:395px) {
+  .compare-outcomes[data-count='3'] .compare-edit-heading > span svg {
+    position: absolute;
+    inset-inline-start: 5px;
+    bottom: 9px;
+    margin-right: 0;
+  }
+}
+
 .compare-outcomes td:nth-child(2) {
   background: var(--ui-tint-accent);
 }

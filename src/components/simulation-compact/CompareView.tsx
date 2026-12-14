@@ -73,6 +73,9 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const locale = useLocale()
   const plans = usePlans()
   const switchPlan = usePlanSwitch()
+  function editComparedPlan(id: string, invoker: HTMLButtonElement) {
+    switchPlan(id, { invoker, after: onOpenPlanEditor })
+  }
   const { openEditor } = useWorkspace()
   const activePlanId = useActivePlanId()
   const workingParams = useSimulationParams()
@@ -366,6 +369,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
       <div className="compare-body" data-plans={ready.length}>
         {base && alts.length > 0 && (
           <CompareOutcomes
+            onEditPlan={editComparedPlan}
             base={base}
             others={alts}
             name={(plan) => planDisplayName(plan, tPlans)}
@@ -386,7 +390,11 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
             )}
           </div>
         )}
-        <CompareInputs ready={ready} onOpenPlanEditor={onOpenPlanEditor} />
+        <CompareInputs
+          onEditPlan={editComparedPlan}
+          ready={ready}
+          onOpenPlanEditor={onOpenPlanEditor}
+        />
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import { Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Plan, SimulationParams, SimulationResults } from '@/types'
@@ -16,6 +17,7 @@ interface Outcome {
 }
 
 interface CompareOutcomesProps {
+  onEditPlan: (id: string, invoker: HTMLButtonElement) => void
   base: Outcome
   others: Outcome[]
   displayReal: boolean
@@ -24,7 +26,13 @@ interface CompareOutcomesProps {
 
 /** One column per selected plan. When periods differ, a longer forecast
  * must not look like additional funded years won by changing a plan. */
-export function CompareOutcomes({ base, others, displayReal, name }: CompareOutcomesProps) {
+export function CompareOutcomes({
+  base,
+  others,
+  displayReal,
+  name,
+  onEditPlan,
+}: CompareOutcomesProps) {
   const t = useTranslations('simulationCompact.compare')
   const chart = useTranslations('simulationCompact.chart')
   const display = useTranslations('simulation.display')
@@ -81,15 +89,34 @@ export function CompareOutcomes({ base, others, displayReal, name }: CompareOutc
             <th scope="col" aria-label={chart(displayReal ? 'real' : 'nominal')}>
               {display(displayReal ? 'real' : 'nominal')}
             </th>
-            {runs.map((run, i) => (
-              <th key={run.plan.id} scope="col" data-testid="compare-plan-result">
-                <span>{name(run.plan)}</span>
-                <span>
-                  {i === 0 && <span className="sr-only">{t('reference')} · </span>}
-                  {run.params.currentAge}–{run.params.endAge}
-                </span>
-              </th>
-            ))}
+            {runs.map((run, i) => {
+              const label = name(run.plan)
+              const ages = `${run.params.currentAge}–${run.params.endAge}`
+              const title = t('editPlanAria', { name: `${label} ${ages}` })
+              const column = i === 0 ? [label, t('reference'), ages] : [label, ages]
+              return (
+                <th
+                  key={run.plan.id}
+                  scope="col"
+                  data-testid="compare-plan-result"
+                  aria-label={column.join(' · ')}
+                >
+                  <button
+                    className="compare-edit-heading"
+                    type="button"
+                    aria-label={title}
+                    title={title}
+                    onClick={(event) => onEditPlan(run.plan.id, event.currentTarget)}
+                  >
+                    <span>
+                      <Pencil size={12} aria-hidden="true" />
+                      {label}
+                    </span>{' '}
+                    <span>{ages}</span>
+                  </button>
+                </th>
+              )
+            })}
           </tr>
         </thead>
         <tbody>
