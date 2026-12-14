@@ -5,7 +5,8 @@ import { formatSimulationRate, formatSimulationRateDelta } from '@/lib/format/si
 import { useMoney } from '@/lib/hooks/useMoney'
 import type { RetirementAgeComparison, RetirementAgeRow } from '@/lib/simulation/retirementFrontier'
 import { AgeActions } from './AgeActions'
-import { YearColumns, YearStepper } from '../YearStepper'
+import { yearForAge } from '@/lib/simulation/cashFlows'
+import { ageOption, CalendarYear, YearColumns, YearStepper } from '../YearStepper'
 import { useYearCursor } from '../useYearCursor'
 import './age-comparison.css'
 
@@ -50,6 +51,7 @@ function AgeReadout({ row, goal, paths, testId, children }: ReadoutProps) {
 interface Props {
   data: RetirementAgeComparison
   planned: number
+  currentAge: number
   goal: number
   selectionRef: RefObject<HTMLSelectElement | null>
   selected: number
@@ -64,6 +66,7 @@ interface Props {
 export function AgeComparison({
   data,
   planned,
+  currentAge,
   goal,
   selected,
   selectionRef,
@@ -112,13 +115,19 @@ export function AgeComparison({
     <div className="age-comparison" data-testid="age-comparison">
       <div className="age-choices">
         <AgeReadout testId="age-planned" row={current} goal={goal} paths={paths}>
-          <strong>{t('explore.planned', { age: planned })}</strong>
+          <strong>
+            {t('explore.planned', { age: planned })}
+            <time className="ws-calendar-year">{yearForAge(planned, currentAge)}</time>
+          </strong>
         </AgeReadout>
         <AgeReadout testId="age-inspected" row={row} goal={goal} paths={paths}>
           {multi ? (
             <YearStepper ages={ages} index={bars.index} onSelect={select}>
               <label className="age-pick">
-                <span aria-hidden="true">{t('explore.at', { age: row.age })}</span>
+                <span aria-hidden="true">
+                  {t('explore.at', { age: row.age })}
+                  <CalendarYear age={row.age} currentAge={currentAge} />
+                </span>
                 <select
                   ref={selectionRef}
                   aria-label={t('explore.selection')}
@@ -128,7 +137,7 @@ export function AgeComparison({
                 >
                   {ages.map((age) => (
                     <option key={age} value={age}>
-                      {t('explore.at', { age })}
+                      {ageOption(t('explore.at', { age }), age, currentAge)}
                     </option>
                   ))}
                 </select>
@@ -136,7 +145,10 @@ export function AgeComparison({
               </label>
             </YearStepper>
           ) : (
-            <strong>{t('explore.at', { age: row.age })}</strong>
+            <strong>
+              {t('explore.at', { age: row.age })}
+              <time className="ws-calendar-year">{yearForAge(row.age, currentAge)}</time>
+            </strong>
           )}
         </AgeReadout>
       </div>
@@ -198,6 +210,7 @@ export function AgeComparison({
                   count: t('count', { hits, paths }),
                   amount,
                 }),
+                yearForAge(row.age, currentAge),
                 zeroLabel,
               ]
                 .filter(Boolean)

@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { SimulationParams } from '@/types'
+import { ageOption, CalendarYear } from '../YearStepper'
 import { retirementSliderRange } from '@/lib/validation/fieldValidation'
 
 export function TrialAge({
@@ -25,7 +26,10 @@ export function TrialAge({
       : tf('agePreview', { before: base.retirementAge, after: age })
   return (
     <span className="ws-combine-preview">
-      <span id="preview-laterRetirement">{hint}</span>
+      <span className="ws-trial-year">
+        <span id="preview-laterRetirement">{hint}</span>
+        <CalendarYear age={age} currentAge={base.currentAge} />
+      </span>
       <ChevronDown size={16} aria-hidden="true" />
       <select
         value={age}
@@ -36,9 +40,13 @@ export function TrialAge({
       >
         {options.map((value) => (
           <option key={value} value={value}>
-            {value === base.retirementAge
-              ? t('unchanged', { age: value })
-              : year('age', { age: value })}
+            {ageOption(
+              value === base.retirementAge
+                ? t('unchanged', { age: value })
+                : year('age', { age: value }),
+              value,
+              base.currentAge
+            )}
           </option>
         ))}
       </select>

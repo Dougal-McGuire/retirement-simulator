@@ -461,6 +461,7 @@ function AgeComparisonForm({ scope }: { scope: string }) {
           data={data}
           goal={probability}
           selected={selected}
+          currentAge={params.currentAge}
           planned={params.retirementAge}
           onSelect={setInspected}
           selectionRef={selection}

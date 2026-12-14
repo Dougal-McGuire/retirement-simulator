@@ -377,7 +377,8 @@ corridor looks like, and which levers move the result.
   table sets the tested amount as the draft’s monthly reporting minimum.
 - **“Wann in Rente?”** checks a fixed monthly budget in today's
   euros against a target success rate. See the first age that meets the
-  target alongside your planned age. Choose another age on the chart, in
+  target alongside your planned age. Both show the calendar year,
+  as do the table and the combined trial. Choose an age on the chart, in
   the selector or via a success rate in the full table. The comparison
   shows the change in success rate and supported monthly spending relative
   to your plan's age. The table shows the gain for one extra working year.

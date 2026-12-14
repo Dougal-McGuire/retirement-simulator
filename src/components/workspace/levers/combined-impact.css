@@ -121,10 +121,16 @@
   font-weight: 500;
   text-align: left;
 }
+.ws-trial-year {
+  display: grid;
+  line-height: 1.2;
+  row-gap: 1px;
+}
 .ws-combine-choice[data-picker] .ws-combine-preview svg {
   flex: none;
 }
 .ws-combine-choice[data-picker] select {
+  contain: layout;
   position: absolute;
   top: 0;
   left: 0;

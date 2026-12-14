@@ -1,3 +1,4 @@
+import { yearForAge } from '@/lib/simulation/cashFlows'
 import type { RefObject } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { SimulationParams } from '@/types'
@@ -61,7 +62,12 @@ export function RetirementAgeTable({
               aria-current={row.age === params.retirementAge || undefined}
               data-earliest={row.age === data.earliestAge || undefined}
             >
-              <th scope="row">{row.age}</th>
+              <th scope="row" aria-describedby={`age-date-${row.age}`}>
+                <span>{row.age}</span>
+                <time aria-hidden="true" id={`age-date-${row.age}`} className="ws-calendar-year">
+                  {yearForAge(row.age, params.currentAge)}
+                </time>
+              </th>
               <td
                 title={t('count', {
                   hits: Math.round((row.successRate * data.paths) / 100),
