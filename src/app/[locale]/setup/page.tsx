@@ -373,6 +373,7 @@ export default function SetupPage() {
             <WizardSliderField
               className="setup-slider"
               id="retirementAge"
+              currentAge={params.currentAge}
               kind="age"
               markInvalid={markInvalid}
               stepControls={{ decrease: timing('earlier'), increase: timing('later') }}

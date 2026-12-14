@@ -2436,6 +2436,8 @@
       "legalRetirementAge": "Rentenalter",
       "endAge": "Plan bis",
       "retirementAge": "Ruhestand mit",
+      "retirementYear": "Ruhestand ab Jahr",
+      "chooseYear": "Wählen",
       "earlier": "Ein Jahr früher in den Ruhestand",
       "later": "Ein Jahr später in den Ruhestand",
       "workingYears": "Bis Ruhestand",

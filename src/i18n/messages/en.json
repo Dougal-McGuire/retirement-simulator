@@ -2436,6 +2436,8 @@
       "legalRetirementAge": "Pension age",
       "endAge": "Plan to",
       "retirementAge": "Retire at",
+      "retirementYear": "Retirement year",
+      "chooseYear": "Choose",
       "earlier": "Retire one year earlier",
       "later": "Retire one year later",
       "workingYears": "Until retirement",

@@ -107,6 +107,10 @@ corridor looks like, and which levers move the result.
   bar keeps those shortcuts within reach, even with Inputs open. The
   count beside Save opens the full review. The results bar keeps the
   funding age visible on tablets and on phones in portrait.
+- **Choose a retirement year.** In setup or the plan editor, tap
+  the year below the age slider. Each available year shows the age
+  it represents. Changing your current age moves these dates while
+  keeping the retirement age you entered.
 - **Type an exact value** above any retirement age, market or withdrawal
   slider. Enter a whole year or a percentage with up to two decimals.
   Both 7.25 and 7,25 work. Press Enter to finish or Escape to return to

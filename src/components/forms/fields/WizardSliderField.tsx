@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { cn } from '@/lib/utils'
 import type { SliderEntryKind } from '@/lib/validation/fieldValidation'
+import { RetirementYear } from './RetirementYear'
 import { useSliderEntry } from './useSliderEntry'
 
 interface WizardSliderFieldProps {
@@ -31,6 +32,7 @@ interface WizardSliderFieldProps {
   /** For values that benefit from exact one-step changes on a touch screen. */
   stepControls?: { decrease: string; increase: string }
   kind: SliderEntryKind
+  currentAge?: number
   /** Additional visible context to announce with the thumb and typed entry. */
   detailId?: string
   markInvalid?: (field: string, invalid: boolean) => void
@@ -58,6 +60,7 @@ export function WizardSliderField({
   disabled = false,
   stepControls,
   kind,
+  currentAge,
   detailId,
   markInvalid,
   range,
@@ -162,6 +165,16 @@ export function WizardSliderField({
         />
         <div className="ws-slider-bounds mt-2.5 flex items-center justify-between text-[0.65rem] font-medium tabular-nums text-muted-foreground">
           <span>{minLabel}</span>
+          {kind === 'age' && currentAge !== undefined && range && (
+            <RetirementYear
+              id={id}
+              age={value}
+              currentAge={currentAge}
+              bounds={range.entryBounds}
+              disabled={disabled}
+              onChange={move}
+            />
+          )}
           {reference?.control}
           <span>{maxLabel}</span>
         </div>

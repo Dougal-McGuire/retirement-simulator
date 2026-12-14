@@ -115,6 +115,7 @@ export function PersonalGroup() {
       <PlanSliderField
         markInvalid={markInvalid}
         field="retirementAge"
+        currentAge={params.currentAge}
         className="ws-retirement-slider"
         stepControls={{ decrease: timing('earlier'), increase: timing('later') }}
         label={timing('retirementAge')}

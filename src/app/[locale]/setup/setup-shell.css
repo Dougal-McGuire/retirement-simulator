@@ -301,6 +301,9 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+.setup-main .setup-slider > div:nth-child(2) > .ws-slider-bounds:has(.retirement-year) {
+  margin-top: 0;
+}
 .setup-slider .ws-slider-steps {
   flex: none;
   font-weight: 600;
