@@ -1,6 +1,6 @@
 import { DEFAULT_PARAMS } from '@/types'
 import { runMonteCarloSimulation } from '@/lib/simulation/engine'
-import { fundingGapsByAge } from '../fundingGapsByAge'
+import { fundingGapsByAge, yearlyGaps } from '../fundingGapsByAge'
 
 const ages = [60, 61, 62, 63, 64]
 
@@ -67,3 +67,32 @@ test.each(['monteCarlo', 'historical'] as const)(
     expect(gaps?.rows.map((row) => row.byAge / paths)).toEqual(result.depletionByAge)
   }
 )
+describe('all gaps in one year', () => {
+  const first = fundingGapsByAge([60, 61, 62, 63, 64], [0, 0.2, 0.2, 0.3, 0.3], 10, 3)!
+  const two = { affectedPaths: 2, meanMonthlyGapReal: 100, meanMonthlyGapNominal: 150 }
+  const perYear = {
+    61: two,
+    63: { ...two, affectedPaths: 3 },
+    64: { ...two, affectedPaths: 3 },
+  }
+  it('shows recovery, counts repeat misses and takes the earliest tied maximum', () => {
+    const annual = yearlyGaps(first, perYear)!
+    expect(annual.rows.map((row) => row.count)).toEqual([0, 2, 0, 3, 3])
+    expect(annual.rows[2].gap).toBeNull()
+    expect(annual.rows[1].gap).toMatchObject(two)
+    expect(annual.peakAge).toBe(63)
+    expect(annual.peakCount).toBe(3)
+  })
+  it('keeps the first-year chart when affected counts or amounts are incomplete', () => {
+    expect(yearlyGaps(first, undefined)).toBeNull()
+    expect(yearlyGaps(first, {})).toBeNull()
+    for (const invalid of [
+      { ...two, affectedPaths: 1 },
+      { ...two, affectedPaths: 2.1 },
+      { ...two, meanMonthlyGapReal: 0 },
+      { ...two, meanMonthlyGapNominal: NaN },
+    ]) {
+      expect(yearlyGaps(first, { ...perYear, 61: invalid })).toBeNull()
+    }
+  })
+})

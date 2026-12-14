@@ -101,6 +101,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Switching, renaming and comparing plans on narrow screens, focus after actions and Ctrl/Cmd+Z inside the manager | `tests/plan-manager.spec.ts` |
 | Restoring a deleted plan, guarding two drafts and correcting an invalid expense | `tests/plan-recovery.spec.ts` |
 | Affected paths and monthly shortfall for a single year, keyboard, touch and currency | `tests/cashflow-shortfall.spec.ts` |
+| First and repeat gaps by age, keyboard switches, rescaled bars and the cash-flow link | `tests/gaps-per-year.spec.ts` |
 | Sankey keyboard model | `tests/cashflow-drilldown.spec.ts` |
 | Accessible names of key controls (run button, section index, sliders), `<html lang>`, setup help text and progress | `tests/i18n.spec.ts`, `tests/workspace.spec.ts` |
 

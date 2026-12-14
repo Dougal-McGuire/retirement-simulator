@@ -1,3 +1,5 @@
+import type { ShortfallSummary, YearlyShortfall } from '@/types'
+
 export interface FundingGapTimeline {
   /** Years refer to the first gap in each path, even if spending recovers. */
   rows: { age: number; first: number; byAge: number }[]
@@ -64,4 +66,33 @@ export function fundingGapsByAge(
   const firstAge = rows.find((row) => row.first > 0)!.age
   const peak = rows.reduce((best, row) => (row.first > best.first ? row : best))
   return { rows, firstAge, peakAge: peak.age, peakCount: peak.first }
+}
+
+/** A recovered path can be counted in an earlier year and absent now.
+ * The current count must include every first miss at this age and cannot
+ * exceed the number of paths ever affected through this age. */
+export function yearlyGaps(first: FundingGapTimeline, readings: ShortfallSummary['byAge']) {
+  if (!readings) return null
+  const rows: { age: number; count: number; gap: YearlyShortfall | null }[] = []
+  let peakAge = first.firstAge
+  let peakCount = 0
+  for (const row of first.rows) {
+    const gap = readings[row.age] ?? null
+    const count = gap?.affectedPaths ?? 0
+    if (!Number.isSafeInteger(count) || count < row.first || count > row.byAge) return null
+    if (
+      gap &&
+      (count < 1 ||
+        ![gap.meanMonthlyGapReal, gap.meanMonthlyGapNominal].every(
+          (value) => value !== undefined && Number.isFinite(value) && value > 0
+        ))
+    )
+      return null
+    if (count > peakCount) {
+      peakCount = count
+      peakAge = row.age
+    }
+    rows.push({ age: row.age, count, gap })
+  }
+  return { rows, peakAge, peakCount }
 }

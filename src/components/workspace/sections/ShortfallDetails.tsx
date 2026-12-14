@@ -90,7 +90,14 @@ export function ShortfallDetails() {
         <section aria-labelledby="funding-shortfall-heading">
           <h3 id="funding-shortfall-heading">{t('fundingHeading')}</h3>
           <TypicalShortfall summary={funding} />
-          {timeline && <FundingGapChart timeline={timeline} ages={results.ages} paths={paths} />}
+          {timeline && (
+            <FundingGapChart
+              timeline={timeline}
+              ages={results.ages}
+              paths={paths}
+              byAge={funding.byAge}
+            />
+          )}
           <AtHorizon summary={funding} endAge={endAge} />
           <p>{t('fundingDefinition')}</p>
           {legacyTargetReal > 0 && (

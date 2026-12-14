@@ -119,6 +119,54 @@
   font-size: var(--ui-font-lead);
   font-weight: 600;
 }
+.ws-gaps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.ws-gaps-views {
+  display: flex;
+  background: var(--ui-subtle);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.ws-gaps-views button {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 12px;
+  font-size: var(--ui-font-body);
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--ui-muted);
+}
+.ws-gaps-views button:hover {
+  color: var(--ui-accent);
+}
+.ws-gaps-views button[aria-checked='true'] {
+  background: var(--ui-tint-accent);
+  color: var(--ui-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--ui-accent),
+    inset 0 -3px var(--ui-accent);
+}
+@container ws-head (max-width:460px) {
+  .ws-gaps-views {
+    width: 100%;
+  }
+  .ws-gaps-views button {
+    flex: 1;
+    padding-inline: 4px;
+    font-size: var(--ui-font-small);
+  }
+}
+@media (forced-colors: active) {
+  .ws-gaps-views button[aria-checked='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
 .ws-gaps-toolbar {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) max-content;
@@ -141,7 +189,10 @@
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: var(--ui-space-2);
-  margin: var(--ui-space-4) 2px 20px 0;
+  /* Include the age labels when the chart is brought into view. */
+  box-sizing: content-box;
+  margin: var(--ui-space-4) 2px 0 0;
+  padding-bottom: 20px;
   height: clamp(76px, 12dvh, 136px);
 }
 .ws-gaps-scale {
@@ -258,7 +309,10 @@
 @media (max-height: 420px) {
   .ws-gaps-series {
     margin-top: 8px;
-    height: 64px;
+    height: clamp(48px, calc(100dvh - 272px), 64px);
+  }
+  .ws-gaps-toolbar {
+    margin-top: 4px;
   }
   .ws-gaps-bars {
     scroll-margin-top: calc(var(--ws-sticky-top) + 56px);

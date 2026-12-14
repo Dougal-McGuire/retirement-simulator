@@ -333,6 +333,9 @@ corridor looks like, and which levers move the result.
 - **Risk details** below the asset chart separate unfunded expenses, missed
   lifestyle budgets and paths that miss only their bequest goal. The result
   includes the number of successful paths and Monte Carlo sampling uncertainty.
+  Select “Alle im Jahr” to see all paths with a gap in a particular year
+  and their average monthly shortfall. “Erste Lücke” counts only paths
+  that first ran short in that year. Both views keep the age you picked.
 - **Portfolio inputs** accept opening unrealised gains or losses. New plans
   credit one-off income in the booking year. Existing plans keep their timing.
 - **Plans** let you keep up to 12 named versions in `localStorage` (per Google

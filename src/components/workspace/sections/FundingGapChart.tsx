@@ -1,6 +1,12 @@
 import { ChevronDown } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
-import type { FundingGapTimeline } from '../fundingGapsByAge'
+import { useMemo, useRef, useState } from 'react'
+import { revealWorkspaceRegion } from '../workspaceNav'
+import { SegmentedRadio } from '@/components/ui/segmented-radio'
+import { useDisplayReal } from '@/lib/stores/displayStore'
+import { useMoney } from '@/lib/hooks/useMoney'
+import type { ShortfallSummary } from '@/types'
+import { yearlyGaps, type FundingGapTimeline } from '../fundingGapsByAge'
 import { useYearCursor } from '../useYearCursor'
 import { YearCashflowLink, YearColumns, YearStepper, useYearSelection } from '../YearStepper'
 
@@ -8,33 +14,84 @@ interface Props {
   timeline: FundingGapTimeline
   ages: number[]
   paths: number
+  byAge: ShortfallSummary['byAge']
 }
 
-/** One bar per first gap. Moving the pointer only previews a different
+/** One bar per age, either first gaps or all gaps at that age. Moving the pointer only previews a different
  * year. A selection also moves the asset chart and cash-flow ledger. */
-export function FundingGapChart({ timeline, ages, paths }: Props) {
+export function FundingGapChart({ timeline, ages, paths, byAge }: Props) {
   const t = useTranslations('workspace.shortfalls.gaps')
   const year = useTranslations('workspace.year')
   const format = useFormatter()
   const { selection, setSelection } = useYearSelection()
-  const { rows, firstAge, peakAge, peakCount } = timeline
+  const money = useMoney()
+  const real = useDisplayReal()
+  const [all, setAll] = useState(false)
+  const header = useRef<HTMLDivElement>(null)
+  const bars = useRef<HTMLDivElement>(null)
+  const annual = useMemo(() => yearlyGaps(timeline, byAge), [timeline, byAge])
+  const yearly = all ? annual : null
+  const { rows, firstAge } = timeline
+  const { peakAge, peakCount } = yearly ?? timeline
+  const countAt = (i: number) => yearly?.rows[i].count ?? rows[i].first
   const reader = useYearCursor(
     ages,
     typeof selection === 'number' ? selection : null,
-    peakAge,
+    // A view change is not a request to jump to a different age.
+    timeline.peakAge,
     setSelection,
     'bars'
   )
   const { index, age, cursor } = reader
   const row = rows[index]
   const preview = rows[cursor]
+  const current = yearly?.rows[index]
+  const unit = t(real ? 'missingReal' : 'missingNominal')
+  const gap = real ? current?.gap?.meanMonthlyGapReal : current?.gap?.meanMonthlyGapNominal
+  const amount = gap === undefined ? null : money.withCents(gap)
+  const reading = current
+    ? [
+        t('yearReading', { age, count: current.count, paths }),
+        amount && t('amountReading', { label: unit, amount }),
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : t('reading', { age, first: row.first, count: row.byAge, paths })
+  const title = yearly ? 'atAge' : 'firstAt'
+  function changeView(next: boolean) {
+    reader.cancel()
+    setAll(next)
+    // Keep the new reading, plot and age labels together even if the
+    // switch was the last visible control above the phone navigation.
+    requestAnimationFrame(() => {
+      if (header.current && bars.current) revealWorkspaceRegion(header.current, bars.current)
+    })
+  }
   function select(next: number) {
     reader.cancel()
     setSelection(next)
   }
   return (
     <div className="ws-gaps">
-      <h4 id="gap-chart-title">{t('title')}</h4>
+      <div ref={header} className="ws-gaps-head">
+        <h4 id="gap-chart-title">
+          {annual ? t('yearTitle') : t('title')}
+          {annual && <span className="sr-only"> · {t(yearly ? 'all' : 'initial')}</span>}
+        </h4>
+        {annual && (
+          <SegmentedRadio
+            value={Boolean(yearly)}
+            onChange={changeView}
+            ariaLabel={t('mode')}
+            className="ws-gaps-views"
+            testId="gap-view"
+            options={[
+              { value: false, label: t('initial') },
+              { value: true, label: t('all') },
+            ]}
+          />
+        )}
+      </div>
       <div className="ws-gaps-toolbar">
         <YearStepper ages={ages} index={index} onSelect={select}>
           <span className="ws-year-picker">
@@ -56,17 +113,25 @@ export function FundingGapChart({ timeline, ages, paths }: Props) {
         </YearStepper>
         <dl>
           <div>
-            <dt>{t('firstAt', { age })}</dt>
-            <dd data-testid="gap-new-count">{format.number(row.first)}</dd>
+            <dt>{t(title, { age })}</dt>
+            {current ? (
+              <dd data-testid="gap-year-count">{t('count', { count: current.count, paths })}</dd>
+            ) : (
+              <dd data-testid="gap-new-count">{format.number(row.first)}</dd>
+            )}
           </div>
           <div>
-            <dt>{t('byAge', { age })}</dt>
-            <dd data-testid="gap-cumulative">{t('count', { count: row.byAge, paths })}</dd>
+            <dt>{current ? unit : t('byAge', { age })}</dt>
+            {current ? (
+              <dd data-testid="gap-year-month">{amount ?? '—'}</dd>
+            ) : (
+              <dd data-testid="gap-cumulative">{t('count', { count: row.byAge, paths })}</dd>
+            )}
           </div>
         </dl>
         <YearCashflowLink age={age} testId="gap-to-cashflow" />
       </div>
-      <div className="ws-gaps-series">
+      <div ref={bars} className="ws-gaps-series">
         <span aria-hidden="true" className="ws-gaps-scale">
           <span>{format.number(peakCount)}</span>
           <span>0</span>
@@ -81,14 +146,14 @@ export function FundingGapChart({ timeline, ages, paths }: Props) {
           aria-valuemin={ages[0]}
           aria-valuemax={ages[ages.length - 1]}
           aria-valuenow={age}
-          aria-valuetext={t('reading', { age, first: row.first, count: row.byAge, paths })}
+          aria-valuetext={reading}
           {...reader.events}
         >
           <YearColumns reader={reader}>
             {(i) => (
               <span
                 className="ws-gaps-bar"
-                style={{ height: `${(rows[i].first / peakCount) * 100}%` }}
+                style={{ height: `${(countAt(i) / peakCount) * 100}%` }}
               />
             )}
           </YearColumns>
@@ -98,7 +163,7 @@ export function FundingGapChart({ timeline, ages, paths }: Props) {
               aria-hidden="true"
               style={cursor < reader.last / 2 ? { right: 4 } : { left: 4 }}
             >
-              {t('firstAt', { age: preview.age })} · {format.number(preview.first)}
+              {t(title, { age: preview.age })} · {format.number(countAt(cursor))}
             </span>
           )}
         </div>
@@ -121,11 +186,11 @@ export function FundingGapChart({ timeline, ages, paths }: Props) {
             aria-disabled={age === peakAge}
             onClick={age === peakAge ? undefined : () => select(peakAge)}
           >
-            {t('peak', { age: peakAge })}
+            {t(yearly ? 'yearPeak' : 'peak', { age: peakAge })}
           </button>
         )}
       </div>
-      <p id="gap-chart-description">{t('description')}</p>
+      <p id="gap-chart-description">{t(yearly ? 'yearDescription' : 'description')}</p>
     </div>
   )
 }
