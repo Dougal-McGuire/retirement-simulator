@@ -10,6 +10,7 @@ import { flowWindowLabel } from '@/lib/plans/flowWindow'
 import { useMoney } from '@/lib/hooks/useMoney'
 
 interface SpendingSelection {
+  percent: number
   kept: readonly string[]
   onKeep: (ids: string[]) => void
 }
@@ -51,7 +52,7 @@ export function ExpenseChanges({
       </summary>
       {selection && (
         <div className="ws-spending-select">
-          <span>{t('instruction')}</span>
+          <span>{t('instruction', { percent: selection.percent })}</span>
           <button
             type="button"
             onClick={() => selection.onKeep(edited ? [] : rows.map(({ flow }) => flow.id))}
@@ -85,7 +86,7 @@ export function ExpenseChanges({
                     <input
                       type="checkbox"
                       checked={!keep}
-                      aria-label={t('reduce', { name })}
+                      aria-label={t('reduce', { name, percent: selection.percent })}
                       aria-describedby={`${period} ${values}`}
                       onChange={(event) =>
                         selection.onKeep(

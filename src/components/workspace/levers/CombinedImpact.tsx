@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
 import type { SimulationParams } from '@/types'
 import {
+  DEFAULT_SPENDING_CUT,
   buildScenarioParams,
   buildScenarioSelection,
   type ScenarioId,
@@ -28,6 +29,7 @@ import { expenseChanges } from '@/lib/insights/expenseChanges'
 import { retirementSliderRange } from '@/lib/validation/fieldValidation'
 import { CombinedChoice, type TrialOption } from './CombinedChoice'
 import { useMoney } from '@/lib/hooks/useMoney'
+import { TrialReduction } from './TrialReduction'
 import { TrialSavings } from './TrialSavings'
 import { TrialAge } from './TrialAge'
 import { useLeverPreview } from './useLeverPreview'
@@ -61,17 +63,20 @@ export function CombinedImpact({
   const money = useMoney()
   const tl = useTranslations('workspace.levers')
   const [annualSavings, setAnnualSavings] = useState<number>()
+  const [cut, setCut] = useState(DEFAULT_SPENDING_CUT)
   const limits = useMemo(
-    () => ({ keepExpenses: kept, retirementAge, annualSavings }),
-    [kept, retirementAge, annualSavings]
+    () => ({ keepExpenses: kept, retirementAge, annualSavings, spendingCut: cut }),
+    [kept, retirementAge, annualSavings, cut]
   )
   const presetSavings = useMemo(
     () => buildScenarioParams(base).find(({ id }) => id === 'moreSavings')!.params.annualSavings,
     [base]
   )
   const spending = useMemo(
-    () => buildScenarioParams(base).find(({ id }) => id === 'lowerSpending')!.params,
-    [base]
+    () =>
+      buildScenarioParams(base, { spendingCut: cut }).find(({ id }) => id === 'lowerSpending')!
+        .params,
+    [base, cut]
   )
   const bills = useMemo(() => expenseChanges(base, spending), [base, spending])
   const changed = bills.filter(({ flow }) => !kept.includes(flow.id)).length
@@ -99,7 +104,7 @@ export function CombinedImpact({
               id,
               savings: value,
               name: t(value === base.annualSavings ? 'savings.same' : 'savings.different'),
-              text: tl('savingsPreview', {
+              text: tl('annualPreview', {
                 before: money.full(base.annualSavings),
                 after: money.full(value),
               }),
@@ -111,10 +116,13 @@ export function CombinedImpact({
         if (id === 'lowerSpending' && partial)
           return {
             id,
-            name: te('partial'),
+            name: te('partial', { percent: cut }),
             text: none ? te('empty') : previewOf(id, base, params).text,
             enabled: true,
           }
+        if (id === 'lowerSpending') {
+          return { id, name: te('full', { percent: cut }), ...previewOf(id, base, params) }
+        }
         return {
           id,
           name: nameOf(id, base.retirementAge, params.retirementAge),
@@ -135,6 +143,7 @@ export function CombinedImpact({
       presetSavings,
       money,
       tl,
+      cut,
     ]
   )
   const selected = useMemo(
@@ -211,7 +220,10 @@ export function CombinedImpact({
         return t('name.laterRetirement', { age: proposal?.retirementAge ?? base.retirementAge })
       if (id === 'moreSavings' && annualSavings !== undefined && annualSavings !== presetSavings)
         return t('savings.name', { amount: money.full(annualSavings) })
-      if (id === 'lowerSpending' && partial) return te('selectedName', { count: changed })
+      if (id === 'lowerSpending')
+        return partial
+          ? te('selectedName', { count: changed, percent: cut })
+          : te('short', { percent: cut })
       return t(`name.${id}`)
     })
     .join(' · ')
@@ -280,7 +292,16 @@ export function CombinedImpact({
                   )
                 }}
               >
-                {id === 'moreSavings' && option.savings !== undefined ? (
+                {id === 'lowerSpending' ? (
+                  <TrialReduction
+                    percent={cut}
+                    text={option.text}
+                    onChange={(value) => {
+                      setCut(value)
+                      setExcluded((list) => list.filter((other) => other !== id))
+                    }}
+                  />
+                ) : id === 'moreSavings' && option.savings !== undefined ? (
                   <TrialSavings
                     base={base.annualSavings}
                     preset={presetSavings}
@@ -309,7 +330,11 @@ export function CombinedImpact({
           })}
         </fieldset>
         {bills.length > 0 && !excluded.includes('lowerSpending') && (
-          <ExpenseChanges base={base} proposal={spending} selection={{ kept, onKeep: setKept }} />
+          <ExpenseChanges
+            base={base}
+            proposal={spending}
+            selection={{ kept, onKeep: setKept, percent: cut }}
+          />
         )}
         <CombinedOutcome
           age={base.endAge}

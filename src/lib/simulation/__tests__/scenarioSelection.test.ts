@@ -125,3 +125,61 @@ test('the original, invalid or imprecise amounts leave no savings patch', () => 
     ).toEqual({ retirementAge: 64 })
   }
 })
+
+test('adjusts the trial rate only on selected recurring expenses and preserves the exact joint patch', () => {
+  const next = buildScenarioParams(base, { ...options, spendingCut: 5 }).find(
+    ({ id }) => id === 'lowerSpending'
+  )!.params
+  const patch = buildScenarioSelection(base, all, {
+    ...options,
+    retirementAge: 60,
+    annualSavings: 12345,
+    spendingCut: 5,
+  })
+  expect(patch.cashFlows).toEqual(next.cashFlows)
+  expect(patch.customExpenses).toEqual(next.customExpenses)
+  expect(patch.retirementAge).toBe(60)
+  expect(patch.annualSavings).toBe(12345)
+  expect(patch.customExpenses?.find((f) => f.id === 'food')?.amount).toBe(1140)
+  expect(patch.customExpenses?.find((f) => f.id === 'health')?.amount).toBe(1300)
+  expect(patch.cashFlows?.find((f) => f.id === 'demo-care')?.amount).toBe(2200)
+  expect(patch.cashFlows?.find((f) => f.id === 'demo-roof')?.amount).toBe(28000)
+  expect(
+    buildScenarioSelection(base, ['lowerSpending'], { spendingCut: 100 }).cashFlows?.find(
+      (f) => f.id === 'demo-care'
+    )?.amount
+  ).toBe(0)
+  expect(buildScenarioSelection(base, ['laterRetirement'], { spendingCut: 5 })).toEqual({
+    retirementAge: 64,
+  })
+  for (const spendingCut of [-10, NaN, 0, 3.4, 101, Infinity]) {
+    expect(buildScenarioSelection(base, ['lowerSpending'], { spendingCut })).toEqual({})
+  }
+})
+
+test('a spending reduction never increases small bills including imported amounts with cents', () => {
+  const amounts = [0, 0.6, 1.9, 2, 2.85, 4, 5, 7, 10.25, 32, 55, 995]
+  const params = applyCashFlows({
+    ...base,
+    cashFlows: amounts.map((amount, i) => ({
+      id: 'small-' + i,
+      name: 'Test',
+      amount,
+      kind: 'expense' as const,
+      frequency: 'monthly' as const,
+    })),
+  })
+  const after = (spendingCut?: number) =>
+    buildScenarioParams(params, { spendingCut }).find(({ id }) => id === 'lowerSpending')!.params
+  expect(after().cashFlows.map((f) => f.amount)).toEqual([
+    0, 0.54, 1.71, 2, 2.57, 4, 5, 6, 9.23, 29, 50, 896,
+  ])
+  for (const percent of [1, 3, 7, 10, 25, 42, 99, 100]) {
+    const trial = after(percent)
+    trial.cashFlows.forEach((f, i) => {
+      expect(f.amount).toBeGreaterThanOrEqual(0)
+      expect(f.amount).toBeLessThanOrEqual(amounts[i])
+    })
+    expect(trial.customExpenses.map((e) => e.amount)).toEqual(trial.cashFlows.map((f) => f.amount))
+  }
+})

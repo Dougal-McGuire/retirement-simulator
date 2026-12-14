@@ -2468,7 +2468,7 @@
       "later": "Retire later",
       "oneYearLater": "Retire 1 year later",
       "agePreview": "Retirement age {before} → {after}",
-      "savingsPreview": "{before} → {after} per year",
+      "annualPreview": "{before} → {after} per year",
       "spendingPreview": "{before} → {after} per month",
       "scheduledPreview": "{count, plural, one {# time-limited expense} other {# time-limited expenses}}",
       "ageLimit": "This plan is already at its latest retirement age.",
@@ -2519,13 +2519,17 @@
         "change": "Change",
         "hint": "One-off payments and items you switched off stay the same.",
         "edited": "{count} of {total} expenses selected",
-        "instruction": "Only selected expenses fall by 10%. Uncheck a bill to keep its current amount.",
-        "reduce": "Reduce {name} by 10%",
+        "instruction": "Only selected expenses fall by {percent}%. Uncheck a bill to keep its current amount.",
+        "reduce": "Reduce {name} by {percent}%",
         "all": "Select all",
         "none": "Clear selection",
-        "partial": "Reduce selected expenses by 10%",
+        "partial": "Reduce selected expenses by {percent}%",
         "empty": "No expenses selected",
-        "selectedName": "{count, plural, one {# expense} other {# expenses}} −10%"
+        "selectedName": "{count, plural, one {# expense} other {# expenses}} −{percent}%",
+        "cut": "Cut spending by",
+        "option": "{percent}%",
+        "full": "Spend {percent}% less",
+        "short": "Spending −{percent}%"
       },
       "combine": {
         "savings": {

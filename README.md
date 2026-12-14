@@ -160,6 +160,13 @@ corridor looks like, and which levers move the result.
   not divide evenly, the average is a guide only. The exact annual
   figure stays in the trial. You can also try saving less or start
   from zero.
+- **Choose a spending reduction.** In a combined trial, tap the
+  proposed spending amount to choose a cut from 1 to 100%. The default
+  is 10%. Each selected recurring cost is rounded separately. Whole
+  euros stay in whole euros and imported amounts with cents keep cents.
+  For small changes the preview shows cents, or the yearly amounts if
+  both monthly figures round to the same cent. One-off and switched-off
+  items stay unchanged.
 - **See which expenses change.** In Wirkung, open the list below the
   spending change or inside the combined trial. Check the current amount,
   proposal and difference per month or year. Expenses that only apply

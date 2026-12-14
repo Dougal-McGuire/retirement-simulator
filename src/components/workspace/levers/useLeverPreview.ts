@@ -37,7 +37,7 @@ export function useLeverPreview() {
         const after = next.annualSavings
         return after > base.annualSavings
           ? {
-              text: tl('savingsPreview', {
+              text: tl('annualPreview', {
                 before: formatCurrency(base.annualSavings),
                 after: formatCurrency(after),
               }),
@@ -45,16 +45,27 @@ export function useLeverPreview() {
             }
           : { text: tl('noSavingsChange'), enabled: false }
       }
-      const before = calculateCombinedExpenses(base.customExpenses).combinedMonthly
-      const after = calculateCombinedExpenses(next.customExpenses).combinedMonthly
+      const before = calculateCombinedExpenses(base.customExpenses)
+      const after = calculateCombinedExpenses(next.customExpenses)
       const scheduled = expenseChanges(base, next).filter(
         ({ flow }) => !isLifetimeExpenseFlow(flow)
       ).length
       const changes = []
-      if (after !== before)
+      if (after.combinedMonthly !== before.combinedMonthly) {
+        // With individual bills selected, a full year's saving can disappear
+        // in monthly rounding. Use the shortest pair that shows the change.
+        const cents = Math.round(before.combinedMonthly) === Math.round(after.combinedMonthly)
+        const from = formatCurrency(before.combinedMonthly, { cents })
+        const to = formatCurrency(after.combinedMonthly, { cents })
         changes.push(
-          tl('spendingPreview', { before: formatCurrency(before), after: formatCurrency(after) })
+          from !== to
+            ? tl('spendingPreview', { before: from, after: to })
+            : tl('annualPreview', {
+                before: formatCurrency(before.combinedAnnual, { cents: true }),
+                after: formatCurrency(after.combinedAnnual, { cents: true }),
+              })
         )
+      }
       if (scheduled) changes.push(tl('scheduledPreview', { count: scheduled }))
       return { text: changes.join(' · ') || tl('noSpendingChange'), enabled: changes.length > 0 }
     }

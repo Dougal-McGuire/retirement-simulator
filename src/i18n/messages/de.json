@@ -2468,7 +2468,7 @@
       "later": "Später in Rente",
       "oneYearLater": "1 Jahr später in Rente",
       "agePreview": "Rentenalter {before} → {after}",
-      "savingsPreview": "{before} → {after} pro Jahr",
+      "annualPreview": "{before} → {after} pro Jahr",
       "spendingPreview": "{before} → {after} pro Monat",
       "scheduledPreview": "{count, plural, one {# zeitlich begrenzter Posten} other {# zeitlich begrenzte Posten}}",
       "ageLimit": "Dein Plan lässt keinen späteren Ruhestart zu.",
@@ -2519,13 +2519,17 @@
         "change": "Änderung",
         "hint": "Einmalige und ausgeschaltete Posten bleiben unverändert.",
         "edited": "{count} von {total} Ausgaben ausgewählt",
-        "instruction": "Nur markierte Ausgaben sinken um 10 %. Entferne den Haken bei Posten, die gleich bleiben sollen.",
-        "reduce": "{name} um 10 % senken",
+        "instruction": "Nur markierte Ausgaben sinken um {percent} %. Entferne den Haken bei Posten, die gleich bleiben sollen.",
+        "reduce": "{name} um {percent} % senken",
         "all": "Alle auswählen",
         "none": "Auswahl aufheben",
-        "partial": "Einzelne Ausgaben um 10 % senken",
+        "partial": "Einzelne Ausgaben um {percent} % senken",
         "empty": "Keine Ausgaben ausgewählt",
-        "selectedName": "{count, plural, one {# Ausgabe} other {# Ausgaben}} −10 %"
+        "selectedName": "{count, plural, one {# Ausgabe} other {# Ausgaben}} −{percent} %",
+        "cut": "Ausgaben senken um",
+        "option": "{percent} %",
+        "full": "Ausgaben um {percent} % senken",
+        "short": "Ausgaben −{percent} %"
       },
       "combine": {
         "savings": {

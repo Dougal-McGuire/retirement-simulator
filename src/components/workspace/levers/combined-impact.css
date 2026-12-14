@@ -33,7 +33,7 @@
 .ws-combine-choice[data-checked] {
   background: var(--ui-tint-accent);
 }
-.ws-combine-choice:has(:focus-visible) {
+.ws-combine-choice:not([data-picker]):has(:focus-visible) {
   outline: 2px solid var(--ui-accent);
   outline-offset: -2px;
 }
@@ -134,9 +134,9 @@
   font-size: 16px;
   cursor: pointer;
 }
-.ws-combine-choice[data-picker] .ws-combine-preview:has(:focus-visible) {
+.ws-combine-choice[data-picker] .ws-combine-preview:is(:focus-visible, :has(:focus-visible)) {
   outline: 2px solid currentColor;
-  outline-offset: 1px;
+  outline-offset: 0;
 }
 .ws-combine-choice[data-picker]:has(.ws-combine-preview:hover) {
   box-shadow: none;

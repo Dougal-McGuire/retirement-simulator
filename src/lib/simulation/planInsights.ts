@@ -65,12 +65,21 @@ const comparableNumericParamKeys = [
   'simulationRuns',
 ] as const satisfies readonly (keyof SimulationParams)[]
 
-const reducedAmount = (value: number) => Math.max(0, Math.round(value * 0.9))
+export const DEFAULT_SPENDING_CUT = 10
 
-const scaleExpenses = (expenses: CustomExpense[]) =>
+// Whole-euro entries retain the established rounding. Keep cents on
+// imported bills so reducing €1.90 cannot increase it to €2.
+function reducedAmount(value: number, percent: number) {
+  if (!Number.isInteger(percent) || percent <= 0 || percent > 100) return value
+  const units = Number.isInteger(value) ? 1 : 100
+  const candidate = Math.round((Math.round(value * units) * (100 - percent)) / 100) / units
+  return Math.max(0, Math.min(value, candidate))
+}
+
+const scaleExpenses = (expenses: CustomExpense[], percent: number) =>
   expenses.map((expense) => ({
     ...expense,
-    amount: reducedAmount(expense.amount),
+    amount: reducedAmount(expense.amount, percent),
   }))
 
 /**
@@ -80,10 +89,14 @@ const scaleExpenses = (expenses: CustomExpense[]) =>
  * to live more modestly. Switched-off flows are left alone too: the lever is
  * measured on what the plan counts, and applying it must change only that.
  */
-export function lowerRecurringExpense(flow: CashFlow): CashFlow {
+function lowerExpenseBy(flow: CashFlow, percent: number): CashFlow {
   return flow.kind === 'expense' && flow.frequency !== 'once' && isCashFlowEnabled(flow)
-    ? { ...flow, amount: reducedAmount(flow.amount) }
+    ? { ...flow, amount: reducedAmount(flow.amount, percent) }
     : flow
+}
+
+export function lowerRecurringExpense(flow: CashFlow): CashFlow {
+  return lowerExpenseBy(flow, DEFAULT_SPENDING_CUT)
 }
 
 /**
@@ -276,6 +289,8 @@ export function buildScenarioBaselineParams(params: SimulationParams): Simulatio
 }
 
 export interface ScenarioOptions {
+  /** A whole percentage of the selected recurring expenses. */
+  spendingCut?: number
   annualSavings?: number
   retirementAge?: number
   /** These bills stay at their current amounts for this trial only. */
@@ -283,17 +298,17 @@ export interface ScenarioOptions {
 }
 
 function spendingScenario(params: SimulationParams, options: ScenarioOptions) {
+  const percent = options.spendingCut ?? DEFAULT_SPENDING_CUT
+  const reduce = (flow: CashFlow) => lowerExpenseBy(flow, percent)
   const kept = new Set(options.keepExpenses)
   if (!kept.size)
     return {
-      customExpenses: scaleExpenses(params.customExpenses),
-      cashFlows: (params.cashFlows ?? []).map(lowerRecurringExpense),
+      customExpenses: scaleExpenses(params.customExpenses, percent),
+      cashFlows: (params.cashFlows ?? []).map(reduce),
     }
   // A limited period may not have a corresponding legacy expense.
   // Restore each selected amount by id, then project the monthly budget.
-  const cashFlows = params.cashFlows.map((flow) =>
-    kept.has(flow.id) ? flow : lowerRecurringExpense(flow)
-  )
+  const cashFlows = params.cashFlows.map((flow) => (kept.has(flow.id) ? flow : reduce(flow)))
   const projected = applyCashFlows({ ...params, cashFlows })
   return { cashFlows: projected.cashFlows, customExpenses: projected.customExpenses }
 }
@@ -420,7 +435,7 @@ export function buildScenarioSelection(
       continue
     if (
       id === 'lowerSpending' &&
-      options.keepExpenses?.length &&
+      (options.keepExpenses?.length || options.spendingCut !== undefined) &&
       cashFlowsEqual(base.cashFlows, params.cashFlows)
     )
       continue
