@@ -157,6 +157,11 @@ corridor looks like, and which levers move the result.
   plan instead of above the group. For example, a plan starting at 58
   reaches age 60 three years before one starting at 55. The asset chart
   and spending table still compare the same age.
+- **See small differences between plans.** In the asset chart, select
+  “Difference” to put the active plan at zero. Each line shows another
+  plan’s median minus the active plan’s median, using the whole euros
+  shown for that age. The table follows the same selection. A blank
+  stretch means the two plans have no ages in common there.
 - **Check the assumptions side by side.** The count beside Assumptions
   tells you how many rows differ. Each value in bold differs from the
   first plan. The plan names stay in view as you scroll. Choose a name

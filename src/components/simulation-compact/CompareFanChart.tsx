@@ -13,6 +13,8 @@ import {
 } from './fanGeometry'
 import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
+import { SegmentedRadio } from '@/components/ui/segmented-radio'
+import { differencesByAge } from '@/components/workspace/differencesByAge'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
 import { ageOption } from '@/components/workspace/YearStepper'
 import { calendarAt, ComparisonYear } from './ComparisonYear'
@@ -36,6 +38,31 @@ export interface CompareFanSeries {
 
 interface ComparisonLine extends CompareFanSeries {
   median: Map<number, number>
+  delta: Map<number, number>
+  plotAges: number[]
+  values: number[]
+}
+
+// Subtract the same whole euros readers see in the two columns. An age
+// outside the reference plan gets no point and no fabricated zero.
+function comparisonLine(
+  entry: CompareFanSeries,
+  base: CompareFanSeries,
+  difference: boolean
+): ComparisonLine {
+  const { ages, p50 } = entry
+  const median = new Map(ages.map((age, i) => [age, p50[i]]))
+  const delta = new Map<number, number>()
+  differencesByAge(ages, p50, base.ages, base.p50).amounts.forEach((value, i) => {
+    if (value !== null) delta.set(ages[i], value)
+  })
+  return {
+    ...entry,
+    median,
+    delta,
+    plotAges: difference ? [...delta.keys()] : ages,
+    values: difference ? [...delta.values()] : p50,
+  }
 }
 
 interface CompareFanChartProps {
@@ -55,26 +82,29 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
   const [picked, setPicked] = useState<number | null>(null)
   const [scale, setScale] = useState<ScaleMode>('full')
   const [table, setTable] = useState(false)
+  const [showDifference, setDifference] = useState(false)
+  const difference = showDifference && series.length > 1
   const base = series.find((entry) => entry.base) ?? series[0]
   const retirementAge = base?.retirementAge ?? 0
   const timeline = useMemo(() => comparisonAges(series.map(({ ages }) => ages)), [series])
   const range = useFanRange(timeline, retirementAge, picked, setPicked)
   const { start, end } = range
   const ages = useMemo(() => timeline.slice(start, end + 1), [timeline, start, end])
-  const lines = useMemo<ComparisonLine[]>(
-    () =>
-      series.map((entry) => ({
-        ...entry,
-        median: new Map(entry.ages.map((age, index) => [age, entry.p50[index]])),
-      })),
-    [series]
+  const lines = useMemo(
+    () => (base ? series.map((entry) => comparisonLine(entry, base, difference)) : []),
+    [base, series, difference]
   )
   const geometry = useMemo(() => {
     const visible = lines.map((line) =>
-      sliceByAge(line.ages, scale === 'full' ? line.p80 : line.p50, ages[0], ages[ages.length - 1])
+      sliceByAge(
+        line.plotAges,
+        !difference && scale === 'full' ? line.p80 : line.values,
+        ages[0],
+        ages[ages.length - 1]
+      )
     )
-    return buildFanGeometry(ages, visible)
-  }, [ages, lines, scale])
+    return buildFanGeometry(ages, visible, { difference })
+  }, [ages, lines, difference, scale])
   const reader = useYearCursor(ages, range.picked, retirementAge, setPicked)
   if (!base || !ages.length) return null
 
@@ -83,35 +113,56 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
   // have different ages today, including after zooming the chart.
   const mixed = lines.some((line) => line.ages[0] !== base.ages[0])
   const currentAge = mixed ? undefined : base.ages[0]
-  const reference = lines.find((line) => line.id === base.id)?.median.get(age)
+  const compared = difference
+    ? lines
+        .filter((line) => !line.base)
+        .flatMap((line) => sliceByAge(line.plotAges, line.values, ages[0], ages[ages.length - 1]))
+    : []
+  const scope = difference
+    ? !compared.length
+      ? t('noDifferenceAges')
+      : compared.every((n) => n === 0)
+        ? t('sameMedians')
+        : t('zeroLine', { name: base.name })
+    : null
+  const label = t(difference ? 'differenceLabel' : 'chartLabel')
+  const amountText = (line: ComparisonLine, at: number) => {
+    const value = (difference ? line.delta : line.median).get(at)
+    if (value === undefined) return null
+    if (!difference) return money.full(value)
+    return line.base ? t('reference') : money.signed(value)
+  }
   const valueText = [
     ageOption(year('age', { age }), age, currentAge),
     ...lines.map((line) => {
-      const amount = line.median.get(age)
-      if (amount === undefined) return line.name + ', ' + t('outside')
+      const amount = amountText(line, age)
+      if (amount === null) return line.name + ', ' + t(difference ? 'outsidePair' : 'outside')
       const name = mixed ? ageOption(line.name, age, line.ages[0]) : line.name
-      return name + ', ' + money.full(amount)
+      return name + ', ' + amount
     }),
   ].join('. ')
-  const dots = lines.flatMap(({ median, color }) => {
-    const amount = median.get(ages[reader.cursor])
+  const dots = lines.flatMap(({ median, delta, color }) => {
+    const amount = (difference ? delta : median).get(ages[reader.cursor])
     return amount === undefined ? [] : [{ value: amount, color }]
   })
   const details = (index: number) => (
     <div className="ws-year-values">
       <strong>
-        {ageOption(year('age', { age: ages[index] }), ages[index], currentAge)} · {year('median')}
+        {ageOption(year('age', { age: ages[index] }), ages[index], currentAge)} ·{' '}
+        {difference ? t('difference') : year('median')}
       </strong>
       <dl>
-        {lines.map(({ id, name, median, ages: lineAges }) => {
-          const value = median.get(ages[index])
+        {lines.map((line) => {
+          const value = amountText(line, ages[index])
           return (
-            <div key={id}>
+            <div key={line.id}>
               <dt>
-                {name}
-                {mixed && <ComparisonYear year={calendarAt(lineAges, ages[index])} />}
+                {line.name}
+                {mixed && value !== null && (
+                  <ComparisonYear year={calendarAt(line.ages, ages[index])} />
+                )}
               </dt>
-              <dd>{value === undefined ? '—' : money.full(value)}</dd>
+              <dd>{value ?? '—'}</dd>
             </div>
           )
         })}
@@ -125,7 +176,11 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
   return (
     <>
       <div className="compare-chart">
-        <div className="ws-fan compare-fan" data-testid="compare-fan-chart">
+        <div
+          className="ws-fan compare-fan"
+          data-difference={difference || undefined}
+          data-testid="compare-fan-chart"
+        >
           <FanToolbar
             id="compare-assets-title"
             displayReal={displayReal}
@@ -134,23 +189,45 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
             retirementAge={retirementAge}
             tableOpen={table}
             toggleTable={() => setTable((open) => !open)}
+            hideScale={difference}
             scaleMode={scale}
             setScaleMode={setScale}
           >
-            <span className="ws-fan-legend">{table ? t('tableMedian') : t('chartBand')}</span>
+            {lines.length > 1 ? (
+              <SegmentedRadio
+                ariaLabel={t('assetMeasure')}
+                className="compare-choice"
+                testId="compare-asset-mode"
+                value={difference}
+                onChange={setDifference}
+                options={[
+                  { value: false, label: table ? year('median') : t('bandShort') },
+                  { value: true, label: t('difference') },
+                ]}
+              />
+            ) : (
+              <span className="ws-fan-legend">{table ? t('tableMedian') : t('chartBand')}</span>
+            )}
           </FanToolbar>
+          {difference && (
+            <p id="compare-reference" className="compare-reference">
+              {scope}
+            </p>
+          )}
           <FanPlot
             reader={reader}
-            label={t('chartLabel')}
+            label={label}
+            descriptionId={difference ? 'compare-reference' : undefined}
             valueText={valueText}
             tableOpen={table}
             geometry={geometry}
             dots={dots}
             details={details}
           >
-            <ComparePaths lines={lines} geometry={geometry} ages={ages} />
+            <ComparePaths difference={difference} lines={lines} geometry={geometry} ages={ages} />
           </FanPlot>
           <CompareYearTable
+            difference={difference}
             mixed={mixed}
             ages={ages}
             lines={lines}
@@ -166,8 +243,7 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
             <dl aria-live="polite" aria-atomic="true">
               {lines.map((line, i) => {
                 const amount = line.median.get(age)
-                const delta =
-                  reference !== undefined && amount !== undefined ? amount - reference : null
+                const delta = line.delta.get(age)
                 return (
                   <div key={line.id}>
                     <dt>
@@ -189,7 +265,11 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
                     </dd>
                     {lines.length > 1 && (
                       <dd>
-                        {line.base ? t('reference') : delta === null ? '—' : money.signed(delta)}
+                        {line.base
+                          ? t('reference')
+                          : delta === undefined
+                            ? '—'
+                            : money.signed(delta)}
                       </dd>
                     )}
                   </div>
@@ -218,6 +298,7 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
 }
 
 interface WindowProps {
+  difference: boolean
   lines: ComparisonLine[]
   ages: number[]
 }
@@ -225,6 +306,7 @@ interface WindowProps {
 /** Both edges of each band and its median use the same age coordinates.
  * Restricting the series by array index misaligns plans of different lengths. */
 const ComparePaths = memo(function ComparePaths({
+  difference,
   lines,
   geometry,
   ages,
@@ -246,20 +328,30 @@ const ComparePaths = memo(function ComparePaths({
             vectorEffect="non-scaling-stroke"
           />
         ))}
-        {lines.map((line) => (
-          <path
-            key={line.id}
-            d={geometry.bandByAge(line.ages, line.p20, line.p80)}
-            fill={line.color}
-            opacity={line.base ? 0.18 : 0.1}
-          />
-        ))}
+        {lines.map((line) =>
+          !difference || !line.base ? (
+            <path
+              key={line.id}
+              d={
+                difference
+                  ? geometry.bandByAge(
+                      line.plotAges,
+                      line.values.map(() => 0),
+                      line.values
+                    )
+                  : geometry.bandByAge(line.ages, line.p20, line.p80)
+              }
+              fill={line.color}
+              opacity={line.base ? 0.18 : 0.1}
+            />
+          ) : null
+        )}
         {lines.map((line, index) => {
-          const path = geometry.lineByAge(line.ages, line.p50)
-          const single = !path && line.ages.find((age) => age >= first && age <= last)
+          const path = geometry.lineByAge(line.plotAges, line.values)
+          const single = !path && line.plotAges.find((age) => age >= first && age <= last)
           return (
             <g key={line.id}>
-              {line.retirementAge > first && line.retirementAge < last && (
+              {!difference && line.retirementAge > first && line.retirementAge < last && (
                 <line
                   x1={geometry.ageX(line.retirementAge)}
                   x2={geometry.ageX(line.retirementAge)}
@@ -275,7 +367,7 @@ const ComparePaths = memo(function ComparePaths({
               {single ? (
                 <rect
                   x={geometry.ageX(single) - 5}
-                  y={geometry.y(line.median.get(single)!) - 3}
+                  y={geometry.y((difference ? line.delta : line.median).get(single)!) - 3}
                   width={10}
                   height={6}
                   fill={line.color}
@@ -285,7 +377,7 @@ const ComparePaths = memo(function ComparePaths({
                   d={path}
                   fill="none"
                   stroke={line.color}
-                  strokeWidth={2.25}
+                  strokeWidth={difference && line.base ? 1.5 : 2.25}
                   strokeDasharray={line.base ? undefined : index === 1 ? '8 4' : '2 4'}
                   vectorEffect="non-scaling-stroke"
                 />
@@ -299,6 +391,7 @@ const ComparePaths = memo(function ComparePaths({
 })
 
 const CompareYearTable = memo(function CompareYearTable({
+  difference,
   lines,
   ages,
   mixed,
@@ -310,7 +403,7 @@ const CompareYearTable = memo(function CompareYearTable({
   return (
     <YearTable
       testId="compare-year-table"
-      caption={t('chartLabel')}
+      caption={t(difference ? 'differenceLabel' : 'chartLabel')}
       ages={ages}
       active={active}
       onSelect={onSelect}
@@ -321,12 +414,20 @@ const CompareYearTable = memo(function CompareYearTable({
       ))}
     >
       {(age) =>
-        lines.map(({ id, median, base, ages: lineAges }) => {
-          const value = median.get(age)
+        lines.map(({ id, median, delta, base, ages: lineAges }) => {
+          const value = (difference ? delta : median).get(age)
           return (
             <td key={id} className={base ? 'ds-num ws-chart-table-strong' : 'ds-num'}>
-              {value === undefined ? '—' : money.full(value)}
-              {mixed && active !== null && <ComparisonYear year={calendarAt(lineAges, age)} />}
+              {value === undefined
+                ? '—'
+                : difference
+                  ? base
+                    ? t('reference')
+                    : money.signed(value)
+                  : money.full(value)}
+              {mixed && active !== null && value !== undefined && (
+                <ComparisonYear year={calendarAt(lineAges, age)} />
+              )}
             </td>
           )
         })

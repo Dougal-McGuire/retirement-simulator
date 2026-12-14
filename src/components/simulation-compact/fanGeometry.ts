@@ -96,11 +96,13 @@ function pickGridStep(ymax: number): number {
 /**
  * `minPeak` raises the scale to at least that value: the peak a held scale
  * has seen, so the axis stands still while a draft moves under it.
+ * Difference charts include zero and leave room for negative balances
+ * relative to the reference plan, even if every difference is negative.
  */
 export function buildFanGeometry(
   ages: number[],
   allSeries: number[][],
-  options: { minPeak?: number } = {}
+  options: { minPeak?: number; difference?: boolean } = {}
 ): FanGeometry {
   const n = Math.max(2, ages.length)
   const firstAge = ages[0] ?? 0
@@ -110,10 +112,23 @@ export function buildFanGeometry(
   const peak = Math.max(seriesPeak(allSeries), options.minPeak ?? 0)
   // 6% headroom, mirroring the mockup, and a floor so an empty result set
   // still yields a drawable scale.
-  const ymax = Math.max(1, peak) * 1.06
-
+  let ymax = Math.max(1, peak) * 1.06
+  let ymin = 0
+  if (options.difference) {
+    let bottom = 0
+    for (const series of allSeries) {
+      for (const value of series) if (Number.isFinite(value)) bottom = Math.min(bottom, value)
+    }
+    const margin = (peak - bottom) * 0.06
+    // Identical medians have just one level. Keep the reference in
+    // the middle rather than labelling an arbitrary range of amounts.
+    ymax = peak + (margin || 1)
+    ymin = bottom - (margin || 1)
+  }
+  const height = ymax - ymin
   const x = (index: number) => (index / (n - 1)) * FAN_W
-  const y = (value: number) => FAN_H - (Math.max(0, Math.min(value, ymax)) / ymax) * FAN_H
+  const y = (value: number) =>
+    FAN_H - ((Math.max(ymin, Math.min(value, ymax)) - ymin) / height) * FAN_H
   const ageX = (age: number) => ((age - firstAge) / span) * FAN_W
   const agePct = (age: number) => (((age - firstAge) / span) * 100).toFixed(1) + '%'
 
@@ -152,9 +167,11 @@ export function buildFanGeometry(
     return 'M' + top.concat(bottom.reverse()).join(' L') + ' Z'
   }
 
-  const step = pickGridStep(ymax)
+  const step = options.difference ? Math.max(1, pickGridStep(height)) : pickGridStep(ymax)
   const gridLines: FanGridLine[] = []
-  for (let value = step; value < ymax; value += step) {
+  const first = options.difference ? Math.floor(ymin / step) + 1 : 1
+  for (let i = first; i * step < ymax; i++) {
+    const value = i * step
     const gy = y(value)
     gridLines.push({ y: gy, topPct: ((gy / FAN_H) * 100).toFixed(2) + '%', value })
   }

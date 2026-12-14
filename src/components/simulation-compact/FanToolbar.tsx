@@ -14,6 +14,7 @@ interface FanToolbarProps extends FanRangeProps {
   displayReal: boolean
   tableOpen: boolean
   toggleTable: () => void
+  hideScale?: boolean
   scaleMode: ScaleMode
   setScaleMode: (mode: ScaleMode) => void
   children: ReactNode
@@ -27,6 +28,7 @@ export function FanToolbar({
   retirementAge,
   tableOpen,
   toggleTable,
+  hideScale,
   scaleMode,
   setScaleMode,
   children,
@@ -47,7 +49,16 @@ export function FanToolbar({
       </span>
       <ChartActions
         chart="fan"
-        {...{ range, ages, retirementAge, tableOpen, toggleTable, scaleMode, setScaleMode }}
+        {...{
+          range,
+          ages,
+          retirementAge,
+          tableOpen,
+          toggleTable,
+          scaleMode,
+          setScaleMode,
+          hideScale,
+        }}
         focusHint={t('focusedScale')}
       />
     </div>
@@ -94,6 +105,7 @@ export function ChartActions({
   retirementAge,
   tableOpen,
   toggleTable,
+  hideScale,
   scaleMode,
   setScaleMode,
 }: ActionsProps) {
@@ -145,7 +157,7 @@ export function ChartActions({
               retirementAge={retirementAge}
               phases={chart === 'fan'}
             />
-            {!tableOpen && (
+            {!tableOpen && !hideScale && (
               <fieldset className="ws-fan-scale">
                 <legend>{t('scale')}</legend>
                 <div className="ws-segmented">

@@ -97,16 +97,21 @@ export function createMoney(locale: string, units: MoneyUnits): Money {
         return `${sign(value)}${fill(units.thousand, fixed(Math.round(abs / 1_000), 0))}`
       return `${sign(value)}${fill(units.unit, fixed(Math.round(abs), 0))}`
     },
-    axis: (value) => {
-      if (Math.abs(value) < 1_000) {
-        return fill(units.unit, numberFormat(locale, { maximumFractionDigits: 2 }).format(value))
+    axis: (amount) => {
+      const value = Math.abs(amount)
+      const prefix = sign(amount)
+      if (value < 1_000) {
+        return (
+          prefix +
+          fill(units.unit, numberFormat(locale, { maximumFractionDigits: 2 }).format(value))
+        )
       }
       if (value >= 1_000_000) {
         const m = value / 1_000_000
-        return fill(units.million, fixed(m, Number.isInteger(m) ? 0 : 1))
+        return prefix + fill(units.million, fixed(m, Number.isInteger(m) ? 0 : 1))
       }
       const k = value / 1_000
-      return fill(units.thousand, fixed(k, Number.isInteger(k) ? 0 : 1))
+      return prefix + fill(units.thousand, fixed(k, Number.isInteger(k) ? 0 : 1))
     },
     millions,
     thousands,

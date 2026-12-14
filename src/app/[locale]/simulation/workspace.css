@@ -1218,6 +1218,93 @@ html .compare-choices button:focus-visible {
     min-height: auto;
   }
 }
+/* The last point is centered on the edge of the plot. Leave room
+   inside the frame for the whole 11 px marker and its 1 px outline. */
+.compare-fan .ws-asset-frame {
+  padding-inline-end: 7px;
+}
+.compare-fan .compare-choice {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 0;
+  color: var(--ui-muted);
+}
+.compare-fan .compare-choice button {
+  min-height: 44px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 10px;
+  color: var(--ui-muted);
+  border-bottom: 2px solid var(--ui-border);
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.compare-fan .compare-choice button[aria-checked='true'] {
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+  border-color: currentColor;
+  font-weight: 600;
+}
+@container ws-head (max-width:577px) {
+  .compare-fan .ws-fan-head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .compare-fan .compare-choice {
+    flex: 1 1 100%;
+    order: 4;
+    margin: 0 0 6px;
+  }
+  .compare-fan .compare-choice button {
+    flex: 1;
+  }
+}
+@container ws-head (max-width:320px) {
+  .compare-fan .compare-choice button {
+    padding-inline: 6px;
+  }
+}
+
+.compare-fan .compare-choice button:hover {
+  color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+}
+.compare-fan .compare-reference {
+  margin: 0;
+  padding-block: 4px 8px;
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+.compare-fan[data-difference] .compare-reader dd:nth-of-type(2) {
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.compare-fan[data-difference] .compare-reader dd:nth-of-type(1) {
+  font-size: var(--ui-font-small);
+  font-weight: 500;
+  color: var(--ui-muted);
+}
+.compare-fan[data-difference] .compare-reader-head span:last-child {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+@container ws-head (min-width:578px) and (max-width:710px) {
+  .compare-fan .ws-fan-head:has(.ws-fan-reset) .compare-choice {
+    flex: 1 1 100%;
+    order: 4;
+    margin: 0 0 6px;
+  }
+  .compare-fan .ws-fan-head:has(.ws-fan-reset) .compare-choice button {
+    flex: 1;
+  }
+}
 .compare-reader {
   padding-block: 8px 2px;
   margin-top: 8px;
