@@ -258,6 +258,13 @@
   font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
+/* Keep help clear of the previous amount and the following stepper. */
+.setup-main .ws-number-caption [data-slot='info-tip'] {
+  align-self: center;
+}
+.setup-slider .ws-slider-heading [data-slot='info-tip'] {
+  margin-inline-end: 10px;
+}
 .setup-main .setup-slider .ws-slider-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;

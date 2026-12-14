@@ -640,6 +640,28 @@ html :is(button, a, input, select, textarea):focus-visible {
   box-shadow: var(--shadow-lg);
 }
 
+/* Leave the icon in the text line, but give touch a 44 px square.
+   Move the square slightly higher beside fields. */
+[data-slot='info-tip'] {
+  position: relative;
+}
+[data-slot='info-tip']::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+/* Leave the full square above fields, including when a stepper wraps. */
+:is(.setup-main, .ws-panel-body) .ws-number-caption {
+  min-height: 28px;
+}
+.ws-number-caption [data-slot='info-tip']::after {
+  top: calc(50% - 4px);
+}
+
 /* InfoTip's pointer: a diamond in the tip's own surface and border, its two
    outer edges carrying the border so it reads as part of the card. */
 .info-tip-arrow {

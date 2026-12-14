@@ -2203,15 +2203,12 @@ html .ws-change-menu .ws-popover-panel button:focus-visible {
   display: inline-flex;
   align-items: center;
 }
-/* The ⓘ beside a label: 14 px to the eye, 44 px to the finger — a little
-   less downwards, where the field it explains begins. */
-.ws-panel-body [data-slot='info-tip'] {
-  position: relative;
+/* Keep help clear of both side-by-side and stacked inputs. */
+.ws-panel-body .ws-slider-heading [data-slot='info-tip'] {
+  margin-inline-end: 8px;
 }
-.ws-panel-body [data-slot='info-tip']::after {
-  content: '';
-  position: absolute;
-  inset: -20px -15px -10px;
+.ws-panel-body .ws-slider-heading > span:first-child {
+  min-height: 30px;
 }
 /* Slider bounds ("56 … 70") at the small text size, like every other note. */
 .ws-panel-body div:has(> span[data-orientation='horizontal']) > div {

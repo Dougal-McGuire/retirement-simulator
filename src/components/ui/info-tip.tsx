@@ -125,14 +125,22 @@ export function InfoTip({
   const [placement, setPlacement] = useState<Placement | null>(null)
   const preferred = side === 'bottom' ? 'bottom' : 'top'
 
-  const clearHover = () => {
-    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+  const clearHover = useCallback(() => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current)
     hoverTimer.current = null
-  }
+  }, [])
   const close = useCallback(() => {
+    clearHover()
     pinned.current = false
     setOpen(false)
-  }, [])
+  }, [clearHover])
+  // Allow the pointer to cross the gap to the explanation. A tap or
+  // keyboard focus pins it independently of this short hover delay.
+  const leaveHover = () => {
+    clearHover()
+    if (open && !pinned.current && document.activeElement !== triggerRef.current)
+      hoverTimer.current = setTimeout(close, HOVER_DELAY)
+  }
 
   const reposition = useCallback(() => {
     const trigger = triggerRef.current
@@ -170,7 +178,19 @@ export function InfoTip({
       event.preventDefault()
       close()
     }
-    const onMove = () => reposition()
+    const onMove = () => {
+      const trigger = triggerRef.current
+      if (!trigger) return close()
+      // The window can still contain the anchor when it has slid behind
+      // a sticky header or out of a nested scrolling panel. Ignore the
+      // previous position of our own tooltip while checking the centre.
+      const rect = trigger.getBoundingClientRect()
+      const hit = document
+        .elementsFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        .find((el) => !tipRef.current?.contains(el))
+      if (!hit || !trigger.contains(hit)) return close()
+      reposition()
+    }
     document.addEventListener('pointerdown', onPointerDown, true)
     window.addEventListener('keydown', onKeyDown, true)
     window.addEventListener('scroll', onMove, true)
@@ -183,7 +203,7 @@ export function InfoTip({
     }
   }, [open, close, reposition])
 
-  useEffect(() => clearHover, [])
+  useEffect(() => clearHover, [clearHover])
 
   const tipStyle: CSSProperties = placement
     ? { top: placement.top, left: placement.left, maxWidth: placement.maxWidth }
@@ -221,21 +241,17 @@ export function InfoTip({
         onPointerEnter={(event) => {
           if (event.pointerType !== 'mouse') return
           clearHover()
-          hoverTimer.current = setTimeout(() => setOpen(true), HOVER_DELAY)
+          if (!open) hoverTimer.current = setTimeout(() => setOpen(true), HOVER_DELAY)
         }}
         onPointerLeave={(event) => {
           if (event.pointerType !== 'mouse') return
-          clearHover()
-          if (!pinned.current && document.activeElement !== triggerRef.current) setOpen(false)
+          leaveHover()
         }}
         onFocus={(event) => {
           // Keyboard focus only: a tap focuses too, and its click decides.
           if (event.currentTarget.matches(':focus-visible')) setOpen(true)
         }}
-        onBlur={() => {
-          clearHover()
-          close()
-        }}
+        onBlur={close}
       >
         <HelpCircle className={cn('h-3.5 w-3.5', iconClassName)} aria-hidden="true" />
       </button>
@@ -245,6 +261,10 @@ export function InfoTip({
             ref={tipRef}
             id={tipId}
             role="tooltip"
+            onPointerEnter={clearHover}
+            onPointerLeave={(event) => {
+              if (event.pointerType === 'mouse') leaveHover()
+            }}
             data-slot="info-tip-content"
             data-side={placement?.side}
             className="info-tip-content fixed z-[99999] w-max rounded-sm border border-border bg-card px-3 py-2 text-ink shadow-sm"
