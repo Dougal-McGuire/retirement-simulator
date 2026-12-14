@@ -1926,7 +1926,7 @@
       "empty": "Wie viel möchtest du im Ruhestand jeden Monat zur Verfügung haben? Gib einen Betrag in heutigen Euro ein.",
       "tested": "Jedes Rentenjahr Ø {target}/Monat",
       "fromMinimum": "Planminimum",
-      "fromPlan": "Startbudget",
+      "fromPlan": "Startbudget (ungerundet)",
       "local": "Nur zum Test",
       "count": "{held} von {paths}",
       "more": "Details",

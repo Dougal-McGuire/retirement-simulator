@@ -98,7 +98,9 @@ export function StrategyBudget({
           field.inputRef.current?.focus()
           return
         }
-        if (draft !== null && amount !== displayedTarget) onChange(amount)
+        // The plan can contain a fraction of a cent. A deliberate entry is
+        // exact even when it looks the same as the rounded starting amount.
+        if (draft !== null && amount !== target) onChange(amount)
         onDraft(null)
       }}
     >

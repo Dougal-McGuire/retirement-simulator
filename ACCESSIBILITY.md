@@ -55,6 +55,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Touch targets during initial ranking, partial progress, recovery and keyboard focus in each impact list | `tests/dashboard.spec.ts`, `tests/flow-switches.spec.ts` |
 | Typing a rejected number, recovery with Escape or touch, guarded submission, folding and focus on entry | `tests/assumption-entry.spec.ts`, `tests/rate-entry.spec.ts` |
 | Changing a sign with touch or keyboard, caret position, paired labels, growth previews and one-off payments | `tests/signed-entry.spec.ts`, `src/lib/utils/__tests__/changeSign.test.ts` |
+| Exact cent tests, unrounded starting budgets and reset on desktop and phone | `tests/budget-precision.spec.ts` |
 | Formatted euro amounts, caret position, validation, budget tests and restoring the previous amount | `tests/amount-entry.spec.ts`, `src/lib/utils/__tests__/groupedEntry.test.ts` |
 | Monthly spending, coverage, common ages and definitions in the plan comparison | `tests/compare-spending.spec.ts`, `src/components/simulation-compact/__tests__/compareSpending.test.ts` |
 | Comparison column alignment, keyboard focus, per-plan differences and editing on phones | `tests/compare-inputs.spec.ts` |

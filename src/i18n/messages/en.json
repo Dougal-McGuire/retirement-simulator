@@ -1926,7 +1926,7 @@
       "empty": "How much would you like to spend each month in retirement? Enter an amount in today’s euros.",
       "tested": "{target}/month every retirement year",
       "fromMinimum": "Plan minimum",
-      "fromPlan": "Starting budget",
+      "fromPlan": "Starting budget (unrounded)",
       "local": "Test only",
       "count": "{held} of {paths}",
       "more": "Details",

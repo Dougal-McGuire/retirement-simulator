@@ -313,7 +313,10 @@ corridor looks like, and which levers move the result.
   “Budget prüfen” shows when gaps begin, how long they last and how much
   is missing. The monthly amount in today's euros starts at the plan's
   reporting minimum or, if unset, the unrounded retirement budget. The
-  comparison counts actual recurring spending after scheduled expenses.
+  comparison counts actual recurring spending after scheduled expenses. If
+  you type a value, the test uses those exact cents even when the displayed
+  amount looks identical. Reset returns to the full-precision starting
+  value. Simply pressing Enter without editing keeps the original value.
   Testing another amount updates the overview and rule details and
   leaves the plan unchanged. While you type, the label above the
   table identifies the amount still in use. Press Enter to test the
