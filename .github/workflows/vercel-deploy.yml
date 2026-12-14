@@ -130,10 +130,25 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # WebKit needs its system packages (not on the runner image), so there is
-      # no fallback here — only a limit, so an unreachable apt mirror ends this
-      # informational job after ten minutes instead of holding a runner for 45.
-      - run: timeout 600 pnpm exec playwright install --with-deps webkit
+      # WebKit needs its system packages. The runner's Microsoft apt feed
+      # has intermittently returned 403 during apt-get update. Retry the
+      # complete install once for this response within the same time limit.
+      - name: Install Playwright WebKit
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/webkit-install.log"
+          if pnpm exec playwright install --with-deps webkit 2>&1 | tee "$log"; then
+            exit 0
+          else
+            status=$?
+          fi
+          if [[ $status != 1 ]] || ! grep -Eq '^E: Failed to fetch https://packages\.microsoft\.com/ubuntu/[^ ]*/InRelease[[:space:]]+403[[:space:]]+Forbidden' "$log"; then
+            exit "$status"
+          fi
+          echo "::warning::Microsoft's apt feed returned 403. Retrying the full WebKit install once."
+          sleep 15
+          pnpm exec playwright install --with-deps webkit
       - name: E2E against the production build (webkit-ipad)
         run: pnpm test:e2e:webkit --shard=${{ matrix.shard }}/2
       - name: Upload WebKit report
