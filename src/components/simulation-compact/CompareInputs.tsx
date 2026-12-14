@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useComparisonChoice } from './useComparisonChoice'
 import { Pencil } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { CashFlow, Plan, SimulationParams } from '@/types'
@@ -159,8 +160,8 @@ export function CompareInputs({ ready, onOpenPlanEditor }: CompareInputsProps) {
 
   // Match the same item across plans before comparing its settings.
   const flowRows = useMemo(() => buildFlowDiffRows(ready.map((run) => run.params)), [ready])
-  const [showAllFlows, setShowAllFlows] = useState(false)
-  const [differencesOnly, setDifferencesOnly] = useState(false)
+  const [showAllFlows, setShowAllFlows] = useComparisonChoice('allFlows')
+  const [differencesOnly, setDifferencesOnly] = useComparisonChoice('differencesOnly')
   const filterActive = differencesOnly && ready.length > 1
   const changedRows = diffRows.filter(({ values }) => values.some((value) => value !== values[0]))
   const rows = filterActive ? changedRows : diffRows

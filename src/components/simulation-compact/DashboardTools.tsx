@@ -7,6 +7,7 @@ import { GenerateReportButton } from '@/components/GenerateReportButton'
 import { MethodologyDialog } from '@/components/workspace/MethodologyDialog'
 import { FlowGuardContext } from '@/components/forms/fields/flowEditorGuard'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
+import { translateComparison } from './comparisonPlace'
 import { formatDeployTimestamp, getAppVersionInfo } from '@/lib/version'
 import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 
@@ -21,7 +22,7 @@ import { Dialog, DialogTrigger } from '@/components/ui/dialog'
 export function DashboardTools() {
   const [open, setOpen] = useState(false)
   const guard = useContext(FlowGuardContext)
-  const { openEditor } = useWorkspace()
+  const { openEditor, mode } = useWorkspace()
   const t = useTranslations('simulationCompact.tools')
   const versionInfo = getAppVersionInfo()
   const deployedLabel = formatDeployTimestamp(versionInfo.deployedAt)
@@ -40,6 +41,7 @@ export function DashboardTools() {
         title={t('title')}
         description={t('description')}
         guard={guard}
+        onLanguageRequest={mode === 'compare' ? translateComparison : undefined}
         onDismiss={() => setOpen(false)}
         onShowItem={() => {
           // Cancel and validation errors need a visible field to return to

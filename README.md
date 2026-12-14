@@ -170,6 +170,11 @@ corridor looks like, and which levers move the result.
   go straight to assets, spending or assumptions. The first menu item
   returns to the plans and their outcomes. The comparison keeps the
   age you chose. Back still takes you out of the comparison in one step.
+- **Change languages during a comparison.** The plans, run size, age,
+  chart scale, table, difference view and filters follow you between
+  German and English. You return to the section you were reading when
+  the translated results are ready. The controls stay in memory while comparing.
+  Closing the comparison clears them and keeps the selected plans.
 - **Check the assumptions side by side.** The count beside Assumptions
   tells you how many rows differ. Each value in bold differs from the
   first plan. The plan names stay in view as you scroll. Choose a name

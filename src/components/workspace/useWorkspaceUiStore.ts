@@ -1,3 +1,5 @@
+import type { AgeWindow } from '@/components/charts/chartRange'
+import type { ScaleMode } from '@/components/simulation-compact/FanToolbar'
 import type { StrategyOrder } from '@/lib/simulation/strategyOrder'
 import type { AgeTrial } from './sections/useAgeTrial'
 import { create } from 'zustand'
@@ -8,6 +10,19 @@ import type { WorkspaceSectionId } from './workspaceNav'
 export type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
 export type BudgetDraft = { display: string; locale: string; invalid: boolean } | null
+
+export interface ComparisonOptions {
+  jump?: { heading: string; scrollY: number }
+  place?: { heading: string; language: string }
+  full: boolean
+  allFlows: boolean
+  differencesOnly: boolean
+  picked: number | null
+  period: AgeWindow
+  scale: ScaleMode
+  table: boolean
+  difference: boolean
+}
 
 export interface StrategyView {
   order: StrategyOrder | null
@@ -50,6 +65,8 @@ export interface WorkspaceUiState {
   /** A language change remounts the workspace. Keep only the controls,
    * scoped to the current plan. The numbers are computed in the new view. */
   strategyView: (StrategyView & { planId: string }) | null
+  /** In-memory controls for the open comparison, released on exit. */
+  comparison: (ComparisonOptions & { planId: string }) | null
   /** A programmatic scroll is running: the spy and hash writes wait for it. */
   programmaticScroll: boolean
   /** Pinned bottom of all sticky chrome at the top (px), from `useStickyOffset`. */
@@ -81,6 +98,7 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>()((set) => ({
   withdrawalTab: 'corridor',
   ageTrial: null,
   strategyView: null,
+  comparison: null,
   setActiveSection: (id) =>
     set((state) => (state.activeSection === id ? state : { activeSection: id })),
   programmaticScroll: false,

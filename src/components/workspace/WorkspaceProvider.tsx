@@ -484,6 +484,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       pendingExitRef.current = null
       compareRef.current = null
       modeRef.current = 'plan'
+      useWorkspaceUiStore.setState({ comparison: null })
       setMode('plan')
       const nextHash = window.location.hash
       lastHashRef.current = nextHash

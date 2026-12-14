@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { ChevronDown, ChartSpline, Wallet, SlidersHorizontal, Columns2 } from 'lucide-react'
+import { useComparisonPlace, rememberComparisonJump } from './comparisonPlace'
 import { Popover } from '@/components/workspace/Popover'
 
 /** These are places in the current comparison. Do not select a plan,
@@ -16,9 +17,11 @@ function jump(id: string) {
     section.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
   heading.focus({ preventScroll: true })
+  rememberComparisonJump(id)
 }
 
-export function CompareSections({ plans }: { plans: number }) {
+export function CompareSections({ plans, calculating }: { plans: number; calculating: boolean }) {
+  useComparisonPlace(calculating, jump)
   const t = useTranslations('simulationCompact.compare')
   const chart = useTranslations('simulationCompact.chart')
   const items = [

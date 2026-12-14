@@ -13,14 +13,17 @@ export function useFanRange(
   ages: readonly number[],
   retirementAge: number,
   selection: number | null,
-  setSelection: (age: number | null) => void
+  setSelection: (age: number | null) => void,
+  resume?: { initial: AgeWindow; loading: boolean }
 ) {
-  const [view, setView] = useState<AgeWindow>('all')
+  const [view, setView] = useState<AgeWindow>(resume?.initial ?? 'all')
   const picked = typeof selection === 'number' && ages.includes(selection) ? selection : null
   const age = picked ?? retirementAge
   const { startIndex: start, endIndex: end } = ageWindow(view, ages, retirementAge)
   const zoomed = start > 0 || end < ages.length - 1
-  if (view !== 'all' && (!zoomed || age < ages[start] || age > ages[end])) {
+  // A plan with a wider horizon can finish last. Keep the requested
+  // window until the complete set of ages is available.
+  if (!resume?.loading && view !== 'all' && (!zoomed || age < ages[start] || age > ages[end])) {
     setView('all')
   }
 

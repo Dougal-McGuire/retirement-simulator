@@ -20,6 +20,8 @@ import { useComparisonStore, useSetComparisonSelection } from '@/lib/stores/comp
 import { buildCompactKpis, type CompactKpis } from './metrics'
 import { comparisonSpending } from './comparisonSpending'
 import { CompareSections } from './CompareSections'
+import { useComparisonChoice } from './useComparisonChoice'
+import { useWorkspaceUiStore } from '@/components/workspace/useWorkspaceUiStore'
 import { CompareFanChart, type CompareFanSeries } from './CompareFanChart'
 import { CompareInputs } from './CompareInputs'
 import { CompareOutcomes } from './CompareOutcomes'
@@ -76,7 +78,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   const workingParams = useSimulationParams()
   const duplicatePlan = useDuplicatePlan()
   const displayReal = useDisplayReal()
-  const [final, setFinal] = useState(false)
+  const [final, setFinal] = useComparisonChoice('full')
 
   const savedOrDraft = useCallback(
     (plan: Plan): SimulationParams => (plan.id === activePlanId ? workingParams : plan.params),
@@ -90,7 +92,9 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
     const stored = useComparisonStore
       .getState()
       .selectedIds.filter((id) => plans.some((plan) => plan.id === id))
-    if (stored.includes(activePlanId) && stored.length >= 2) {
+    // A translated view can also have the other plans deliberately off.
+    const returning = useWorkspaceUiStore.getState().comparison?.planId === activePlanId
+    if (stored.includes(activePlanId) && (returning || stored.length >= 2)) {
       return [activePlanId, ...stored.filter((id) => id !== activePlanId)].slice(
         0,
         MAX_COMPARISON_PLANS
@@ -251,7 +255,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   return (
     <div data-testid="compare-view" onFocusCapture={revealCompareControl}>
       <header className="compare-header">
-        <CompareSections plans={chartSeries.length} />
+        <CompareSections plans={chartSeries.length} calculating={calculating} />
         <ComparePlans
           plans={planChoices}
           selected={selectedIds}
@@ -369,7 +373,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
           />
         )}
         {chartSeries.length > 0 ? (
-          <CompareFanChart series={chartSeries} displayReal={displayReal} />
+          <CompareFanChart loading={calculating} series={chartSeries} displayReal={displayReal} />
         ) : (
           <div className="compare-chart">
             {baseFailed ? (

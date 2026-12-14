@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useMemo, useState } from 'react'
+import { memo, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { useMoney } from '@/lib/hooks/useMoney'
 import {
@@ -11,8 +11,8 @@ import {
   sliceByAge,
   type FanGeometry,
 } from './fanGeometry'
-import { useFanRange } from './FanRange'
-import { FanToolbar, type ScaleMode } from './FanToolbar'
+import { useComparisonChoice, useComparisonRange } from './useComparisonChoice'
+import { FanToolbar } from './FanToolbar'
 import { ChartViewport } from '@/components/workspace/ChartViewport'
 import { SegmentedRadio } from '@/components/ui/segmented-radio'
 import { differencesByAge } from '@/components/workspace/differencesByAge'
@@ -67,6 +67,7 @@ function comparisonLine(
 }
 
 interface CompareFanChartProps {
+  loading: boolean
   series: CompareFanSeries[]
   displayReal: boolean
 }
@@ -75,20 +76,20 @@ const lineStyle = (index: number) => (index === 0 ? 'solid' : index === 1 ? 'das
 
 /** The comparison has its own cursor. Looking at another plan must never
  * move the year selected in the working plan and its ledger. */
-export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
+export function CompareFanChart({ loading, series, displayReal }: CompareFanChartProps) {
   const t = useTranslations('simulationCompact.compare')
   const tt = useTranslations('simulationCompact.chart')
   const year = useTranslations('workspace.year')
   const money = useMoney()
-  const [picked, setPicked] = useState<number | null>(null)
-  const [scale, setScale] = useState<ScaleMode>('full')
-  const [table, setTable] = useState(false)
-  const [showDifference, setDifference] = useState(false)
+  const [picked, setPicked] = useComparisonChoice('picked')
+  const [scale, setScale] = useComparisonChoice('scale')
+  const [table, setTable] = useComparisonChoice('table')
+  const [showDifference, setDifference] = useComparisonChoice('difference')
   const difference = showDifference && series.length > 1
   const base = series.find((entry) => entry.base) ?? series[0]
   const retirementAge = base?.retirementAge ?? 0
   const timeline = useMemo(() => comparisonAges(series.map(({ ages }) => ages)), [series])
-  const range = useFanRange(timeline, retirementAge, picked, setPicked)
+  const range = useComparisonRange(timeline, retirementAge, picked, setPicked, loading)
   const { start, end } = range
   const ages = useMemo(() => timeline.slice(start, end + 1), [timeline, start, end])
   const lines = useMemo(
