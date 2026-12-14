@@ -204,7 +204,10 @@ corridor looks like, and which levers move the result.
   A dash marks an age outside the saved plan.
 - **Geldfluss** shows the average amounts booked across the simulated paths.
   Jump to retirement, the first pension payment or the sum over retirement.
-  Select a measure above the yearly bars and choose “Alle Jahre” to find
+  Choose a measure above the yearly bars to see the annual amount and
+  its monthly average across all paths. The monthly figure divides the
+  full year by twelve, including one-off items in that year. The closing
+  balance is a point in time and stays in full. Choose “Alle Jahre” to find
   the same year and column in the table. Unfunded spending appears separately
   from the cash actually received. For a selected year, the line
   below the summary counts paths where more than 1% of the requested

@@ -15,6 +15,7 @@ import {
 import { ChevronDown, ChevronLeft, ChevronRight, Table2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { AnnualCashFlow } from '@/types'
+import { useMoney } from '@/lib/hooks/useMoney'
 import { YearColumns, YearStepper } from '@/components/workspace/YearStepper'
 import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
@@ -68,7 +69,20 @@ function YearBars({
   const { age, cursor, events, index, last } = reader
   const peak = Math.max(1, ...series.map((row) => row[measure]))
   const unit = t(`timeline.${measure}`)
-  const label = (index: number) => `${t('age')} ${ages[index]} · ${money(series[index][measure])}`
+  const { withCents } = useMoney()
+  // Only a flow has a monthly equivalent. Divide the unrounded booked
+  // amount and ignore floating-point residue on fully funded paths.
+  const month = (i: number) => {
+    if (measure === 'closingAssets') return null
+    const annual = series[i][measure]
+    return withCents(Math.abs(annual) < 0.000001 ? 0 : annual / 12)
+  }
+  const pinned = month(index)
+  const monthly = cursor === index ? pinned : month(cursor)
+  const label =
+    pinned === null
+      ? t('timeline.readBalance', { age, amount: money(series[index][measure]) })
+      : t('timeline.readMonthly', { age, annual: money(series[index][measure]), monthly: pinned })
   return (
     <div className="cf-trend" data-sum={selected.sum || undefined}>
       <div className="cf-trend-top">
@@ -98,6 +112,11 @@ function YearBars({
                 {t('age')} {ages[cursor]}
               </span>
               <strong data-testid="cashflow-value">{money(series[cursor][measure])}</strong>
+              {monthly !== null && (
+                <span className="cf-month" data-testid="cashflow-month">
+                  {t('timeline.monthly', { amount: monthly })}
+                </span>
+              )}
             </span>
           </>
         ) : (
@@ -126,7 +145,7 @@ function YearBars({
           aria-valuemin={ages[0]}
           aria-valuemax={ages[last]}
           aria-valuenow={age}
-          aria-valuetext={label(index)}
+          aria-valuetext={label}
           {...events}
         >
           <YearColumns reader={reader}>

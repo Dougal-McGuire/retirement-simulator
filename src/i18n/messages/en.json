@@ -2079,6 +2079,9 @@
     "legacyOneOffTiming": "This plan credits one-off income at the end of the entered year. The table shows it with its tax at the next age, or at the close of the final year.",
     "oneOffTiming": "One-off income is available at the start of the entered age. The table shows the credit and its tax in that year.",
     "timeline": {
+      "monthly": "Avg. {amount}/mo",
+      "readMonthly": "Age {age}. {annual} in the year, averaging {monthly} per month across all paths.",
+      "readBalance": "Age {age}. Closing balance {amount}.",
       "previousColumns": "Previous columns",
       "taxOnGains": "Tax on gains",
       "nextColumns": "Next columns",

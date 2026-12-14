@@ -2079,6 +2079,9 @@
     "legacyOneOffTiming": "Dieser Plan bucht Einmaleinnahmen zum Ende des eingetragenen Jahres. Die Tabelle zeigt Gutschrift und Steuer beim nächsten Alter oder zum Ende des letzten Planjahrs.",
     "oneOffTiming": "Einmaleinnahmen stehen ab dem eingetragenen Alter zur Verfügung. Die Tabelle zeigt Gutschrift und Steuer in diesem Jahr.",
     "timeline": {
+      "monthly": "Ø {amount}/Mon.",
+      "readMonthly": "Mit {age} insgesamt {annual} im Jahr. Im Monatsdurchschnitt über alle Verläufe {monthly}.",
+      "readBalance": "Mit {age} am Jahresende {amount}.",
       "previousColumns": "Vorherige Spalten",
       "taxOnGains": "Steuer auf Kapitalerträge",
       "nextColumns": "Nächste Spalten",

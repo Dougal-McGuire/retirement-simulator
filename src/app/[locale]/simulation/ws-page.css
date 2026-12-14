@@ -325,6 +325,36 @@
   font-size: var(--ui-font-body);
   font-weight: 600;
 }
+.cf-month {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--ui-border);
+  color: var(--ui-text);
+}
+@container (width < 700px) {
+  .cf-trend:not([data-sum]) .cf-trend-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 0 6px;
+  }
+  .cf-trend-value {
+    grid-row: 2;
+    grid-column: 1/-1;
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 2px 6px;
+    margin-bottom: 8px;
+  }
+  .cf-month {
+    margin-inline-start: auto;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .cf-month,
+  .cf-trend-value strong {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
 .cf-years-link {
   margin-left: auto;
   margin-right: -10px;
@@ -438,8 +468,7 @@
     font-size: var(--ui-font-small);
     padding-inline: 7px;
   }
-  .cf-years-link span,
-  .cf-trend-value > span {
+  .cf-years-link span {
     display: none;
   }
   .cf-years-link {
