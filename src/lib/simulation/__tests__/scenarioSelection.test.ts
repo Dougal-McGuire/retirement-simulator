@@ -59,3 +59,35 @@ test('keeping every bill removes only the spending change', () => {
   })
   expect(buildScenarioSelection(base, ['lowerSpending'], { keepExpenses })).toEqual({})
 })
+
+test('a joint trial can leave earlier or later without changing the preset', () => {
+  for (const retirementAge of [53, 58, 63, 64, 67, 91]) {
+    const trial = buildScenarioParams(base, { retirementAge }).find(
+      ({ id }) => id === 'laterRetirement'
+    )!
+    const patch = buildScenarioSelection(base, all, { ...options, retirementAge })
+    expect(trial.params.retirementAge).toBe(retirementAge)
+    expect(patch.retirementAge).toBe(retirementAge)
+    expect(patch.customExpenses?.find((f) => f.id === 'health')?.amount).toBe(1300)
+    expect(patch.annualSavings).toBe(48400)
+  }
+  expect(buildScenarioSelection(base, all).retirementAge).toBe(64)
+  expect(buildScenarioSelection(base, ['moreSavings'], { retirementAge: 53 })).toEqual({
+    annualSavings: 48400,
+  })
+  expect(base.retirementAge).toBe(62)
+})
+
+test('the draft year and ages unavailable in the editor cannot silently move retirement', () => {
+  for (const retirementAge of [52, 62, 92, 109, 58.4, NaN, Infinity]) {
+    expect(buildScenarioSelection(base, ['laterRetirement'], { retirementAge })).toEqual({})
+    expect(
+      buildScenarioSelection(base, ['moreSavings', 'laterRetirement'], { retirementAge })
+    ).toEqual({ annualSavings: 48400 })
+  }
+  const long = { ...base, endAge: 115 }
+  expect(buildScenarioSelection(long, ['laterRetirement'], { retirementAge: 100 })).toEqual({
+    retirementAge: 100,
+  })
+  expect(buildScenarioSelection(long, ['laterRetirement'], { retirementAge: 101 })).toEqual({})
+})

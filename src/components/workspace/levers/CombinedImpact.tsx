@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Check, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
 import type { SimulationParams } from '@/types'
 import {
   buildScenarioParams,
@@ -25,6 +25,9 @@ import { useReviewProjection } from '../useReviewProjection'
 import { CombinedOutcome } from './CombinedOutcome'
 import { ExpenseChanges } from './ExpenseChanges'
 import { expenseChanges } from '@/lib/insights/expenseChanges'
+import { retirementSliderRange } from '@/lib/validation/fieldValidation'
+import { CombinedChoice, type TrialOption } from './CombinedChoice'
+import { TrialAge } from './TrialAge'
 import { useLeverPreview } from './useLeverPreview'
 import './combined-impact.css'
 
@@ -50,7 +53,10 @@ export function CombinedImpact({
   const [excluded, setExcluded] = useState<ScenarioId[]>([])
   const te = useTranslations('workspace.levers.expenses')
   const [kept, setKept] = useState<string[]>([])
-  const limits = useMemo(() => ({ keepExpenses: kept }), [kept])
+  const [retirementAge, setRetirementAge] = useState<number>()
+  const range = retirementSliderRange(base).entryBounds
+  const canAdjustAge = range.min < range.max
+  const limits = useMemo(() => ({ keepExpenses: kept, retirementAge }), [kept, retirementAge])
   const spending = useMemo(
     () => buildScenarioParams(base).find(({ id }) => id === 'lowerSpending')!.params,
     [base]
@@ -59,9 +65,21 @@ export function CombinedImpact({
   const changed = bills.filter(({ flow }) => !kept.includes(flow.id)).length
   const partial = changed < bills.length
   const none = partial && changed === 0
-  const options = useMemo(
+  const options = useMemo<TrialOption[]>(
     () =>
       buildScenarioParams(base, limits).map(({ id, params }) => {
+        if (id === 'laterRetirement' && canAdjustAge) {
+          const age = params.retirementAge
+          const diff = age - base.retirementAge
+          return {
+            id,
+            age,
+            name:
+              diff === 0 ? t('same') : t(diff < 0 ? 'earlier' : 'later', { years: Math.abs(diff) }),
+            ...previewOf(id, base, params),
+            enabled: diff !== 0,
+          }
+        }
         if (id === 'lowerSpending' && partial)
           return {
             id,
@@ -75,7 +93,7 @@ export function CombinedImpact({
           ...previewOf(id, base, params),
         }
       }),
-    [base, limits, nameOf, previewOf, te, none, partial]
+    [base, limits, nameOf, previewOf, te, none, partial, t, canAdjustAge]
   )
   const selected = useMemo(
     () =>
@@ -204,38 +222,31 @@ export function CombinedImpact({
       >
         <fieldset>
           <legend className="sr-only">{t('choices')}</legend>
-          {options.map(({ id, name, text, enabled }) => {
-            const checked = selected.includes(id)
+          {options.map((option) => {
+            const { id, age } = option
             return (
-              <label
+              <CombinedChoice
                 key={id}
-                className="ws-combine-choice"
-                data-checked={checked || undefined}
-                data-disabled={!enabled || undefined}
+                {...option}
+                checked={selected.includes(id)}
+                onChange={(include) => {
+                  if (id === 'lowerSpending' && include && none) setKept([])
+                  setExcluded((list) =>
+                    include ? list.filter((other) => other !== id) : [...list, id]
+                  )
+                }}
               >
-                <span className="ws-combine-box">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={!enabled}
-                    aria-labelledby={`choice-${id}`}
-                    aria-describedby={`preview-${id}`}
-                    data-testid={`combine-${id}`}
-                    onChange={(event) => {
-                      const include = event.currentTarget.checked
-                      if (id === 'lowerSpending' && include && none) setKept([])
-                      setExcluded((list) =>
-                        include ? list.filter((other) => other !== id) : [...list, id]
-                      )
+                {id === 'laterRetirement' && age !== undefined && (
+                  <TrialAge
+                    base={base}
+                    age={age}
+                    onChange={(value) => {
+                      setRetirementAge(value)
+                      setExcluded((list) => list.filter((other) => other !== id))
                     }}
                   />
-                  <Check size={14} strokeWidth={3} aria-hidden="true" />
-                </span>
-                <strong id={`choice-${id}`}>{name}</strong>
-                <span id={`preview-${id}`} className="ws-combine-preview">
-                  {text}
-                </span>
-              </label>
+                )}
+              </CombinedChoice>
             )
           })}
         </fieldset>

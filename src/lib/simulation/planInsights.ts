@@ -1,3 +1,4 @@
+import { retirementSliderRange } from '@/lib/validation/fieldValidation'
 import type { CashFlow, CustomExpense, SimulationParams, SimulationResults } from '@/types'
 import {
   applyCashFlows,
@@ -275,6 +276,7 @@ export function buildScenarioBaselineParams(params: SimulationParams): Simulatio
 }
 
 export interface ScenarioOptions {
+  retirementAge?: number
   /** These bills stay at their current amounts for this trial only. */
   keepExpenses?: readonly string[]
 }
@@ -297,16 +299,21 @@ function spendingScenario(params: SimulationParams, options: ScenarioOptions) {
 
 export function buildScenarioParams(params: SimulationParams, options: ScenarioOptions = {}) {
   const previewRuns = scenarioPreviewRuns(params)
-  // The projection accepts a retirement age up to 100, even on a longer
-  // horizon. The measured scenario and the draft must use the same age.
-  const maxRetirementAge = Math.min(100, Math.max(params.currentAge, params.endAge - 1))
+  const { min, max } = retirementSliderRange(params).entryBounds
+  const proposed = options.retirementAge
+  const retirementAge =
+    proposed === undefined
+      ? Math.min(100, Math.max(params.currentAge, params.endAge - 1), params.retirementAge + 2)
+      : Number.isInteger(proposed) && proposed >= min && proposed <= max
+        ? proposed
+        : params.retirementAge
 
   return [
     {
       id: 'laterRetirement',
       params: {
         ...params,
-        retirementAge: Math.min(maxRetirementAge, params.retirementAge + 2),
+        retirementAge,
         simulationRuns: previewRuns,
       },
     },
@@ -391,6 +398,12 @@ export function buildScenarioSelection(
   const patch: Partial<SimulationParams> = {}
   for (const { id, params } of buildScenarioParams(base, options)) {
     if (!ids.includes(id)) continue
+    if (
+      id === 'laterRetirement' &&
+      options.retirementAge !== undefined &&
+      params.retirementAge === base.retirementAge
+    )
+      continue
     if (
       id === 'lowerSpending' &&
       options.keepExpenses?.length &&

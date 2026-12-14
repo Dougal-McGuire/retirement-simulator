@@ -150,6 +150,10 @@ corridor looks like, and which levers move the result.
   age, market setting or withdrawal rate. Undo brings back the value you
   just tried. On a phone, find Undo at the top of Inputs while you edit.
   Saving the plan sets a new reference for each slider.
+- **Try retiring a different year.** In Wirkung, open the combined
+  trial and tap the retirement age. Try any age available in the
+  editor, earlier or later. Choosing your current plan's retirement
+  age removes that change while keeping the other choices.
 - **See which expenses change.** In Wirkung, open the list below the
   spending change or inside the combined trial. Check the current amount,
   proposal and difference per month or year. Expenses that only apply

@@ -86,6 +86,82 @@
   text-align: right;
   overflow-wrap: anywhere;
 }
+.ws-combine-choice[data-picker] {
+  position: relative;
+  min-height: 54px;
+  padding-block: 4px;
+}
+.ws-combine-choice[data-picker] label {
+  display: contents;
+}
+.ws-combine-choice[data-picker] label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+/* Leave the text and control above the label's larger hit area. */
+.ws-combine-choice[data-picker] label strong {
+  position: relative;
+}
+.ws-combine-choice[data-picker][data-disabled] {
+  cursor: default;
+}
+.ws-combine-choice[data-picker] .ws-combine-preview {
+  position: relative;
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 46px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  color: var(--ui-accent);
+  background: var(--ui-surface);
+  padding: 4px var(--ui-space-2);
+  font-weight: 500;
+  text-align: left;
+}
+.ws-combine-choice[data-picker] .ws-combine-preview svg {
+  flex: none;
+}
+.ws-combine-choice[data-picker] select {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ws-combine-choice[data-picker] .ws-combine-preview:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.ws-combine-choice[data-picker]:has(.ws-combine-preview:hover) {
+  box-shadow: none;
+}
+.ws-combine-choice[data-picker] .ws-combine-preview:hover {
+  border-color: currentColor;
+}
+@media (max-width: 620px) and (height > 440px), (max-width: 499px) {
+  .ws-combine-choice[data-picker] {
+    grid-template-rows: minmax(42px, auto) auto;
+    padding-bottom: var(--ui-space-2);
+  }
+  .ws-combine-choice[data-picker] .ws-combine-box {
+    grid-row: 1;
+  }
+  .ws-combine-choice[data-picker] .ws-combine-preview {
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 440px) and (min-width: 500px) {
+  .ws-combine-choice[data-picker] {
+    padding-block: 2px;
+    min-height: 48px;
+  }
+}
 .ws-combine-outcome {
   margin-top: var(--ui-space-4);
 }

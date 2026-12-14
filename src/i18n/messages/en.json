@@ -2526,6 +2526,11 @@
         "selectedName": "{count, plural, one {# expense} other {# expenses}} −10%"
       },
       "combine": {
+        "retirementAge": "Retirement age for this trial",
+        "unchanged": "Age {age} · Current plan",
+        "earlier": "Retire {years, plural, one {# year} other {# years}} earlier",
+        "later": "Retire {years, plural, one {# year} other {# years}} later",
+        "same": "Same retirement age",
         "open": "Try together",
         "title": "Try changes together",
         "intro": "The checked changes run together. Your draft stays the same until you apply them.",

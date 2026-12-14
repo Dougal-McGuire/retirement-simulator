@@ -2526,6 +2526,11 @@
         "selectedName": "{count, plural, one {# Ausgabe} other {# Ausgaben}} −10 %"
       },
       "combine": {
+        "retirementAge": "Rentenalter für diesen Vergleich",
+        "unchanged": "Alter {age} · Aktueller Plan",
+        "earlier": "{years, plural, one {# Jahr} other {# Jahre}} früher in Rente",
+        "later": "{years, plural, one {# Jahr} other {# Jahre}} später in Rente",
+        "same": "Gleiches Rentenalter",
         "open": "Gemeinsam testen",
         "title": "Änderungen gemeinsam testen",
         "intro": "Die Auswahl wird zusammen berechnet. Dein Entwurf ändert sich erst mit „Übernehmen“.",
