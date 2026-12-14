@@ -296,8 +296,11 @@ corridor looks like, and which levers move the result.
   to see both the new cases that year and the total through that age.
   Jump to the earliest or most frequent first gap. Geldfluss opens at
   the selected year and shows averages across all simulated paths.
-  The personal monthly minimum and the inheritance target have their
-  own measures.
+  Everyday spending is measured separately. See when it first fell
+  below the starting budget, the size of the monthly gap and how many
+  years it lasted. The count includes paths that still covered all
+  planned spending under the withdrawal rule. A personal minimum
+  replaces that budget. An inheritance target has its own count.
 - **See what changed** by opening “Änderung” under the asset chart while
   editing a plan. The bars compare the draft and saved medians at each
   age. Tap a bar or jump to the largest difference in the visible range.

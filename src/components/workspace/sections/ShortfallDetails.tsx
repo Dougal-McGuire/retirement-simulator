@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import type { ShortfallSummary } from '@/types'
+import { reportedBudget } from '@/lib/simulation/budgetBreakdown'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useUsableResults } from '../useUsableResults'
 import { useWorkspace } from '../WorkspaceProvider'
@@ -12,7 +13,13 @@ import { fundingGapsByAge } from '../fundingGapsByAge'
 import { FundingGapChart } from './FundingGapChart'
 import './shortfallDetails.css'
 
-function TypicalShortfall({ summary }: { summary: ShortfallSummary }) {
+function TypicalShortfall({
+  summary,
+  starting = false,
+}: {
+  summary: ShortfallSummary
+  starting?: boolean
+}) {
   const t = useTranslations('workspace.shortfalls')
   const format = useFormatter()
   const money = useMoney()
@@ -21,11 +28,11 @@ function TypicalShortfall({ summary }: { summary: ShortfallSummary }) {
     return null
   }
   return (
-    <div className="ws-gap-summary" data-testid="gap-typical">
+    <div className="ws-gap-summary" data-testid={starting ? 'starting-typical' : 'gap-typical'}>
       <p>{t('typical')}</p>
       <dl className="ws-shortfalls-metrics">
         <div>
-          <dt>{t('firstAge')}</dt>
+          <dt>{t(starting ? 'firstBelow' : 'firstAge')}</dt>
           <dd>{format.number(medianFirstAge)}</dd>
         </div>
         <div>
@@ -33,7 +40,7 @@ function TypicalShortfall({ summary }: { summary: ShortfallSummary }) {
           <dd>{money.withCents(medianMonthlyGapReal)}</dd>
         </div>
         <div>
-          <dt>{t('duration')}</dt>
+          <dt>{t(starting ? 'yearsBelow' : 'duration')}</dt>
           <dd>{format.number(medianAffectedYears)}</dd>
         </div>
       </dl>
@@ -41,12 +48,24 @@ function TypicalShortfall({ summary }: { summary: ShortfallSummary }) {
   )
 }
 
-function AtHorizon({ summary, endAge }: { summary: ShortfallSummary; endAge: number }) {
+function AtHorizon({
+  summary,
+  endAge,
+  starting = false,
+}: {
+  summary: ShortfallSummary
+  endAge: number
+  starting?: boolean
+}) {
   const t = useTranslations('workspace.shortfalls')
   if (!summary.affectedPaths) return null
   return (
     <p>
-      {t('atHorizon', { count: summary.atHorizon, affected: summary.affectedPaths, age: endAge })}
+      {t(starting ? 'belowAtHorizon' : 'atHorizon', {
+        count: summary.atHorizon,
+        affected: summary.affectedPaths,
+        age: endAge,
+      })}
     </p>
   )
 }
@@ -64,6 +83,8 @@ export function ShortfallDetails() {
 
   const { paths, funding, lifestyle, bequestOnlyPaths } = details
   const { endAge, legacyTargetReal, lifestyleFloorMonthlyReal } = results.params
+  const start = lifestyle ? null : reportedBudget(results)
+  const spending = lifestyle ?? start
   const timeline = expanded
     ? fundingGapsByAge(results.ages, results.depletionByAge, paths, funding.affectedPaths)
     : null
@@ -123,20 +144,29 @@ export function ShortfallDetails() {
         </section>
         <section aria-labelledby="lifestyle-shortfall-heading">
           <h3 id="lifestyle-shortfall-heading">{t('lifestyleHeading')}</h3>
-          {lifestyle ? (
+          {spending ? (
             <>
               <p>
-                {t('lifestyleCount', {
-                  count: lifestyle.affectedPaths,
+                {t(start ? 'startingCount' : 'lifestyleCount', {
+                  count: spending.affectedPaths,
                   total: paths,
-                  target: money.full(lifestyleFloorMonthlyReal ?? 0, { cents: 'auto' }),
+                  target: money.full(start?.target ?? lifestyleFloorMonthlyReal ?? 0, {
+                    cents: 'auto',
+                  }),
                 })}
+                {start && Math.round(start.target * 100) / 100 !== start.target && (
+                  <> {t('startingPrecision')}</>
+                )}
               </p>
-              {lifestyle.affectedPaths > 0 && (
-                <p>{t('lifestyleFunded', { count: details.fundedPathsBelowLifestyleFloor })}</p>
+              {spending.affectedPaths > 0 && (
+                <p>
+                  {t('lifestyleFunded', {
+                    count: start?.breakdown?.fundedBelow ?? details.fundedPathsBelowLifestyleFloor,
+                  })}
+                </p>
               )}
-              <TypicalShortfall summary={lifestyle} />
-              <AtHorizon summary={lifestyle} endAge={endAge} />
+              <TypicalShortfall summary={spending} starting={!!start} />
+              <AtHorizon summary={spending} endAge={endAge} starting={!!start} />
             </>
           ) : (
             <p>{t('noFloor')}</p>
@@ -164,7 +194,7 @@ export function ShortfallDetails() {
             </button>
           </div>
         </section>
-        {(funding.affectedPaths > 0 || (lifestyle?.affectedPaths ?? 0) > 0) && (
+        {(funding.affectedPaths > 0 || (spending?.affectedPaths ?? 0) > 0) && (
           <p className="ws-shortfalls-method">{t('method')}</p>
         )}
       </div>

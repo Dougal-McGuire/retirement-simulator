@@ -99,6 +99,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Full-run budget alongside plan success, by-year details and returning focus after rotation | `tests/result-budget.spec.ts` |
 | Carry an exact amount to the fixed-budget age test, protect other entries and recover focus | `tests/budget-age-transfer.spec.ts` |
 | Keep the chart reader on short tablets and show age and median on the plot when it falls below the phone toolbar | `tests/fan-value.spec.ts` |
+| Starting budget, personal minimum and spending gaps in one disclosure | `tests/starting-shortfalls.spec.ts` |
 | Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
 | Asset range buttons, spoken endpoints, shared table columns and interval labels | `tests/asset-bands.spec.ts` |

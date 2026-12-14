@@ -71,6 +71,10 @@
   max-width: 100%;
   text-align: start;
 }
+.ws-shortfalls .ws-text-link {
+  /* Include the arrow's two-pixel shift on hover in the hit area. */
+  padding-inline-end: 2px;
+}
 .ws-shortfalls button {
   min-height: 44px;
 }
