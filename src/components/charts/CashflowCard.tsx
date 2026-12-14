@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ChevronRight, PencilLine, PowerOff } from 'lucide-react'
 import type { AnnualCashFlow, CashFlow, SimulationParams, SimulationResults } from '@/types'
+import { trackCashflowTable } from './cashflowTablePosition'
 import { useYearSelection } from '@/components/workspace/YearStepper'
 import type { EditTarget } from '@/components/workspace/WorkspaceProvider'
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
@@ -78,7 +79,7 @@ const CATEGORY_EDIT: Partial<Record<SankeyNodeId, EditTarget>> = {
 const FLOWS_PANEL: EditTarget = { panel: 'flows' }
 
 /**
- * Geldfluss: the Sankey and the one table under it ("Aufstellung"). Both draw
+ * Geldfluss: the Sankey and its itemized table ("Aufstellung"). Both draw
  * the same booked ledger row; both open categories into the plan's own flows
  * (`flowBreakdown`), with one shared expanded state and one shared highlight.
  * Reads booked amounts from the engine; never reconstructs them from a budget.
@@ -361,59 +362,58 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
 
   return (
     <div ref={sectionRef} className="ws-cashflow" data-testid="cashflow-ledger">
+      {controls && <div className="ws-cashflow-controls">{controls}</div>}
       {!row || !selected || !model || !overview ? (
-        <>
-          {controls && <div className="ws-cashflow-controls">{controls}</div>}
-          <p className="ws-cashflow-method" role="status">
-            {t('missing')}
-          </p>
-        </>
+        <p className="ws-cashflow-method" role="status">
+          {t('missing')}
+        </p>
       ) : (
         <>
-          <CashflowSankey
-            model={model}
-            overview={overview}
-            period={{ fromAge: selected.fromAge, toAge: selected.toAge, sum: selected.sum }}
-            presenter={presenter}
-            active={active}
-            onActive={setActive}
-            onActivate={activate}
-            onCollapse={(category) => collapse(category)}
-            controls={controls}
-            footer={disabledLine}
-            gap={
-              !selected.sum && (
-                <CashflowGap
-                  details={results?.shortfallDetails}
-                  age={selected.fromAge}
-                  real={displayReal}
-                />
-              )
-            }
-            note={t('method')}
-          />
-          <CashflowTable
-            row={row}
-            overview={overview}
-            model={model}
-            breakdown={breakdown}
-            expanded={expanded}
-            onToggle={(category) => (expanded[category] ? collapse(category) : expand(category))}
-            active={active}
-            onActive={setActive}
-            presenter={presenter}
-            caption={
-              selected.sum ? (
-                <span data-testid="cashflow-sum-heading">
-                  {ts('ledger.sumHeading', { from: selected.fromAge, to: selected.toAge })}
-                </span>
-              ) : (
-                ts('periodAge', { age: selected.fromAge })
-              )
-            }
-            edit={onEdit ? (target, invoker) => onEdit(target, invoker) : undefined}
-            editLabel={editLabel}
-          />
+          <div ref={trackCashflowTable} className="cf-detail">
+            <CashflowSankey
+              model={model}
+              overview={overview}
+              period={{ fromAge: selected.fromAge, toAge: selected.toAge, sum: selected.sum }}
+              presenter={presenter}
+              active={active}
+              onActive={setActive}
+              onActivate={activate}
+              onCollapse={(category) => collapse(category)}
+              footer={disabledLine}
+              gap={
+                !selected.sum && (
+                  <CashflowGap
+                    details={results?.shortfallDetails}
+                    age={selected.fromAge}
+                    real={displayReal}
+                  />
+                )
+              }
+              note={t('method')}
+            />
+            <CashflowTable
+              row={row}
+              overview={overview}
+              model={model}
+              breakdown={breakdown}
+              expanded={expanded}
+              onToggle={(category) => (expanded[category] ? collapse(category) : expand(category))}
+              active={active}
+              onActive={setActive}
+              presenter={presenter}
+              caption={
+                selected.sum ? (
+                  <span data-testid="cashflow-sum-heading">
+                    {ts('ledger.sumHeading', { from: selected.fromAge, to: selected.toAge })}
+                  </span>
+                ) : (
+                  ts('periodAge', { age: selected.fromAge })
+                )
+              }
+              edit={onEdit ? (target, invoker) => onEdit(target, invoker) : undefined}
+              editLabel={editLabel}
+            />
+          </div>
           <div className="ws-cashflow-notes">
             <p className="ws-callout" data-testid="cashflow-tax-total">
               {selected.sum
@@ -523,7 +523,7 @@ function CashflowTable({
   })
 
   // Amount and share of the total to cover. Where the table is too narrow for a
-  // third column (phones), the share column folds away and the same figure
+  // third column, the share column folds away and the same figure
   // shows in small type under the amount instead (see cashflow.css).
   const figureCells = (amount: number, shareValue?: number) => (
     <>

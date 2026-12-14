@@ -429,3 +429,30 @@
   padding: 8px 12px;
   margin: 0;
 }
+
+/* Keep the selected year's figures beside the drawing at its full three-column width. */
+.cf-detail {
+  min-width: 0;
+}
+@container (min-width:1060px) {
+  .cf-detail {
+    display: grid;
+    grid-template-columns: minmax(672px, 1fr) minmax(0, 480px);
+    gap: clamp(16px, 2cqw, 24px);
+    align-items: start;
+    margin-top: var(--ui-space-3);
+  }
+  .cf-detail .ws-sankey,
+  .cf-detail .ws-flowtable-wrap {
+    margin-top: 0;
+    min-width: 0;
+  }
+  .cf-detail .ws-sankey {
+    position: sticky;
+    top: min(calc(var(--ws-sticky-top) + 12px), calc(100dvh - var(--cf-height) - 12px));
+  }
+  .cf-detail .ws-flowtable-wrap {
+    container-type: inline-size;
+    padding-top: var(--ui-space-3);
+  }
+}

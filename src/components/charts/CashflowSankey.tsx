@@ -168,8 +168,6 @@ interface CashflowSankeyProps {
   onActive: (id: string | null) => void
   onActivate: (node: CashflowSankeyNode, invoker: Element | null) => void
   onCollapse: (category: FlowCategory, invoker: Element | null) => void
-  /** The section's controls (year, unit, expand all), led into one row. */
-  controls?: ReactNode
   gap?: ReactNode
   /** Lines under the drawing: switched-off flows, then what the amounts are. */
   footer?: ReactNode
@@ -222,7 +220,6 @@ export function CashflowSankey({
   onActive,
   onActivate,
   onCollapse,
-  controls,
   gap,
   footer,
   note,
@@ -239,15 +236,22 @@ export function CashflowSankey({
     // A hidden frame (compare mode hides the sections) measures 0×0; keep the
     // last real size so the layout does not flip to "stacked" and back, which
     // would move the page under a restored scroll position.
+    const figure = frame.closest('figure')
     const read = () => {
       const width = Math.floor(frame.clientWidth)
       const height = Math.floor(frame.clientHeight)
       if (width === 0 && height === 0) return
-      setSize({ width, height })
+      // While scrolling a long table, pin the figure below the toolbar.
+      // Let a tall diagram scroll far enough to reveal its last line.
+      if (figure) figure.style.setProperty('--cf-height', `${figure.offsetHeight}px`)
+      setSize((previous) =>
+        previous.width === width && previous.height === height ? previous : { width, height }
+      )
     }
     read()
     const observer = new ResizeObserver(read)
     observer.observe(frame)
+    if (figure) observer.observe(figure)
     return () => observer.disconnect()
   }, [frame])
 
@@ -289,84 +293,81 @@ export function CashflowSankey({
   const shownTip = tip && tip.id === active ? tip : null
 
   return (
-    <>
-      {controls && <div className="ws-cashflow-controls">{controls}</div>}
-      <figure className="ws-sankey" data-testid="cashflow-sankey">
-        {/* The sentence is the caption: the section header already names the
+    <figure className="ws-sankey" data-testid="cashflow-sankey">
+      {/* The sentence is the caption: the section header already names the
             chart, and the control row says which year and which euros. */}
-        <figcaption className="ws-sankey-summary" data-testid="cashflow-sankey-summary">
-          {summary}
-        </figcaption>
-        {gap}
-        <div
-          ref={setFrame}
-          role="group"
-          aria-label={t('diagramLabel')}
-          className="ws-sankey-frame"
-          data-layout={wide ? 'sankey' : 'stacked'}
-          onMouseLeave={() => {
-            setTip(null)
-            onActive(null)
-          }}
-        >
-          {width > 0 &&
-            (wide ? (
-              <SankeyDiagram
-                width={width}
-                model={model}
-                presenter={presenter}
-                measure={measure}
-                active={active}
-                onHover={(id, x, y) => {
-                  setTip(id && x !== undefined && y !== undefined ? { id, x, y } : null)
-                  onActive(id)
-                }}
-                onActivate={onActivate}
-                onCollapse={onCollapse}
-                t={t}
-              />
-            ) : (
-              <StackedFlows
-                model={model}
-                presenter={presenter}
-                share={share}
-                active={active}
-                onActive={onActive}
-                onActivate={onActivate}
-                onCollapse={onCollapse}
-                t={t}
-              />
-            ))}
-          {wide && shownTip && (
-            <div
-              className="pointer-events-none absolute z-10"
-              style={{
-                left: shownTip.x,
-                top: shownTip.y,
-                // Flip towards the middle so the card never leaves the frame.
-                transform: `translate(${shownTip.x > width / 2 ? 'calc(-100% - 14px)' : '14px'}, ${
-                  shownTip.y > height * 0.7 ? '-100%' : shownTip.y < height * 0.3 ? '0%' : '-50%'
-                })`,
+      <figcaption className="ws-sankey-summary" data-testid="cashflow-sankey-summary">
+        {summary}
+      </figcaption>
+      {gap}
+      <div
+        ref={setFrame}
+        role="group"
+        aria-label={t('diagramLabel')}
+        className="ws-sankey-frame"
+        data-layout={wide ? 'sankey' : 'stacked'}
+        onMouseLeave={() => {
+          setTip(null)
+          onActive(null)
+        }}
+      >
+        {width > 0 &&
+          (wide ? (
+            <SankeyDiagram
+              width={width}
+              model={model}
+              presenter={presenter}
+              measure={measure}
+              active={active}
+              onHover={(id, x, y) => {
+                setTip(id && x !== undefined && y !== undefined ? { id, x, y } : null)
+                onActive(id)
               }}
-            >
-              <SankeyTooltip
-                activeKey={shownTip.id}
-                model={model}
-                presenter={presenter}
-                share={share}
-                t={t}
-              />
-            </div>
-          )}
-        </div>
-        {footer}
-        {note && (
-          <p className="ws-sankey-note" data-testid="cashflow-sankey-note">
-            {note}
-          </p>
+              onActivate={onActivate}
+              onCollapse={onCollapse}
+              t={t}
+            />
+          ) : (
+            <StackedFlows
+              model={model}
+              presenter={presenter}
+              share={share}
+              active={active}
+              onActive={onActive}
+              onActivate={onActivate}
+              onCollapse={onCollapse}
+              t={t}
+            />
+          ))}
+        {wide && shownTip && (
+          <div
+            className="pointer-events-none absolute z-10"
+            style={{
+              left: shownTip.x,
+              top: shownTip.y,
+              // Flip towards the middle so the card never leaves the frame.
+              transform: `translate(${shownTip.x > width / 2 ? 'calc(-100% - 14px)' : '14px'}, ${
+                shownTip.y > height * 0.7 ? '-100%' : shownTip.y < height * 0.3 ? '0%' : '-50%'
+              })`,
+            }}
+          >
+            <SankeyTooltip
+              activeKey={shownTip.id}
+              model={model}
+              presenter={presenter}
+              share={share}
+              t={t}
+            />
+          </div>
         )}
-      </figure>
-    </>
+      </div>
+      {footer}
+      {note && (
+        <p className="ws-sankey-note" data-testid="cashflow-sankey-note">
+          {note}
+        </p>
+      )}
+    </figure>
   )
 }
 

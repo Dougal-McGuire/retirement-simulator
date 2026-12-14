@@ -103,6 +103,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Affected paths and monthly shortfall for a single year, keyboard, touch and currency | `tests/cashflow-shortfall.spec.ts` |
 | First and repeat gaps by age, keyboard switches, rescaled bars and the cash-flow link | `tests/gaps-per-year.spec.ts` |
 | Annual flows and monthly equivalents on the same slider without dividing balances | `tests/cashflow-month.spec.ts` |
+| Paired cash-flow views, highlighting, scrolling long tables and rotating the tablet | `tests/cashflow-wide.spec.ts` |
 | Sankey keyboard model | `tests/cashflow-drilldown.spec.ts` |
 | Accessible names of key controls (run button, section index, sliders), `<html lang>`, setup help text and progress | `tests/i18n.spec.ts`, `tests/workspace.spec.ts` |
 

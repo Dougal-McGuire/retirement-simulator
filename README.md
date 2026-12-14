@@ -203,6 +203,10 @@ corridor looks like, and which levers move the result.
   age. Tap a bar or jump to the largest difference in the visible range.
   A dash marks an age outside the saved plan.
 - **Geldfluss** shows the average amounts booked across the simulated paths.
+  If there is enough room the diagram stays beside the itemized table.
+  Opening a group in either view updates both. Folding the inputs on
+  a landscape tablet or rotating the screen keeps the selected row in
+  sight as the layout changes.
   Jump to retirement, the first pension payment or the sum over retirement.
   Choose a measure above the yearly bars to see the annual amount and
   its monthly average across all paths. The monthly figure divides the
