@@ -6,6 +6,7 @@ import {
   summarizeStrategyOutcome,
 } from '../spendingCorridor'
 import {
+  budgetYears,
   comparisonBudget,
   summarizeComparison,
   spendingAt,
@@ -162,4 +163,48 @@ it('relates each age to the full budget test without inferring coverage from a s
   ).toBeNull()
   const bad = { ...row.budget!, byAge: { 78: { affectedPaths: 482, meanMonthlyGapReal: 50 } } }
   expect(coverageAtAge({ ...row, budget: bad }, 78, target)).toBeNull()
+})
+
+it('distinguishes the year with most missed budgets from the largest mean shortfall and uses the earliest tie', () => {
+  const target = comparisonBudget(plan)
+  const rule = summarizeComparison(
+    runMonteCarloSimulation({
+      ...plan,
+      simulationRuns: 500,
+      withdrawalStrategy: 'vanguardDynamic',
+      lifestyleFloorMonthlyReal: target,
+    })
+  )
+  const series = budgetYears(rule, target)!
+  expect(series.rows[0]).toMatchObject({ age: 60, missed: 0, held: 500, meanMonthlyGapReal: null })
+  expect(series.common).toMatchObject({ age: 63, missed: 464 })
+  expect(series.worst?.age).toBe(90)
+  expect(series.worst?.meanMonthlyGapReal).toBeCloseTo(1792.24, 2)
+  const tie = { affectedPaths: 1, meanMonthlyGapReal: 20 }
+  const other = {
+    ...rule,
+    budget: { ...rule.budget!, affectedPaths: 1, held: 499, byAge: { 75: tie, 68: tie } },
+  }
+  expect(budgetYears(other, target)?.common?.age).toBe(68)
+  expect(budgetYears(other, target)?.worst?.age).toBe(68)
+  expect(budgetYears(rule, target + 1)).toBeNull()
+  expect(budgetYears({ ...rule, budget: null }, target)).toBeNull()
+  expect(budgetYears({ ...rule, budget: { ...rule.budget!, byAge: {} } }, target)).toBeNull()
+})
+
+it('leaves the two shortfall shortcuts empty when no budget was missed', () => {
+  const rule = summarizeComparison(
+    runMonteCarloSimulation({
+      ...plan,
+      currentAssets: 50_000_000,
+      withdrawalStrategy: 'fixedReal',
+      lifestyleFloorMonthlyReal: 100,
+    })
+  )
+  const series = budgetYears(rule, 100)!
+  expect(series.common).toBeNull()
+  expect(series.worst).toBeNull()
+  expect(series.rows.every((row) => row.missed === 0 && row.held === plan.simulationRuns)).toBe(
+    true
+  )
 })

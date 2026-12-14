@@ -100,3 +100,24 @@ export function coverageAtAge(result: ComparisonResult, age: number | null, targ
     meanMonthlyGapReal: gap?.meanMonthlyGapReal ?? null,
   }
 }
+
+/** A shortfall can be large in a year with few affected paths or
+ * small in the most common year. Keep both measures in today’s euros
+ * and use the same path count for each rule. */
+export function budgetYears(result: ComparisonResult, target: number) {
+  const rows: (NonNullable<ReturnType<typeof coverageAtAge>> & { age: number; missed: number })[] =
+    []
+  type Point = (typeof rows)[number]
+  let common: Point | null = null
+  let worst: Point | null = null
+  for (const age of result.years.keys()) {
+    const reading = coverageAtAge(result, age, target)
+    if (!reading) return null
+    const row = { ...reading, age, missed: reading.paths - reading.held }
+    if (row.missed > (common?.missed ?? 0)) common = row
+    if ((row.meanMonthlyGapReal ?? 0) > (worst?.meanMonthlyGapReal ?? 0)) worst = row
+    rows.push(row)
+  }
+  if (!rows.length || (!common && result.budget?.affectedPaths)) return null
+  return { rows, common, worst, ages: rows.map((row) => row.age) }
+}

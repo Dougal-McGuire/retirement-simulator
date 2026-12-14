@@ -125,6 +125,10 @@ test('a budget gap shows the same cents in the table and details, even below one
   // to the unrounded plan (€5,241.666…).
   await check('5241,67', fixed, /<0,01\s*€/)
   await expect(page.getByTestId('breakdown-misses')).toContainText(/ungerundet/)
+  await page.getByTestId('breakdown-views').getByRole('radio').last().click()
+  await page.getByTestId('breakdown-age').selectOption('60')
+  await expect(page.getByTestId('breakdown-amount')).toHaveText(/<0,01\s*€/)
+  await expect(page.getByTestId('budget-years')).toContainText(/ungerundet/)
   await page.keyboard.press('Escape')
   await page.getByTestId('strategy-budget-reset').click()
   await ready()

@@ -1828,6 +1828,23 @@
       "historyAxis": "Spending from age {start} to {end}",
       "historySlider": "Monthly spending for all five rules by age",
       "breakdown": {
+        "byAge": {
+          "series": "Review the monthly budget",
+          "overall": "Overall",
+          "annual": "By age",
+          "axis": "Paths below the monthly target",
+          "age": "Age for budget comparison",
+          "missing": "Below target",
+          "met": "Target met",
+          "mean": "Avg. monthly gap",
+          "common": "Most misses at {age}",
+          "largest": "Largest average gap at {age}",
+          "same": "Most misses and largest average gap at {age}",
+          "reading": "At age {age}, {missed, number} of {paths, number} paths fell below target.",
+          "amount": "Those paths fell short by {amount} per month on average.",
+          "yearNote": "The bars count all paths below the monthly target in each year. The average covers only those paths and uses today’s euros.",
+          "hold": "All {paths, number} paths met the budget in every retirement year."
+        },
         "open": "Explain budget and success for {rule}",
         "title": "Success and budget",
         "active": "Active in your plan",

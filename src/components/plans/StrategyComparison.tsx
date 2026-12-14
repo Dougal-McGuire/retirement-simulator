@@ -527,6 +527,7 @@ function ComparisonTable({
       </table>
       {inspecting?.detail === 'breakdown' && ready && target !== null && (
         <StrategyBreakdown
+          initialAge={selectedAge}
           request={inspecting}
           outcomes={outcomes}
           params={params}

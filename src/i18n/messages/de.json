@@ -1828,6 +1828,23 @@
       "historyAxis": "Ausgaben von {start} bis {end} Jahren",
       "historySlider": "Monatsausgaben aller fünf Strategien nach Alter",
       "breakdown": {
+        "byAge": {
+          "series": "Monatsbudget auswerten",
+          "overall": "Gesamt",
+          "annual": "Nach Alter",
+          "axis": "Verläufe unter dem Monatsziel",
+          "age": "Alter für den Budgetvergleich",
+          "missing": "Unter Ziel",
+          "met": "Ziel erreicht",
+          "mean": "Ø Lücke pro Monat",
+          "common": "Am häufigsten mit {age}",
+          "largest": "Größte Ø Lücke mit {age}",
+          "same": "Häufigste und größte Ø Lücke mit {age}",
+          "reading": "Mit {age} liegen {missed, number} von {paths, number} Verläufen unter dem Monatsziel.",
+          "amount": "In diesen Verläufen fehlen im Schnitt {amount} pro Monat.",
+          "yearNote": "Die Balken zählen alle Verläufe unter dem Monatsziel im jeweiligen Jahr. Der Durchschnitt gilt nur für diese Verläufe und ist in heutigen Euro angegeben.",
+          "hold": "In allen {paths, number} Verläufen reicht das Budget in jedem Rentenjahr."
+        },
         "open": "Budget und Erfolg für „{rule}“ aufschlüsseln",
         "title": "Erfolg und Budget",
         "active": "Aktiv in deinem Plan",

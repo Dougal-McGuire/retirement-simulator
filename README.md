@@ -311,6 +311,13 @@ corridor looks like, and which levers move the result.
   entry intact. The table and breakdown show the same monthly gap to the
   cent. A positive gap smaller than a cent is marked “<€0.01”.
 
+  Choose “Nach Alter” in the budget breakdown to see the years in
+  which recurring spending fell below the target. Each bar counts
+  paths with a shortfall in that year. The monthly gap is the mean
+  across those paths in today’s euros. Compare the most frequent
+  misses with the largest average gap. Switching rules keeps the
+  same age and closing the dialog restores the original table.
+
   Tap a column heading to sort, tap again to reverse the order and a third
   time to return to the original order. “Strategie” also offers every
   ordering on phones, including the figures below each rule. Missing
