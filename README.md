@@ -100,6 +100,9 @@ corridor looks like, and which levers move the result.
   one. If two amounts round to the same cents, compare their annual costs
   before choosing. Other age targets stay in place. You choose whether to replace an
   earlier test amount. Only the separate minimum action edits the plan.
+  Choose the success rate in the headline or the pinned bar to reopen
+  the full breakdown without leaving the tab. The adjacent change still
+  compares the draft with the saved plan.
 - **Check spending coverage** by tapping the age under “Reicht bis”.
   Pick a year to see how many paths covered spending every year through
   that age, including the years before retirement. The curve counts the

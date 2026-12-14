@@ -2524,6 +2524,7 @@
       "shortLink": "Cash flow"
     },
     "budgetResult": {
+      "inspectRate": "Success rate {rate} · See success and budget details",
       "budget": "Budget met every year",
       "minimum": "Minimum met every year",
       "amount": "{amount}/month · today",

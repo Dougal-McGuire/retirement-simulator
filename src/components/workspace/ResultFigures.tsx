@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useMemo, type MouseEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { reportedBudget } from '@/lib/simulation/budgetBreakdown'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
 import { Check, CircleAlert, LoaderCircle, RotateCw } from 'lucide-react'
 import type { SimulationResults } from '@/types'
@@ -11,7 +12,7 @@ import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useSimulationLoading, useSimulationStore } from '@/lib/stores/simulationStore'
 import { AnimatedNumber } from './AnimatedNumber'
 import { moneyDeltaTone } from './savedDelta'
-import { outcomeIntent, useDraftReview } from './DraftReviewProvider'
+import { budgetIntent, outcomeIntent, useDraftReview } from './DraftReviewProvider'
 import { Skeleton } from './Skeleton'
 import { useRunStatus, type RunStatus, type projectionIssue } from './useRunStatus'
 import { useSavedPlanResults } from './useSavedPlanResults'
@@ -148,29 +149,49 @@ function useFigureIdentity() {
   return useSimulationStore((state) => state.activePlanId + (state.isDirty ? '/draft' : '/saved'))
 }
 
-/** The success rate: the one large numeral of the head, the dock's first figure. */
+/** The headline shows the full result even when a smaller comparison
+ * sample or another amount is open in the workspace below it. */
 export const RateFigure = memo(function RateFigure({
   surface,
-  rate,
+  results,
+  stale,
 }: {
   surface: ResultSurface
-  rate: number | null
+  results: SimulationResults | null
+  stale: boolean
 }) {
   const id = useFigureId(surface)
   const identity = useFigureIdentity()
   const formatRate = useRateFormat()
+  const t = useTranslations('workspace.budgetResult')
+  const { open, keepAmountFocus } = useDraftReview()
+  const rate = results?.successRate ?? null
+  const shared = {
+    className: 'ws-figure ws-figure-rate',
+    'data-testid': id('success-pill'),
+    'data-value': rate === null ? undefined : String(rate),
+  }
+  const value =
+    rate === null ? (
+      <Skeleton width={72} height={20} />
+    ) : (
+      <AnimatedNumber key={identity} value={rate} format={formatRate} />
+    )
+  if (!results || rate === null || !reportedBudget(results)) return <span {...shared}>{value}</span>
   return (
-    <span
-      className="ws-figure ws-figure-rate"
-      data-testid={id('success-pill')}
-      data-value={rate === null ? undefined : String(rate)}
+    <button
+      type="button"
+      {...shared}
+      {...budgetIntent}
+      aria-haspopup="dialog"
+      aria-label={t('inspectRate', { rate: formatRate(rate) })}
+      title={t('inspectRate', { rate: formatRate(rate) })}
+      disabled={stale}
+      onMouseDown={keepAmountFocus}
+      onClick={(event) => open(event.currentTarget, undefined, 'budget')}
     >
-      {rate === null ? (
-        <Skeleton width={72} height={20} />
-      ) : (
-        <AnimatedNumber key={identity} value={rate} format={formatRate} />
-      )}
-    </span>
+      {value}
+    </button>
   )
 })
 

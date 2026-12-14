@@ -78,7 +78,7 @@ const HeadNumbers = memo(function HeadNumbers() {
       ) : (
         <>
           <span className="ws-head-figures">
-            <RateFigure surface="head" rate={rate} />
+            <RateFigure surface="head" results={results} stale={stale} />
             <span className="ws-rate-track" aria-hidden="true">
               <span style={{ width: (rate ?? 0) + '%' }} />
             </span>

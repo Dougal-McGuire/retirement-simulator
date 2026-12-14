@@ -133,8 +133,8 @@ const FoldedExample = memo(function FoldedExample() {
 /** The dock's figures: only this re-renders when a run lands. */
 const DockFigures = memo(function DockFigures() {
   const t = useTranslations('workspace.dock')
-  const { results, rate, end } = useResultFigures()
-  const { status, needsRun, busy } = useRunStatus()
+  const { results, end } = useResultFigures()
+  const { status, needsRun, busy, stale } = useRunStatus()
   const issue = useProjectionNotice()
   const retirementAge = useSimulationStore((state) =>
     state.isDirty ? null : state.params.retirementAge
@@ -159,7 +159,7 @@ const DockFigures = memo(function DockFigures() {
     <>
       <div className="ws-dock-rate" data-running={status === 'running' ? 'true' : undefined}>
         <span className="ws-dock-heading">{t('rate')}</span>
-        <RateFigure surface="dock" rate={rate} />
+        <RateFigure surface="dock" results={results} stale={stale} />
         <RateDelta surface="dock" />
       </div>
       <div className="ws-dock-end" data-running={status === 'running' ? 'true' : undefined}>

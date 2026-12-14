@@ -46,14 +46,22 @@ export function ResultBudgetDetails({
     return { ...summarizeComparison(results), budget }
   }, [results, problem, stale])
   const restoreFocus = () => {
+    // Rotation can move the same success rate from the headline to the
+    // pinned result bar while the dialog is open.
+    const source = trigger?.classList.contains('ws-figure-rate')
+      ? document.querySelector<HTMLButtonElement>(
+          'button.ws-figure-rate[data-testid="success-pill"]'
+        )
+      : trigger
     const element =
-      trigger?.getClientRects().length && !trigger.closest('[inert]') && !trigger.disabled
-        ? trigger
+      source?.getClientRects().length && !source.closest('[inert]') && !source.disabled
+        ? source
         : document.querySelector<HTMLElement>('[data-testid="plan-menu-trigger"]')
     const focused = document.activeElement
     if (!element || (focused && focused !== document.body && focused !== element)) return
     element.focus({ preventScroll: true })
-    if (element === trigger) revealWorkspaceRegion(element)
+    if (element === source && !element.closest('[data-sticky-chrome]'))
+      revealWorkspaceRegion(element)
   }
   if (results && current) {
     const { params } = results

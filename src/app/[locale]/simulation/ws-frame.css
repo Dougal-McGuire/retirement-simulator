@@ -3594,3 +3594,66 @@ button.ws-dock-lasts:hover :is(.ws-dock-age, .ws-dock-until) {
     letter-spacing: -0.01em;
   }
 }
+/* The success rate and the change from the saved plan open different
+   details. Keep two adjacent 44px targets even in the small pinned bar. */
+.ws-page button.ws-figure-rate {
+  display: flex;
+  align-items: flex-end;
+  text-align: start;
+  height: 44px;
+  min-inline-size: 44px;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  position: relative;
+}
+.ws-page button.ws-figure-rate:hover {
+  text-decoration-style: solid;
+}
+.ws-page button.ws-figure-rate:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.ws-page button.ws-figure-rate:disabled {
+  cursor: progress;
+  text-decoration: none;
+}
+.ws-head button.ws-figure-rate {
+  margin-block: -4px 0;
+  min-inline-size: 5.4ch;
+}
+.ws-head-figures .ws-figure-slot .ws-delta-button::after {
+  inset-block: 0 auto;
+  height: 44px;
+}
+.ws-dock button.ws-figure-rate {
+  margin-block: -16px 0;
+  min-inline-size: max(44px, 5.4ch);
+}
+@container ws-viewport (width < 761px) {
+  .ws-dock button.ws-figure-rate {
+    margin-block: -21px 5px;
+    line-height: 20px;
+    min-inline-size: 44px;
+  }
+}
+@media (min-height: 521px) {
+  @container ws-viewport (width < 761px) {
+    /* Start both 44px rows below the bar. Centring them inside the
+       dock's one-pixel border offsets each target by half a pixel. */
+    .ws-dock-inner {
+      align-content: start;
+    }
+  }
+}
+@media (max-height: 520px) {
+  @container ws-viewport (width < 761px) {
+    .ws-dock button.ws-figure-rate {
+      margin-block: -18px -2px;
+      padding-bottom: 2px;
+      line-height: 24px;
+    }
+  }
+}

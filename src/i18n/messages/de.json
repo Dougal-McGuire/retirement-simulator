@@ -2524,6 +2524,7 @@
       "shortLink": "Geldfluss"
     },
     "budgetResult": {
+      "inspectRate": "Erfolgsquote {rate} · Erfolg und Budget im Detail",
       "budget": "Budget jedes Jahr gedeckt",
       "minimum": "Minimum jedes Jahr erreicht",
       "amount": "{amount}/Monat · heute",
