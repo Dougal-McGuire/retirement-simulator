@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { ChevronRight, PencilLine, PowerOff } from 'lucide-react'
 import type { AnnualCashFlow, CashFlow, SimulationParams, SimulationResults } from '@/types'
@@ -60,13 +60,10 @@ export interface CashflowCardProps {
 }
 
 /**
- * Where a deep link to one flow lands in the flows panel: its row's first
- * control (the on/off switch). `focusField` focuses it, scrolls the row into
- * the panel and flashes the row (`data-field-wrapper`); `panelForField` maps
- * the `cashflow-` prefix to the flows panel. See
- * docs/specs/2026-09-28-cashflow-drilldown.md.
+ * Land on Edit. Enter opens the item the reader picked, and Escape
+ * returns to the diagram or table without changing its inclusion.
  */
-export const flowFieldId = (flowId: string) => `cashflow-switch-${flowId}`
+export const flowFieldId = (flowId: string) => `cashflow-edit-${flowId}`
 
 /** Where a category's number is set, for categories that are not plan flows. */
 const CATEGORY_EDIT: Partial<Record<SankeyNodeId, EditTarget>> = {
@@ -503,7 +500,7 @@ function CashflowTable({
 }: TableProps) {
   const t = useTranslations('cashflowSankey')
   const tr = useTranslations('cashflowResults')
-  // Names may hyphenate on phones; the document itself is always `lang="en"`.
+  // Use the label language when hyphenating long row names.
   const locale = useLocale()
   const { money, percent } = presenter
   const share = (value: number) => (overview.totalIn > 0 ? value / overview.totalIn : 0)
@@ -653,28 +650,19 @@ function CashflowTable({
             <Swatch color={color} />
             <span className="min-w-0">
               {item.flow && edit ? (
-                <button
-                  type="button"
-                  className="ws-flowtable-link"
-                  onClick={(event) =>
-                    edit(
-                      { panel: 'flows', fieldId: flowFieldId(item.flow!.id) },
-                      event.currentTarget
-                    )
-                  }
-                  data-flow-id={item.flow.id}
-                >
-                  {name}
-                  <PencilLine size={12} aria-hidden="true" />
-                  <span className="sr-only">
-                    {' – '}
-                    {t('actions.edit')}
-                  </span>
-                </button>
+                <CashflowItemLink
+                  flowId={item.flow.id}
+                  edit={edit}
+                  name={name}
+                  meta={meta.join(' · ')}
+                  editAction={t('actions.edit')}
+                />
               ) : (
-                <span>{name}</span>
+                <>
+                  <span>{name}</span>
+                  <span className="ws-flowtable-meta">{meta.join(' · ')}</span>
+                </>
               )}
-              <span className="ws-flowtable-meta">{meta.join(' · ')}</span>
             </span>
           </span>
         </th>
@@ -792,6 +780,49 @@ function CashflowTable({
         </tbody>
       </table>
     </div>
+  )
+}
+
+/** The period and share are part of the tap target. Keep the button name
+ * concise and expose the extra information as its description. */
+function CashflowItemLink({
+  flowId,
+  edit,
+  name,
+  meta,
+  editAction,
+}: {
+  flowId: string
+  edit: NonNullable<TableProps['edit']>
+  name: ReactNode
+  meta: string
+  editAction: string
+}) {
+  const metaId = useId()
+  return (
+    <span className="ws-flowtable-action">
+      <button
+        type="button"
+        className="ws-flowtable-link"
+        onClick={(event) =>
+          edit({ panel: 'flows', fieldId: flowFieldId(flowId) }, event.currentTarget)
+        }
+        data-flow-id={flowId}
+        aria-describedby={metaId}
+      >
+        <span>
+          {name}
+          <PencilLine size={12} aria-hidden="true" />
+          <span className="sr-only">
+            {' – '}
+            {editAction}
+          </span>
+        </span>
+      </button>
+      <span id={metaId} className="ws-flowtable-meta">
+        {meta}
+      </span>
+    </span>
   )
 }
 

@@ -2050,8 +2050,8 @@
   },
   "cashflowResults": {
     "age": "Alter",
-    "nominal": "Jahresbeträge · nominale Euro",
-    "real": "Jahresbeträge · heutige Kaufkraft",
+    "nominal": "Jahresbeträge · nominale Euro",
+    "real": "Jahresbeträge · heutige Kaufkraft",
     "method": "Durchschnitt aller simulierten Verläufe, nicht der Median (P50) aus den Diagrammen. Die Beträge lassen sich addieren. Rundungen können zu kleinen Abweichungen führen.",
     "missing": "Bitte die Simulation neu berechnen, um die jährlichen Geldbewegungen zu sehen.",
     "incomeGross": "Renten und weitere Einnahmen brutto",

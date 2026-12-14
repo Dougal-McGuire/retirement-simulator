@@ -277,6 +277,7 @@
 }
 .cf-jumps button,
 .cf-years-link {
+  min-width: 44px;
   justify-content: center;
   gap: 5px;
   min-height: 44px;
@@ -450,12 +451,32 @@
   .cf-age {
     display: none;
   }
+  .ws-cashflow-controls {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 4px 8px;
+  }
   .cf-pick-year {
-    justify-content: space-between;
-    gap: 6px;
+    display: contents;
   }
   .cf-pick-year .ws-year-stepper {
-    grid-template-columns: 42px minmax(45px, 1fr) 42px;
+    grid-template-columns: 44px minmax(44px, 1fr) 44px;
+    width: 100%;
+    max-width: 198px;
+  }
+  .ws-cashflow-unit {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: end;
+    text-wrap: balance;
+    line-height: 1.35;
+  }
+  .cf-jumps {
+    grid-column: 1;
+    justify-content: space-between;
+    max-width: 198px;
+  }
+  .ws-cashflow-expand-all {
+    justify-self: end;
   }
   .cf-pick-year .ws-year-picker {
     min-width: 0;
@@ -486,11 +507,8 @@
   }
 }
 @container (width < 350px) {
-  .cf-pick-year .ws-year-stepper {
-    grid-template-columns: 36px minmax(44px, 1fr) 36px;
-  }
   .cf-jumps button {
-    padding-inline: 4px;
+    padding-inline: 2px;
   }
   .cf-pick-year .ws-year-picker {
     font-size: var(--ui-font-small);
@@ -531,7 +549,7 @@
   color: var(--ui-muted);
 }
 .ws-cashflow-controls .workspace-text-button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0;
   font-weight: 500;
 }
@@ -568,7 +586,9 @@
 }
 .ws-ledger-edit {
   display: inline-flex;
-  align-items: baseline;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
   gap: 6px;
   padding: 0;
   font: inherit;

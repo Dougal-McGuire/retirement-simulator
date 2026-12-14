@@ -2050,8 +2050,8 @@
   },
   "cashflowResults": {
     "age": "Age",
-    "nominal": "Annual amounts · nominal euros",
-    "real": "Annual amounts · today’s purchasing power",
+    "nominal": "Annual amounts · nominal euros",
+    "real": "Annual amounts · today’s purchasing power",
     "method": "Averages across all simulated paths. These amounts add up and may differ from the median (P50) in the charts. Rounding can affect the totals.",
     "missing": "Recalculate the simulation to see the annual cash-flow breakdown.",
     "incomeGross": "Gross pensions and other income",

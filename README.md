@@ -207,6 +207,8 @@ corridor looks like, and which levers move the result.
   Opening a group in either view updates both. Folding the inputs on
   a landscape tablet or rotating the screen keeps the selected row in
   sight as the layout changes.
+  In the breakdown, tap an item's name, dates or share to focus its
+  Edit button. Enter opens the form. Escape returns to the item.
   Jump to retirement, the first pension payment or the sum over retirement.
   Choose a measure above the yearly bars to see the annual amount and
   its monthly average across all paths. The monthly figure divides the

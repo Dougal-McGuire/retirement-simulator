@@ -89,7 +89,7 @@ nominal and real, and on deterministic plans with exact expected values
 | Category with flows (marked "+") | expand into items |
 | Group caption | collapse |
 | "Weitere (n)" | show every item of the category |
-| Item | `openEditor({ panel: 'flows', fieldId: 'cashflow-switch-<flow id>' })` — the flow's row in the list: focused, scrolled to a third of the panel, flashed (`data-field-wrapper`) |
+| Item | `openEditor({ panel: 'flows', fieldId: 'cashflow-edit-<flow id>' })` — the flow's row in the list: focused, scrolled to a third of the panel, flashed (`data-field-wrapper`) |
 | Sparbeitrag, Depotentnahme, Einkommensteuer, Kapitalertragsteuer | the same targets as the old ledger ✎ links |
 | "Alle Posten" / "Übersicht" (control row) | open every flow category (for every year) / close all |
 
@@ -145,8 +145,9 @@ assumptions disclosure are unchanged.
   drawing stays legible, the table stays complete.
 - **Balance lines that only repeat a zero or a neighbour are omitted**; "Nicht
   gedeckter Betrag" always stays.
-- **Deep link lands on the switch** (`cashflow-switch-<id>`), the row's first
-  control, because the row itself has no id; the row flashes as a whole.
+- **Deep link lands on Edit** (`cashflow-edit-<id>`). The row flashes as a
+  whole. Enter opens the form and keeps the flow enabled. Escape returns
+  to the diagram or itemized table.
 - The section's reserved height (lazy mount placeholder) is 1180 px.
 
 ## Test ids (§9.4)
