@@ -251,40 +251,48 @@
   }
 }
 
+/* With the list open the result can sit below the fold on a tablet too. */
+html .ws-combination[data-slot='dialog-content']:has(.ws-spending-changes[open]) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.ws-combination:has(.ws-spending-changes[open]) .ws-combine-jump {
+  display: flex;
+}
 .ws-combine-jump {
   display: none;
+  align-items: center;
+  width: 100%;
+  padding: var(--ui-space-2) var(--combine-inset);
+  min-height: 44px;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-font-body);
+  font-weight: 500;
+  background: var(--ui-tint-accent);
+  color: var(--ui-accent);
+  border-bottom: 1px solid var(--ui-border);
+  cursor: pointer;
 }
+.ws-combine-jump:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.ws-combine-rates {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  color: var(--ui-text);
+}
+.ws-combine-rates strong {
+  font-weight: 600;
+}
+
 @media (max-height: 680px) {
   html .ws-combination[data-slot='dialog-content'] {
     grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
   .ws-combine-jump {
     display: flex;
-    align-items: center;
-    width: 100%;
-    padding: var(--ui-space-2) var(--combine-inset);
-    min-height: 44px;
-    gap: var(--ui-space-2);
-    font-size: var(--ui-font-body);
-    font-weight: 500;
-    background: var(--ui-tint-accent);
-    color: var(--ui-accent);
-    border-bottom: 1px solid var(--ui-border);
-    cursor: pointer;
-  }
-  .ws-combine-jump:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -2px;
-  }
-  .ws-combine-rates {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ui-space-2);
-    color: var(--ui-text);
-  }
-  .ws-combine-rates strong {
-    font-weight: 600;
   }
   .ws-combination .ws-section-error,
   .ws-combine-loading {

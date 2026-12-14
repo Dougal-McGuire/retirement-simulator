@@ -23,6 +23,7 @@ import { useUsableStoreResults } from '../useUsableResults'
 import { selectResultsStale } from '../useRunStatus'
 import { useReviewProjection } from '../useReviewProjection'
 import { CombinedOutcome } from './CombinedOutcome'
+import { ExpenseChanges } from './ExpenseChanges'
 import { useLeverPreview } from './useLeverPreview'
 import './combined-impact.css'
 
@@ -159,8 +160,16 @@ export function CombinedImpact({
         onScroll={(event) => {
           const area = event.currentTarget
           const { scrollHeight, scrollTop, clientHeight } = area
-          if (scrollHeight > clientHeight + 1)
-            setInspecting(scrollTop >= (scrollHeight - clientHeight) / 2)
+          if (scrollHeight <= clientHeight + 1) return
+          // A long list of bills can fill several screens before the result.
+          // Keep the forward link until the result fits or reaches the top.
+          const outcome = area.querySelector('.ws-combine-outcome')?.getBoundingClientRect()
+          const view = area.getBoundingClientRect()
+          setInspecting(
+            scrollTop > 0 &&
+              (scrollTop + clientHeight >= scrollHeight - 1 ||
+                (!!outcome && (outcome.bottom <= view.bottom + 1 || outcome.top <= view.top + 8)))
+          )
         }}
       >
         <fieldset>
@@ -199,6 +208,9 @@ export function CombinedImpact({
             )
           })}
         </fieldset>
+        {selected.includes('lowerSpending') && proposal && (
+          <ExpenseChanges base={base} proposal={proposal} />
+        )}
         <CombinedOutcome
           age={base.endAge}
           current={current}

@@ -20,6 +20,7 @@ import { useNearViewport } from '../useNearViewport'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { SaturatedCallout } from './SaturatedCallout'
 import { impactSeries } from './impact'
+import { ExpenseChanges } from './ExpenseChanges'
 import { useLeverPreview } from './useLeverPreview'
 import { useBudgetEditor } from '../useBudgetEditor'
 import { SpendingPendingDialog, type PendingSpending } from './SpendingPendingDialog'
@@ -270,6 +271,13 @@ const LeverImpactView = memo(function LeverImpactView({
                     {tl('saveAsPlan')}
                   </button>
                 </div>
+                {id === 'lowerSpending' && base && next && preview?.enabled && !ranking && (
+                  <ExpenseChanges
+                    base={base}
+                    proposal={next}
+                    onMouseDown={editor.keepAmountFocus}
+                  />
+                )}
               </li>
             )
           })}

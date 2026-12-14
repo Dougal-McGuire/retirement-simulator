@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import type { SimulationParams } from '@/types'
 import type { ScenarioId } from '@/lib/simulation/planInsights'
+import { expenseChanges } from '@/lib/insights/expenseChanges'
 import { isLifetimeExpenseFlow } from '@/lib/simulation/cashFlows'
 import { calculateCombinedExpenses } from '@/lib/simulation/engine'
 import { useMoney } from '@/lib/hooks/useMoney'
@@ -46,11 +47,9 @@ export function useLeverPreview() {
       }
       const before = calculateCombinedExpenses(base.customExpenses).combinedMonthly
       const after = calculateCombinedExpenses(next.customExpenses).combinedMonthly
-      const scheduled =
-        next.cashFlows?.filter(
-          (flow, index) =>
-            !isLifetimeExpenseFlow(flow) && flow.amount !== base.cashFlows?.[index]?.amount
-        ).length ?? 0
+      const scheduled = expenseChanges(base, next).filter(
+        ({ flow }) => !isLifetimeExpenseFlow(flow)
+      ).length
       const changes = []
       if (after !== before)
         changes.push(

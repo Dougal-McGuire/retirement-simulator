@@ -247,6 +247,107 @@
   font-variant-numeric: tabular-nums;
   color: var(--ui-muted);
 }
+/* Include the limited periods omitted from the monthly headline. */
+.ws-spending-changes {
+  container: spending / inline-size;
+  grid-column: 1/-1;
+  flex: 1 1 100%;
+  min-width: 0;
+  border-block-start: 1px solid var(--ui-border);
+  font-variant-numeric: tabular-nums;
+}
+.ws-combine-scroller .ws-spending-changes {
+  margin-top: var(--ui-space-2);
+  border-top: 0;
+}
+.ws-spending-changes summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  color: var(--ui-accent);
+  cursor: pointer;
+  min-height: 44px;
+  list-style: none;
+  font-weight: 600;
+}
+.ws-spending-changes summary::-webkit-details-marker {
+  display: none;
+}
+.ws-spending-changes svg {
+  flex: none;
+}
+.ws-spending-changes[open] svg {
+  transform: rotate(180deg);
+}
+.ws-spending-changes summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ws-spending-changes summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.ws-spending-changes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr);
+  align-items: end;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  padding-block: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+  overflow-wrap: anywhere;
+}
+.ws-spending-changes li strong {
+  font-weight: 600;
+}
+.ws-spending-changes li span,
+.ws-spending-changes dt,
+.ws-spending-changes p {
+  display: block;
+  line-height: 1.45;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.ws-spending-changes p {
+  margin: 0;
+  border-top: 1px solid var(--ui-border);
+  padding-top: var(--ui-space-2);
+}
+.ws-spending-changes dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+  align-items: end;
+  text-align: right;
+}
+.ws-spending-changes dl div:nth-child(2) dd {
+  font-weight: 600;
+}
+@container spending (min-width:540px) {
+  .ws-spending-changes li + li dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container spending (max-width:539px) {
+  .ws-spending-changes li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ws-spending-changes dl div:first-child {
+    text-align: left;
+  }
+  .ws-spending-changes dl div:nth-child(2) {
+    text-align: center;
+  }
+}
+@container spending (max-width:319px) {
+  .ws-spending-changes dl {
+    font-size: 13px;
+  }
+}
+
 .ws-levers-effect {
   display: flex;
   grid-column: 2;

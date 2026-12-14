@@ -2507,6 +2507,13 @@
         "emptyAction": "Posten hinzufügen",
         "more": "{count, plural, =1 {# weiterer Posten} other {# weitere Posten}} unter „Einnahmen & Ausgaben“"
       },
+      "expenses": {
+        "title": "Betroffene Ausgaben",
+        "current": "Aktuell",
+        "next": "Vorschlag",
+        "change": "Änderung",
+        "hint": "Einmalige und ausgeschaltete Posten bleiben unverändert."
+      },
       "combine": {
         "open": "Gemeinsam testen",
         "title": "Änderungen gemeinsam testen",

@@ -49,6 +49,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Keeping the saved line during repeated edits, retrying from the chart or the review and restoring focus | `tests/plan-results.spec.ts` |
 | Missing and stale results, touch retry in landscape and focus after keyboard retry | `tests/failed-results.spec.ts` |
 | Impact units, signed bars, touch targets and button names | `tests/flow-switches.spec.ts`, `src/components/workspace/levers/__tests__/useLeverMeasurements.test.ts` |
+| Reviewing individual expenses by keyboard and touch, including limited periods and changes after rounding | `tests/spending-preview.spec.ts`, `src/lib/insights/__tests__/expenseChanges.test.ts` |
 | Keyboard and touch selection, pending results, retry, saving a combination and Undo | `tests/combined-impact.spec.ts` |
 | Touch targets during initial ranking, partial progress, recovery and keyboard focus in each impact list | `tests/dashboard.spec.ts`, `tests/flow-switches.spec.ts` |
 | Typing a rejected number, recovery with Escape or touch, guarded submission, folding and focus on entry | `tests/assumption-entry.spec.ts`, `tests/rate-entry.spec.ts` |

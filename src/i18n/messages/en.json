@@ -2507,6 +2507,13 @@
         "emptyAction": "Add an item",
         "more": "{count, plural, =1 {# more item} other {# more items}} under “Income & spending”"
       },
+      "expenses": {
+        "title": "Affected expenses",
+        "current": "Current",
+        "next": "Proposed",
+        "change": "Change",
+        "hint": "One-off payments and items you switched off stay the same."
+      },
       "combine": {
         "open": "Try together",
         "title": "Try changes together",

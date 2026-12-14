@@ -144,6 +144,11 @@ corridor looks like, and which levers move the result.
   age, market setting or withdrawal rate. Undo brings back the value you
   just tried. On a phone, find Undo at the top of Inputs while you edit.
   Saving the plan sets a new reference for each slider.
+- **See which expenses change.** In Wirkung, open the list below the
+  spending change or inside the combined trial. Check the current amount,
+  proposal and difference per month or year. Expenses that only apply
+  for part of the plan come first. Reviewing the list leaves the draft
+  unchanged.
 - **Save a variant** from the arrow beside Save. Check each change against
   the saved plan and name the variant. The original stays active with its
   saved values. Open the copy or compare both from the confirmation.
