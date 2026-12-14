@@ -1,5 +1,5 @@
 import { getNumberSeparators, parseGroupedNumber } from '../numberFormat'
-import { editGroupedNumber } from '../groupedEntry'
+import { editGroupedNumber, localAmountDraft } from '../groupedEntry'
 
 const en = getNumberSeparators('en')
 const de = getNumberSeparators('de')
@@ -134,5 +134,36 @@ describe.each([
         caret: expected.length,
       })
     }
+  })
+})
+
+describe('unsubmitted amount in another language', () => {
+  test.each([
+    ['de', '4.950,50', 'en', '4,950.50', 4950.5],
+    ['en', '4,950.50', 'de', '4.950,50', 4950.5],
+    ['en', '1,250', 'de', '1.250', 1250],
+    ['de', '1.250', 'en', '1,250', 1250],
+    ['en', '-41.01', 'de', '-41,01', -41.01],
+    ['de', '4,', 'en', '4.', 4],
+  ] as const)(
+    'reads %s %s once before displaying it in %s',
+    (source, display, locale, text, numeric) => {
+      expect(localAmountDraft({ locale: source, display }, locale)).toEqual({
+        display: text,
+        numeric,
+      })
+    }
+  )
+  test.each([
+    ['de', '4,200', 'en'],
+    ['en', '4.200', 'de'],
+    ['de', '4.002,300', 'en'],
+    ['de', '', 'en'],
+    ['en', '-', 'de'],
+    ['en', '1.2.3', 'de'],
+  ])('never turns an invalid %s entry %s into a valid amount in %s', (source, display, locale) => {
+    const translated = localAmountDraft({ locale: source, display }, locale)
+    expect(translated.display).toBe(display)
+    expect(translated.numeric).toBeNaN()
   })
 })

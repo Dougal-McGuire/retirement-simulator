@@ -1960,6 +1960,7 @@
       "restoreTest": "Testwert von {target} wiederherstellen",
       "untested": "Noch nicht geprüft. Die Tabelle zeigt {target}/Monat.",
       "reset": "Planwert wiederherstellen",
+      "invalidLanguage": "Prüfe das Dezimalzeichen der ursprünglichen Eingabe. Gib den Betrag neu ein, z. B. 4.200,75 €.",
       "invalid": "Gib einen Betrag über 0 € mit höchstens zwei Nachkommastellen ein, z. B. 4.200,75 €.",
       "empty": "Wie viel möchtest du im Ruhestand jeden Monat zur Verfügung haben? Gib einen Betrag in heutigen Euro ein.",
       "tested": "Jedes Rentenjahr Ø {target}/Monat",

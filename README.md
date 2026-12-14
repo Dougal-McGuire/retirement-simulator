@@ -64,7 +64,10 @@ corridor looks like, and which levers move the result.
   once the calculation matches the draft again.
 - **Switch languages** in Menü. Choose English or Deutsch to stay on the
   same setup step or workspace section. Geldfluss and the five-rule
-  comparison remember the year you selected. The retirement age test
+  comparison remember the year you selected. An amount you're typing in
+  the budget test stays separate from the last tested value. Valid entries
+  use the new separators, including any trailing zeros. Invalid entries
+  keep their original notation until you edit or reset them. The age test
   keeps its settings, inspected age and results for that plan, even if
   you are still typing. For an unfinished budget item you can keep editing,
   apply it to the draft or discard just that edit before switching.

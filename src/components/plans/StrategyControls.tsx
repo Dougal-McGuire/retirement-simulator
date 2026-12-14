@@ -1,5 +1,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import type { BudgetDraft } from '@/components/workspace/useWorkspaceUiStore'
+import { localAmountDraft } from '@/lib/utils/groupedEntry'
 import { useGroupedNumber } from '@/components/forms/fields/useGroupedNumber'
 
 interface AgeControlProps {
@@ -59,8 +61,6 @@ export function StrategyAge({
   )
 }
 
-export type BudgetDraft = { display: string; invalid: boolean } | null
-
 interface BudgetControlProps {
   target: number
   targetLabel: string
@@ -86,15 +86,16 @@ export function StrategyBudget({
   const field = useGroupedNumber(2)
   const reset = draft && custom ? t('restoreTest', { target: targetLabel }) : t('reset')
   const displayedTarget = Number(target.toFixed(2))
-  const value = draft?.display ?? (target > 0 ? field.format(displayedTarget) : '')
+  const entry = draft && localAmountDraft(draft, field.locale)
+  const value = entry?.display ?? (target > 0 ? field.format(displayedTarget) : '')
   return (
     <form
       className="ws-strategy-budget"
       onSubmit={(event) => {
         event.preventDefault()
-        const amount = draft === null ? target : field.parse(draft.display)
+        const amount = entry?.numeric ?? target
         if (!Number.isFinite(amount) || amount <= 0 || amount > Number.MAX_SAFE_INTEGER) {
-          onDraft({ display: value, invalid: true })
+          onDraft({ ...(draft ?? { display: value, locale: field.locale }), invalid: true })
           field.inputRef.current?.focus()
           return
         }
@@ -118,7 +119,11 @@ export function StrategyBudget({
           aria-describedby={hint}
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => {
-            onDraft({ display: field.handleChange(event).display, invalid: false })
+            onDraft({
+              display: field.handleChange(event).display,
+              locale: field.locale,
+              invalid: false,
+            })
           }}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && draft !== null) {

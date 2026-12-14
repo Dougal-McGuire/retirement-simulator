@@ -101,6 +101,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Full annual cost in age trials, rounded monthly display, explicit cents, Escape and reset | `tests/age-cost.spec.ts` |
 | Monthly budget, target success count, age limits, keyboard steps, Escape and focus after a refused comparison | `tests/age-targets.spec.ts` |
 | Asset changes by age, signed table values, linked keyboard and touch controls and missing years | `tests/asset-changes.spec.ts` |
+| Switching languages during a budget test, including unsubmitted values and ambiguous separators | `tests/budget-language.spec.ts` |
 | Settings at 320 px, language names and focus after correcting a pending item | `tests/locale-switch.spec.ts` |
 | Focus after a frequency choice, one-off ages, keeping the month and clearing the date on touch screens | `tests/payment-date.spec.ts` |
 | Long change lists above Save, touch targets, focus after removal and access to related edits | `tests/quick-changes.spec.ts` |

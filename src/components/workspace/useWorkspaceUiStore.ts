@@ -7,11 +7,15 @@ import type { WorkspaceSectionId } from './workspaceNav'
 
 export type WithdrawalTab = 'corridor' | 'compare' | 'age'
 
+export type BudgetDraft = { display: string; locale: string; invalid: boolean } | null
+
 export interface StrategyView {
   order: StrategyOrder | null
   budgetView: boolean
   historyView: boolean
   custom: number | null
+  /** Original text and notation, kept apart from the tested amount. */
+  draft: BudgetDraft
   expanded: boolean
 }
 
@@ -20,6 +24,7 @@ export const initialStrategyView: StrategyView = {
   budgetView: false,
   historyView: false,
   custom: null,
+  draft: null,
   expanded: false,
 }
 

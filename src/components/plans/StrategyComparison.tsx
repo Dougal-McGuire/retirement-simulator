@@ -10,7 +10,7 @@ import {
   ChevronDown,
   Target,
 } from 'lucide-react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { revealWorkspaceRegion } from '@/components/workspace/workspaceNav'
 import { useNearViewport } from '@/components/workspace/useNearViewport'
 import { usePlanUndo } from '@/components/workspace/PlanUndo'
@@ -35,7 +35,7 @@ import {
   type RuleDetail,
 } from './StrategyFigures'
 import { BudgetLevels } from './BudgetLevels'
-import { StrategyAge, StrategyBudget, type BudgetDraft } from './StrategyControls'
+import { StrategyAge, StrategyBudget } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
 import { StrategyBreakdown } from './StrategyBreakdown'
 import { StrategyInspector, type InspectedRule } from './StrategyInspector'
@@ -56,12 +56,20 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   const view = useWorkspaceUiStore(({ strategyView }) =>
     strategyView?.planId === planId ? strategyView : initialStrategyView
   )
-  const { budgetView, historyView, custom, expanded } = view
+  const { budgetView, historyView, custom, expanded, draft } = view
   const year = useWorkspaceUiStore(({ inspection }) =>
     inspection?.planId === planId && !inspection.strategyAverage ? inspection.year : null
   )
   const updateView = (change: Partial<StrategyView>) => {
-    useWorkspaceUiStore.setState({ strategyView: { ...view, ...change, planId } })
+    // Submitting a new test also clears the entry. Merge against the latest
+    // controls so clearing it cannot bring back the previous amount.
+    useWorkspaceUiStore.setState(({ strategyView }) => ({
+      strategyView: {
+        ...(strategyView?.planId === planId ? strategyView : initialStrategyView),
+        planId,
+        ...change,
+      },
+    }))
   }
   const start = Math.max(params.currentAge, params.retirementAge)
   const showHistory = historyView && !budgetView && start < params.endAge
@@ -92,7 +100,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
   const target = custom ?? comparisonBudget(params)
   // A new entry belongs to the field until submitted. Keep the last test
   // on screen and labelled, but never offer to apply it over a pending edit.
-  const [draft, setDraft] = useState<BudgetDraft>(null)
+  const locale = useLocale()
   const hint = useId()
   const toolbar = useRef<HTMLDivElement>(null)
   const tested = useRef<HTMLDivElement>(null)
@@ -137,7 +145,7 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
             targetLabel={targetLabel}
             hint={hint}
             draft={draft}
-            onDraft={setDraft}
+            onDraft={(draft) => updateView({ draft })}
             custom={custom !== null}
             onChange={(custom) => updateView({ custom })}
           />
@@ -179,7 +187,9 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
       </div>
       {budgetView && (
         <div ref={tested} className="ws-strategy-tested" id={hint}>
-          {draft?.invalid && <p role="alert">{t('invalid')}</p>}
+          {draft?.invalid && (
+            <p role="alert">{t(draft.locale === locale ? 'invalid' : 'invalidLanguage')}</p>
+          )}
           <p role="status">
             {target <= 0 ? (
               t('empty')

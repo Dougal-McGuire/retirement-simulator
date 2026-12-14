@@ -1960,6 +1960,7 @@
       "restoreTest": "Restore the tested amount of {target}",
       "untested": "Not tested yet. The table shows {target}/month.",
       "reset": "Restore plan amount",
+      "invalidLanguage": "Check the decimal separator in your original entry. Enter the amount again, for example €4,200.75.",
       "invalid": "Enter an amount above €0 with up to two decimal places, e.g. €4,200.75.",
       "empty": "How much would you like to spend each month in retirement? Enter an amount in today’s euros.",
       "tested": "{target}/month every retirement year",

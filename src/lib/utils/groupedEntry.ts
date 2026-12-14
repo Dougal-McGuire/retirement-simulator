@@ -2,6 +2,7 @@ import {
   caretIndexForSignificant,
   countSignificantChars,
   formatGroupedDraft,
+  getNumberSeparators,
   normalizedAmount,
   type NumberSeparators,
 } from './numberFormat'
@@ -66,4 +67,21 @@ export function editGroupedNumber(
   const rest = countSignificantChars(raw.slice(caret), separators)
   const count = countSignificantChars(display, separators) - rest
   return { display, caret: caretIndexForSignificant(display, count, separators) }
+}
+
+/** A language switch can remount a money field mid-edit. Parse the
+ * original notation first, so an invalid third decimal can never turn
+ * into a thousands group in the new language. Keep any trailing zeros. */
+export function localAmountDraft(
+  { display, locale: source }: { display: string; locale: string },
+  locale: string
+) {
+  const plain = normalizedAmount(display, getNumberSeparators(source), 2)
+  return {
+    display:
+      plain === null || source === locale
+        ? display
+        : formatGroupedDraft(plain, locale, getNumberSeparators(locale)),
+    numeric: plain === null ? NaN : Number(plain),
+  }
 }
