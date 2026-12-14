@@ -1,4 +1,5 @@
 import { DEFAULT_PARAMS, type SimulationParams } from '@/types'
+import { budgetLevels } from '../shortfalls'
 import { runMonteCarloSimulation } from '../engine'
 import { applyCashFlows } from '../cashFlows'
 
@@ -106,6 +107,11 @@ it('can meet every requested payment while missing an independent lifestyle floo
   expect(result.shortfallDetails?.fundedPathsBelowLifestyleFloor).toBe(1)
   expect(result.shortfallDetails?.lifestyle?.affectedPaths).toBe(1)
   expect(result.shortfallDetails?.lifestyle?.medianMonthlyGapReal).toBeCloseTo(500 - 4000 / 12)
+  expect(result.shortfallDetails?.lifestyle?.levels?.find((row) => row.percent === 90)).toEqual({
+    percent: 90,
+    cents: 33333,
+    held: 1,
+  })
 })
 
 it('ignores working years for lifestyle, respects the funding tolerance and distinguishes recovery', () => {
@@ -193,4 +199,58 @@ it('counts monthly minimum misses after retirement independently of funding gaps
     60: { affectedPaths: 3, meanMonthlyGapReal: 50 },
     61: { affectedPaths: 3, meanMonthlyGapReal: 50 },
   })
+})
+
+it('finds the last whole cent covered in enough paths, counting every tie', () => {
+  const values = [150, 100.0099999, 100.01, 100.01, 0, 100.00999, 0]
+  const levels = budgetLevels(values)
+  expect(levels?.find((row) => row.percent === 50)).toEqual({ percent: 50, cents: 10001, held: 4 })
+  expect(levels?.find((row) => row.percent === 75)).toEqual({ percent: 75, cents: 0, held: 7 })
+  expect(levels?.map((row) => row.percent)).toEqual([50, 75, 80, 85, 90, 95, 99, 100])
+  for (const { percent, cents, held } of levels!) {
+    const covered = (amount: number) =>
+      values.filter((min) => amount / 100 - min <= 0.000001).length
+    expect(held).toBe(covered(cents))
+    expect(held * 100).toBeGreaterThanOrEqual(percent * values.length)
+    expect(covered(cents + 1) * 100).toBeLessThan(percent * values.length)
+  }
+  expect(budgetLevels([])).toBeUndefined()
+  for (const invalid of [-1, Number.POSITIVE_INFINITY, NaN, Number.MAX_SAFE_INTEGER]) {
+    expect(budgetLevels([1, invalid])).toBeUndefined()
+  }
+})
+
+it('tests the lowest ordinary spending across retirement, using the same paths even with a legacy goal', () => {
+  const params = plan({
+    currentAge: 59,
+    currentAssets: 2400,
+    retirementAge: 60,
+    endAge: 61,
+    legacyTargetReal: 5000,
+    simulationRuns: 5,
+    lifestyleFloorMonthlyReal: 90,
+  })
+  const sampler = {
+    nextGrowthFactor: (index: number, run: number) =>
+      index === 0 ? [1, 0.75, 0.75, 0.65, 0][run] : 1,
+    nextInflationFactor: () => 1,
+  }
+  const result = runMonteCarloSimulation(params, { sampler })
+  expect(result.successRate).toBe(0)
+  const details = result.shortfallDetails!
+  const levels = details.lifestyle!.levels!
+  expect(levels.find((row) => row.percent === 50)).toEqual({ percent: 50, cents: 5000, held: 3 })
+  expect(levels.find((row) => row.percent === 100)).toEqual({ percent: 100, cents: 0, held: 5 })
+  for (const { percent, cents, held } of levels) {
+    const count = (amount: number) =>
+      5 -
+      (runMonteCarloSimulation({ ...params, lifestyleFloorMonthlyReal: amount / 100 }, { sampler })
+        .shortfallDetails?.lifestyle?.affectedPaths ?? 0)
+    expect(count(cents)).toBe(held)
+    expect(count(cents + 1) * 100).toBeLessThan(percent * 5)
+  }
+  expect(
+    runMonteCarloSimulation({ ...params, lifestyleFloorMonthlyReal: 0 }, { sampler })
+      .shortfallDetails?.lifestyle
+  ).toBeNull()
 })

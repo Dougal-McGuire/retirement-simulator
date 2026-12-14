@@ -1827,6 +1827,21 @@
       "history": "Verlauf",
       "historyAxis": "Ausgaben von {start} bis {end} Jahren",
       "historySlider": "Monatsausgaben aller fünf Strategien nach Alter",
+      "levels": {
+        "find": "Budget finden",
+        "title": "Monatsbudget finden",
+        "headline": "Höchster Betrag, der in jedem Rentenjahr für laufende Ausgaben gedeckt war. Alle Beträge in heutigen Euro.",
+        "choice": "Mindestanteil der Verläufe",
+        "least": "Mindestens {percent, number} % der Verläufe",
+        "held": "Gedeckt in",
+        "amount": "Pro Monat",
+        "pending": "Im Feld steht ein ungeprüfter Betrag. Prüfe ihn oder setze ihn zurück, um einen anderen Betrag zu testen.",
+        "definition": "Geplante Sonderausgaben sind schon abgezogen. Bei Gleichständen können mehr Verläufe das Budget decken. Die Erfolgsquote und ein Erbziel werden getrennt geprüft.",
+        "action": "{amount} mit allen Strategien prüfen. Betrag aus {rule}.",
+        "note": "Wähle einen Betrag, um alle fünf Strategien damit zu prüfen. Dein Plan bleibt unverändert.",
+        "zero": "Kein positiver Betrag",
+        "close": "Schließen"
+      },
       "breakdown": {
         "byAge": {
           "series": "Monatsbudget auswerten",

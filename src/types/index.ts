@@ -224,6 +224,13 @@ export interface YearlyShortfall {
   meanMonthlyGapNominal?: number
 }
 
+/** A share of observed paths and the last whole cent covered in every year. */
+export interface BudgetLevel {
+  percent: number
+  cents: number
+  held: number
+}
+
 export interface ShortfallSummary {
   /** An absent age has no misses. Older result payloads may lack the series. */
   byAge?: Partial<Record<number, YearlyShortfall>>
@@ -243,7 +250,7 @@ export interface ShortfallDetails {
   fundedPathsBelowLifestyleFloor: number
   funding: ShortfallSummary
   /** Null when the reader has not set a lifestyle benchmark. */
-  lifestyle: ShortfallSummary | null
+  lifestyle: (ShortfallSummary & { levels?: BudgetLevel[] }) | null
 }
 
 export interface PercentileData {

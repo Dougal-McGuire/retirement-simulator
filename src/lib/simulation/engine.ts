@@ -14,7 +14,7 @@ import {
   HISTORICAL_MARKET_YEARS,
   type HistoricalMarketYear,
 } from '@/lib/simulation/data/historicalMarket'
-import { ShortfallDistribution } from '@/lib/simulation/shortfalls'
+import { ShortfallDistribution, budgetLevels, BUDGET_TOLERANCE } from '@/lib/simulation/shortfalls'
 import {
   DEFAULT_PATH_SEED,
   observedSuccessPercent,
@@ -1610,6 +1610,7 @@ export function runMonteCarloSimulation(
   const fundingGaps = new ShortfallDistribution()
   const lifestyleFloor = normalizedParams.lifestyleFloorMonthlyReal ?? 0
   const lifestyleGaps = lifestyleFloor > 0 ? new ShortfallDistribution() : null
+  const minimumSpending = lifestyleGaps ? ([] as number[]) : null
   let fundedPathsBelowLifestyleFloor = 0
 
   const depletionCounts = new Array<number>(ages.length).fill(0)
@@ -1626,6 +1627,7 @@ export function runMonteCarloSimulation(
     const random = sharedRandom ?? mulberry32(mixSeed(baseSeed, run))
     const result = runSingleSimulation(normalizedParams, schedule, sampler, run, random)
 
+    let minimum = Infinity
     const lastIndex = result.cashFlowHistory.length - 1
     result.cashFlowHistory.forEach((row, index) => {
       const nominal = (cashFlowMeans[index] ??= { ...row })
@@ -1645,9 +1647,10 @@ export function runMonteCarloSimulation(
         // not make the household appear to have a larger ordinary budget.
         const ordinarySpending =
           Math.max(0, realRow.expenses - realRow.shortfall - (realRow.scheduledExpenses ?? 0)) / 12
+        minimum = Math.min(minimum, ordinarySpending)
         const gap = lifestyleFloor - ordinarySpending
         // Ignore roundoff from deflating an exactly funded, indexed budget.
-        if (gap > 0.000001) lifestyleGaps.recordYear(age, gap, index === lastIndex)
+        if (gap > BUDGET_TOLERANCE) lifestyleGaps.recordYear(age, gap, index === lastIndex)
       }
       for (const key of Object.keys(row) as (keyof AnnualCashFlow)[]) {
         if (run === 0) {
@@ -1658,6 +1661,7 @@ export function runMonteCarloSimulation(
         real[key] = (real[key] ?? 0) + (realRow[key] ?? 0) / effectiveRuns
       }
     })
+    minimumSpending?.push(minimum)
     fundingGaps.endPath()
     if (lifestyleGaps?.endPath() && !result.failed) fundedPathsBelowLifestyleFloor++
     assetRuns.push(result.assetHistory)
@@ -1747,7 +1751,10 @@ export function runMonteCarloSimulation(
       bequestOnlyPaths: survivingRuns - successfulRuns,
       fundedPathsBelowLifestyleFloor,
       funding: fundingGaps.summary(calculatePercentile),
-      lifestyle: lifestyleGaps?.summary(calculatePercentile) ?? null,
+      lifestyle:
+        lifestyleGaps && minimumSpending
+          ? { ...lifestyleGaps.summary(calculatePercentile), levels: budgetLevels(minimumSpending) }
+          : null,
     },
     sampleAssetPaths,
     sampleAssetPathsReal,

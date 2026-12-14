@@ -90,6 +90,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | The same retirement year across strategy trends, details, cash flow and assets | `tests/strategy-year.spec.ts` |
 | Selected year and whole-retirement budget counts, chart taps and keyboard control | `tests/strategy-year-budget.spec.ts` |
 | Budget shortfalls by year, switching rules at a fixed age, focus after closing | `tests/strategy-budget-years.spec.ts` |
+| Budget amounts by share of paths, keyboard focus on return and protection for an unfinished amount | `tests/budget-levels.spec.ts` |
 | Spending by rule in both euro settings, fixed chart position when choosing a year | `tests/strategy-money.spec.ts` |
 | First draw shortcut, gross and net proceeds by age, disclosure and monthly and annual tax table | `tests/corridor-withdrawal.spec.ts` |
 | Spending by year, pension marker, touch and keyboard selection, table values, linked ledger, scale and zoom | `tests/corridor-explorer.spec.ts` |

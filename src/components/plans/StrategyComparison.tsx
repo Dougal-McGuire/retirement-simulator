@@ -34,6 +34,7 @@ import {
   StrategyFigures,
   type RuleDetail,
 } from './StrategyFigures'
+import { BudgetLevels } from './BudgetLevels'
 import { StrategyAge, StrategyBudget, type BudgetDraft } from './StrategyControls'
 import { StrategyAxis, StrategySeries, useStrategyHistory } from './StrategyHistory'
 import { StrategyBreakdown } from './StrategyBreakdown'
@@ -207,6 +208,16 @@ function CompareRules({ planId, params, visible }: StrategyComparisonProps & { p
           budgetView={budgetView}
           editing={draft !== null}
           editBudget={editBudget}
+          testBudget={(amount) => {
+            if (draft !== null || !toolbar.current) return
+            updateView({ custom: amount })
+            const button = toolbar.current.querySelector<HTMLButtonElement>('button[type="submit"]')
+            if (!button || button.closest('[inert]')) return
+            const current = document.activeElement
+            if (current && current !== document.body && !current.matches('.ws-find-budget')) return
+            button.focus({ preventScroll: true })
+            revealWorkspaceRegion(button, tested.current ?? button)
+          }}
           requestedOrder={view.order}
           onOrder={(order) => {
             // When the small table puts this metric under each rule,
@@ -236,6 +247,7 @@ interface TableProps extends StrategyComparisonProps {
   budgetView: boolean
   editing: boolean
   editBudget: () => void
+  testBudget: (amount: number) => void
   requestedOrder: StrategyOrder | null
   onOrder: (next: StrategyOrder | null) => void
   expanded: boolean
@@ -254,6 +266,7 @@ function ComparisonTable({
   budgetView,
   editing,
   editBudget,
+  testBudget,
   requestedOrder,
   onOrder,
   expanded,
@@ -401,6 +414,16 @@ function ComparisonTable({
               </span>
             ) : (
               <span className="ws-strategy-full">{t('basis')}</span>
+            )}
+            {budgetView && target !== null && (
+              <BudgetLevels
+                active={active}
+                rules={rules}
+                outcomes={outcomes}
+                target={target}
+                pending={editing}
+                test={testBudget}
+              />
             )}
             <button
               className="ws-strategy-more"

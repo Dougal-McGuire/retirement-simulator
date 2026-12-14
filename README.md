@@ -318,6 +318,13 @@ corridor looks like, and which levers move the result.
   misses with the largest average gap. Switching rules keeps the
   same age and closing the dialog restores the original table.
 
+  In “Budget prüfen”, choose **Budget finden** to check the reverse
+  question. Choose a share of the paths. Each rule shows the highest
+  monthly amount in today's euros covered in every retirement year in
+  at least that many paths. The actual count includes ties. Choose a
+  positive amount to test it across the five rules without editing the
+  plan. An unfinished entry stays in the field until tested or reset.
+
   Tap a column heading to sort, tap again to reverse the order and a third
   time to return to the original order. “Strategie” also offers every
   ordering on phones, including the figures below each rule. Missing

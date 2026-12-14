@@ -1827,6 +1827,21 @@
       "history": "Trends",
       "historyAxis": "Spending from age {start} to {end}",
       "historySlider": "Monthly spending for all five rules by age",
+      "levels": {
+        "find": "Find budget",
+        "title": "Find a monthly budget",
+        "headline": "Highest amount covered for everyday spending in every retirement year. All amounts in today’s euros.",
+        "choice": "Minimum share of paths",
+        "least": "At least {percent, number}% of paths",
+        "held": "Covered in",
+        "amount": "Per month",
+        "pending": "There’s an untested amount in the field. Test or reset it before trying a different amount.",
+        "definition": "Scheduled expenses have already been deducted. Ties can bring more paths above the threshold. Plan success and any legacy goal are assessed separately.",
+        "action": "Test {amount} across all rules. Amount from {rule}.",
+        "note": "Choose an amount to test it across all five rules. Your plan stays unchanged.",
+        "zero": "No positive amount",
+        "close": "Close"
+      },
       "breakdown": {
         "byAge": {
           "series": "Review the monthly budget",
