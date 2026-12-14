@@ -91,3 +91,37 @@ test('the draft year and ages unavailable in the editor cannot silently move ret
   })
   expect(buildScenarioSelection(long, ['laterRetirement'], { retirementAge: 101 })).toEqual({})
 })
+
+test('joint savings trials use the exact annual amount, including zero and smaller budgets', () => {
+  for (const annualSavings of [0, 24000, 50001, 60000]) {
+    const trial = buildScenarioParams(base, { annualSavings }).find(
+      ({ id }) => id === 'moreSavings'
+    )!
+    const patch = buildScenarioSelection(base, all, {
+      ...options,
+      retirementAge: 60,
+      annualSavings,
+    })
+    expect(trial.params.annualSavings).toBe(annualSavings)
+    expect(patch.annualSavings).toBe(annualSavings)
+    expect(patch.retirementAge).toBe(60)
+    expect(patch.customExpenses?.find((f) => f.id === 'health')?.amount).toBe(1300)
+  }
+  expect(buildScenarioSelection(base, all).annualSavings).toBe(48400)
+  expect(buildScenarioSelection(base, ['laterRetirement'], { annualSavings: 123 })).toEqual({
+    retirementAge: 64,
+  })
+  expect(
+    buildScenarioSelection({ ...base, annualSavings: 0 }, ['moreSavings'], { annualSavings: 1200 })
+  ).toEqual({ annualSavings: 1200 })
+  expect(base.annualSavings).toBe(44000)
+})
+
+test('the original, invalid or imprecise amounts leave no savings patch', () => {
+  for (const annualSavings of [44000, -1, 50.75, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(buildScenarioSelection(base, ['moreSavings'], { annualSavings })).toEqual({})
+    expect(
+      buildScenarioSelection(base, ['moreSavings', 'laterRetirement'], { annualSavings })
+    ).toEqual({ retirementAge: 64 })
+  }
+})

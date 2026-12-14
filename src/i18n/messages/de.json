@@ -2526,6 +2526,22 @@
         "selectedName": "{count, plural, one {# Ausgabe} other {# Ausgaben}} −10 %"
       },
       "combine": {
+        "savings": {
+          "title": "Sparbetrag testen",
+          "edit": "Sparbetrag für diesen Vergleich ändern",
+          "current": "Aktueller Plan · {annual} im Jahr",
+          "month": "Pro Monat (€)",
+          "year": "Pro Jahr (€)",
+          "hint": "Gib den Gesamtbetrag in einem der Felder in ganzen Euro ein. Der Plan rechnet mit dem Jahresbetrag.",
+          "equivalent": "Im Schnitt {monthly} pro Monat",
+          "invalid": "Gib einen gültigen Betrag in ganzen Euro ab null ein.",
+          "accept": "Betrag testen",
+          "cancel": "Abbrechen",
+          "preset": "+10 % einsetzen",
+          "different": "Sparbetrag ändern",
+          "same": "Gleicher Sparbetrag",
+          "name": "{amount} pro Jahr sparen"
+        },
         "retirementAge": "Rentenalter für diesen Vergleich",
         "unchanged": "Alter {age} · Aktueller Plan",
         "earlier": "{years, plural, one {# Jahr} other {# Jahre}} früher in Rente",

@@ -2526,6 +2526,22 @@
         "selectedName": "{count, plural, one {# expense} other {# expenses}} −10%"
       },
       "combine": {
+        "savings": {
+          "title": "Try a savings amount",
+          "edit": "Change savings for this trial",
+          "current": "Current plan · {annual} per year",
+          "month": "Per month (€)",
+          "year": "Per year (€)",
+          "hint": "Enter a total in whole euros in either field. The plan uses the annual amount.",
+          "equivalent": "{monthly} per month on average",
+          "invalid": "Enter a valid amount in whole euros, starting at zero.",
+          "accept": "Try amount",
+          "cancel": "Cancel",
+          "preset": "Use +10%",
+          "different": "Change savings",
+          "same": "Same savings",
+          "name": "Save {amount} a year"
+        },
         "retirementAge": "Retirement age for this trial",
         "unchanged": "Age {age} · Current plan",
         "earlier": "Retire {years, plural, one {# year} other {# years}} earlier",

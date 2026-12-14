@@ -276,6 +276,7 @@ export function buildScenarioBaselineParams(params: SimulationParams): Simulatio
 }
 
 export interface ScenarioOptions {
+  annualSavings?: number
   retirementAge?: number
   /** These bills stay at their current amounts for this trial only. */
   keepExpenses?: readonly string[]
@@ -308,6 +309,13 @@ export function buildScenarioParams(params: SimulationParams, options: ScenarioO
         ? proposed
         : params.retirementAge
 
+  const annualSavings =
+    options.annualSavings === undefined
+      ? Math.round(params.annualSavings * 1.1)
+      : Number.isSafeInteger(options.annualSavings) && options.annualSavings >= 0
+        ? options.annualSavings
+        : params.annualSavings
+
   return [
     {
       id: 'laterRetirement',
@@ -321,7 +329,7 @@ export function buildScenarioParams(params: SimulationParams, options: ScenarioO
       id: 'moreSavings',
       params: {
         ...params,
-        annualSavings: Math.round(params.annualSavings * 1.1),
+        annualSavings,
         simulationRuns: previewRuns,
       },
     },
@@ -398,6 +406,12 @@ export function buildScenarioSelection(
   const patch: Partial<SimulationParams> = {}
   for (const { id, params } of buildScenarioParams(base, options)) {
     if (!ids.includes(id)) continue
+    if (
+      id === 'moreSavings' &&
+      options.annualSavings !== undefined &&
+      params.annualSavings === base.annualSavings
+    )
+      continue
     if (
       id === 'laterRetirement' &&
       options.retirementAge !== undefined &&

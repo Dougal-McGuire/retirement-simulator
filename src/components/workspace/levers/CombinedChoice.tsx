@@ -10,6 +10,7 @@ export interface TrialOption {
   text: string
   enabled: boolean
   age?: number
+  savings?: number
 }
 
 interface Props extends TrialOption {

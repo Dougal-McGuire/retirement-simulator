@@ -154,6 +154,12 @@ corridor looks like, and which levers move the result.
   trial and tap the retirement age. Try any age available in the
   editor, earlier or later. Choosing your current plan's retirement
   age removes that change while keeping the other choices.
+- **Try a new savings amount.** In the combined trial, tap savings
+  and enter a total in whole euros per year or per month. A monthly
+  entry counts twelve times in the year. If the annual amount does
+  not divide evenly, the average is a guide only. The exact annual
+  figure stays in the trial. You can also try saving less or start
+  from zero.
 - **See which expenses change.** In Wirkung, open the list below the
   spending change or inside the combined trial. Check the current amount,
   proposal and difference per month or year. Expenses that only apply

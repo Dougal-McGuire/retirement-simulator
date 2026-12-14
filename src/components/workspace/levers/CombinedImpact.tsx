@@ -27,6 +27,8 @@ import { ExpenseChanges } from './ExpenseChanges'
 import { expenseChanges } from '@/lib/insights/expenseChanges'
 import { retirementSliderRange } from '@/lib/validation/fieldValidation'
 import { CombinedChoice, type TrialOption } from './CombinedChoice'
+import { useMoney } from '@/lib/hooks/useMoney'
+import { TrialSavings } from './TrialSavings'
 import { TrialAge } from './TrialAge'
 import { useLeverPreview } from './useLeverPreview'
 import './combined-impact.css'
@@ -56,7 +58,17 @@ export function CombinedImpact({
   const [retirementAge, setRetirementAge] = useState<number>()
   const range = retirementSliderRange(base).entryBounds
   const canAdjustAge = range.min < range.max
-  const limits = useMemo(() => ({ keepExpenses: kept, retirementAge }), [kept, retirementAge])
+  const money = useMoney()
+  const tl = useTranslations('workspace.levers')
+  const [annualSavings, setAnnualSavings] = useState<number>()
+  const limits = useMemo(
+    () => ({ keepExpenses: kept, retirementAge, annualSavings }),
+    [kept, retirementAge, annualSavings]
+  )
+  const presetSavings = useMemo(
+    () => buildScenarioParams(base).find(({ id }) => id === 'moreSavings')!.params.annualSavings,
+    [base]
+  )
   const spending = useMemo(
     () => buildScenarioParams(base).find(({ id }) => id === 'lowerSpending')!.params,
     [base]
@@ -80,6 +92,22 @@ export function CombinedImpact({
             enabled: diff !== 0,
           }
         }
+        if (id === 'moreSavings') {
+          const value = params.annualSavings
+          if (annualSavings !== undefined && value !== presetSavings) {
+            return {
+              id,
+              savings: value,
+              name: t(value === base.annualSavings ? 'savings.same' : 'savings.different'),
+              text: tl('savingsPreview', {
+                before: money.full(base.annualSavings),
+                after: money.full(value),
+              }),
+              enabled: value !== base.annualSavings,
+            }
+          }
+          return { id, savings: value, name: nameOf(id), ...previewOf(id, base, params) }
+        }
         if (id === 'lowerSpending' && partial)
           return {
             id,
@@ -93,7 +121,21 @@ export function CombinedImpact({
           ...previewOf(id, base, params),
         }
       }),
-    [base, limits, nameOf, previewOf, te, none, partial, t, canAdjustAge]
+    [
+      base,
+      limits,
+      nameOf,
+      previewOf,
+      te,
+      none,
+      partial,
+      t,
+      canAdjustAge,
+      annualSavings,
+      presetSavings,
+      money,
+      tl,
+    ]
   )
   const selected = useMemo(
     () =>
@@ -167,6 +209,8 @@ export function CombinedImpact({
     .map((id) => {
       if (id === 'laterRetirement')
         return t('name.laterRetirement', { age: proposal?.retirementAge ?? base.retirementAge })
+      if (id === 'moreSavings' && annualSavings !== undefined && annualSavings !== presetSavings)
+        return t('savings.name', { amount: money.full(annualSavings) })
       if (id === 'lowerSpending' && partial) return te('selectedName', { count: changed })
       return t(`name.${id}`)
     })
@@ -236,15 +280,29 @@ export function CombinedImpact({
                   )
                 }}
               >
-                {id === 'laterRetirement' && age !== undefined && (
-                  <TrialAge
-                    base={base}
-                    age={age}
+                {id === 'moreSavings' && option.savings !== undefined ? (
+                  <TrialSavings
+                    base={base.annualSavings}
+                    preset={presetSavings}
+                    text={option.text}
+                    amount={option.savings}
                     onChange={(value) => {
-                      setRetirementAge(value)
+                      setAnnualSavings(value)
                       setExcluded((list) => list.filter((other) => other !== id))
                     }}
                   />
+                ) : (
+                  id === 'laterRetirement' &&
+                  age !== undefined && (
+                    <TrialAge
+                      base={base}
+                      age={age}
+                      onChange={(value) => {
+                        setRetirementAge(value)
+                        setExcluded((list) => list.filter((other) => other !== id))
+                      }}
+                    />
+                  )
                 )}
               </CombinedChoice>
             )

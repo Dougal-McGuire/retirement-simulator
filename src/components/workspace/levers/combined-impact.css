@@ -162,6 +162,105 @@
     min-height: 48px;
   }
 }
+html .ws-trial-saving-dialog[data-slot='dialog-content'] {
+  max-width: min(32rem, calc(100vw - 24px));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.ws-trial-saving-dialog [data-slot='dialog-description'] {
+  color: var(--ui-muted);
+}
+.ws-trial-saving-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.ws-trial-saving-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--pad) var(--ui-space-4);
+  font-variant-numeric: tabular-nums;
+}
+.ws-trial-saving-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--ui-space-2);
+  padding-block: var(--ui-space-1);
+  border-block: 1px solid var(--ui-border);
+}
+.ws-trial-saving-head strong {
+  font-weight: 500;
+}
+.ws-trial-saving-head button,
+.ws-trial-saving-form input {
+  min-height: 44px;
+  font-size: var(--ui-font-body);
+}
+.ws-trial-saving-head button {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ui-accent);
+}
+.ws-trial-saving-form input {
+  font-size: 16px;
+  min-width: 0;
+}
+.ws-trial-saving-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+  padding-block: var(--ui-space-3);
+}
+.ws-trial-saving-fields label {
+  min-width: 0;
+}
+.ws-trial-saving-fields span {
+  display: block;
+  margin-bottom: var(--ui-space-1);
+  font-weight: 600;
+}
+.ws-trial-saving-fields input[aria-invalid] {
+  border-color: var(--danger);
+}
+.ws-trial-saving-body p {
+  margin: 0;
+  color: var(--ui-muted);
+  line-height: 1.45;
+}
+.ws-trial-saving-body [role='alert'] {
+  color: var(--danger);
+}
+.ws-combine-choice[data-picker] button.ws-combine-preview {
+  cursor: pointer;
+}
+@media (max-width: 440px) {
+  .ws-trial-saving-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 440px) {
+  .ws-trial-saving-dialog [data-slot='dialog-description'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ws-trial-saving-fields {
+    padding-block: var(--ui-space-1);
+  }
+  .ws-trial-saving-body {
+    padding-bottom: var(--ui-space-2);
+  }
+  .ws-trial-saving-dialog [data-slot='dialog-footer'] {
+    padding-block: var(--ui-space-2);
+  }
+  .ws-trial-saving-dialog [data-slot='dialog-header'] {
+    padding-block: var(--ui-space-3);
+  }
+}
 .ws-combine-outcome {
   margin-top: var(--ui-space-4);
 }
