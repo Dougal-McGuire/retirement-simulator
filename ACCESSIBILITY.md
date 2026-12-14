@@ -65,6 +65,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Shared and plan-specific calendar years in the slider value, asset table and spending rows | `tests/compare-calendar.spec.ts` |
 | Annual coverage by plan, aligned figures, keyboard return, adding a plan after scrolling and comparisons across different budgets or periods | `tests/compare-budget.spec.ts` |
 | Switching the comparison to signed differences in the plot, age reader and table | `tests/compare-difference.spec.ts` |
+| Direct jumps to the plan list, assets, spending and assumptions, with focus at the heading | `tests/compare-sections.spec.ts` |
 | Monthly spending, coverage, common ages and definitions in the plan comparison | `tests/compare-spending.spec.ts`, `src/components/simulation-compact/__tests__/compareSpending.test.ts` |
 | Comparison column alignment, keyboard focus, per-plan differences and editing on phones | `tests/compare-inputs.spec.ts` |
 | Offsetting expenses, tax modes, pension shares and growth rates in the differences filter | `tests/compare-cash-flows.spec.ts`, `src/lib/simulation/__tests__/planDiff.test.ts` |

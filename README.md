@@ -166,6 +166,10 @@ corridor looks like, and which levers move the result.
   plan’s median minus the active plan’s median, using the whole euros
   shown for that age. The table follows the same selection. A blank
   stretch means the two plans have no ages in common there.
+- **Jump to a comparison section.** Open the comparison heading to
+  go straight to assets, spending or assumptions. The first menu item
+  returns to the plans and their outcomes. The comparison keeps the
+  age you chose. Back still takes you out of the comparison in one step.
 - **Check the assumptions side by side.** The count beside Assumptions
   tells you how many rows differ. Each value in bold differs from the
   first plan. The plan names stay in view as you scroll. Choose a name

@@ -623,6 +623,69 @@
   line-height: 1.3;
   white-space: nowrap;
 }
+.compare-title h2 {
+  margin: 0;
+  font: inherit;
+}
+.compare-jump {
+  display: inline-flex;
+  gap: 6px;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.compare-jump svg {
+  flex: none;
+  color: var(--ui-accent);
+}
+.compare-jump:hover,
+.compare-jump[aria-expanded='true'] {
+  color: var(--ui-accent);
+}
+.compare-title .ws-popover-panel {
+  width: max-content;
+  font-weight: 400;
+  line-height: 1.4;
+  max-height: calc(
+    100dvh - var(--compare-start) - var(--ws-compare-height) - var(--ws-bottom-inset) - 30px
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.compare-jump-short {
+  display: none;
+}
+@container ws-viewport (max-width:356px) {
+  .compare-jump-long {
+    display: none;
+  }
+  .compare-jump-short {
+    display: inline;
+  }
+}
+@media (max-height: 520px) {
+  /* The unpinned result strip remains visible at the top. Keep the
+     section menu above the strip (30) and below the app bar (43). */
+  .ws-page .compare-header:has(.compare-jump[aria-expanded='true']) {
+    z-index: 31;
+  }
+  .ws-page .compare-title .ws-popover-panel {
+    position: fixed;
+    top: calc(var(--ws-bar-bottom) + 10px);
+    left: var(--ui-space-4);
+    max-height: calc(100dvh - var(--ws-bar-bottom) - var(--ws-bottom-inset) - 20px);
+  }
+}
+@media (max-height: 520px) and (min-width: 470px) {
+  .compare-title .ws-popover-panel {
+    max-width: min(460px, calc(100vw - 2 * var(--ui-space-4)));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: max-content;
+  }
+}
 .compare-chip {
   display: inline-flex;
   align-items: center;
@@ -1222,6 +1285,47 @@ html .compare-choices button:focus-visible {
    inside the frame for the whole 11 px marker and its 1 px outline. */
 .compare-fan .ws-asset-frame {
   padding-inline-end: 7px;
+}
+/* A section jump needs a visible heading, even when the period button
+   appears. Keep the euro unit under the title, clear of the tap targets. */
+@container ws-head (max-width:380px) {
+  .compare-chart .ws-fan-head:has(.ws-fan-reset) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content repeat(3, 44px);
+    grid-template-rows: 22px 22px;
+    gap: 0;
+    padding-inline-end: 0;
+  }
+  .compare-chart .ws-fan-heading:has(.ws-fan-reset) {
+    display: contents;
+  }
+  .compare-chart .ws-fan-heading:has(.ws-fan-reset) .ws-fan-title {
+    grid-area: 1 / 1;
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    font-size: var(--ui-font-small);
+    align-self: end;
+  }
+  .compare-chart .ws-fan-head:has(.ws-fan-reset) .ws-fan-unit {
+    grid-area: 2 / 1;
+    align-self: start;
+    color: var(--ui-muted);
+  }
+  .compare-chart
+    .ws-fan-head:has(.ws-fan-reset)
+    :is(.ws-fan-reset, .ws-fan-view, .ws-chart-size, .ws-fan-options) {
+    grid-row: 1 / 3;
+    margin-inline: 0;
+  }
+  .compare-chart .ws-fan-heading .ws-fan-reset {
+    padding-inline: 2px;
+  }
+  .compare-chart .ws-fan-head:has(.ws-fan-reset) .compare-choice {
+    grid-area: 3 / 1 / 4 / -1;
+  }
 }
 .compare-fan .compare-choice {
   display: flex;

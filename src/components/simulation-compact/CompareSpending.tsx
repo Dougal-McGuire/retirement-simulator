@@ -59,7 +59,7 @@ export function CompareSpending({ currentAge, plans, age, first, last, real, onP
       data-age={age}
     >
       <div className="compare-spending-head">
-        <h3 id="compare-spending-title">
+        <h3 id="compare-spending-title" tabIndex={-1}>
           {t('title', { age })}
           {currentAge !== undefined && <ComparisonYear year={yearForAge(age, currentAge)} />}
         </h3>

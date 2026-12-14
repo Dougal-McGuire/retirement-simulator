@@ -19,6 +19,7 @@ import {
 import { useComparisonStore, useSetComparisonSelection } from '@/lib/stores/comparisonStore'
 import { buildCompactKpis, type CompactKpis } from './metrics'
 import { comparisonSpending } from './comparisonSpending'
+import { CompareSections } from './CompareSections'
 import { CompareFanChart, type CompareFanSeries } from './CompareFanChart'
 import { CompareInputs } from './CompareInputs'
 import { CompareOutcomes } from './CompareOutcomes'
@@ -250,9 +251,7 @@ export function CompareView({ onExit, onOpenPlanEditor }: CompareViewProps) {
   return (
     <div data-testid="compare-view" onFocusCapture={revealCompareControl}>
       <header className="compare-header">
-        <h2 id="compare-title" tabIndex={-1} className="compare-title">
-          {t('title')}
-        </h2>
+        <CompareSections plans={chartSeries.length} />
         <ComparePlans
           plans={planChoices}
           selected={selectedIds}

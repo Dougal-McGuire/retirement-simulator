@@ -240,7 +240,9 @@ export function CompareInputs({ ready, onOpenPlanEditor }: CompareInputsProps) {
   return (
     <div className="compare-inputs">
       <div className="compare-inputs-head">
-        <h3 id="compare-inputs-title">{t('inputs')}</h3>
+        <h3 id="compare-inputs-title" tabIndex={-1}>
+          {t('inputs')}
+        </h3>
         {ready.length > 1 && (
           <span id="compare-difference-count" data-testid="compare-difference-count">
             {t('changesCount', { count: differenceCount })}
