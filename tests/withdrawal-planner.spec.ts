@@ -63,7 +63,7 @@ test.describe('withdrawal planner', () => {
         currentAge: 60,
         retirementAge: 61,
         legalRetirementAge: 61,
-        endAge: 61,
+        endAge: 65, // Keep the fixture beyond retirement and inside the editor’s valid range.
         currentAssets: 10000,
         averageROI: 0,
         roiVolatility: 0,
