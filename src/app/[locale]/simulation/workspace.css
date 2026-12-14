@@ -2130,3 +2130,57 @@ html .compare-choices button:focus-visible {
     padding-inline: 3px;
   }
 }
+
+/* Keep the expanded comparison readable above the fold in landscape.
+   The reader always reports both actual balances and signed changes. */
+.ws-chart-dialog .compare-fan .compare-reference {
+  flex: none;
+}
+@media (max-height: 490px) {
+  .ws-chart-dialog .compare-fan .compare-reader {
+    padding-block: 0;
+    margin-top: 3px;
+  }
+  .ws-chart-dialog .compare-fan .compare-reader dl {
+    margin-top: 0;
+  }
+  .ws-chart-dialog .compare-fan .compare-reader dl > div {
+    padding-block: 1px;
+    min-height: 23px;
+    font-size: var(--ui-font-small);
+  }
+  .ws-chart-dialog .compare-fan .compare-reference {
+    padding-block: 1px 5px;
+  }
+  .ws-chart-dialog .compare-fan .ws-asset-frame {
+    flex-basis: 110px;
+  }
+  @container ws-head (min-width:490px) {
+    .ws-chart-dialog .compare-fan .ws-fan-head {
+      column-gap: 4px;
+      padding-inline-end: 0;
+      margin-inline-end: 0;
+    }
+    .ws-chart-dialog .compare-fan .ws-fan-head :is(.ws-fan-view, .ws-chart-size, .ws-fan-options) {
+      margin-inline: 0;
+    }
+    .ws-chart-dialog .compare-fan .ws-fan-head .compare-choice {
+      order: 0;
+      margin: 0;
+      flex: none;
+    }
+    .ws-chart-dialog .compare-fan .ws-fan-head .compare-choice button {
+      padding-inline: 6px;
+      flex: none;
+    }
+  }
+  @container ws-head (min-width:490px) and (max-width:640px) {
+    .ws-chart-dialog .compare-fan .ws-fan-heading:has(.ws-fan-reset) .ws-fan-title {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  }
+}

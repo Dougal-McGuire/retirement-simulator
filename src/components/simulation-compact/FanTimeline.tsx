@@ -38,13 +38,20 @@ export function FanPlot({
 }: FanPlotProps) {
   const { ages, age, cursor, preview, events, last } = reader
   const money = useMoney()
+  // The short expanded chart labels alternate lines. Count from
+  // zero when the plot shows differences on either side of the plan.
+  const baseline = Math.max(
+    0,
+    geometry.gridLines.findIndex((tick) => tick.value === 0)
+  )
   return (
     <div className="ws-asset-frame" hidden={tableOpen}>
       <div className="ws-asset-ticks" aria-hidden="true">
-        {geometry.gridLines.map(({ value, topPct }) => (
+        {geometry.gridLines.map(({ value, topPct }, index) => (
           <span
             key={value}
             className="ws-chart-ylabel"
+            data-minor={index % 2 !== baseline % 2 || undefined}
             style={{ top: `clamp(8px, ${topPct}, 100% - 8px)` }}
           >
             {money.axis(value)}

@@ -96,6 +96,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
 | Asset range buttons, spoken endpoints, shared table columns and interval labels | `tests/asset-bands.spec.ts` |
+| Full-screen comparison, keyboard return, table and zoom after rotation | `tests/compare-expanded.spec.ts` |
 | Enlarging charts and tables, rotating a phone, preserving year and zoom, Escape and focus return | `tests/expanded-charts.spec.ts` |
 | The same retirement year across strategy trends, details, cash flow and assets | `tests/strategy-year.spec.ts` |
 | Time periods in comparison headings, sort options and expanded phone rows | `tests/strategy-periods.spec.ts` |

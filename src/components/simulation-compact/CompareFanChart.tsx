@@ -13,6 +13,7 @@ import {
 } from './fanGeometry'
 import { useFanRange } from './FanRange'
 import { FanToolbar, type ScaleMode } from './FanToolbar'
+import { ChartViewport } from '@/components/workspace/ChartViewport'
 import { SegmentedRadio } from '@/components/ui/segmented-radio'
 import { differencesByAge } from '@/components/workspace/differencesByAge'
 import { useYearCursor } from '@/components/workspace/useYearCursor'
@@ -176,111 +177,113 @@ export function CompareFanChart({ series, displayReal }: CompareFanChartProps) {
   return (
     <>
       <div className="compare-chart">
-        <div
-          className="ws-fan compare-fan"
-          data-difference={difference || undefined}
-          data-testid="compare-fan-chart"
-        >
-          <FanToolbar
-            id="compare-assets-title"
-            displayReal={displayReal}
-            range={range}
-            ages={timeline}
-            retirementAge={retirementAge}
-            tableOpen={table}
-            toggleTable={() => setTable((open) => !open)}
-            hideScale={difference}
-            scaleMode={scale}
-            setScaleMode={setScale}
+        <ChartViewport title={tt('title')}>
+          <div
+            className="ws-fan compare-fan"
+            data-difference={difference || undefined}
+            data-testid="compare-fan-chart"
           >
-            {lines.length > 1 ? (
-              <SegmentedRadio
-                ariaLabel={t('assetMeasure')}
-                className="compare-choice"
-                testId="compare-asset-mode"
-                value={difference}
-                onChange={setDifference}
-                options={[
-                  { value: false, label: table ? year('median') : t('bandShort') },
-                  { value: true, label: t('difference') },
-                ]}
-              />
-            ) : (
-              <span className="ws-fan-legend">{table ? t('tableMedian') : t('chartBand')}</span>
+            <FanToolbar
+              id="compare-assets-title"
+              displayReal={displayReal}
+              range={range}
+              ages={timeline}
+              retirementAge={retirementAge}
+              tableOpen={table}
+              toggleTable={() => setTable((open) => !open)}
+              hideScale={difference}
+              scaleMode={scale}
+              setScaleMode={setScale}
+            >
+              {lines.length > 1 ? (
+                <SegmentedRadio
+                  ariaLabel={t('assetMeasure')}
+                  className="compare-choice"
+                  testId="compare-asset-mode"
+                  value={difference}
+                  onChange={setDifference}
+                  options={[
+                    { value: false, label: table ? year('median') : t('bandShort') },
+                    { value: true, label: t('difference') },
+                  ]}
+                />
+              ) : (
+                <span className="ws-fan-legend">{table ? t('tableMedian') : t('chartBand')}</span>
+              )}
+            </FanToolbar>
+            {difference && (
+              <p id="compare-reference" className="compare-reference">
+                {scope}
+              </p>
             )}
-          </FanToolbar>
-          {difference && (
-            <p id="compare-reference" className="compare-reference">
-              {scope}
-            </p>
-          )}
-          <FanPlot
-            reader={reader}
-            label={label}
-            descriptionId={difference ? 'compare-reference' : undefined}
-            valueText={valueText}
-            tableOpen={table}
-            geometry={geometry}
-            dots={dots}
-            details={details}
-          >
-            <ComparePaths difference={difference} lines={lines} geometry={geometry} ages={ages} />
-          </FanPlot>
-          <CompareYearTable
-            difference={difference}
-            mixed={mixed}
-            ages={ages}
-            lines={lines}
-            active={table ? reader.index : null}
-            onSelect={setPicked}
-          />
-          <div className="compare-reader">
-            <div className="compare-reader-head">
-              <FanAgePicker reader={reader} currentAge={currentAge} />
-              <span>{tt('medianShort')}</span>
-              {lines.length > 1 && <span>{t('difference')}</span>}
-            </div>
-            <dl aria-live="polite" aria-atomic="true">
-              {lines.map((line, i) => {
-                const amount = line.median.get(age)
-                const delta = line.delta.get(age)
-                return (
-                  <div key={line.id}>
-                    <dt>
-                      <span
-                        className="compare-line"
-                        style={{ borderColor: line.color, borderTopStyle: lineStyle(i) }}
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {line.name}
-                        {mixed && <ComparisonYear year={calendarAt(line.ages, age)} />}
-                      </span>
-                    </dt>
-                    <dd
-                      data-testid="compare-year-amount"
-                      title={amount === undefined ? t('outside') : undefined}
-                    >
-                      {amount === undefined ? '—' : money.full(amount)}
-                    </dd>
-                    {lines.length > 1 && (
-                      <dd>
-                        {line.base
-                          ? t('reference')
-                          : delta === undefined
-                            ? '—'
-                            : money.signed(delta)}
+            <FanPlot
+              reader={reader}
+              label={label}
+              descriptionId={difference ? 'compare-reference' : undefined}
+              valueText={valueText}
+              tableOpen={table}
+              geometry={geometry}
+              dots={dots}
+              details={details}
+            >
+              <ComparePaths difference={difference} lines={lines} geometry={geometry} ages={ages} />
+            </FanPlot>
+            <CompareYearTable
+              difference={difference}
+              mixed={mixed}
+              ages={ages}
+              lines={lines}
+              active={table ? reader.index : null}
+              onSelect={setPicked}
+            />
+            <div className="compare-reader">
+              <div className="compare-reader-head">
+                <FanAgePicker reader={reader} currentAge={currentAge} />
+                <span>{tt('medianShort')}</span>
+                {lines.length > 1 && <span>{t('difference')}</span>}
+              </div>
+              <dl aria-live="polite" aria-atomic="true">
+                {lines.map((line, i) => {
+                  const amount = line.median.get(age)
+                  const delta = line.delta.get(age)
+                  return (
+                    <div key={line.id}>
+                      <dt>
+                        <span
+                          className="compare-line"
+                          style={{ borderColor: line.color, borderTopStyle: lineStyle(i) }}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {line.name}
+                          {mixed && <ComparisonYear year={calendarAt(line.ages, age)} />}
+                        </span>
+                      </dt>
+                      <dd
+                        data-testid="compare-year-amount"
+                        title={amount === undefined ? t('outside') : undefined}
+                      >
+                        {amount === undefined ? '—' : money.full(amount)}
                       </dd>
-                    )}
-                  </div>
-                )
-              })}
-            </dl>
-            {differentPeriods && (
-              <p className="ws-footnote">{t(mixed ? 'differentDates' : 'missingYears')}</p>
-            )}
+                      {lines.length > 1 && (
+                        <dd>
+                          {line.base
+                            ? t('reference')
+                            : delta === undefined
+                              ? '—'
+                              : money.signed(delta)}
+                        </dd>
+                      )}
+                    </div>
+                  )
+                })}
+              </dl>
+              {differentPeriods && (
+                <p className="ws-footnote">{t(mixed ? 'differentDates' : 'missingYears')}</p>
+              )}
+            </div>
           </div>
-        </div>
+        </ChartViewport>
       </div>
       {lines.length > 1 && (
         <CompareSpending
