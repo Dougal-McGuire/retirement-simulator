@@ -49,17 +49,6 @@ export function YearDifferencePlot({ testId, bars, label, valueText, changes }: 
         aria-valuenow={bars.age}
         aria-valuetext={valueText}
         {...bars.events}
-        onPointerMove={(event) => {
-          // Revealing the panel can move it under a stationary mouse.
-          if (
-            event.pointerType === 'mouse' &&
-            !event.buttons &&
-            !event.movementX &&
-            !event.movementY
-          )
-            return
-          bars.events.onPointerMove(event)
-        }}
       >
         <span className="ws-difference-zero" aria-hidden="true" style={{ top: zero + '%' }} />
         <YearColumns reader={bars}>

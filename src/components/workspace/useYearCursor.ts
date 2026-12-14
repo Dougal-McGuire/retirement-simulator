@@ -1,6 +1,26 @@
 'use client'
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+
+// WebKit can repeat the last compatibility mouse position after a tap
+// or a scroll. In WebKit movementX/Y can be zero even for a real move.
+// The mousemove which follows pointermove lets the next event compare
+// screen positions. One passive listener serves all mounted year readers.
+let readers = 0
+let mouse: { x: number; y: number } | undefined
+function rememberMouse(event: MouseEvent) {
+  mouse = { x: event.clientX, y: event.clientY }
+}
+function trackMouse() {
+  if (++readers === 1)
+    document.addEventListener('mousemove', rememberMouse, { capture: true, passive: true })
+  return () => {
+    if (--readers === 0) {
+      document.removeEventListener('mousemove', rememberMouse, true)
+      mouse = undefined
+    }
+  }
+}
 
 /** One interaction model in asset lines, comparisons and booked cash flows.
  * Moving a mouse previews. A click, a completed scrub or a key commits. */
@@ -14,6 +34,21 @@ export function useYearCursor(
   const pointer = useRef<{ id: number; x: number; marker: number | null } | null>(null)
   const [drag, setDrag] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
+
+  useEffect(trackMouse, [])
+  const previewing = hover !== null
+  useEffect(() => {
+    if (!previewing) return
+    const clear = () => setHover(null)
+    document.addEventListener('scroll', clear, true)
+    document.addEventListener('pointerdown', clear, true)
+    window.addEventListener('blur', clear)
+    return () => {
+      document.removeEventListener('scroll', clear, true)
+      document.removeEventListener('pointerdown', clear, true)
+      window.removeEventListener('blur', clear)
+    }
+  }, [previewing])
 
   const last = ages.length - 1
   const clamp = (i: number) => Math.max(0, Math.min(last, i))
@@ -94,7 +129,10 @@ export function useYearCursor(
       },
       onPointerMove(event: PointerEvent<HTMLDivElement>) {
         if (pointer.current?.id === event.pointerId) setDrag(position(event))
-        else if (event.pointerType === 'mouse') setHover(markerAt(event) ?? position(event))
+        else if (event.pointerType === 'mouse') {
+          if (mouse?.x === event.clientX && mouse.y === event.clientY) return
+          setHover(markerAt(event) ?? position(event))
+        }
       },
       onPointerUp(event: PointerEvent<HTMLDivElement>) {
         if (pointer.current?.id !== event.pointerId) return
