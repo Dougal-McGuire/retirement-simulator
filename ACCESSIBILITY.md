@@ -88,6 +88,7 @@ Target: WCAG 2.1 AA, in German and English, light and dark colour schemes, from 
 | Monthly withdrawal on phones, keyboard and touch targets after edits, miniature chart after rotation | `tests/phone-draw.spec.ts` |
 | Focus after leaving a comparison via the miniature chart, coverage, the quick list or review | `tests/compare-shortcuts.spec.ts` |
 | Spending coverage through a selected age, touch at both ends, keyboard focus, saved comparisons and stale results | `tests/spending-coverage.spec.ts` |
+| Full-run budget alongside plan success, by-year details and returning focus after rotation | `tests/result-budget.spec.ts` |
 | Shortfall disclosure, counts, age selection and ledger handoff | `tests/shortfall-details.spec.ts`, `tests/funding-gaps.spec.ts` |
 | Contrast of withdrawal figures during recalculation, in light and dark mode | `tests/result-in-view.spec.ts` |
 | Asset range buttons, spoken endpoints, shared table columns and interval labels | `tests/asset-bands.spec.ts` |

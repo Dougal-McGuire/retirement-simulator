@@ -1,4 +1,5 @@
-import type { ShortfallDetails } from '@/types'
+import { observedSuccessPercent } from './context'
+import type { ShortfallDetails, SimulationResults } from '@/types'
 
 /** The engine counts the intersection directly. Legacy-only failures are
  * part of the funded row, but the result does not say which budget column
@@ -28,4 +29,45 @@ export function budgetBreakdown(details: ShortfallDetails) {
   return Object.values(counts).every((count) => Number.isSafeInteger(count) && count >= 0)
     ? counts
     : null
+}
+
+export function budgetOutcome({ params, shortfallDetails }: SimulationResults) {
+  return measuredBudget(params.lifestyleFloorMonthlyReal, shortfallDetails)
+}
+
+function measuredBudget(target: number, shortfallDetails: SimulationResults['shortfallDetails']) {
+  if (
+    !Number.isFinite(target) ||
+    target <= 0 ||
+    !shortfallDetails?.lifestyle ||
+    !Number.isSafeInteger(shortfallDetails.paths) ||
+    shortfallDetails.paths <= 0
+  )
+    return null
+  const { paths, lifestyle } = shortfallDetails
+  const held = paths - lifestyle.affectedPaths
+  return {
+    ...lifestyle,
+    target,
+    paths,
+    held,
+    rate: observedSuccessPercent(held, paths),
+    breakdown: budgetBreakdown(shortfallDetails),
+  }
+}
+
+/** The result page uses the full run. Without a minimum, show the
+ * starting reference, keeping the minimum and its statistics unset. */
+export function reportedBudget(result: SimulationResults) {
+  const { shortfallDetails: details, params } = result
+  const start = details?.startingBudget
+  const budget =
+    details && start && !params.lifestyleFloorMonthlyReal
+      ? measuredBudget(start.target, {
+          ...details,
+          lifestyle: start.summary,
+          fundedPathsBelowLifestyleFloor: start.fundedBelow,
+        })
+      : budgetOutcome(result)
+  return budget?.breakdown ? budget : null
 }

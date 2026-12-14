@@ -802,6 +802,18 @@ export function budgetAnnualAt(
   }
 }
 
+/** The ordinary monthly budget in today's euros. Use central inflation
+ * for fixed-euro items in both the comparison and the plan's result. */
+export function budgetMonthlyRealAt(
+  flows: CashFlowSeries,
+  offset: number,
+  averageInflation: number
+) {
+  const budget = budgetAnnualAt(flows, offset)
+  const inflation = 1 + Math.max(-0.99, averageInflation)
+  return (budget.linked + budget.fixed / Math.pow(inflation, offset)) / 12
+}
+
 /**
  * Expands the flow list into per-age totals.
  *

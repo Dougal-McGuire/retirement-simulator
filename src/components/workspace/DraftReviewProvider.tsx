@@ -16,6 +16,11 @@ const CoverageDetails = lazyComponent(() =>
 )
 export const coverageIntent = preloadOnIntent(CoverageDetails.preload)
 
+const ResultBudgetDetails = lazyComponent(() =>
+  import('./ResultBudgetDetails').then((module) => module.ResultBudgetDetails)
+)
+export const budgetIntent = preloadOnIntent(ResultBudgetDetails.preload)
+
 const OutcomeDetails = lazyComponent(() =>
   import('./OutcomeDetails').then((module) => module.OutcomeDetails)
 )
@@ -25,9 +30,11 @@ export const reviewIntent = preloadOnIntent(DraftReview.preload)
 interface Request {
   source: HTMLButtonElement | null
   selected?: string
-  view: 'outcome' | 'changes' | 'coverage'
+  view: 'outcome' | 'changes' | 'coverage' | 'budget'
   planId: string
 }
+
+const requiresDraft = (view: Request['view']) => view === 'outcome' || view === 'changes'
 
 type OpenReview = (
   source: HTMLButtonElement | null,
@@ -55,7 +62,7 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
   const activeId = useActivePlanId()
   const dirty = usePlanIsDirty()
   const [request, setRequest] = useState<Request | null>(null)
-  if (request && ((!dirty && request.view !== 'coverage') || request.planId !== activeId))
+  if (request && ((!dirty && requiresDraft(request.view)) || request.planId !== activeId))
     setRequest(null)
   const open = useCallback<OpenReview>(
     (source, selected, view = 'changes') => {
@@ -63,7 +70,7 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
       if (!planId || !commitAmount()) return
       leaveFlowEditor(budget, () => {
         const current = useSimulationStore.getState()
-        if ((current.isDirty || view === 'coverage') && current.activePlanId === planId) {
+        if ((current.isDirty || !requiresDraft(view)) && current.activePlanId === planId) {
           setRequest({ source, selected, planId, view })
         }
       })
@@ -75,7 +82,7 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
     <ReviewContext.Provider
       value={{
         open,
-        visible: request !== null && request.view !== 'coverage',
+        visible: request !== null && requiresDraft(request.view),
         pending: !!field,
         keepAmountFocus,
       }}
@@ -83,7 +90,9 @@ export function DraftReviewProvider({ children }: { children: ReactNode }) {
       {children}
       {request && (
         <SectionBoundary name="draft-review" variant="floating" onDismiss={close}>
-          {request.view === 'coverage' ? (
+          {request.view === 'budget' ? (
+            <ResultBudgetDetails trigger={request.source} close={close} />
+          ) : request.view === 'coverage' ? (
             <CoverageDetails trigger={request.source} close={close} />
           ) : request.view === 'outcome' ? (
             <OutcomeDetails

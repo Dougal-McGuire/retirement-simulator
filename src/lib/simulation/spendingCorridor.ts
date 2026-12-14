@@ -6,7 +6,7 @@ import type {
 } from '@/types'
 import { saleProceeds, type SaleProceeds } from '@/lib/insights/saleProceeds'
 import { GK_CAPITAL_PRESERVATION_CUT, GK_PROSPERITY_RAISE } from '@/lib/simulation/engine'
-import { budgetAnnualAt, buildCashFlowSeries } from '@/lib/simulation/cashFlows'
+import { budgetMonthlyRealAt, buildCashFlowSeries } from '@/lib/simulation/cashFlows'
 
 /**
  * The spending corridor: what a withdrawal strategy *promises*, next to what
@@ -95,10 +95,9 @@ function plannedBudget(params: SimulationParams): {
   const today = (linked: number, fixed: number, offset: number) =>
     (linked + fixed / Math.pow(inflation, offset)) / 12
   return {
-    budgetMonthly: flows.expenseLinked.map((_, offset) => {
-      const budget = budgetAnnualAt(flows, offset)
-      return today(budget.linked, budget.fixed, offset)
-    }),
+    budgetMonthly: flows.expenseLinked.map((_, offset) =>
+      budgetMonthlyRealAt(flows, offset, params.averageInflation)
+    ),
     scheduledMonthly: flows.expenseLinked.map((linked, offset) =>
       today(linked, flows.expenseFixed[offset], offset)
     ),

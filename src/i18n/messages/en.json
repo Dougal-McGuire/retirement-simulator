@@ -2488,6 +2488,17 @@
       "cashflow": "Cash flow at {age}",
       "shortLink": "Cash flow"
     },
+    "budgetResult": {
+      "budget": "Budget met every year",
+      "minimum": "Minimum met every year",
+      "amount": "{amount}/month · today",
+      "count": "{held} of {paths}",
+      "starting": "{rule} · Starting budget for everyday spending",
+      "personal": "{rule} · Your monthly minimum",
+      "compare": "Test 5 rules",
+      "missing": "This plan has no monthly budget to check.",
+      "retry": "Run again"
+    },
     "verdict": {
       "sentence": "Share of paths funded through age {end}.",
       "sentenceLegacy": "Share of paths funded through age {end} that also meet the bequest goal.",

@@ -1,5 +1,5 @@
 import type { SimulationParams, SimulationResults } from '@/types'
-import { budgetBreakdown } from './budgetBreakdown'
+import { budgetOutcome } from './budgetBreakdown'
 import { observedSuccessPercent } from './context'
 import {
   baselineMonthlySpending,
@@ -14,21 +14,6 @@ export function comparisonBudget(params: SimulationParams): number {
   return params.lifestyleFloorMonthlyReal > 0
     ? params.lifestyleFloorMonthlyReal
     : baselineMonthlySpending(params)
-}
-
-function budgetOutcome({ params, shortfallDetails }: SimulationResults) {
-  const target = params.lifestyleFloorMonthlyReal
-  if (!target || !shortfallDetails?.lifestyle || !shortfallDetails.paths) return null
-  const { paths, lifestyle } = shortfallDetails
-  const held = paths - lifestyle.affectedPaths
-  return {
-    ...lifestyle,
-    target,
-    paths,
-    held,
-    rate: observedSuccessPercent(held, paths),
-    breakdown: budgetBreakdown(shortfallDetails),
-  }
 }
 
 type MonthlyAmounts = { p10: number; median: number; p90: number }

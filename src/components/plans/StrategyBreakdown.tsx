@@ -19,13 +19,15 @@ import { budgetYears, type BudgetResult } from '@/lib/simulation/strategyCompari
 import { WITHDRAWAL_STRATEGIES, type SimulationParams, type WithdrawalStrategy } from '@/types'
 import type { InspectedRule } from './StrategyInspector'
 import type { StrategyOutcomes } from './useStrategyComparison'
+import './strategy-inspector.css'
 import './strategy-breakdown.css'
 
 type Counts = NonNullable<BudgetResult['breakdown']>
 
 interface Props {
   initialAge: number | null
-  request: InspectedRule
+  request: Pick<InspectedRule, 'restoreFocus' | 'rule'>
+  standalone?: boolean
   outcomes: StrategyOutcomes
   target: number
   params: SimulationParams
@@ -119,6 +121,7 @@ function BudgetMisses({ budget }: { budget: BudgetResult }) {
 export function StrategyBreakdown({
   initialAge,
   request,
+  standalone = false,
   outcomes,
   params,
   target,
@@ -133,6 +136,7 @@ export function StrategyBreakdown({
   const locale = useLocale()
   const format = useFormatter()
   const yearly = useTranslations('withdrawalPlanner.compare.breakdown.byAge')
+  const report = useTranslations('workspace.budgetResult')
   const [byAge, setByAge] = useState(false)
   const [selected, select] = useState<number | null>(initialAge)
   const [chosen, setChosen] = useState(request.rule)
@@ -172,6 +176,7 @@ export function StrategyBreakdown({
     >
       <DialogContent
         data-testid="strategy-breakdown"
+        data-report={standalone || undefined}
         className="rule-inspector budget-breakdown bg-card"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
@@ -191,25 +196,31 @@ export function StrategyBreakdown({
             {t('title')}
           </DialogTitle>
           <DialogDescription aria-live="polite" data-testid="breakdown-status">
-            {t(chosen === params.withdrawalStrategy ? 'active' : 'preview')}
+            {standalone
+              ? report(params.lifestyleFloorMonthlyReal ? 'personal' : 'starting', {
+                  rule: labels(`${chosen}.label`),
+                })
+              : t(chosen === params.withdrawalStrategy ? 'active' : 'preview')}
           </DialogDescription>
-          <label className="rule-choice">
-            <span aria-hidden="true">{labels(`${chosen}.label`)}</span>
-            <select
-              aria-label={t('rule')}
-              data-testid="breakdown-rule"
-              value={chosen}
-              onChange={(event) => setChosen(event.target.value as WithdrawalStrategy)}
-            >
-              {WITHDRAWAL_STRATEGIES.filter(matches).map((rule) => (
-                <option key={rule} value={rule}>
-                  {labels(`${rule}.label`)}
-                  {rule === params.withdrawalStrategy ? ` · ${compare('active')}` : ''}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={18} aria-hidden="true" />
-          </label>
+          {!standalone && (
+            <label className="rule-choice">
+              <span aria-hidden="true">{labels(`${chosen}.label`)}</span>
+              <select
+                aria-label={t('rule')}
+                data-testid="breakdown-rule"
+                value={chosen}
+                onChange={(event) => setChosen(event.target.value as WithdrawalStrategy)}
+              >
+                {WITHDRAWAL_STRATEGIES.filter(matches).map((rule) => (
+                  <option key={rule} value={rule}>
+                    {labels(`${rule}.label`)}
+                    {rule === params.withdrawalStrategy ? ` · ${compare('active')}` : ''}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={18} aria-hidden="true" />
+            </label>
+          )}
         </DialogHeader>
         <div className="rule-content" role="region" aria-label={t('title')} tabIndex={0}>
           <div className="budget-years-switch">
@@ -282,7 +293,7 @@ export function StrategyBreakdown({
               close()
             }}
           >
-            {t('change')}
+            {standalone ? report('compare') : t('change')}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         </DialogFooter>

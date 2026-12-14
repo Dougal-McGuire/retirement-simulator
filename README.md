@@ -77,6 +77,13 @@ corridor looks like, and which levers move the result.
   two ages. The comparison shows both endings and calculates the
   differences at the last age the plans share. Switching between nominal
   and today’s euros updates both the comparison and the workspace.
+- **Budget met every year** sits beside the success rate on wide screens
+  and below the chart on phones. A flexible withdrawal rule can reduce
+  spending in a lean year. The plan can then cover the reduced expenses
+  while missing the original budget. Select the figure to see the overlap,
+  the years affected and the gaps. This check uses the complete run and
+  your monthly minimum, or the unrounded starting budget if you have no
+  minimum. A separate five-rule test keeps its own amount.
 - **Check spending coverage** by tapping the age under “Reicht bis”.
   Pick a year to see how many paths covered spending every year through
   that age, including the years before retirement. The curve counts the

@@ -8,6 +8,7 @@ import { useMoney } from '@/lib/hooks/useMoney'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { useActivePlanId, usePlanIsDirty, useSimulationStore } from '@/lib/stores/simulationStore'
 import { simulationContextOf } from '@/lib/stores/useSimulationContext'
+import { BudgetFigure } from '../BudgetFigure'
 import { CoverageFigure } from '../CoverageFigure'
 import { ChangeRow } from '../ChangeChips'
 import {
@@ -35,7 +36,7 @@ import { ShortfallDetails } from './ShortfallDetails'
  * and every section under it.
  *
  * Rate line: the one large numeral, its delta against the saved plan, one
- * plain sentence, the run status. Facts line: how long the money lasts, what
+ * plain sentence, the budget in today's euros and the run status. Facts line: how long the money lasts, what
  * is left at the end (with its own delta), the first withdrawal, and the bad
  * case in muted text. Below 1180 px the dock above carries the numeral, the
  * delta and the status; the sentence and the facts stay here.
@@ -81,6 +82,7 @@ const HeadNumbers = memo(function HeadNumbers() {
             <span className="ws-rate-track" aria-hidden="true">
               <span style={{ width: (rate ?? 0) + '%' }} />
             </span>
+            <RateDelta surface="head" />
           </span>
           <div className="ws-head-summary">
             <p className="ws-head-sentence">
@@ -94,10 +96,10 @@ const HeadNumbers = memo(function HeadNumbers() {
               </p>
             )}
           </div>
+          {results && <BudgetFigure results={results} stale={stale} />}
         </>
       )}
       <span className="ws-head-run">
-        {!issue && <RateDelta surface="head" />}
         <RunStatusFigure
           surface="head"
           status={issue && !busy ? (issue === 'missing' ? 'empty' : 'stale') : status}

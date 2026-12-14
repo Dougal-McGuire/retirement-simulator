@@ -25,6 +25,7 @@ import {
   type CashFlowSeries,
   type PensionContext,
   buildCashFlowSeries,
+  budgetMonthlyRealAt,
   cashFlowSignature,
   netPensionAnnualAtAge,
   projectCustomExpenses,
@@ -1609,9 +1610,21 @@ export function runMonteCarloSimulation(
 
   const fundingGaps = new ShortfallDistribution()
   const lifestyleFloor = normalizedParams.lifestyleFloorMonthlyReal ?? 0
-  const lifestyleGaps = lifestyleFloor > 0 ? new ShortfallDistribution() : null
-  const minimumSpending = lifestyleGaps ? ([] as number[]) : null
-  let fundedPathsBelowLifestyleFloor = 0
+  // The starting budget is a reference for the report. It neither
+  // constrains spending nor turns a missed budget into a failed path.
+  const reportingTarget =
+    lifestyleFloor > 0
+      ? lifestyleFloor
+      : schedule.effectiveRetirementAge <= normalizedParams.endAge
+        ? budgetMonthlyRealAt(
+            schedule.flows,
+            schedule.effectiveRetirementAge - normalizedParams.currentAge,
+            normalizedParams.averageInflation
+          )
+        : 0
+  const lifestyleGaps = reportingTarget > 0 ? new ShortfallDistribution() : null
+  const minimumSpending = lifestyleFloor > 0 ? ([] as number[]) : null
+  let fundedBelow = 0
 
   const depletionCounts = new Array<number>(ages.length).fill(0)
 
@@ -1648,7 +1661,7 @@ export function runMonteCarloSimulation(
         const ordinarySpending =
           Math.max(0, realRow.expenses - realRow.shortfall - (realRow.scheduledExpenses ?? 0)) / 12
         minimum = Math.min(minimum, ordinarySpending)
-        const gap = lifestyleFloor - ordinarySpending
+        const gap = reportingTarget - ordinarySpending
         // Ignore roundoff from deflating an exactly funded, indexed budget.
         if (gap > BUDGET_TOLERANCE) lifestyleGaps.recordYear(age, gap, index === lastIndex)
       }
@@ -1663,7 +1676,7 @@ export function runMonteCarloSimulation(
     })
     minimumSpending?.push(minimum)
     fundingGaps.endPath()
-    if (lifestyleGaps?.endPath() && !result.failed) fundedPathsBelowLifestyleFloor++
+    if (lifestyleGaps?.endPath() && !result.failed) fundedBelow++
     assetRuns.push(result.assetHistory)
     spendingRuns.push(result.spendingHistory)
     // Deflate each path by *its own* realised inflation before percentiles are
@@ -1749,8 +1762,17 @@ export function runMonteCarloSimulation(
     shortfallDetails: {
       paths: effectiveRuns,
       bequestOnlyPaths: survivingRuns - successfulRuns,
-      fundedPathsBelowLifestyleFloor,
+      fundedPathsBelowLifestyleFloor: lifestyleFloor > 0 ? fundedBelow : 0,
       funding: fundingGaps.summary(calculatePercentile),
+      ...(lifestyleFloor === 0 && lifestyleGaps
+        ? {
+            startingBudget: {
+              target: reportingTarget,
+              summary: lifestyleGaps.summary(calculatePercentile),
+              fundedBelow,
+            },
+          }
+        : {}),
       lifestyle:
         lifestyleGaps && minimumSpending
           ? { ...lifestyleGaps.summary(calculatePercentile), levels: budgetLevels(minimumSpending) }

@@ -249,6 +249,9 @@ export interface ShortfallDetails {
   /** Paths below the lifestyle benchmark that nevertheless funded the entire plan. */
   fundedPathsBelowLifestyleFloor: number
   funding: ShortfallSummary
+  /** When no minimum has been set, report how the starting budget
+   * held up. This is a separate observation, never a saved assumption. */
+  startingBudget?: { target: number; summary: ShortfallSummary; fundedBelow: number }
   /** Null when the reader has not set a lifestyle benchmark. */
   lifestyle: (ShortfallSummary & { levels?: BudgetLevel[] }) | null
 }

@@ -2488,6 +2488,17 @@
       "cashflow": "Geldfluss mit {age}",
       "shortLink": "Geldfluss"
     },
+    "budgetResult": {
+      "budget": "Budget jedes Jahr gedeckt",
+      "minimum": "Minimum jedes Jahr erreicht",
+      "amount": "{amount}/Monat · heute",
+      "count": "{held} von {paths}",
+      "starting": "{rule} · Startbudget für laufende Ausgaben",
+      "personal": "{rule} · Dein monatliches Minimum",
+      "compare": "5 Strategien prüfen",
+      "missing": "Für diesen Plan liegt kein monatliches Budget vor.",
+      "retry": "Neu berechnen"
+    },
     "verdict": {
       "sentence": "So oft reicht dein Geld bis {end}.",
       "sentenceLegacy": "So oft reicht das Geld bis {end} samt Vermögensziel.",

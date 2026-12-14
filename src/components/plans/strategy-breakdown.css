@@ -347,3 +347,34 @@
     padding-block: 4px;
   }
 }
+/* The active result has one rule and no rule chooser. Keep its description
+   and the close button visible in the compact header. */
+.budget-breakdown.rule-inspector[data-report] > [data-slot='dialog-header'] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+}
+.budget-breakdown.rule-inspector[data-report]
+  > [data-slot='dialog-header']
+  [data-slot='dialog-description'] {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  margin: 0;
+}
+@media (min-height: 481px) {
+  .budget-breakdown.rule-inspector[data-report]
+    > [data-slot='dialog-header']
+    [data-slot='dialog-title'] {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
