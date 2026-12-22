@@ -726,6 +726,13 @@ export interface CashFlow {
    */
   pensionTaxMode?: PensionTaxMode
   /**
+   * Pension flows only: the share of the gross amount that goes to health and
+   * long-term-care insurance before the pension reaches the account, 0–0.5.
+   * Undefined = nothing is withheld (privately insured, or the plan carries
+   * the contribution as an expense of its own).
+   */
+  insuranceRate?: number
+  /**
    * Optional calendar month ("2033-01") a one-off was scheduled for. Display
    * only — `startAge` is what the model reads, derived from it when saved.
    */

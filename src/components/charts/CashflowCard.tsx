@@ -18,7 +18,7 @@ import {
   type FlowBreakdownItem,
   type FlowCategory,
 } from '@/lib/simulation/flowBreakdown'
-import { isOnceIncomeFlow } from '@/lib/simulation/cashFlows'
+import { isOnceIncomeFlow, withholdsInsurance } from '@/lib/simulation/cashFlows'
 import { useDisplayReal } from '@/lib/stores/displayStore'
 import { cn } from '@/lib/utils'
 import { CashflowGap } from './CashflowGap'
@@ -150,6 +150,9 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
     [ts, tColumn]
   )
 
+  // Contributions withheld from a pension are booked with its income tax.
+  const withheld = withholdsInsurance(results?.params.cashFlows) ? 'yes' : 'no'
+
   const expandable = useMemo(() => model?.expandable ?? [], [model])
   const presenter = useMemo<SankeyPresenter>(() => {
     const flowName = (flow: CashFlow) =>
@@ -182,10 +185,11 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
       name: (node) => {
         if (node.kind === 'item' && node.item) return itemName(node.item)
         if (node.kind === 'more') return ts('more', { count: node.folded?.length ?? 0 })
-        return ts(`nodes.${node.category}`)
+        return ts(`nodes.${node.category}`, { withheld })
       },
-      categoryName: (category) => ts(`nodes.${category}`),
+      categoryName: (category) => ts(`nodes.${category}`, { withheld }),
       itemName,
+      withheld,
       money,
       labelMoney: (value) => (value >= 10_000_000 ? moneyFormat.compact(value) : money(value)),
       percent: (share) =>
@@ -231,6 +235,7 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
     expanded,
     expandable,
     editLabel,
+    withheld,
   ])
 
   // A highlight belongs to what was under the pointer; a redrawn diagram
@@ -312,6 +317,7 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
       onMeasure={setMeasure}
       real={displayReal}
       firstPension={ages[pensionIndex]}
+      withheld={withheld}
       retirementAge={retirementAge}
       selectRef={selectRef}
       onSelect={pickYear}
@@ -417,9 +423,10 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
                 ? ts('ledger.totalTaxSum', {
                     from: selected.fromAge,
                     to: selected.toAge,
+                    withheld,
                     amount: money(row.incomeTax + row.capitalGainsTax),
                   })
-                : t('totalTax', { amount: money(row.incomeTax + row.capitalGainsTax) })}
+                : t('totalTax', { withheld, amount: money(row.incomeTax + row.capitalGainsTax) })}
             </p>
             {row.shortfall > 0.01 && <p className="ws-note-danger">{t('shortfallNote')}</p>}
             {selected.phase === 'working' && <p className="ws-footnote">{t('workingYears')}</p>}
@@ -441,6 +448,7 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
             ages={ages}
             selectedIndex={selected.sum ? -1 : selected.index}
             money={money}
+            withheld={withheld}
             onSelectAge={selectAge}
           />
           <details className="ws-disclosure">
@@ -502,7 +510,7 @@ function CashflowTable({
   const tr = useTranslations('cashflowResults')
   // Use the label language when hyphenating long row names.
   const locale = useLocale()
-  const { money, percent } = presenter
+  const { money, percent, withheld } = presenter
   const share = (value: number) => (overview.totalIn > 0 ? value / overview.totalIn : 0)
   const lit = resolveActive(model, active)
   const isActive = (id: string) => {
@@ -638,7 +646,10 @@ function CashflowTable({
     )
     if (item.roundedTax > 0) {
       meta.push(
-        t(item.taxEstimated ? 'taxPartEstimated' : 'taxPart', { amount: money(item.roundedTax) })
+        t(item.taxEstimated ? 'taxPartEstimated' : 'taxPart', {
+          withheld,
+          amount: money(item.roundedTax),
+        })
       )
     }
     if (item.estimated) meta.push(t('estimated'))
@@ -722,7 +733,7 @@ function CashflowTable({
           <tbody data-group="taxes">
             <tr className="ws-flowtable-head">
               <th scope="rowgroup" colSpan={3}>
-                {t('table.taxes')}
+                {t('table.taxes', { withheld })}
               </th>
             </tr>
             {taxes.flatMap(categoryRow)}
@@ -760,6 +771,7 @@ function CashflowTable({
               t('table.netDetail', {
                 gross: money(incomeTotal),
                 grossLabel: tr('incomeGross'),
+                withheld,
                 tax: money(row.incomeTax),
               })
             )}
@@ -771,6 +783,7 @@ function CashflowTable({
               t('table.netDetail', {
                 gross: money(row.portfolioWithdrawal),
                 grossLabel: tr('portfolioWithdrawal'),
+                withheld: 'no',
                 tax: money(row.capitalGainsTax),
               })
             )}

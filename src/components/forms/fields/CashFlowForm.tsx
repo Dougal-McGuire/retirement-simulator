@@ -37,6 +37,7 @@ import { oneOffCreditLabel } from '@/lib/plans/flowWindow'
 import {
   currentBaseYear,
   MAX_GROWTH_RATE,
+  MAX_PENSION_INSURANCE_RATE,
   type PensionContext,
   yearForAge,
 } from '@/lib/simulation/cashFlows'
@@ -64,6 +65,8 @@ interface FormProps {
   retirementAge: number
   endAge: number
   tax: PensionContext
+  /** A health-insurance expense the plan already carries. */
+  healthCost?: { name: string; amount: string }
   guard: FlowEditorGuard
   onSave: (item: CashFlow, restoreFocus: boolean) => void
   onCancel: () => void
@@ -81,6 +84,7 @@ export function CashFlowForm({
   retirementAge,
   endAge,
   tax,
+  healthCost,
   guard,
   onSave,
   onCancel,
@@ -142,6 +146,7 @@ export function CashFlowForm({
     pensionStart: pension ? tax.legalRetirementAge : undefined,
     growthRate: draft.growthRate,
     taxablePortion: share ? draft.taxablePortion : undefined,
+    insuranceRate: pension ? draft.insuranceRate : undefined,
   })
   // Isolate one year's extra growth on the entered amount. A linked
   // amount is in today's euros, an unlinked amount in nominal euros.
@@ -173,7 +178,10 @@ export function CashFlowForm({
   const message = (issue: CashFlowDraftIssue) =>
     invalid(issue) ? (
       <p role="alert" id={errorId(issue)} data-testid={errorId(issue)}>
-        {t(`errors.${issue}`, { age: start, limit: MAX_GROWTH_RATE * 100 })}
+        {t(`errors.${issue}`, {
+          age: start,
+          limit: 100 * (issue === 'insurance' ? MAX_PENSION_INSURANCE_RATE : MAX_GROWTH_RATE),
+        })}
       </p>
     ) : null
 
@@ -199,7 +207,8 @@ export function CashFlowForm({
     setPending(null)
     if (issues.length) {
       setAttempted(true)
-      if (issues.includes('growth') || issues.includes('taxable')) setAdvanced(true)
+      if (issues.some((issue) => ['growth', 'taxable', 'insurance'].includes(issue)))
+        setAdvanced(true)
       return fieldId(issueField(issues[0]))
     }
     onSave(saveFlowDraft(draft, amount, flow?.id ?? createFlowId()), restoreFocus)
@@ -606,6 +615,26 @@ export function CashFlowForm({
                         }),
                       })}
                     </p>
+                  </div>
+                )}
+                {pension && (
+                  <div className="budget-field">
+                    <Label htmlFor={fieldId('insurance')}>{t('fields.insuranceRate')}</Label>
+                    <Input
+                      id={fieldId('insurance')}
+                      inputMode="decimal"
+                      value={draft.insuranceRate}
+                      placeholder="0"
+                      {...validation('insurance', fieldId('insurance-hint'))}
+                      onChange={(event) => patch({ insuranceRate: event.target.value })}
+                    />
+                    {message('insurance')}
+                    {healthCost && (flowNumber(draft.insuranceRate) ?? 0) > 0 && (
+                      <p role="status" data-testid="cashflow-insurance-double">
+                        <strong>{t('fields.insuranceDouble', healthCost)}</strong>
+                      </p>
+                    )}
+                    <p id={fieldId('insurance-hint')}>{t('fields.insuranceRateHint')}</p>
                   </div>
                 )}
                 {income && (

@@ -85,6 +85,7 @@ export const SpendingSchema = z.object({
         taxablePortion: z.number().min(0).max(1).optional(),
         taxTreatment: z.enum(['none', 'ordinary', 'oneFifth']).optional(),
         pensionTaxMode: z.enum(['share', 'statutory', 'versorgungsbezuege']).optional(),
+        insuranceRate: z.number().min(0).max(0.5).optional(),
       })
     )
     .default([]),

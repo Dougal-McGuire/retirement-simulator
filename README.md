@@ -517,6 +517,12 @@ corridor looks like, and which levers move the result.
   charges plus custody and advice fees, taken from the whole portfolio every
   year. They also apply to recorded market history, whose index returns are
   before costs. Existing plans keep 0 until you enter something.
+- **Health and care insurance** can come off each pension: the advanced options
+  of a pension take the share of the gross amount that is withheld. The cash
+  flow then shows taxes and contributions together. If the plan already has a
+  health-insurance expense, the form warns that it may count twice; a plan
+  without one offers an item for the years between work and pension. Existing
+  plans keep 0. Contributions on investment income are not modelled.
 - **Portfolio inputs** accept opening unrealised gains or losses. New plans
   credit one-off income in the booking year. Existing plans keep their timing.
 - **Plans** let you keep up to 12 named versions in `localStorage` (per Google

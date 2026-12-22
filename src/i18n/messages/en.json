@@ -471,7 +471,11 @@
         "startMonth": "Month",
         "startYear": "Year",
         "noMonth": "Month …",
-        "noYear": "Year …"
+        "noYear": "Year …",
+        "insuranceRate": "Health and care insurance (% of gross)",
+        "insuranceRateHint": "Taken off before the pension is paid. Blank = nothing withheld. Members of the statutory scheme with children pay about 12.4% on the state pension on average, 13% without children (2026). On company pensions it is up to 21%, with the health part due only above €197.75 a month. If you are privately insured, plan the premium as an expense.",
+        "insuranceTag": "Health/care insurance {rate}",
+        "insuranceDouble": "Your plan also has “{name}” ({amount}). If it already includes these contributions, they count twice."
       },
       "credit": {
         "open": "Available at the start of age {age}.",
@@ -562,7 +566,9 @@
           "partnerPension": "Partner’s pension",
           "care": "Care costs",
           "roof": "Roof renovation",
-          "companyPension": "Company pension"
+          "companyPension": "Company pension",
+          "healthBridge": "Health insurance until the pension",
+          "healthBridgeNote": "Minimum contribution for voluntary members (2026) incl. care. Investment and rental income cost extra."
         },
         "added": "Added “{name}” — check the amount and the age window below.",
         "undo": "Undo"
@@ -591,7 +597,8 @@
         "end": "Enter a whole number for the ending age.",
         "order": "Enter age {age} or later.",
         "growth": "Enter a value between −{limit}% and {limit}%.",
-        "taxable": "Enter a share between 0% and 100%."
+        "taxable": "Enter a share between 0% and 100%.",
+        "insurance": "The share must be between 0% and {limit}%."
       },
       "editor": {
         "kind": "Item type",
@@ -2075,8 +2082,8 @@
       "savings": "Savings contribution",
       "withdrawal": "Portfolio sale (gross)",
       "shortfall": "Unfunded",
-      "available": "Available after tax",
-      "incomeTax": "Income tax",
+      "available": "{withheld, select, yes {Available after deductions} other {Available after tax}}",
+      "incomeTax": "{withheld, select, yes {Tax and contributions} other {Income tax}}",
       "capitalGainsTax": "Capital gains tax",
       "baselineSpending": "Regular spending",
       "scheduledExpenses": "Scheduled expenses",
@@ -2090,7 +2097,7 @@
       "oneOffIncome": "{amount} one-off income",
       "savings": "{amount} savings",
       "withdrawal": "{amount} from the portfolio",
-      "taxes": "{amount} taxes",
+      "taxes": "{withheld, select, yes {{amount} taxes and contributions} other {{amount} taxes}}",
       "baselineSpending": "{amount} regular spending",
       "scheduledExpenses": "{amount} scheduled expenses",
       "spending": "{amount} spending",
@@ -2101,7 +2108,7 @@
       "selectRow": "Show age {age} in the diagram",
       "sumHeading": "Ages {from}–{to}, summed",
       "rowHint": "Select a row to show that year in the diagram.",
-      "totalTaxSum": "Total taxes deducted across ages {from}–{to}: {amount}. These are already included in the calculation."
+      "totalTaxSum": "Total {withheld, select, yes {taxes and contributions} other {taxes}} deducted across ages {from}–{to}: {amount}. These are already included in the calculation."
     },
     "diagramLabel": "Money-flow diagram. Arrow keys move between nodes; Enter opens a category into its items or an item in your plan.",
     "expandAll": "All items",
@@ -2116,8 +2123,8 @@
     "creditedAt": "credited at {age}",
     "disabledFlows": "{count, plural, one {# item switched off} other {# items switched off}} – not calculated",
     "shareOf": "{share} of “{category}”",
-    "taxPart": "incl. {amount} tax",
-    "taxPartEstimated": "incl. {amount} tax (pro rata)",
+    "taxPart": "incl. {amount} {withheld, select, yes {deductions} other {tax}}",
+    "taxPartEstimated": "incl. {amount} {withheld, select, yes {deductions} other {tax}} (pro rata)",
     "actions": {
       "expand": "show items",
       "showAll": "show all items",
@@ -2134,9 +2141,9 @@
       "caption": "Breakdown",
       "item": "Item",
       "totalIn": "Total money in",
-      "taxes": "Taxes",
+      "taxes": "{withheld, select, yes {Taxes and contributions} other {Taxes}}",
       "net": "Net",
-      "netDetail": "{grossLabel} {gross} − tax {tax}"
+      "netDetail": "{grossLabel} {gross} − {withheld, select, yes {deductions} other {tax}} {tax}"
     },
     "summaryUncovered": "{period} all planned spending goes unfunded, an average of {amount}.",
     "shareRequired": "Share of total needed",
@@ -2150,7 +2157,7 @@
     "method": "Averages across all simulated paths. These amounts add up and may differ from the median in the charts. Rounding can affect the totals.",
     "missing": "Recalculate the simulation to see the annual cash-flow breakdown.",
     "incomeGross": "Gross pensions and other income",
-    "incomeTax": "Tax on pensions and other income",
+    "incomeTax": "{withheld, select, yes {Tax and contributions on income} other {Tax on pensions and other income}}",
     "incomeNet": "Net income",
     "savings": "Savings from employment",
     "portfolioWithdrawal": "Gross portfolio withdrawal",
@@ -2160,7 +2167,7 @@
     "funded": "Funded spending",
     "shortfall": "Unfunded amount",
     "portfolioContribution": "Paid into the portfolio",
-    "totalTax": "Total taxes deducted in this year: {amount}. These are already included in the calculation.",
+    "totalTax": "Total {withheld, select, yes {taxes and contributions} other {taxes}} deducted in this year: {amount}. These are already included in the calculation.",
     "shortfallNote": "Some simulated paths cannot fund the full budget. The unfunded amount is not available to spend.",
     "workingYears": "Before retirement, salary is assumed to cover ordinary living costs. Only the savings contribution and additional scheduled cash flows move the portfolio.",
     "assetReconciliation": "How the portfolio balance changes",
@@ -2170,7 +2177,7 @@
     "allYears": "Show every year",
     "tableNote": "Annual averages. The closing balance already accounts for taxes.",
     "assumptionsTitle": "Tax assumptions and payment timing",
-    "assumptions": "Income-tax treatment follows each item’s settings (2026 tariff for ordinary and one-fifth-rule income). Pension tax uses the configured effective rate on its taxable portion. Capital gains tax applies to realised gains after the selected allowance and fund exemption. This is a planning approximation: wages beyond the savings contribution, deductions, church tax and the income-tax solidarity surcharge are not modelled.",
+    "assumptions": "Income-tax treatment follows each item’s settings (2026 tariff for ordinary and one-fifth-rule income). Pension tax uses the configured effective rate on its taxable portion, plus the health and care insurance rate you entered on the gross amount. Capital gains tax applies to realised gains after the selected allowance and fund exemption. This is a planning approximation: wages beyond the savings contribution, deductions, church tax and the income-tax solidarity surcharge are not modelled.",
     "legacyOneOffTiming": "This plan credits one-off income at the end of the entered year. The table shows it with its tax at the next age, or at the close of the final year.",
     "oneOffTiming": "One-off income is available at the start of the entered age. The table shows the credit and its tax in that year.",
     "timeline": {
@@ -2190,7 +2197,7 @@
       "sumRange": "Retirement from {from} to {to}",
       "savings": "Savings",
       "incomeGross": "Gross income",
-      "incomeTax": "Income tax",
+      "incomeTax": "{withheld, select, yes {Tax and contributions} other {Income tax}}",
       "expenses": "Spending budget",
       "portfolioWithdrawal": "Gross withdrawal",
       "capitalGainsTax": "Capital gains tax",
@@ -2439,7 +2446,8 @@
       "default": "plan default",
       "growth": "Annual growth {rate}",
       "taxable": "Taxable share {rate}",
-      "noNote": "No note"
+      "noNote": "No note",
+      "insurance": "Health and care insurance {rate}"
     },
     "calculateHint": "Results update automatically. Recalculate only if they are out of date.",
     "status": {
@@ -2740,7 +2748,7 @@
       },
       "taxes": {
         "title": "German taxes & cash flows",
-        "body": "Sales are taxed on their realised gain share only (proportional cost-basis tracking), after applying Teilfreistellung (e.g. 30% for equity funds) and your annual Sparerpauschbetrag (doubled for jointly assessed couples). Statutory pensions apply the cohort Besteuerungsanteil and your pension income-tax rate. Additional expenses, pensions and one-off items run on their configured age windows."
+        "body": "Sales are taxed on their realised gain share only (proportional cost-basis tracking), after applying Teilfreistellung (e.g. 30% for equity funds) and your annual Sparerpauschbetrag (doubled for jointly assessed couples). Statutory pensions apply the cohort Besteuerungsanteil and your pension income-tax rate. Health and care contributions are only taken off where you enter a rate on the pension. Additional expenses, pensions and one-off items run on their configured age windows."
       },
       "rules": {
         "title": "Withdrawal strategies",
@@ -2748,7 +2756,7 @@
       },
       "limits": {
         "title": "Limits of the model",
-        "body": "Monte Carlo draws assume independent annual returns without crash clustering; switch to Historical mode to stress-test real crisis sequences. Simplified German taxation omits Vorabpauschale, individual FIFO tax lots, loss carryforwards and church tax. Results are a planning model, not financial or tax advice."
+        "body": "Monte Carlo draws assume independent annual returns without crash clustering; switch to Historical mode to stress-test real crisis sequences. Simplified German taxation omits Vorabpauschale, individual FIFO tax lots, loss carryforwards and church tax. Health contributions on investment income and the contribution ceiling are missing too. Results are a planning model, not financial or tax advice."
       },
       "sources": {
         "title": "References & statutory basis"

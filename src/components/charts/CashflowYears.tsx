@@ -48,6 +48,8 @@ interface AnnualSeries {
   ages: number[]
   measure: LedgerMeasure
   money: (value: number) => string
+  /** `yes` when a pension's contributions are booked with its income tax. */
+  withheld: 'yes' | 'no'
 }
 
 /** The strip and the selected column read the same booked means. A drag
@@ -57,6 +59,7 @@ function YearBars({
   ages,
   measure,
   money,
+  withheld,
   selected,
   retirementAge,
   onSelect,
@@ -73,7 +76,7 @@ function YearBars({
   const reader = useYearCursor(ages, selected.fromAge, retirementAge, onSelect, 'bars')
   const { age, cursor, events, index, last } = reader
   const peak = Math.max(1, ...series.map((row) => row[measure]))
-  const unit = t(`timeline.${measure}`)
+  const unit = t(`timeline.${measure}`, { withheld })
   const { withCents } = useMoney()
   // Only a flow has a monthly equivalent. Divide the unrounded booked
   // amount and ignore floating-point residue on fully funded paths.
@@ -107,7 +110,7 @@ function YearBars({
               >
                 {columns.map((key) => (
                   <option key={key} value={key}>
-                    {t(key)}
+                    {t(key, { withheld })}
                   </option>
                 ))}
               </select>
@@ -369,6 +372,7 @@ export const AllYearsTable = memo(function AllYearsTable({
   ages,
   selectedIndex,
   money,
+  withheld,
   onSelectAge,
   measure,
   ref,
@@ -466,13 +470,13 @@ export const AllYearsTable = memo(function AllYearsTable({
                       key={key}
                       scope="col"
                       data-measure={measure === key || undefined}
-                      aria-label={t(key)}
+                      aria-label={t(key, { withheld })}
                     >
                       {key === 'savings'
                         ? t('timeline.savings')
                         : key === 'capitalGainsTax'
                           ? t('timeline.taxOnGains')
-                          : t(key)}
+                          : t(key, { withheld })}
                     </th>
                   ))}
                 </tr>

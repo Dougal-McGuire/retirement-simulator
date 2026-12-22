@@ -175,10 +175,15 @@ export function CompareInputs({ ready, onOpenPlanEditor, onEditPlan }: CompareIn
       return tFlows(`fields.taxTreatmentOptions.${flow.taxTreatment ?? 'none'}`)
     }
     const mode = flow.pensionTaxMode ?? 'share'
-    if (mode !== 'share') return tFlows(`fields.pensionTaxModeOptions.${mode}`)
+    const insurance = flow.insuranceRate
+      ? ` · ${tSetting('insurance', { rate: inputPercent(flow.insuranceRate) })}`
+      : ''
+    if (mode !== 'share') return tFlows(`fields.pensionTaxModeOptions.${mode}`) + insurance
     const rate = inputPercent(flow.taxablePortion ?? params.pensionTaxablePortion)
     const label = tSetting('taxable', { rate })
-    return flow.taxablePortion === undefined ? `${label} (${tSetting('default')})` : label
+    return (
+      (flow.taxablePortion === undefined ? `${label} (${tSetting('default')})` : label) + insurance
+    )
   }
 
   const flowCell = (row: FlowDiffRow, index: number) => {

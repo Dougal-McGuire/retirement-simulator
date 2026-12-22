@@ -471,7 +471,11 @@
         "startMonth": "Monat",
         "startYear": "Jahr",
         "noMonth": "Monat …",
-        "noYear": "Jahr …"
+        "noYear": "Jahr …",
+        "insuranceRate": "Kranken- und Pflegeversicherung (% vom Brutto)",
+        "insuranceRateHint": "Wird vor der Auszahlung abgezogen. Leer = kein Abzug. Pflichtversicherte mit Kindern zahlen auf die gesetzliche Rente im Schnitt rund 12,4 %, ohne Kinder 13 % (Stand 2026). Auf Betriebsrenten sind es bis zu 21 %, der Krankenkassenbeitrag gilt dort erst ab 197,75 € im Monat. Bist du privat versichert, plane den Beitrag als Ausgabe.",
+        "insuranceTag": "Kranken-/Pflegeversicherung {rate}",
+        "insuranceDouble": "Dein Plan enthält auch „{name}“ ({amount}). Stecken diese Beiträge dort schon drin, zählen sie doppelt."
       },
       "credit": {
         "open": "Mit {age} zu Jahresbeginn verfügbar.",
@@ -562,7 +566,9 @@
           "partnerPension": "Partnerrente",
           "care": "Pflegekosten",
           "roof": "Dachsanierung",
-          "companyPension": "Betriebsrente"
+          "companyPension": "Betriebsrente",
+          "healthBridge": "Krankenversicherung bis zur Rente",
+          "healthBridgeNote": "Mindestbeitrag freiwillig Versicherter (2026) mit Pflege. Kapitalerträge und Mieten kosten extra."
         },
         "added": "„{name}“ hinzugefügt — Betrag und Altersfenster unten prüfen.",
         "undo": "Rückgängig"
@@ -591,7 +597,8 @@
         "end": "Gib das Endalter in ganzen Jahren ein.",
         "order": "Das Endalter muss bei {age} oder später liegen.",
         "growth": "Gib einen Wert zwischen −{limit} % und {limit} % ein.",
-        "taxable": "Der Anteil muss zwischen 0 % und 100 % liegen."
+        "taxable": "Der Anteil muss zwischen 0 % und 100 % liegen.",
+        "insurance": "Der Anteil muss zwischen 0 % und {limit} % liegen."
       },
       "editor": {
         "kind": "Art des Postens",
@@ -2075,8 +2082,8 @@
       "savings": "Sparbeitrag",
       "withdrawal": "Depotentnahme (brutto)",
       "shortfall": "Nicht gedeckt",
-      "available": "Verfügbar nach Steuern",
-      "incomeTax": "Einkommensteuer",
+      "available": "{withheld, select, yes {Verfügbar nach Abzügen} other {Verfügbar nach Steuern}}",
+      "incomeTax": "{withheld, select, yes {Steuern und Beiträge} other {Einkommensteuer}}",
       "capitalGainsTax": "Kapitalertragsteuer",
       "baselineSpending": "Laufende Ausgaben",
       "scheduledExpenses": "Geplante Sonderausgaben",
@@ -2090,7 +2097,7 @@
       "oneOffIncome": "{amount} einmalige Einnahmen",
       "savings": "{amount} Sparbeitrag",
       "withdrawal": "{amount} Depotentnahme",
-      "taxes": "{amount} Steuern",
+      "taxes": "{withheld, select, yes {{amount} Steuern und Beiträge} other {{amount} Steuern}}",
       "baselineSpending": "{amount} laufende Ausgaben",
       "scheduledExpenses": "{amount} geplante Sonderausgaben",
       "spending": "{amount} Ausgaben",
@@ -2101,7 +2108,7 @@
       "selectRow": "Alter {age} im Diagramm zeigen",
       "sumHeading": "Alter {from}–{to}, aufsummiert",
       "rowHint": "Wähle eine Zeile, um dieses Jahr im Diagramm zu sehen.",
-      "totalTaxSum": "Über Alter {from}–{to} abgezogene Steuern insgesamt: {amount}. Sie sind bereits in der Berechnung berücksichtigt."
+      "totalTaxSum": "Über Alter {from}–{to} abgezogene {withheld, select, yes {Steuern und Beiträge} other {Steuern}} insgesamt: {amount}. Sie sind bereits in der Berechnung berücksichtigt."
     },
     "diagramLabel": "Geldfluss-Diagramm. Pfeiltasten wechseln zwischen den Knoten; Enter klappt eine Kategorie in ihre Posten auf oder öffnet einen Posten im Plan.",
     "expandAll": "Alle Posten",
@@ -2116,8 +2123,8 @@
     "creditedAt": "gutgeschrieben mit {age}",
     "disabledFlows": "{count, plural, one {# Posten ausgeschaltet} other {# Posten ausgeschaltet}} – nicht berechnet",
     "shareOf": "{share} von „{category}“",
-    "taxPart": "davon {amount} Steuer",
-    "taxPartEstimated": "davon {amount} Steuer (anteilig)",
+    "taxPart": "davon {amount} {withheld, select, yes {Abzüge} other {Steuer}}",
+    "taxPartEstimated": "davon {amount} {withheld, select, yes {Abzüge} other {Steuer}} (anteilig)",
     "actions": {
       "expand": "Posten zeigen",
       "showAll": "alle Posten zeigen",
@@ -2134,9 +2141,9 @@
       "caption": "Aufstellung",
       "item": "Posten",
       "totalIn": "Zuflüsse gesamt",
-      "taxes": "Steuern",
+      "taxes": "{withheld, select, yes {Steuern und Beiträge} other {Steuern}}",
       "net": "Netto",
-      "netDetail": "{grossLabel} {gross} − Steuern {tax}"
+      "netDetail": "{grossLabel} {gross} − {withheld, select, yes {Abzüge} other {Steuern}} {tax}"
     },
     "summaryUncovered": "{period} bleibt der gesamte Bedarf von durchschnittlich {amount} ungedeckt.",
     "shareRequired": "Anteil am Bedarf",
@@ -2150,7 +2157,7 @@
     "method": "Durchschnitt aller simulierten Verläufe, nicht der Median aus den Diagrammen. Die Beträge lassen sich addieren. Rundungen können zu kleinen Abweichungen führen.",
     "missing": "Bitte die Simulation neu berechnen, um die jährlichen Geldbewegungen zu sehen.",
     "incomeGross": "Renten und weitere Einnahmen brutto",
-    "incomeTax": "Steuern auf Renten und Einnahmen",
+    "incomeTax": "{withheld, select, yes {Steuern und Beiträge auf Einnahmen} other {Steuern auf Renten und Einnahmen}}",
     "incomeNet": "Einnahmen netto",
     "savings": "Sparbeitrag aus Erwerbseinkommen",
     "portfolioWithdrawal": "Depotentnahme brutto",
@@ -2160,7 +2167,7 @@
     "funded": "Finanzierte Ausgaben",
     "shortfall": "Nicht gedeckter Betrag",
     "portfolioContribution": "Einzahlung ins Depot",
-    "totalTax": "In diesem Jahr abgezogene Steuern insgesamt: {amount}. Sie sind bereits in der Berechnung berücksichtigt.",
+    "totalTax": "In diesem Jahr abgezogene {withheld, select, yes {Steuern und Beiträge} other {Steuern}} insgesamt: {amount}. Sie sind bereits in der Berechnung berücksichtigt.",
     "shortfallNote": "In einem Teil der simulierten Verläufe reicht das Geld nicht für den gesamten Bedarf. Der nicht gedeckte Betrag steht nicht zum Ausgeben zur Verfügung.",
     "workingYears": "Vor dem Ruhestand deckt das Gehalt im Modell die gewöhnlichen Lebenshaltungskosten. Nur der Sparbeitrag und zusätzliche geplante Geldbewegungen verändern das Depot.",
     "assetReconciliation": "So verändert sich das Depot",
@@ -2170,7 +2177,7 @@
     "allYears": "Alle Jahre anzeigen",
     "tableNote": "Jährliche Durchschnittswerte. Steuern sind im Depotstand bereits berücksichtigt.",
     "assumptionsTitle": "Steuerannahmen und Zahlungszeitpunkt",
-    "assumptions": "Die Besteuerung folgt der Einstellung des jeweiligen Postens (Tarif 2026 für gewöhnliche Einkünfte und Fünftelregelung). Für Renten gilt der eingestellte effektive Steuersatz auf den steuerpflichtigen Anteil. Kapitalertragsteuer fällt auf realisierte Gewinne nach gewähltem Freibetrag und Teilfreistellung an. Es bleibt eine Planungsnäherung: Gehalt über den Sparbeitrag hinaus, individuelle Abzüge, Kirchensteuer und Solidaritätszuschlag auf Einkommensteuer sind nicht abgebildet.",
+    "assumptions": "Die Besteuerung folgt der Einstellung des jeweiligen Postens (Tarif 2026 für gewöhnliche Einkünfte und Fünftelregelung). Für Renten gilt der eingestellte effektive Steuersatz auf den steuerpflichtigen Anteil, dazu der eingetragene Satz für Kranken- und Pflegeversicherung auf den Bruttobetrag. Kapitalertragsteuer fällt auf realisierte Gewinne nach gewähltem Freibetrag und Teilfreistellung an. Es bleibt eine Planungsnäherung: Gehalt über den Sparbeitrag hinaus, individuelle Abzüge, Kirchensteuer und Solidaritätszuschlag auf Einkommensteuer sind nicht abgebildet.",
     "legacyOneOffTiming": "Dieser Plan bucht Einmaleinnahmen zum Ende des eingetragenen Jahres. Die Tabelle zeigt Gutschrift und Steuer beim nächsten Alter oder zum Ende des letzten Planjahrs.",
     "oneOffTiming": "Einmaleinnahmen stehen ab dem eingetragenen Alter zur Verfügung. Die Tabelle zeigt Gutschrift und Steuer in diesem Jahr.",
     "timeline": {
@@ -2190,7 +2197,7 @@
       "sumRange": "Ruhestand von {from} bis {to}",
       "savings": "Sparbeitrag",
       "incomeGross": "Einnahmen brutto",
-      "incomeTax": "Einkommensteuer",
+      "incomeTax": "{withheld, select, yes {Steuern und Beiträge} other {Einkommensteuer}}",
       "expenses": "Ausgabenbedarf",
       "portfolioWithdrawal": "Depotentnahme brutto",
       "capitalGainsTax": "Kapitalertragsteuer",
@@ -2439,7 +2446,8 @@
       "default": "laut Plan",
       "growth": "Wachstum pro Jahr {rate}",
       "taxable": "Steuerpflichtiger Anteil {rate}",
-      "noNote": "Keine Notiz"
+      "noNote": "Keine Notiz",
+      "insurance": "Kranken- und Pflegeversicherung {rate}"
     },
     "calculateHint": "Ergebnisse aktualisieren sich automatisch. Neu berechnen brauchst du nur, wenn sie veraltet sind.",
     "status": {
@@ -2740,7 +2748,7 @@
       },
       "taxes": {
         "title": "Deutsche Steuern & Geldflüsse",
-        "body": "Verkäufe besteuern nur den realisierten Gewinnanteil (anteilige Anschaffungskosten) nach Abzug von Teilfreistellung (z. B. 30 % bei Aktienfonds) und jährlichem Sparerpauschbetrag (verdoppelt bei Zusammenveranlagung). Gesetzliche Renten berücksichtigen Besteuerungsanteil und persönlichen Rentensteuersatz. Zusätzliche Ausgaben, Renten und Einmalposten wirken exakt in ihren eingestellten Altersfenstern."
+        "body": "Verkäufe besteuern nur den realisierten Gewinnanteil (anteilige Anschaffungskosten) nach Abzug von Teilfreistellung (z. B. 30 % bei Aktienfonds) und jährlichem Sparerpauschbetrag (verdoppelt bei Zusammenveranlagung). Gesetzliche Renten berücksichtigen Besteuerungsanteil und persönlichen Rentensteuersatz. Kranken- und Pflegebeiträge gehen nur ab, wo du an der Rente einen Satz einträgst. Zusätzliche Ausgaben, Renten und Einmalposten wirken exakt in ihren eingestellten Altersfenstern."
       },
       "rules": {
         "title": "Entnahmestrategien",
@@ -2748,7 +2756,7 @@
       },
       "limits": {
         "title": "Grenzen des Modells",
-        "body": "Monte-Carlo-Ziehungen nehmen unabhängige Jahresrenditen ohne Crash-Häufung an; nutze den historischen Modus, um reale Krisenphasen zu prüfen. Das vereinfachte Steuermodell berücksichtigt keine Vorabpauschale, keine einzelnen FIFO-Tranchen, keine Verlusttöpfe und keine Kirchensteuer. Die Ergebnisse sind eine Modellrechnung, keine Finanz- oder Steuerberatung."
+        "body": "Monte-Carlo-Ziehungen nehmen unabhängige Jahresrenditen ohne Crash-Häufung an; nutze den historischen Modus, um reale Krisenphasen zu prüfen. Das vereinfachte Steuermodell berücksichtigt keine Vorabpauschale, keine einzelnen FIFO-Tranchen, keine Verlusttöpfe und keine Kirchensteuer. Beiträge zur Krankenversicherung auf Kapitalerträge und die Beitragsbemessungsgrenze fehlen ebenfalls. Die Ergebnisse sind eine Modellrechnung, keine Finanz- oder Steuerberatung."
       },
       "sources": {
         "title": "Quellen & Rechtsgrundlagen"

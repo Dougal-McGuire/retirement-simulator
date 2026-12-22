@@ -48,6 +48,7 @@ export interface CashFlowTemplate {
   /** Resolved against the plan's ages by the caller. */
   startAge?: number
   endAge?: number
+  note?: string
 }
 
 interface CashFlowListProps {
@@ -171,6 +172,7 @@ export function CashFlowList({
         retirementAge={retirementAge}
         endAge={endAge}
         tax={taxContext}
+        healthCost={healthCost}
         guard={guard}
         onSave={save}
         onCancel={cancel}
@@ -197,6 +199,15 @@ export function CashFlowList({
   /** Seeded flows follow the UI language; user-named ones render verbatim. */
   const displayName = (flow: CashFlow) => cashFlowDisplayName(flow, (key) => t(`defaults.${key}`))
 
+  /** The expense a pension's contributions could be counted twice with. */
+  const health = safeFlows.find(
+    (flow) => flow.kind === 'expense' && flow.nameKey === 'health' && isCashFlowEnabled(flow)
+  )
+  const healthCost = health && {
+    name: displayName(health),
+    amount: tUnits(health.frequency, { amount: formatCurrency(health.amount) }),
+  }
+
   // Templates already in the list would only create duplicates.
   const availableTemplates = useMemo(() => {
     const present = new Set(
@@ -206,7 +217,13 @@ export function CashFlowList({
           .toLowerCase()
       )
     )
-    return (templates ?? []).filter((template) => !present.has(template.name.trim().toLowerCase()))
+    // A plan with its own health-insurance item needs no second one.
+    const insured = safeFlows.some((flow) => flow.nameKey === 'health')
+    return (templates ?? []).filter(
+      (template) =>
+        !present.has(template.name.trim().toLowerCase()) &&
+        !(insured && template.key === 'healthBridge')
+    )
   }, [safeFlows, templates, t])
 
   /**
@@ -445,6 +462,12 @@ export function CashFlowList({
       details.push(t(flow.kind === 'pension' ? 'pension.fixedTag' : 'fields.nominalTag'))
     if (flow.frequency !== 'once' && flow.growthRate)
       details.push(format.number(flow.growthRate, { style: 'percent', maximumFractionDigits: 5 }))
+    if (flow.kind === 'pension' && flow.insuranceRate)
+      details.push(
+        t('fields.insuranceTag', {
+          rate: format.number(flow.insuranceRate, { style: 'percent', maximumFractionDigits: 2 }),
+        })
+      )
     if (tax && flow.kind === 'income') {
       details.push(
         t('fields.taxTag', {

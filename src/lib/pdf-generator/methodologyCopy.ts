@@ -12,6 +12,7 @@ import {
   withdrawalStrategySummary,
 } from '@/lib/pdf-generator/withdrawalStrategy'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
+import { pensionInsuranceRate } from '@/lib/simulation/cashFlows'
 import { planScoreGlossary } from '@/lib/pdf-generator/planScoreCopy'
 
 /**
@@ -154,10 +155,20 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
       : isGerman
         ? ' Die gesetzliche Rente wird in diesem Plan nicht besteuert.'
         : ' The state pension is left untaxed in this plan.'
+  // Which pension pays contributions, and how much, is the plan's own entry.
+  const contributions = content.expenses.scheduledFlows
+    .filter((flow) => pensionInsuranceRate(flow) > 0)
+    .map((flow) => {
+      const rate = fmtInputRate(pensionInsuranceRate(flow), 1, intlLocale)
+      return isGerman
+        ? ` Von „${flow.name}“ gehen ${rate} für Kranken- und Pflegeversicherung ab.`
+        : ` Health and long-term-care insurance takes ${rate} off “${flow.name}”.`
+    })
+    .join('')
   const taxMissing = isGerman
     ? ' Für Kapitalerträge und pauschale Rentenbesteuerung bleiben Progression, Kirchensteuer und Vorabpauschale unberücksichtigt.'
     : ' Progressive rates on capital gains or flat-rate pensions, church tax and the Vorabpauschale are not modelled.'
-  const taxLimitation = `${taxParts.join(', ')}.${pensionTax}${taxMissing}`
+  const taxLimitation = `${taxParts.join(', ')}.${pensionTax}${contributions}${taxMissing}`
 
   const marketLimitation = isHistorical
     ? isGerman

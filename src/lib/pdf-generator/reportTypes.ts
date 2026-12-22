@@ -287,6 +287,7 @@ export interface ReportCashFlow {
   taxablePortion?: number
   taxTreatment?: IncomeTaxTreatment
   pensionTaxMode?: PensionTaxMode
+  insuranceRate?: number
 }
 
 export interface ReportExpenses {

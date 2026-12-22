@@ -23,6 +23,7 @@ export interface FlowDraft {
   taxablePortion: string
   taxTreatment: IncomeTaxTreatment
   pensionTaxMode: PensionTaxMode
+  insuranceRate: string
   note: string
 }
 
@@ -59,6 +60,7 @@ export function flowDraft(
     taxablePortion: percent(flow?.taxablePortion),
     taxTreatment: flow?.taxTreatment ?? 'none',
     pensionTaxMode: flow?.pensionTaxMode ?? 'share',
+    insuranceRate: percent(flow?.insuranceRate),
     note: flow?.note ?? '',
   }
 }
@@ -81,6 +83,7 @@ export function saveFlowDraft(draft: FlowDraft, amount: number, id: string): Cas
       : undefined
     : rate(draft.growthRate, original?.growthRate)
   const taxable = rate(draft.taxablePortion, original?.taxablePortion)
+  const insurance = rate(draft.insuranceRate, original?.insuranceRate)
   return {
     id,
     kind,
@@ -100,6 +103,7 @@ export function saveFlowDraft(draft: FlowDraft, amount: number, id: string): Cas
       ? { taxablePortion: taxable }
       : {}),
     ...(pension && pensionTaxMode !== 'share' ? { pensionTaxMode } : {}),
+    ...(pension && insurance ? { insuranceRate: insurance } : {}),
     ...(kind === 'income' && taxTreatment !== 'none' ? { taxTreatment } : {}),
     ...(draft.note.trim() ? { note: draft.note.trim() } : {}),
     ...(original?.enabled === false ? { enabled: false } : {}),

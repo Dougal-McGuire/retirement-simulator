@@ -83,6 +83,26 @@ describe('report methodology copy — tax model', () => {
   })
 })
 
+describe('report methodology copy — pension contributions', () => {
+  const cashFlows = DEFAULT_PARAMS.cashFlows.map((flow) =>
+    flow.kind === 'pension' ? { ...flow, insuranceRate: 0.124 } : flow
+  )
+
+  it('names the pension and the rate that is withheld', () => {
+    const [, german] = buildMethodologyCopy(contentFor({ cashFlows }, 'de').content).limitations
+    const [, english] = buildMethodologyCopy(contentFor({ cashFlows }).content).limitations
+    expect(german).toMatch(
+      /Von „Gesetzliche Rente“ gehen 12,4\s?% für Kranken- und Pflegeversicherung ab/
+    )
+    expect(english).toMatch(/Health and long-term-care insurance takes 12\.4% off “/)
+  })
+
+  it('says nothing about contributions in a plan without them', () => {
+    const [, tax] = buildMethodologyCopy(contentFor({}).content).limitations
+    expect(tax).not.toContain('insurance')
+  })
+})
+
 describe('report methodology copy — success definition', () => {
   it('defines success as every year being funded — not as the capital surviving', () => {
     const { content } = contentFor({ legacyTargetReal: 0 })

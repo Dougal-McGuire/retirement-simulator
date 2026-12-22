@@ -13,6 +13,7 @@ import {
   isLifetimeExpenseFlow,
   withCashFlowEnabled,
   isPensionFlow,
+  pensionInsuranceRate,
 } from '@/lib/simulation/cashFlows'
 import { mainPension } from '@/lib/insights/ledger'
 import { computeBridgeAnalysis } from '@/lib/insights/bridge'
@@ -303,7 +304,7 @@ export interface FlowDiffRow {
    * flow. A cell names both only then (see {@link flowIndexing}).
    */
   indexingDiffers: boolean
-  /** Item-level income tax treatment, pension mode or static share differs. */
+  /** Item-level income tax treatment, pension mode, static share or contributions differ. */
   taxDiffers: boolean
 }
 
@@ -350,8 +351,8 @@ function flowTaxKey(flow: CashFlow) {
   if (flow.kind === 'income') return flow.taxTreatment ?? 'none'
   if (flow.kind !== 'pension') return ''
   const mode = flow.pensionTaxMode ?? 'share'
-  if (mode !== 'share') return mode
-  return flow.taxablePortion === undefined ? 'default' : displayedRate(flow.taxablePortion)
+  const share = flow.taxablePortion === undefined ? 'default' : displayedRate(flow.taxablePortion)
+  return `${mode === 'share' ? share : mode}|${displayedRate(pensionInsuranceRate(flow))}`
 }
 
 // A flow can show up to four lines in the comparison. A tax change alone

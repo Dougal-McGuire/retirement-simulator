@@ -78,6 +78,8 @@ export function useSettingValues() {
             rate: item.taxablePortion === undefined ? planDefault : percent(item.taxablePortion),
           })
         )
+      if (item.insuranceRate !== other?.insuranceRate)
+        rows.push(tr('insurance', { rate: percent(item.insuranceRate ?? 0) }))
     }
     if (item.note !== other?.note) rows.push(item.note || tr('noNote'))
     return rows

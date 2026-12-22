@@ -142,6 +142,8 @@ export type NodeAction = 'expand' | 'all' | 'edit' | 'none'
 export interface SankeyPresenter {
   name: (node: CashflowSankeyNode) => string
   categoryName: (category: SankeyNodeId) => string
+  /** `yes` when a pension's health and care contributions are booked with its tax. */
+  withheld: 'yes' | 'no'
   money: (value: number) => string
   labelMoney: (value: number) => string
   percent: (share: number) => string
@@ -260,7 +262,8 @@ export function CashflowSankey({
 
   const summary = (() => {
     if (overview.totalIn <= 0) return t('summaryEmpty')
-    const phrase = (id: string, value: number) => t(`phrases.${id}`, { amount: money(value) })
+    const phrase = (id: string, value: number) =>
+      t(`phrases.${id}`, { withheld: presenter.withheld, amount: money(value) })
     const sources = overview.nodes.filter((node) => node.column === 0 && node.id !== 'shortfall')
     const when = period.sum
       ? t('summaryPeriodSum', { from: period.fromAge, to: period.toAge })
@@ -1025,7 +1028,7 @@ function SankeyTooltip({ activeKey, model, presenter, share, t }: TooltipProps) 
     if (node.tax !== undefined && node.tax >= 0.5) {
       rows.push({
         key: 'tax',
-        label: t('nodes.incomeTax'),
+        label: presenter.categoryName('incomeTax'),
         value: node.item.taxEstimated
           ? `${money(node.item.roundedTax)} · ${t('estimated')}`
           : money(node.item.roundedTax),

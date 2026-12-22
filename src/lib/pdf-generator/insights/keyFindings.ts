@@ -8,6 +8,7 @@ import {
   fmtRatioPercent,
 } from '@/lib/pdf-generator/formatters'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
+import { withholdsInsurance } from '@/lib/simulation/cashFlows'
 import { planBandOfRate } from '@/lib/pdf-generator/planScoreCopy'
 
 export type FindingTone = 'positive' | 'neutral' | 'risk'
@@ -164,12 +165,13 @@ export function deriveKeyFindings(content: ReportContent): KeyFinding[] {
   } else if (pensionYear && pensionYear.coverage !== null) {
     const coverage = pensionYear.coverage
     const firstYear = pensionYear.firstPensionYear
+    const withheld = withholdsInsurance(expenses.scheduledFlows)
     findings.push({
       id: 'pensionCoverage',
       tone: coverage >= 0.8 ? 'positive' : 'neutral',
       text: isGerman
-        ? `Im Alter ${pensionYear.age}${firstYear ? ', dem ersten Rentenjahr,' : ''} deckt die Rente nach Steuern ${fmtRatioPercent(coverage, 0, locale)} der Ausgaben dieses Jahres (${money(pensionYear.pensionNet)} von ${money(pensionYear.expenses)}${unitCopy.amountQualifier}); ${money(pensionYear.portfolioWithdrawal)} kommen als Entnahme aus dem Depot, Steuern auf Kursgewinne eingerechnet.`
-        : `At age ${pensionYear.age}${firstYear ? ', the first pension year,' : ''} the pension after tax covers ${fmtRatioPercent(coverage, 0, locale)} of that year's spending (${money(pensionYear.pensionNet)} of ${money(pensionYear.expenses)}${unitCopy.amountQualifier}); ${money(pensionYear.portfolioWithdrawal)} is withdrawn from the portfolio, tax on gains included.`,
+        ? `Im Alter ${pensionYear.age}${firstYear ? ', dem ersten Rentenjahr,' : ''} deckt die Rente nach Steuern${withheld ? ' und Beiträgen' : ''} ${fmtRatioPercent(coverage, 0, locale)} der Ausgaben dieses Jahres (${money(pensionYear.pensionNet)} von ${money(pensionYear.expenses)}${unitCopy.amountQualifier}); ${money(pensionYear.portfolioWithdrawal)} kommen als Entnahme aus dem Depot, Steuern auf Kursgewinne eingerechnet.`
+        : `At age ${pensionYear.age}${firstYear ? ', the first pension year,' : ''} the pension after tax${withheld ? ' and contributions' : ''} covers ${fmtRatioPercent(coverage, 0, locale)} of that year's spending (${money(pensionYear.pensionNet)} of ${money(pensionYear.expenses)}${unitCopy.amountQualifier}); ${money(pensionYear.portfolioWithdrawal)} is withdrawn from the portfolio, tax on gains included.`,
     })
   }
 

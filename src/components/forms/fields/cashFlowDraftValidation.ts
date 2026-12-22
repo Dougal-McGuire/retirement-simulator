@@ -1,5 +1,5 @@
 import { parseWholeNumber } from '@/lib/utils/wholeNumber'
-import { MAX_GROWTH_RATE } from '@/lib/simulation/cashFlows'
+import { MAX_GROWTH_RATE, MAX_PENSION_INSURANCE_RATE } from '@/lib/simulation/cashFlows'
 
 /** A field of the cash-flow form that blocks saving. */
 export type CashFlowDraftIssue =
@@ -11,6 +11,7 @@ export type CashFlowDraftIssue =
   | 'date'
   | 'growth'
   | 'taxable'
+  | 'insurance'
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -80,6 +81,8 @@ export function cashFlowDraftIssues(draft: {
   growthRate?: string
   /** Omit when the selected tax treatment does not use a fixed share. */
   taxablePortion?: string
+  /** Pensions only. */
+  insuranceRate?: string
 }): CashFlowDraftIssue[] {
   // Form order: the first issue is the field that gets focus. Starts before
   // today's age are meaningful, particularly for pensions already in payment.
@@ -106,5 +109,8 @@ export function cashFlowDraftIssues(draft: {
   if (growth !== undefined && !(Math.abs(growth) <= MAX_GROWTH_RATE * 100)) issues.push('growth')
   const taxable = flowNumber(draft.taxablePortion)
   if (taxable !== undefined && !(taxable >= 0 && taxable <= 100)) issues.push('taxable')
+  const insurance = flowNumber(draft.insuranceRate)
+  if (insurance !== undefined && !(insurance >= 0 && insurance <= MAX_PENSION_INSURANCE_RATE * 100))
+    issues.push('insurance')
   return issues
 }

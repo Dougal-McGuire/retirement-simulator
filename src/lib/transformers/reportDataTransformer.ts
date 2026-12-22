@@ -286,6 +286,7 @@ export function transformToReportData(
           ...(flow.taxablePortion !== undefined ? { taxablePortion: flow.taxablePortion } : {}),
           ...(flow.taxTreatment !== undefined ? { taxTreatment: flow.taxTreatment } : {}),
           ...(flow.pensionTaxMode !== undefined ? { pensionTaxMode: flow.pensionTaxMode } : {}),
+          ...(flow.insuranceRate !== undefined ? { insuranceRate: flow.insuranceRate } : {}),
         })),
       // Kept in the plan but out of the calculation; the report names them
       // once so a reader knows what the figures leave out.

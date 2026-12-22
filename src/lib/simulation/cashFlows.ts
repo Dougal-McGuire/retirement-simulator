@@ -206,11 +206,26 @@ export function pensionTaxableAnnual(
   return gross * portion
 }
 
-/** What is left of a pension after income tax on its taxable share. */
+/** Above any contribution rate in sight (21.1 % in 2026); keeps a typo from eating the pension. */
+export const MAX_PENSION_INSURANCE_RATE = 0.5
+
+/** Share of a pension withheld for health and long-term-care insurance. */
+export const pensionInsuranceRate = (flow: Pick<CashFlow, 'kind' | 'insuranceRate'>): number =>
+  flow.kind === 'pension' ? clamp(flow.insuranceRate ?? 0, 0, MAX_PENSION_INSURANCE_RATE) : 0
+
+/** Whether any counted pension has contributions withheld: the ledger's tax lines then hold both. */
+export const withholdsInsurance = (
+  flows: readonly Pick<CashFlow, 'kind' | 'amount' | 'enabled' | 'insuranceRate'>[] | undefined
+): boolean =>
+  (flows ?? []).some(
+    (flow) => flow.enabled !== false && flow.amount > 0 && pensionInsuranceRate(flow) > 0
+  )
+
+/** What is left of a pension after income tax on its taxable share and its contributions. */
 export function pensionNetFactor(flow: CashFlow, context: PensionContext): number {
   const portion = clamp(flow.taxablePortion ?? context.pensionTaxablePortion ?? 0, 0, 1)
   const rate = clamp(context.pensionTaxRate ?? 0, 0, 1)
-  return 1 - portion * rate
+  return Math.max(0, 1 - portion * rate - pensionInsuranceRate(flow))
 }
 
 /** First age a pension pays out: its own start, else the statutory age. */
@@ -281,7 +296,7 @@ export function pensionWorthAtAge(
     : { nominal: quoted, real: quoted / level }
 }
 
-/** Net pension income per year at `age`, after the income tax on each pension. */
+/** Net pension income per year at `age`, after each pension's income tax and contributions. */
 export function netPensionAnnualAtAge(
   flows: readonly CashFlow[],
   age: number,
@@ -299,7 +314,8 @@ export function netPensionAnnualAtAge(
     const yearIndex = age - start
     const startYear = yearForAge(start, context.currentAge ?? age, context)
     const taxable = pensionTaxableAnnual(flow, yearIndex, grossAt, startYear, context)
-    net += grossAt(yearIndex) - taxable * rate
+    const gross = grossAt(yearIndex)
+    net += Math.max(0, gross - taxable * rate - gross * pensionInsuranceRate(flow))
   }
   return Math.max(0, net)
 }
@@ -412,6 +428,7 @@ export function sanitizeCashFlow(entry: unknown, fallbackId: string): CashFlow |
     kind === 'income' && isIncomeTaxTreatment(raw.taxTreatment) && raw.taxTreatment !== 'none'
       ? raw.taxTreatment
       : undefined
+  const insuranceRate = pension ? finiteOrNull(raw.insuranceRate) : null
   const pensionTaxMode =
     pension && isPensionTaxMode(raw.pensionTaxMode) && raw.pensionTaxMode !== 'share'
       ? raw.pensionTaxMode
@@ -461,6 +478,9 @@ export function sanitizeCashFlow(entry: unknown, fallbackId: string): CashFlow |
     ...(taxablePortion !== null ? { taxablePortion: clamp(taxablePortion, 0, 1) } : {}),
     ...(taxTreatment !== undefined ? { taxTreatment } : {}),
     ...(pensionTaxMode !== undefined ? { pensionTaxMode } : {}),
+    ...(insuranceRate !== null && insuranceRate > 0
+      ? { insuranceRate: Math.min(insuranceRate, MAX_PENSION_INSURANCE_RATE) }
+      : {}),
     ...(startDate !== undefined ? { startDate } : {}),
     ...(note !== undefined ? { note } : {}),
     ...(raw.enabled === false ? { enabled: false } : {}),
@@ -779,7 +799,8 @@ export interface CashFlowSeries {
   expenseFixed: number[]
   /**
    * Ledger detail only — the engine never reads these to move money. The
-   * pension part of `income*` (net of its tax) and of `incomeTax*`, and the
+   * pension part of `income*` (net of its tax) and of `incomeTax*` (both with
+   * the health and care contributions withheld from a pension), and the
    * income tax on one-off income, so the booked ledger can say which source
    * paid which tax without re-deriving it from the flow list.
    */
@@ -1080,8 +1101,13 @@ export function buildCashFlowSeries(
 
       let tax = 0
       if (isPension && entry.taxable) {
-        // A flat effective rate on the taxable part: the same in any unit.
-        tax = entry.taxable[offset] * pensionRate
+        // Flat effective rates, the same in any unit: income tax on the
+        // taxable part, contributions on the gross amount. They are booked
+        // together, as what never reaches the account.
+        tax = Math.min(
+          amount,
+          entry.taxable[offset] * pensionRate + amount * pensionInsuranceRate(flow)
+        )
       } else if (treatment) {
         // The flow's share of the year's joint tax, back in its own unit.
         const total = (treatment === 'ordinary' ? ordinaryGross : oneFifthGross)[offset]
@@ -1171,8 +1197,9 @@ export function cashFlowSignature(flows: readonly CashFlow[]): string[] {
         flow.taxablePortion ?? '',
         flow.taxTreatment ?? '',
         flow.pensionTaxMode ?? '',
-        // Appended only when off, so every existing signature (and whatever
+        // Appended only when set, so every existing signature (and whatever
         // fingerprint was built from it) stays byte-identical.
+        ...(pensionInsuranceRate(flow) > 0 ? [`insurance:${flow.insuranceRate}`] : []),
         ...(isCashFlowEnabled(flow) ? [] : ['off']),
       ].join('|')
     )

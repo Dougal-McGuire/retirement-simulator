@@ -57,6 +57,22 @@ export function buildCashFlowTemplates(
       frequency: 'monthly',
       startAge: clampAge(legalRetirementAge),
     },
+    // Between the last salary and the pension nobody pays half of it.
+    ...(Math.max(currentAge, retirementAge) < legalRetirementAge
+      ? [
+          {
+            key: 'healthBridge',
+            kind: 'expense' as const,
+            name: t('healthBridge'),
+            // Minimum for voluntary members, 2026: 1,318.33 € × (14.0 % + 2.9 % + 3.6–4.2 %).
+            amount: 275,
+            frequency: 'monthly' as const,
+            startAge: clampAge(retirementAge),
+            endAge: clampAge(legalRetirementAge - 1),
+            note: t('healthBridgeNote'),
+          },
+        ]
+      : []),
     {
       key: 'care',
       kind: 'expense',
