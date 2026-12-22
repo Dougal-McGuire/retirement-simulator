@@ -2981,6 +2981,12 @@
       "perYear": "{after} instead of {before} a year",
       "perAsset": "Equities {after} instead of {before}, bonds {bondAfter} instead of {bondBefore}",
       "untilAge": "Plan to {after} instead of {before}"
+    },
+    "longevity": {
+      "reach": "{women} in 100 women and {men} in 100 men your age live to their {age, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} birthday.",
+      "underOne": "fewer than 1",
+      "either": "In {count} out of 100 couples of a woman and a man, at least one of them does.",
+      "source": "German life table {period}, without future progress."
     }
   }
 }

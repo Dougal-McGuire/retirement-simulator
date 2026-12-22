@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { LIFE_TABLE_PERIOD, LIFE_TABLE_URL } from '@/lib/longevity/lifeTable'
 import {
   HISTORICAL_FIRST_YEAR,
   HISTORICAL_LAST_YEAR,
@@ -54,6 +55,11 @@ const SOURCES: readonly { key: string; label: string; href: string | null }[] = 
     key: 'estg',
     label: '§ 32d EStG (Abgeltungsteuer)',
     href: 'https://www.gesetze-im-internet.de/estg/__32d.html',
+  },
+  {
+    key: 'lifeTable',
+    label: `Statistisches Bundesamt (Destatis): Sterbetafeln ${LIFE_TABLE_PERIOD}`,
+    href: LIFE_TABLE_URL,
   },
 ]
 

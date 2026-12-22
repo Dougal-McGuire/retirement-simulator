@@ -517,6 +517,10 @@ corridor looks like, and which levers move the result.
   charges plus custody and advice fees, taken from the whole portfolio every
   year. They also apply to recorded market history, whose index returns are
   before costs. Existing plans keep 0 until you enter something.
+- **Life expectancy** stands under the plan's last age: how many women and men
+  of your age outlive the plan, and for couples how often at least one does.
+  The figures come from the German life table 2023/2025 (Destatis) and leave
+  out future progress. They inform the horizon and never enter the simulation.
 - **Health and care insurance** can come off each pension: the advanced options
   of a pension take the share of the gross amount that is withheld. The cash
   flow then shows taxes and contributions together. If the plan already has a

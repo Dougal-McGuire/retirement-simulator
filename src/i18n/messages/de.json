@@ -2981,6 +2981,12 @@
       "perYear": "{after} statt {before} im Jahr",
       "perAsset": "Aktien {after} statt {before}, Anleihen {bondAfter} statt {bondBefore}",
       "untilAge": "Plan bis {after} statt {before}"
+    },
+    "longevity": {
+      "reach": "Den {age}. Geburtstag erleben {women} von 100 Frauen und {men} von 100 Männern deines Alters.",
+      "underOne": "weniger als 1",
+      "either": "Bei {count} von 100 Paaren aus Frau und Mann erlebt ihn mindestens einer.",
+      "source": "Sterbetafel {period}, künftige Fortschritte nicht eingerechnet."
     }
   }
 }

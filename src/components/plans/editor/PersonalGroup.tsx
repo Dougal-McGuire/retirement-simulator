@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { TimelineNotice } from '@/components/forms/fields/TimelineNotice'
+import { LongevityNote } from '@/components/forms/fields/LongevityNote'
 import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
 import { useWorkspace } from '@/components/workspace/WorkspaceProvider'
 import { useBudgetEditor } from '@/components/workspace/useBudgetEditor'
@@ -112,6 +113,7 @@ export function PersonalGroup() {
           onInvalidChange={(invalid) => markInvalid('editor-endAge', invalid)}
         />
       </div>
+      {!personalFieldsInvalid && <LongevityNote params={params} />}
 
       <PlanSliderField
         markInvalid={markInvalid}

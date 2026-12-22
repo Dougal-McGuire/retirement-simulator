@@ -176,7 +176,11 @@ test('the saved line, difference and review survive a long draft without rerunni
     const send = Worker.prototype.postMessage
     Worker.prototype.postMessage = new Proxy(send, {
       apply(target, worker, [job, ...args]) {
-        if (job?.params?.annualSavings === 48000) document.body.dataset.savedRun = 'requested'
+        // The return checks of the saved plan may still be queued on a slow
+        // machine. They ask for another return, never for the plan itself.
+        const { annualSavings, averageROI } = job?.params ?? {}
+        if (annualSavings === 48000 && averageROI === 0.07)
+          document.body.dataset.savedRun = 'requested'
         return Reflect.apply(target, worker, [job, ...args])
       },
     })

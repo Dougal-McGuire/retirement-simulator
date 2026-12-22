@@ -78,7 +78,7 @@ function AppendixSection({
         },
         {
           term: 'Realrendite',
-          text: 'Rendite nach Inflation: (1 + Rendite) / (1 + Inflation) − 1.',
+          text: 'Rendite nach Kosten und Inflation: (1 + Rendite) × (1 − Kosten) / (1 + Inflation) − 1.',
         },
       ]
     : [
@@ -100,7 +100,7 @@ function AppendixSection({
         },
         {
           term: 'Real return',
-          text: 'Return after inflation: (1 + return) / (1 + inflation) − 1.',
+          text: 'Return after costs and inflation: (1 + return) × (1 − costs) / (1 + inflation) − 1.',
         },
       ]
 
@@ -218,11 +218,11 @@ function AppendixSection({
         <View style={{ width: '55%', marginRight: 10 }}>
           <View style={[styles.card, { marginBottom: 6 }]}>
             <Text style={styles.cardTitle}>{isGerman ? 'Methodik' : 'Methodology'}</Text>
-            <Text style={{ fontSize: 7, color: tokens.colors.ink[700], lineHeight: 1.36 }}>
+            <Text style={{ fontSize: 7, color: tokens.colors.ink[700], lineHeight: 1.3 }}>
               {methodologyText}
             </Text>
           </View>
-          <View style={[styles.cardMuted, { marginBottom: 0, paddingVertical: 7 }]}>
+          <View style={[styles.cardMuted, { marginBottom: 0, paddingVertical: 6 }]}>
             <Text
               style={{
                 fontSize: 8,
@@ -310,7 +310,7 @@ function AppendixSection({
           {isGerman ? 'Grenzen des Modells' : 'Limits of the Model'}
         </Text>
         {limitations.map((limitation) => (
-          <View key={limitation} style={{ flexDirection: 'row', marginBottom: 2.5 }}>
+          <View key={limitation} style={{ flexDirection: 'row', marginBottom: 1.8 }}>
             <View
               style={{
                 width: 4,
@@ -321,7 +321,7 @@ function AppendixSection({
               }}
             />
             <Text
-              style={{ flex: 1, fontSize: 6.8, color: tokens.colors.ink[600], lineHeight: 1.35 }}
+              style={{ flex: 1, fontSize: 6.6, color: tokens.colors.ink[600], lineHeight: 1.3 }}
             >
               {limitation}
             </Text>

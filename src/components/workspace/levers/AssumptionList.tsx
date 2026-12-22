@@ -3,6 +3,7 @@
 import { memo, useRef } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { buildAssumptionChecks, type AssumptionCheckId } from '@/lib/simulation/assumptionChecks'
+import { LongevityNote } from '@/components/forms/fields/LongevityNote'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useSimulationParams } from '@/lib/stores/simulationStore'
 import type { SimulationParams } from '@/types'
@@ -30,6 +31,7 @@ export const AssumptionList = memo(function AssumptionList() {
   const format = useFormatter()
 
   const checks = buildAssumptionChecks(params)
+  const longer = checks.find(({ id }) => id === 'longerLife')
   const measured = state === 'ready' ? measurement : null
   const base = measured ? assumptionOutcome(measured.base) : null
   const byId = new Map(measured?.rows.map((row) => [row.id, row]))
@@ -98,6 +100,7 @@ export const AssumptionList = memo(function AssumptionList() {
           ))}
         </tbody>
       </table>
+      {longer && <LongevityNote params={params} endAge={longer.params.endAge} className="mt-2" />}
     </section>
   )
 })

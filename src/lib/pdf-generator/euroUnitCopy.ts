@@ -54,8 +54,8 @@ export function buildEuroUnitCopy(unit: ReportEuroUnit, locale: ReportLocale): E
       ? `Alle Beträge in heutiger Kaufkraft (inflationsbereinigt). Projizierte Vermögenswerte sind je Simulationspfad um die dort simulierte Inflation bereinigt. ${inputsNote}`
       : `All amounts in today's purchasing power (inflation-adjusted). Projected assets are deflated by the inflation simulated on each path. ${inputsNote}`
     methodology = de
-      ? 'Beträge in heutiger Kaufkraft: Jeder Pfad wird mit seiner eigenen realisierten Inflation auf das Preisniveau des ersten Planjahres abgezinst, bevor die Perzentile gebildet werden — dieselbe Rechnung wie in der App. P10, P50 und P90 sind damit echte Perzentile der realen Verteilung, nicht das nominale Band geteilt durch eine Durchschnittsinflation.'
-      : "Amounts in today's purchasing power: each path is deflated by its own realised inflation to the price level of the plan's first year before percentiles are taken — the same calculation as in the app. P10, P50 and P90 are therefore true percentiles of the real distribution, not the nominal band divided by an average inflation rate."
+      ? 'Beträge in heutiger Kaufkraft: Jeder Pfad wird mit seiner eigenen realisierten Inflation auf das Preisniveau des ersten Planjahres abgezinst, bevor die Perzentile gebildet werden. P10, P50 und P90 sind damit echte Perzentile der realen Verteilung, nicht das nominale Band geteilt durch eine Durchschnittsinflation.'
+      : "Amounts in today's purchasing power: each path is deflated by its own realised inflation to the price level of the plan's first year before percentiles are taken. P10, P50 and P90 are therefore true percentiles of the real distribution, not the nominal band divided by an average inflation rate."
   } else if (approximated) {
     statement = de
       ? `Alle Beträge in heutiger Kaufkraft (inflationsbereinigt, näherungsweise über die mittlere Preisentwicklung umgerechnet). ${inputsNote}`

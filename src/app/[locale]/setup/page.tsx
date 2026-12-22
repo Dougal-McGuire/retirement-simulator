@@ -13,6 +13,7 @@ import {
 } from '@/lib/simulation/data/historicalMarket'
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
 import { LabeledNumberInput, LabeledRateInput } from '@/components/forms/fields/LabeledNumberInput'
+import { LongevityNote } from '@/components/forms/fields/LongevityNote'
 import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
 import { expectedRealReturn } from '@/lib/simulation/realReturn'
 import { sliderPercent } from '@/lib/utils/numberFormat'
@@ -412,6 +413,7 @@ export default function SetupPage() {
             />
 
             <TimelineNotice setup ages={params} issues={ageIssues} refused={timelineStale} />
+            {!timelineStale && <LongevityNote params={params} />}
           </div>
         )
 

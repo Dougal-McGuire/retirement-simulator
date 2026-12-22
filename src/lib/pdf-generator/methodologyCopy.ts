@@ -13,6 +13,7 @@ import {
 } from '@/lib/pdf-generator/withdrawalStrategy'
 import { buildEuroUnitCopy } from '@/lib/pdf-generator/euroUnitCopy'
 import { pensionInsuranceRate } from '@/lib/simulation/cashFlows'
+import { LIFE_TABLE_PERIOD, longevityBeyond } from '@/lib/longevity/lifeTable'
 import { planScoreGlossary } from '@/lib/pdf-generator/planScoreCopy'
 
 /**
@@ -161,8 +162,8 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
     .map((flow) => {
       const rate = fmtInputRate(pensionInsuranceRate(flow), 1, intlLocale)
       return isGerman
-        ? ` Von „${flow.name}“ gehen ${rate} für Kranken- und Pflegeversicherung ab.`
-        : ` Health and long-term-care insurance takes ${rate} off “${flow.name}”.`
+        ? ` Von „${flow.name}“ gehen ${rate} Kranken- und Pflegebeiträge ab.`
+        : ` Health and care contributions take ${rate} off “${flow.name}”.`
     })
     .join('')
   const taxMissing = isGerman
@@ -186,20 +187,34 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
     ? `Der Anschaffungswert des Startdepots beträgt ${basis} (Buchgewinn oder -verlust: ${returnLabel}). Das Modell verteilt ihn anteilig auf jeden Verkauf. Die tatsächliche Reihenfolge einzelner Käufe (FIFO) und Verlustverrechnungstöpfe bleiben unberücksichtigt.`
     : `The starting portfolio has a cost basis of ${basis} (unrealised return: ${returnLabel}). Each sale receives a proportional share of that cost. The model omits individual tax lots (FIFO) and loss carryforwards.`
 
+  // The horizon is a choice, so say how many people it is too short for.
+  const beyond = longevityBeyond(profile.person.currentAge, profile.person.horizonAge)
+  const inHundred = (value: number) =>
+    value > 0 ? String(value) : isGerman ? 'weniger als 1' : 'fewer than 1'
+  const longevity = !beyond
+    ? []
+    : [
+        isGerman
+          ? `Den ${beyond.birthday}. Geburtstag erleben ${inHundred(beyond.women)} von 100 Frauen und ${inHundred(beyond.men)} von 100 Männern heutigen Alters (Destatis, Sterbetafel ${LIFE_TABLE_PERIOD}).`
+          : `Of 100 people of the present age, ${inHundred(beyond.women)} women and ${inHundred(beyond.men)} men reach ${beyond.birthday} (Destatis life table ${LIFE_TABLE_PERIOD}).`,
+      ]
+
   const limitations = isGerman
     ? [
         marketLimitation,
         taxLimitation,
         costBasisLimitation,
-        'Die Rentenhöhe wird nominal fortgeschrieben; abweichende Rentenanpassungen ändern die Ergebnisse.',
+        'Renten steigen nur so, wie im Plan eingetragen; andere Rentenanpassungen ändern die Ergebnisse.',
         'Ausgaben folgen der Inflationsannahme; Pflegekosten oder einmalige Sonderausgaben sind nur enthalten, soweit sie erfasst wurden.',
+        ...longevity,
       ]
     : [
         marketLimitation,
         taxLimitation,
         costBasisLimitation,
-        'The pension is carried forward in nominal terms; different indexation would change the outcome.',
+        'Pensions only rise as entered in the plan; different indexation would change the outcome.',
         'Spending is indexed with the inflation assumption; care costs and one-off items are only included where they were entered.',
+        ...longevity,
       ]
 
   const pathsWord = isHistorical

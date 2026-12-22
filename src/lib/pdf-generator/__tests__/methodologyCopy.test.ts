@@ -92,14 +92,25 @@ describe('report methodology copy — pension contributions', () => {
     const [, german] = buildMethodologyCopy(contentFor({ cashFlows }, 'de').content).limitations
     const [, english] = buildMethodologyCopy(contentFor({ cashFlows }).content).limitations
     expect(german).toMatch(
-      /Von „Gesetzliche Rente“ gehen 12,4\s?% für Kranken- und Pflegeversicherung ab/
+      /Von „Gesetzliche Rente“ gehen 12,4\s?% Kranken- und Pflegebeiträge ab/
     )
-    expect(english).toMatch(/Health and long-term-care insurance takes 12\.4% off “/)
+    expect(english).toMatch(/Health and care contributions take 12\.4% off “/)
   })
 
   it('says nothing about contributions in a plan without them', () => {
     const [, tax] = buildMethodologyCopy(contentFor({}).content).limitations
-    expect(tax).not.toContain('insurance')
+    expect(tax).not.toContain('contributions')
+  })
+})
+
+describe('report methodology copy — planning horizon', () => {
+  it('says how many people outlive the plan', () => {
+    const german = buildMethodologyCopy(contentFor({}, 'de').content).limitations.join(' ')
+    expect(german).toContain(
+      'Den 91. Geburtstag erleben 30 von 100 Frauen und 17 von 100 Männern heutigen Alters'
+    )
+    const english = buildMethodologyCopy(contentFor({ endAge: 100 }).content).limitations.join(' ')
+    expect(english).toContain('Of 100 people of the present age, 2 women and 1 men reach 100')
   })
 })
 
