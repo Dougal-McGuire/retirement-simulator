@@ -77,7 +77,7 @@
       "endTitle": "Assets at age {age}",
       "outcomes": {
         "low": {
-          "label": "10th percentile",
+          "label": "Weak path",
           "body": "1 in 10 balances is this low or lower."
         },
         "median": {
@@ -85,9 +85,9 @@
           "body": "Half of balances are at or below this amount."
         },
         "high": {
-          "label": "90th percentile",
+          "label": "Strong path",
           "body": "1 in 10 balances is this high or higher.",
-          "ratio": "About {ratio} times the balance at the 10th percentile."
+          "ratio": "About {ratio} times the balance on the weak path."
         }
       },
       "choose": "Choose a preview",
@@ -689,9 +689,9 @@
       "realShort": "Today"
     },
     "precision": {
-      "monteCarlo": "{successes} of {runs} Monte Carlo paths",
+      "monteCarlo": "{successes} of {runs} simulated paths",
       "interval": "95% CI {lower}–{upper}",
-      "intervalLabel": "Monte Carlo sampling uncertainty",
+      "intervalLabel": "Sampling precision",
       "intervalDetail": "The Wilson interval estimates how precisely this sample measures the success rate under your assumptions. Future market returns and errors in those assumptions add separate uncertainty.",
       "historical": "Goal met in {successes} of {runs} historical starting years",
       "historicalLabel": "Historical starting years",
@@ -732,8 +732,8 @@
       "savedMedian": "saved, middle path",
       "inspectAge": "Select age {age}",
       "columns": "Columns alongside the median",
-      "medianShort": "P50 · Median",
-      "tableHint": "Pick an age for details. P50 is the middle path.",
+      "medianShort": "Median",
+      "tableHint": "Pick an age for details. P10 means 1 in 10 paths has less. P50 is the median.",
       "expandChart": "Expand {name}",
       "collapseChart": "Back to plan",
       "showSpendingChart": "Show spending chart",
@@ -764,13 +764,13 @@
       "shortPaths": "{runs} paths per plan",
       "chartLabel": "Compare assets by age",
       "assetMeasure": "Asset view",
-      "bandShort": "Median · P20–P80",
+      "bandShort": "Median · 6 in 10 paths",
       "differenceLabel": "Difference in median assets by age",
       "zeroLine": "Zero = {name}. The lines show the difference from this plan’s median.",
       "sameMedians": "Median balances match to the nearest euro at every shared age in this period.",
       "noDifferenceAges": "No ages in common in this period. Choose another period to compare.",
       "outsidePair": "No comparison at this age",
-      "chartBand": "Median line · P20–P80 band",
+      "chartBand": "Median line · band for 6 in 10 paths",
       "tableMedian": "Median assets by age",
       "difference": "Difference",
       "reference": "Reference",
@@ -815,7 +815,7 @@
         "start": "From {age}",
         "end": "To {age}",
         "help": "Read the figures",
-        "about": "These monthly figures show what the plan paid that year. The median is the middle result. P10 marks the boundary of the lowest 10% of results.",
+        "about": "These monthly figures show what the plan paid that year. The median is the middle result. P10 means 1 in 10 paths has less.",
         "coverage": "“No gap” counts paths where at least 99% of requested spending was paid every year through age {age}. It includes years before retirement and leaves out any bequest goal.",
         "range": "The age buttons take you to the first and last retirement years that all plans share in the visible chart."
       },
@@ -1327,7 +1327,7 @@
       },
       "savedHint": "Creates a new plan with these parameters. Your current plan stays active.",
       "deltaPoints": "{value} pts",
-      "saturated": "Success already {rate} — comparing worst-decile end assets instead."
+      "saturated": "Success already {rate} — comparing end assets on a weak path instead (1 in 10 ends lower)."
     }
   },
   "recommendations": {
@@ -1391,7 +1391,7 @@
   "spendingChart": {
     "explanation": {
       "readingLabel": "How to read it",
-      "reading": "Tap an age or move the marker with the arrow keys. The line shows median monthly spending actually paid, including scheduled items. The band runs from P10 to P90. When a portfolio runs out, that path shows only the spending covered by pensions and regular income.",
+      "reading": "Tap an age or move the marker with the arrow keys. The line shows median monthly spending actually paid, including scheduled items. The band holds 8 in 10 paths. When a portfolio runs out, that path shows only the spending covered by pensions and regular income.",
       "strategies": {
         "fixedReal": "Fixed real spending keeps the planned budget on an inflation path. Portfolio returns decide whether the portfolio lasts, but they never change the budget the plan asks for.",
         "vanguardDynamic": "The first year of retirement uses your planned budget. Each year after that, the rule adds {withdrawalRate} of the previous year-end balance to pensions and recurring income. After inflation, spending can rise by up to {ceiling} or fall by up to {floor} from the previous year. The part of your planned budget already covered by income stays available.",
@@ -1523,13 +1523,13 @@
         "successRate": "Success rate",
         "medianEnd": "Median assets at end",
         "depletionRisk": "Depletion risk",
-        "shortfallAge": "First shortfall (P10)",
+        "shortfallAge": "First shortfall (1 in 10)",
         "healthScore": "Health score",
         "firstYearWithdrawal": "First-year withdrawal"
       },
       "chart": {
         "title": "Median assets by age",
-        "description": "The P50 path of each compared plan, drawn on one scale.",
+        "description": "The median path of each compared plan, drawn on one scale.",
         "aria": "Line chart overlaying the median asset path of each compared plan by age.",
         "tooltip": "Age {age}"
       },
@@ -1716,7 +1716,7 @@
       "label": "Withdrawal views",
       "corridor": "Corridor & stats",
       "compare": "Compare 5 rules",
-      "age": "When to retire?"
+      "age": "When to stop?"
     },
     "firstSale": "The first portfolio sale occurs at age {age}. Across all paths the mean proceeds are {gross}, including a gain or loss of {gain}. After {tax} in capital gains tax, {net} is available {unit, select, real {in today’s euros} other {in nominal euros}}.",
     "saleMethodLabel": "How the model taxes a sale",
@@ -1735,7 +1735,7 @@
       "floor": "Planned floor",
       "floorHint": "At {age} · today’s €",
       "volatility": "Spending spread",
-      "volatilityHint": "At {age} · P90 divided by P10",
+      "volatilityHint": "At {age} · strong path divided by weak path",
       "success": "Success rate",
       "successHint": "Paths meeting the goal",
       "none": "None",
@@ -1776,7 +1776,7 @@
         "explain": "About the figures",
         "clipped": "Show full ceiling",
         "focusHint": "The table shows ceilings above the chart scale.",
-        "band": "The P10–P90 band covers the middle 80% of simulated monthly spending. The solid line shows the median.",
+        "band": "The band holds 8 in 10 simulated paths. One lies below it and one above. The solid line shows the median.",
         "means": "Avg. income shows how much pensions and recurring income cover. Avg. portfolio covers the rest. These add up to mean spending, which can differ from the median.",
         "grossNote": "The right axis shows mean gross sales including taxes divided by the mean opening portfolio."
       },
@@ -1792,9 +1792,9 @@
       },
       "tooltip": {
         "label": "Age {age}",
-        "p90": "P90",
+        "p90": "Strong",
         "median": "Median",
-        "p10": "P10",
+        "p10": "Weak",
         "floor": "Planned floor",
         "ceiling": "Planned ceiling"
       },
@@ -1805,7 +1805,7 @@
       "caveat": "The floor holds as long as the portfolio does — it is a rule, not a guarantee from a third party.",
       "noFloorHint": "This rule promises no floor. Set a spending floor under “Tune the rule” that your spending should not fall below.",
       "empty": "Run the simulation to see the corridor.",
-      "aria": "Spending corridor from age {retirementAge}: median spending with the P10–P90 band and the strategy’s planned floor and ceiling.",
+      "aria": "Spending corridor from age {retirementAge}: median spending with a band for 8 in 10 paths and the strategy’s planned floor and ceiling.",
       "keyboardAria": "Values by age – use the arrow keys to step through the years",
       "nominalMonthly": "per month · nominal €",
       "realMonthly": "per month · today’s €"
@@ -1813,7 +1813,7 @@
     "compare": {
       "paths": "{runs} shared market paths",
       "basis": "Today’s euros · Differences from the active rule",
-      "rangeLabel": "P10 to P90",
+      "rangeLabel": "8 in 10 paths",
       "relative": "± vs. active rule",
       "waiting": "Waiting for the current plan results…",
       "progress": "{done} of {total} rules calculated",
@@ -1851,7 +1851,7 @@
       "active": "Active",
       "apply": "Use rule",
       "none": "—",
-      "range": "Monthly spending in retirement · The marker shows the median and the bar spans P10 to P90.",
+      "range": "Monthly spending in retirement · The marker shows the median and the bar covers 8 in 10 paths.",
       "details": "How to read the comparison",
       "totals": "Totals",
       "overviewNote": "Success checks each rule’s spending and any bequest goal. The budget counts actual recurring spending after one-off and time-limited expenses. Monthly figures average each year’s 10th, 50th and 90th percentiles in today’s euros. Total spending adds up yearly medians. Differences are relative to the active rule. Choose an age to see that year’s monthly floor and spread.",
@@ -1961,16 +1961,16 @@
         "yearRow": "Monthly spending at {age} · {level}",
         "chooseYear": "Select an age to see nominal amounts.",
         "missing": "No second amount for this year.",
-        "levels": "Monthly spending percentile",
+        "levels": "Which path",
         "measure": {
-          "p10": "Lower · P10",
+          "p10": "Weak",
           "median": "Median",
-          "p90": "Upper · P90"
+          "p90": "Strong"
         },
         "meaning": {
-          "p10": "P10 marks the lower edge of the middle 80% of spending amounts in each year.",
+          "p10": "Weak means 1 in 10 paths spends less in the given year.",
           "median": "The median is the middle spending amount when the paths are ranked for each year.",
-          "p90": "P90 marks the upper edge of the middle 80% of spending amounts in each year."
+          "p90": "Strong means 1 in 10 paths spends more in the given year."
         },
         "mean": "“Retirement avg.” averages these yearly amounts.",
         "chart": "Monthly difference in today’s €",
@@ -1989,7 +1989,7 @@
       "retirementTotal": "Total {start}–{end}",
       "historyMonthly": "Monthly at {age}",
       "historyMedian": "Median",
-      "historyBand": "P10 to P90",
+      "historyBand": "8 in 10 paths",
       "historyReference": "Active rule",
       "historyHint": "Select a year to compare monthly spending with the active rule.",
       "historyNote": "All five charts use the same scale in today’s euros. The line shows median monthly spending. The band covers the middle 80% of paths. The dashed line shows the active rule’s median. Differences are relative to that rule. The success rate covers the entire retirement period.",
@@ -2013,7 +2013,7 @@
       "count": "{held} of {paths}",
       "more": "Details",
       "less": "Show less",
-      "ageRange": "Monthly spending at {age} · The marker shows the median and the bar spans P10 to P90.",
+      "ageRange": "Monthly spending at {age} · The marker shows the median and the bar covers 8 in 10 paths.",
       "budgetKey": "A rule can succeed by cutting spending. “Budget met” counts only paths that covered your monthly target every year in retirement.",
       "budgetNote": "The test starts with your plan minimum or, if unset, the unrounded starting budget. This minimum only affects reporting. We count actual spending after deducting one-off and time-limited expenses. The three gap figures are medians across paths that missed the target. For each of these paths, the monthly gap averages only the years below target. The success rate tests each rule’s own spending and any bequest goal.",
       "atAge": "Age {age}",
@@ -2027,9 +2027,9 @@
     "breakdown": {
       "spending": "Monthly spending",
       "average": "Average over retirement · today’s €",
-      "low": "Low · P10",
-      "median": "Median · P50",
-      "high": "High · P90",
+      "low": "Weak",
+      "median": "Median",
+      "high": "Strong",
       "first": "First portfolio sale at {age}",
       "annual": "Annual average · {unit, select, real {today’s €} other {nominal €}}",
       "gross": "Gross proceeds",
@@ -2140,7 +2140,7 @@
     "age": "Age",
     "nominal": "Annual amounts · nominal euros",
     "real": "Annual amounts · today’s purchasing power",
-    "method": "Averages across all simulated paths. These amounts add up and may differ from the median (P50) in the charts. Rounding can affect the totals.",
+    "method": "Averages across all simulated paths. These amounts add up and may differ from the median in the charts. Rounding can affect the totals.",
     "missing": "Recalculate the simulation to see the annual cash-flow breakdown.",
     "incomeGross": "Gross pensions and other income",
     "incomeTax": "Tax on pensions and other income",
@@ -2370,7 +2370,7 @@
       "target": "Legacy target in today’s euros",
       "ends": "Median assets at each plan’s end",
       "median": "Median assets at {age}",
-      "p10": "Lower balance at {age} (P10)",
+      "p10": "Weak path at {age}",
       "shared": "We compare balances at {age}, the last age in both plans.",
       "noOverlap": "The plans cover different periods with no shared age for comparing balances.",
       "review": "Review changes",
@@ -2495,7 +2495,7 @@
     },
     "timing": {
       "currentAge": "Age now",
-      "legalRetirementAge": "Pension age",
+      "legalRetirementAge": "Pension from",
       "endAge": "Plan to",
       "retirementAge": "Retire at",
       "retirementYear": "Retirement year",
@@ -2624,16 +2624,16 @@
       "waiting": "Re-measured once your inputs settle.",
       "leadsTo": "resulting in",
       "saveAsPlan": "Save as plan",
-      "worstDecileUnit": "worst decile",
+      "worstDecileUnit": "weak path",
       "flows": {
         "title": "Uncertain items",
         "description": "One-off, time-limited and extra items. Switch one off to see what your plan achieves without it.",
         "without": "without: {delta}",
         "with": "with: {delta}",
         "withoutAria": "Without “{name}”: {delta}, success rate {value}",
-        "withoutAriaAssets": "Without “{name}”: worst-decile assets {delta}, resulting in {value}",
+        "withoutAriaAssets": "Without “{name}”: assets on a weak path {delta}, resulting in {value}",
         "withAria": "With “{name}”: {delta}, success rate {value}",
-        "withAriaAssets": "With “{name}”: worst-decile assets {delta}, resulting in {value}",
+        "withAriaAssets": "With “{name}”: assets on a weak path {delta}, resulting in {value}",
         "open": "Open “{name}” in “Income & spending”",
         "empty": "No one-off or time-limited items in the plan.",
         "emptyAction": "Add an item",
@@ -2690,13 +2690,13 @@
         "difference": "Change",
         "success": "Success rate",
         "median": "Median balance",
-        "p10": "Lower balance (P10)",
+        "p10": "Weak path",
         "noBudget": "No budget",
         "monthlyReal": "Monthly in today’s €",
         "differentAmount": "Amount changed",
         "fromAge": "from age {age}",
         "newStart": "from {first} → {next}",
-        "explain": "P10 marks the cut-off for the 10% of paths with the lowest final balances.",
+        "explain": "Weak path means only 1 in 10 paths ends with less.",
         "calculating": "Calculating the selection…",
         "failed": "The comparison was interrupted.",
         "retry": "Try again",
@@ -2756,8 +2756,8 @@
       "afterTaxHint": "Estimated median value after full liquidation capital gains tax.",
       "firstDraw": "1st draw (nominal)",
       "firstDrawHint": "Average portfolio withdrawal in the first year of retirement, gross. Goes to the Withdrawal section.",
-      "badCase": "Weak market path",
-      "p10": "At {age} · 10th percentile",
+      "badCase": "Weak path",
+      "p10": "1 in 10 has less",
       "grossAverage": "Gross average in year 1",
       "badCaseHint": "Open shortfall details",
       "firstDrawReal": "1st draw (today’s €)"

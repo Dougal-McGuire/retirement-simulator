@@ -72,7 +72,7 @@ test('two corrections on a small phone stay separate and can be restored by touc
   await visible(page.getByTestId('currentAge-revert'))
   await overview.tap()
   await expect(dialog).toBeVisible()
-  await expect(dialog.getByTestId('setup-entry-currentAge')).toContainText('Aktuelles Alter')
+  await expect(dialog.getByTestId('setup-entry-currentAge')).toContainText('Alter heute')
   await expect(dialog.getByTestId('setup-entry-endAge')).toContainText('999')
   await expectNoHorizontalOverflow(page)
   await edit.tap()

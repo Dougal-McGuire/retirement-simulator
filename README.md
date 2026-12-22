@@ -486,8 +486,8 @@ corridor looks like, and which levers move the result.
 - **Wirkung** shows the inputs each proposed change would affect alongside
   its measured effect. Apply a change to the draft or save a separate plan.
   The bars compare changes against one zero line in each list. At success
-  rates of 99% or higher, both lists compare end assets at the 10th
-  percentile. The baseline, changes and outcomes follow the euro switch
+  rates of 99% or higher, both lists compare end assets on a weak path,
+  the balance only one path in ten falls below. The baseline, changes and outcomes follow the euro switch
   without another simulation. Tap an uncertain item's name, amount or
   dates to edit it. Each list shows its own calculation progress. If a
   run fails, retrying finishes the missing comparisons for the same draft.
@@ -504,7 +504,7 @@ corridor looks like, and which levers move the result.
 - **Gemeinsam testen** in Wirkung lets you try retiring later, saving
   more and spending less in any combination. The checked changes run
   together with your plan’s settings. Compare the success rate, median
-  balance and lower balance (P10) with your current draft. Apply the
+  balance and weak path with your current draft. Apply the
   selection in one step or save it as a new plan. Undo restores the
   previous draft, including edits made before the test.
 - **Risk details** below the asset chart separate unfunded expenses, missed

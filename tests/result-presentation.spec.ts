@@ -22,7 +22,7 @@ test('landing page explains the displayed percentile amounts in both languages',
     const spread = page.locator('main section').filter({
       has: page
         .getByRole('listitem')
-        .filter({ hasText: locale === 'en' ? '90th percentile' : '90. Perzentil' }),
+        .filter({ hasText: locale === 'en' ? 'Strong path' : 'Starker Verlauf' }),
     })
     await expect(spread.getByText(/186/)).toBeVisible()
   }

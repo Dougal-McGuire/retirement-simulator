@@ -59,7 +59,7 @@ test('test the same cents at different retirement ages without changing the plan
   )
   const plan = await readPersistedState(page)
   await enter('4.200,75 €')
-  await expect(action).toHaveAccessibleName(/Rentenalter.*Festbudget.*4\.200,75/)
+  await expect(action).toHaveAccessibleName(/Ruhestand.*Festbudget.*4\.200,75/)
   await expect(id('strategy-budget-adopt')).toContainText('4.200,75')
   await action.tap()
   await run()

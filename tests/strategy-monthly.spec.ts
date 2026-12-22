@@ -44,7 +44,7 @@ test('monthly changes stay beside their amounts and give direct access to the ma
     row('vanguardDynamic').getByTestId('strategy-compare-monthly').getByRole('button')
   ).toHaveCount(0)
   await expect(monthly).toHaveAccessibleName(
-    /Monatsausgaben.*Feste Kaufkraft.*5\.242.*Differenz.*P10 bis P90/
+    /Monatsausgaben.*Feste Kaufkraft.*5\.242.*Differenz.*8 von 10/
   )
   await expect(monthly).toHaveAttribute('aria-haspopup', 'dialog')
   expect((await monthly.boundingBox())!.height).toBeGreaterThanOrEqual(44)

@@ -146,3 +146,4 @@ This is a Next.js 16.4 retirement planning simulator using React 19, TypeScript,
 
 - German UI copy uses informal "du" (lowercase du/dein). The PDF report (`src/lib/pdf-generator/**`) stays formal "Sie"; copy shared by both (e.g. `src/lib/insights/recommendations.ts`) is written without direct address
 - `en.json` and `de.json` must keep identical key sets
+- One word per thing, in both languages: "Ruhestand" is when work stops, "Rente" is the payment ("Rentenalter" only for the statutory start). A simulated path is a "Verlauf". The 10th, 50th and 90th percentile are "schwacher Verlauf", "Median" and "starker Verlauf" ("weak path", "strong path"), explained as "1 von 10 hat weniger"; bands are "8 von 10" and "6 von 10 Verläufen". P10/P90 only appear as column heads in dense tables and in the PDF

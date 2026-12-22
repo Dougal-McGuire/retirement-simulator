@@ -128,7 +128,7 @@ test('the count and the return range each stay on one line in a narrow summary',
   for (const width of [1194, 320, 390, 834, 1180, 1366]) {
     await page.setViewportSize({ width, height: 834 })
     for (const [id, text] of [
-      ['simulation-precision', /von.*Pfaden/],
+      ['simulation-precision', /von.*Verläufen/],
       ['return-range', /–.*%/],
     ] as const) {
       await expect

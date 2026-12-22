@@ -408,17 +408,17 @@ test.describe('Stellschrauben: uncertain items', () => {
     await waitMeasured(list)
     await expect(callout).toBeVisible()
     await expect(callout).toContainText(
-      /^Erfolgsquote bereits [\d,]+\s% — verglichen wird das Vermögen im schlechtesten Zehntel\.$/
+      /^Erfolgsquote bereits [\d,]+\s% — verglichen wird das Vermögen im schwachen Verlauf \(1 von 10 endet darunter\)\.$/
     )
     await expect(care.getByTestId('uncertain-flow-delta')).toHaveText(/^mit: [+−±][\d.,]+/)
-    await expect(care.getByTestId('worst-decile-unit')).toHaveText('schlechtestes Zehntel')
+    await expect(care.getByTestId('worst-decile-unit')).toHaveText('schwacher Verlauf')
     await expect(care.locator('.sr-only')).toHaveText(
-      /^Mit „Pflegekosten“: Vermögen im schlechtesten Zehntel [+−±].+€, ergibt .+\s€$/
+      /^Mit „Pflegekosten“: Vermögen im schwachen Verlauf [+−±].+€, ergibt .+\s€$/
     )
     await expect(care.locator('.sr-only')).not.toContainText('Erfolgsquote')
     const inheritance = list.locator('[data-flow-id="demo-inheritance"]')
     await expect(inheritance.locator('.sr-only')).toHaveText(
-      /^Ohne „Erbschaft“: Vermögen im schlechtesten Zehntel /
+      /^Ohne „Erbschaft“: Vermögen im schwachen Verlauf /
     )
     // The stress levers above say the same, with one shared sentence.
     const levers = page.locator('#levers').getByTestId('lever-list')

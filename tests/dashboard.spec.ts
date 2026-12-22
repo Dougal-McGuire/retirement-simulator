@@ -440,9 +440,9 @@ test.describe('one-page workspace', () => {
 
     const counts = compare.getByTestId('simulation-precision')
     await expect(counts).toHaveCount(2)
-    await expect(counts.first()).toContainText('of 500 Monte Carlo paths')
+    await expect(counts.first()).toContainText('of 500 simulated paths')
     await compare.getByTestId('compare-final').click()
-    await expect(counts.filter({ hasText: 'of 5,000 Monte Carlo paths' })).toHaveCount(2, {
+    await expect(counts.filter({ hasText: 'of 5,000 simulated paths' })).toHaveCount(2, {
       timeout: 60000,
     })
     await expect(counts.first()).toContainText('95% CI')
@@ -452,7 +452,7 @@ test.describe('one-page workspace', () => {
     await expect(page).not.toHaveURL(/#compare/)
     await expect(page.locator('#result')).toBeVisible()
     await expect(page.locator('#result').getByTestId('simulation-precision')).toContainText(
-      'of 500 Monte Carlo paths'
+      'of 500 simulated paths'
     )
     await expect(page.getByTestId('run-button')).toBeVisible()
   })
@@ -491,7 +491,7 @@ test.describe('one-page workspace', () => {
     await expect(compare.getByText('The chart needs a result for the base plan.')).toBeVisible()
 
     await compare.getByRole('button', { name: 'Retry failed plans' }).click()
-    await expect(counts.filter({ hasText: 'of 5,000 Monte Carlo paths' })).toHaveCount(2, {
+    await expect(counts.filter({ hasText: 'of 5,000 simulated paths' })).toHaveCount(2, {
       timeout: 30000,
     })
     await expect(compare.getByTestId('compare-fan-chart')).toBeVisible()
