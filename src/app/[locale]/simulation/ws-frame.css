@@ -1293,6 +1293,26 @@
     .ws-head-chart {
       --ws-chart-surround: 500px;
     }
+    /* Beside the open column the summary is too narrow for the sentence about
+       spending: four lines there push the chart off a short tablet. It runs
+       under the figures at full width instead. */
+    .ws-head-rate:not([data-issue]) {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .ws-head-rate:not([data-issue]) .ws-head-summary {
+      display: contents;
+    }
+    .ws-head-rate:not([data-issue]) .ws-head-sentence {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .ws-head-rate:not([data-issue]) :is(.ws-dependable, .ws-head-precision) {
+      order: 1;
+      flex: 0 0 100%;
+      max-width: none;
+      margin: 0;
+    }
   }
 }
 @media (min-width: 1180px) and (max-height: 700px) {
@@ -1300,7 +1320,7 @@
     --ws-canvas-start: 8px;
   }
   .ws-head {
-    gap: 8px;
+    gap: 6px;
   }
 }
 /* Keep labels out of the three rows reserved for dated markers. The

@@ -10,7 +10,7 @@ test('the head states how far one point of return moves the success rate', async
   const value = range.locator('strong')
   await expect(value).toHaveText(RANGE)
   const [low, high] = (await value.innerText()).match(/\d+/g)!.map(Number)
-  const rate = Number(await page.getByTestId('success-rate').getAttribute('data-value'))
+  const rate = Number(await page.getByTestId('success-pill').getAttribute('data-value'))
   expect(low).toBeLessThan(rate)
   expect(high).toBeGreaterThan(rate)
   // The sampling interval is explained, no longer offered as the uncertainty.

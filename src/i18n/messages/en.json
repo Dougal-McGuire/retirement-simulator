@@ -2549,8 +2549,8 @@
       "shortLink": "Cash flow"
     },
     "dependable": {
-      "cut": "In 9 of 10 paths you have at least <b>{amount}/month</b> every year, not {target} (today’s €).",
-      "cutMinimum": "In 9 of 10 paths you have at least <b>{amount}/month</b> every year, your minimum is {target} (today’s €).",
+      "cut": "In 9 of 10 paths you always have at least <b>{amount}/month</b>, not {target} (today’s €).",
+      "cutMinimum": "In 9 of 10 paths you always have at least <b>{amount}/month</b>, your minimum is {target} (today’s €).",
       "met": "In 9 of 10 paths your budget of {target}/month is covered every year (today’s €).",
       "metMinimum": "In 9 of 10 paths you reach your minimum of {target}/month every year (today’s €)."
     },
