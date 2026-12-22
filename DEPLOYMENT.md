@@ -7,11 +7,12 @@ The app is deployed to Vercel by GitHub Actions (`.github/workflows/vercel-deplo
 ```
 push to main / PR to main
   ├─ verify          lint · typecheck · unit tests (coverage floors) · prod-deps audit (informational)
-  │                  · E2E against a production build (`next build` + `next start`, Chromium)
   │                  · E2E render-isolation spec against `next dev`
-  │                  · Playwright report + traces uploaded as an artifact (14 days)
+  ├─ e2e             E2E against a production build (`next build` + `next start`, Chromium) on
+  │                  three parallel runners; every shard has to pass
+  │                  · Playwright report + traces uploaded as artifacts (14 days)
   ├─ webkit          iPad WebKit E2E on two parallel runners, production build, informational
-  ├─ deploy          needs verify; pushes and same-repo PRs only (fork PRs get no secrets)
+  ├─ deploy          needs verify and e2e; pushes and same-repo PRs only (fork PRs get no secrets)
   │                  vercel pull → env check → vercel build → vercel deploy --prebuilt
   │                  main: --prod, then smoke test of x-build-id · PRs: preview + one updated PR comment
   └─ report-failure  main only: opens (or comments on) one "Production deploy blocked" issue
