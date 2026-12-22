@@ -89,7 +89,9 @@ function parseToUnicode(cmap: string): Map<number, string> {
       targets.forEach((target, offset) => map.set(first + offset, hexToText(target.slice(1, -1))))
     }
     const sequential = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g
-    while ((entry = sequential.exec(block)) !== null) {
+    // Three neighbours inside a list are targets, not a range of their own.
+    const ranges = block.replace(/\[[^\]]*\]/g, '[]')
+    while ((entry = sequential.exec(ranges)) !== null) {
       const first = parseInt(entry[1], 16)
       const last = parseInt(entry[2], 16)
       const target = parseInt(entry[3], 16)

@@ -23,6 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `pnpm lint` - Run ESLint
 - `pnpm lint:fix` - Auto-fix ESLint issues
 - `pnpm typecheck` - Type-check with `tsc --noEmit`
+- `pnpm i18n:unused` - List catalog messages no `t(...)` call reads (CI fails on any)
 - `pnpm format` - Format code with Prettier (`pnpm format:check` reports drift; not enforced yet)
 
 ### Testing
@@ -34,7 +35,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture
 
-This is a Next.js 16.4 retirement planning simulator using React 19, TypeScript, and Tailwind CSS v4. The application uses a Monte Carlo simulation approach to model retirement scenarios with market volatility.
+This is a Next.js 16.5 retirement planning simulator using React 19, TypeScript, and Tailwind CSS v4. The application uses a Monte Carlo simulation approach to model retirement scenarios with market volatility.
 
 ### Tech Stack
 

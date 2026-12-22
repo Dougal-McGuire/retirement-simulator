@@ -134,7 +134,6 @@
   "ui": {
     "close": "Close",
     "closeDialog": "Close dialog",
-    "age": "Age",
     "ageLabel": "Age {age}",
     "fieldHelp": "Help: {label}",
     "errors": {
@@ -181,26 +180,15 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark"
-    },
-    "hint": "System follows your device setting."
+    }
   },
   "setup": {
     "header": {
-      "title": "Setup",
-      "subtitle": "Start with the example figures and adjust them to fit your plans.",
-      "simulationLink": "Go to Simulation",
-      "badges": {
-        "guide": "Guided setup",
-        "time": "≈5 min"
-      }
+      "title": "Setup"
     },
     "progress": {
       "step": "Step {current} of {total}",
-      "percentComplete": "{percent}% complete",
-      "autosave": "Progress auto-saves locally",
-      "stepsLabel": "Setup steps",
-      "timeRemaining": "Time remaining",
-      "minutesRemaining": "~{minutes} min"
+      "stepsLabel": "Setup steps"
     },
     "buttons": {
       "changeSign": "Change sign of {label}",
@@ -227,9 +215,7 @@
     },
     "units": {
       "currency": "€",
-      "percent": "%",
-      "percentPerYear": "%/yr",
-      "years": "yrs"
+      "percentPerYear": "%/yr"
     },
     "steps": {
       "personal": {
@@ -260,25 +246,18 @@
           "help": "How old are you now?"
         },
         "retirementAge": {
-          "label": "Intended Retirement Age",
-          "tooltip": "When you want to stop working and live off investments. Earlier retirement requires more aggressive savings.",
           "help": "When you plan to stop working. The simulator uses this to calculate remaining working years.",
-          "valueLabel": "Age {value}",
-          "remaining": "{count, plural, one {# working year remaining} other {# working years remaining}}"
+          "valueLabel": "Age {value}"
         },
         "legalRetirementAge": {
-          "label": "Legal Retirement Age",
           "tooltip": "This age applies to pensions without a start age of their own. You can set a different start in each pension item.",
           "help": "Default start for a pension without its own start age."
         },
         "endAge": {
-          "label": "Planning Horizon (End Age)",
           "tooltip": "The plan includes a full budget for the final age. Ages 60 through 90 cover 31 annual budgets.",
           "help": "The last age counts as a full year."
         }
-      },
-      "timeline": "{workingYears, plural, one {# working year} other {# working years}} until retirement · {retirementYears, plural, one {# year} other {# years}} of retirement to fund",
-      "years": "{count, plural, one {# year} other {# years}}"
+      }
     },
     "assets": {
       "fields": {
@@ -300,10 +279,6 @@
         "annualSavingsGrowthRate": {
           "label": "Savings Growth Rate",
           "help": "Expected yearly increase in annual savings as income grows."
-        },
-        "monthlyPension": {
-          "label": "Monthly Pension",
-          "help": "Expected monthly pension from legal retirement age"
         }
       },
       "oneTimeIncomes": {
@@ -323,33 +298,6 @@
         "confirmRemove": "Remove “{income}” from this plan?"
       }
     },
-    "expenses": {
-      "intro": "Define your expected expenses during retirement. Add as many items as you need:",
-      "add": "Add Expense",
-      "empty": "No expenses added yet. Click a template below to get started or add your own.",
-      "emptyHint": "Add recurring and one-time expenses like insurance, groceries, vacations, or home repairs",
-      "nameLabel": "Expense Name",
-      "namePlaceholder": "e.g. Groceries, Utilities, Vacation",
-      "amountLabel": "Amount (€)",
-      "intervalLabel": "Frequency",
-      "intervalMonthly": "Monthly",
-      "intervalAnnual": "Annual",
-      "remove": "Remove expense",
-      "edit": "Edit expense",
-      "save": "Save changes",
-      "cancel": "Cancel edit",
-      "summary": "Total Annual Cost",
-      "table": {
-        "name": "Expense",
-        "amount": "Amount",
-        "interval": "Frequency",
-        "actions": "Actions"
-      },
-      "templates": {
-        "label": "Quick Start Templates (click any to add):"
-      },
-      "addHint": "Enter a name and an amount above to enable this button."
-    },
     "market": {
       "realReturn": "Real return after costs and inflation",
       "averageROI": {
@@ -367,14 +315,6 @@
         "sample": "The preview uses {preview} paths. The plan uses {total}."
       }
     },
-    "expenseTemplates": {
-      "healthInsurance": "Health Insurance",
-      "groceries": "Groceries",
-      "utilities": "Utilities",
-      "entertainment": "Entertainment",
-      "vacations": "Vacations",
-      "homeRepairs": "Home Repairs"
-    },
     "planContext": {
       "editing": "Editing: {name}",
       "unsaved": "Unsaved changes",
@@ -390,7 +330,6 @@
       "descriptionClean": "Your plan is unchanged. You can go straight to your results.",
       "firstRunTitle": "Name your plan",
       "firstRunDescription": "Choose a name or keep “{name}”. You can change it later.",
-      "nameLabel": "New plan name",
       "update": "Update plan",
       "saveAsNew": "Save as new plan",
       "discard": "Discard changes",
@@ -402,7 +341,6 @@
       "discardDescription": "You’ll return to the saved version of “{name}” and lose your unsaved changes."
     },
     "cashFlows": {
-      "intro": "Everything that flows in or out on top of your salary — pensions included. Each item can run for life or only between two ages: a pension from 67, a rental income that ends, a repair in a single year, care costs late in the plan.",
       "kind": {
         "income": "Income",
         "expense": "Expense",
@@ -422,7 +360,6 @@
       },
       "fields": {
         "name": "Name",
-        "namePlaceholder": "e.g. Groceries, Rental income, Roof repair",
         "amount": "Amount (€)",
         "frequency": "Frequency",
         "startAge": "From age",
@@ -722,7 +659,6 @@
       "now": "now",
       "saved": "saved",
       "options": "Chart options",
-      "range": "Ages {from}–{to}",
       "period": "Age range",
       "all": "All",
       "work": "Working",
@@ -876,7 +812,6 @@
       "mixedModels": "Selected plans use different market models. Monte Carlo plans share the same random draws. Historical plans replay the available starting years.",
       "historicalPaths": "All plans replay the same historical starting years."
     },
-    "pageTitle": "Retirement planning",
     "error": "The simulation could not be calculated. Please try again.",
     "retry": "Try again",
     "tools": {
@@ -901,218 +836,46 @@
     }
   },
   "parameterControls": {
-    "title": "Simulation Parameters",
-    "customConfiguration": "Custom Configuration",
-    "workingYearsRemaining": "Working years remaining",
-    "workingYears": "{count, plural, one {# year} other {# years}}",
-    "accumulationPhase": "Accumulation Phase",
-    "agesRange": "Ages {start}–{end}",
-    "retirementYears": "Retirement: {years}y",
-    "currentlyLoaded": "Currently Loaded",
-    "noSavedSetups": "No plans yet",
-    "saveParametersHint": "Save your current parameters above",
-    "noSetupsYet": "No plans yet",
-    "saveAsHint": "Use \"Save as new plan\" to store a configuration",
     "presets": {
       "investment": {
         "title": "Investment Performance",
-        "description": "Based on rolling 30-year averages for diversified developed-market portfolios.",
-        "placeholder": "Select investment preset…",
         "items": {
           "defensive": {
-            "name": "Defensive 60/40",
-            "description": "Global 60/40 portfolio, 1994-2024 avg ~5.5% nominal"
+            "name": "Defensive 60/40"
           },
           "historical": {
-            "name": "Historical Average",
-            "description": "MSCI World rolling 30-year average ~7.5%"
+            "name": "Historical Average"
           },
           "growth": {
-            "name": "High Growth",
-            "description": "US equities bull phase average ~9.5%"
+            "name": "High Growth"
           }
         }
       },
       "inflation": {
         "title": "Inflation Expectations",
-        "description": "Anchored to recent developed-market CPI trends.",
-        "placeholder": "Select inflation preset…",
         "items": {
           "low": {
-            "name": "Low Inflation",
-            "description": "Developed markets 1990s avg ~1.8%"
+            "name": "Low Inflation"
           },
           "target": {
-            "name": "Central Bank Target",
-            "description": "2-3% target range with mild swings"
+            "name": "Central Bank Target"
           },
           "elevated": {
-            "name": "Elevated Prices",
-            "description": "Post-2020 spikes ~3.5% average"
+            "name": "Elevated Prices"
           }
         }
       }
-    },
-    "tabs": {
-      "personal": "Personal",
-      "financial": "Financial",
-      "simulation": "Simulation"
     },
     "sliderControls": {
       "decrease": "Decrease {label}",
       "increase": "Increase {label}"
     },
-    "sections": {
-      "personal": {
-        "timeline": {
-          "title": "Age & Timeline",
-          "description": "Set age and retirement timeline"
-        }
-      },
-      "financial": {
-        "assets": {
-          "title": "Assets & Savings",
-          "description": "Current wealth and future savings capacity"
-        },
-        "pension": {
-          "title": "Pension & Taxes",
-          "description": "Government pension and tax considerations"
-        },
-        "oneTime": {
-          "title": "One-time incomes",
-          "description": "Schedule lump-sum inflows like insurance payouts or inheritances"
-        },
-        "expenses": {
-          "title": "Expenses",
-          "description": "Total annual cost: {value}"
-        }
-      },
-      "simulation": {
-        "market": {
-          "title": "Market Returns",
-          "description": "Investment performance assumptions"
-        },
-        "inflation": {
-          "title": "Inflation Assumptions",
-          "description": "How costs increase over time"
-        },
-        "withdrawal": {
-          "title": "Withdrawal Strategy",
-          "description": "How retirement spending adapts over time"
-        },
-        "quality": {
-          "title": "Simulation Quality",
-          "description": "Accuracy versus performance trade-off",
-          "level": {
-            "high": "High accuracy",
-            "medium": "Medium accuracy",
-            "low": "Low accuracy"
-          }
-        }
-      }
-    },
     "fields": {
-      "currentAge": {
-        "label": "Current Age",
-        "tooltip": "Your current age for planning purposes. This determines how many working years remain until retirement."
-      },
-      "retirementAge": {
-        "label": "Desired Retirement Age",
-        "tooltip": "When you want to stop working and live off investments. Earlier retirement requires more aggressive savings.",
-        "valueLabel": "Age {value}",
-        "remaining": "{count, plural, one {# working year remaining} other {# working years remaining}}"
-      },
-      "legalRetirementAge": {
-        "label": "Legal Retirement Age",
-        "tooltip": "Official retirement age when pension benefits begin. In Germany this is typically 67 years old."
-      },
-      "endAge": {
-        "label": "Planning Until Age",
-        "tooltip": "Age until which to run the simulation. Typically life expectancy (85) plus buffer. Longer planning periods require more conservative withdrawals."
-      },
-      "currentAssets": {
-        "label": "Current Assets (€)",
-        "tooltip": "Total value of your current investments, savings, and retirement accounts. This is your starting point for wealth accumulation."
-      },
-      "annualSavings": {
-        "label": "Annual Savings (€)",
-        "tooltip": "How much you can save and invest each year until retirement. Higher savings rates lead to earlier retirement possibilities."
-      },
-      "annualSavingsGrowthRate": {
-        "label": "Savings Growth Rate",
-        "tooltip": "Expected yearly increase in your annual savings before retirement, reflecting income growth."
-      },
-      "monthlyPension": {
-        "label": "Monthly Pension (€)",
-        "tooltip": "Expected monthly pension from the government system, starting at legal retirement age. This reduces your required private savings."
-      },
-      "oneTimeIncomes": {
-        "label": "One-time incomes",
-        "tooltip": "Add lump-sum inflows such as insurance payouts, home sales, or inheritances.",
-        "description": "Set expected one-off cash boosts to add to the plan.",
-        "add": "Add income",
-        "empty": "Ready to add one-time income?",
-        "emptyHint": "Add expected windfalls like inheritances, insurance payouts, property sales, or bonus payments",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g., Inheritance, Property Sale",
-        "ageLabel": "Age received",
-        "amountLabel": "Amount (€)",
-        "remove": "Remove income",
-        "edit": "Edit income",
-        "save": "Save changes",
-        "cancel": "Cancel edit",
-        "table": {
-          "name": "Name / Age",
-          "age": "Age",
-          "amount": "Amount (€)",
-          "actions": "Actions"
-        },
-        "summary": "Total scheduled"
-      },
-      "expenses": {
-        "add": "Add Expense",
-        "empty": "No expenses defined yet",
-        "emptyHint": "Add recurring and one-time expenses like insurance, groceries, vacations, or home repairs",
-        "nameLabel": "Name",
-        "namePlaceholder": "e.g. Groceries, Utilities, Vacation",
-        "amountLabel": "Amount (€)",
-        "intervalLabel": "Interval",
-        "categoryLabel": "Category",
-        "intervalMonthly": "Monthly",
-        "intervalAnnual": "Annual",
-        "remove": "Remove expense",
-        "edit": "Edit expense",
-        "save": "Save changes",
-        "cancel": "Cancel edit",
-        "summary": "Total Annual",
-        "viewByList": "List View",
-        "viewByCategory": "By Category",
-        "categories": {
-          "housing": "Housing",
-          "food": "Food & Groceries",
-          "healthcare": "Healthcare",
-          "transportation": "Transportation",
-          "entertainment": "Entertainment",
-          "utilities": "Utilities",
-          "travel": "Travel & Vacation",
-          "shopping": "Shopping",
-          "insurance": "Insurance",
-          "other": "Other"
-        },
-        "table": {
-          "name": "Name",
-          "amount": "Amount",
-          "interval": "Interval",
-          "category": "Category",
-          "actions": "Actions"
-        }
-      },
       "capitalGainsTax": {
         "label": "Abgeltungsteuer (capital gains tax)",
         "tooltip": "German flat tax on realised investment gains, including solidarity surcharge — 26.375% for most savers. Only the gains portion of a sale is taxed."
       },
       "averageROI": {
-        "label": "Average ROI",
         "tooltip": "Expected annual return on investments. Historical stock market: ~7-10%. Bond portfolio: ~3-5%. Diversified portfolio: ~6-8%.",
         "cagrHint": "Arithmetic mean — equals ≈{cagr} compound annual growth (CAGR) at {volatility} volatility."
       },
@@ -1121,22 +884,14 @@
         "tooltip": "Standard deviation of returns. Higher volatility means more uncertainty. Conservative: 5-10%, Moderate: 10-15%, Aggressive: 15-25%.",
         "range": "{range} of returns fall between {lower} and {upper}"
       },
-      "averageInflation": {
-        "label": "Average Inflation",
-        "tooltip": "Expected annual inflation rate. ECB target: 2%. Historical average in developed countries: 2-3%."
-      },
       "inflationVolatility": {
-        "label": "Inflation Volatility",
-        "summary": "Inflation volatility ({value})",
-        "tooltip": "How much inflation varies year-to-year. Historical range: 0.5-1.5%. Higher volatility creates more uncertainty in retirement costs."
+        "label": "Inflation Volatility"
       },
       "simulationRuns": {
         "label": "Number of Runs",
         "tooltip": "More paths narrow the sampling interval and take longer to calculate. The market assumptions stay the same."
       },
       "withdrawalStrategy": {
-        "label": "Withdrawal Strategy",
-        "tooltip": "Five rules for turning a portfolio into an income. They trade spending stability against the chance of running out — the planner below shows both.",
         "options": {
           "fixedReal": {
             "label": "Fixed real spending",
@@ -1174,7 +929,6 @@
       },
       "marketModel": {
         "label": "Market model",
-        "tooltip": "Monte Carlo draws returns from your assumptions. Historical replays a real return series year by year.",
         "options": {
           "monteCarlo": {
             "label": "Monte Carlo",
@@ -1188,8 +942,7 @@
         "historicalNotice": "Historical mode supplies returns, volatility and inflation from the record itself ({count} start years, {from}–{to}), so the assumptions below are ignored while it is on.",
         "runsIgnored": "Fixed at {count} in historical mode — one path per start year, not a sample.",
         "pathsLabel": "Historical paths",
-        "pathsHint": "One per start year",
-        "leverIgnored": "Ignored in historical mode — returns come from the record."
+        "pathsHint": "One per start year"
       },
       "glidePath": {
         "label": "Glide path",
@@ -1257,7 +1010,6 @@
         }
       },
       "householdType": {
-        "label": "Tax assessment",
         "options": {
           "single": {
             "label": "Single"
@@ -1281,24 +1033,6 @@
         "tooltip": "Ongoing fund charges (TER) plus custody and advice fees. They come off the whole portfolio every year, including losing years. The return above is before these costs.",
         "typical": "Typical: ETFs 0.1–0.3%, active funds 1–2%.",
         "inEuros": "On {assets} that is {amount} a year."
-      }
-    },
-    "saved": {
-      "title": "Plans",
-      "empty": "No plans yet",
-      "actions": {
-        "saveAs": "Save as new plan",
-        "loadPlaceholder": "Switch plan",
-        "delete": "Delete {name}",
-        "reset": "Reset to Defaults"
-      },
-      "dialog": {
-        "title": "Save as new plan",
-        "description": "Give your current parameters a name. It becomes a plan you can switch to and compare.",
-        "nameLabel": "Plan name",
-        "placeholder": "e.g. Retire at 60, Barista FIRE",
-        "cancel": "Cancel",
-        "confirm": "Create plan"
       }
     },
     "toggle": {
@@ -1368,20 +1102,12 @@
     }
   },
   "simulationChart": {
-    "empty": {
-      "title": "No simulation data available",
-      "subtitle": "Adjust parameters to run the simulation."
-    },
     "assetTable": {
       "toggle": "View asset milestone table",
       "caption": "Portfolio value milestones by age and percentile",
       "headers": {
-        "age": "Age",
-        "p10": "P10",
-        "p50": "P50",
-        "p90": "P90"
-      },
-      "retirementFlag": "Retirement"
+        "age": "Age"
+      }
     },
     "spendingTable": {
       "toggle": "View spending data table"
@@ -1398,14 +1124,8 @@
       "p10": "Lower edge · 8 of 10"
     },
     "scale": {
-      "label": "Value axis scale",
       "focus": "Focus median",
       "full": "Full range"
-    },
-    "aria": {
-      "brush": "Age range shown, {startAge} to {endAge}. Drag the handles to zoom the chart into part of the timeline.",
-      "brushStart": "Time range: start (ages {startAge} to {endAge} available)",
-      "brushEnd": "Time range: end (ages {startAge} to {endAge} available)"
     }
   },
   "spendingChart": {
@@ -1432,10 +1152,8 @@
       "ariaLabel": "Active plan",
       "count": "{count} of {max} plans",
       "limit": "Plan limit reached ({max}). Delete a plan to add another.",
-      "active": "Active",
       "successRate": "{rate} success",
       "notSimulated": "Not simulated yet",
-      "modified": "Modified",
       "allPlans": "All plans",
       "other": "Other plans",
       "age": "Retire at {age}",
@@ -1460,8 +1178,7 @@
       "confirmDuplicate": "Duplicate plan",
       "saveToPlan": "Save to plan",
       "revert": "Revert",
-      "undo": "Undo",
-      "saveAsNew": "Save as new plan"
+      "undo": "Undo"
     },
     "dialogs": {
       "new": {
@@ -1478,8 +1195,6 @@
         "background": "This makes a copy of “{name}”. Your current plan stays open."
       },
       "rename": {
-        "title": "Rename plan",
-        "description": "Give this plan a name you will recognise later.",
         "label": "Plan name",
         "placeholder": "e.g. Barista FIRE"
       },
@@ -1493,8 +1208,7 @@
         "description": "Name what you just configured so you can compare it against other plans later.",
         "label": "Plan name",
         "placeholder": "e.g. Base plan",
-        "save": "Save as new plan",
-        "skip": "Update current plan"
+        "save": "Save as new plan"
       },
       "scenario": {
         "title": "Save as new plan",
@@ -1524,59 +1238,7 @@
       }
     },
     "comparison": {
-      "title": "Compare plans",
-      "subtitle": "Run two or three plans side by side to see what each choice really costs.",
-      "select": "Plans to compare",
-      "hint": "Select {min}–{max} plans, then run the comparison.",
-      "run": "Run comparison",
-      "rerun": "Run again",
-      "running": "Running…",
-      "needMorePlans": "Create a second plan to unlock side-by-side comparison.",
-      "empty": "No comparison yet — pick your plans and press run.",
-      "error": "Comparison could not be completed. Please try again.",
-      "runsNote": "Path counts used: {detail}. Recomputed only when you press the button.",
-      "active": "Active",
-      "best": "Best",
-      "never": "Never",
-      "columns": {
-        "plan": "Plan",
-        "successRate": "Success rate",
-        "medianEnd": "Median assets at end",
-        "depletionRisk": "Depletion risk",
-        "shortfallAge": "First shortfall (1 in 10)",
-        "healthScore": "Health score",
-        "firstYearWithdrawal": "First-year withdrawal"
-      },
-      "chart": {
-        "title": "Median assets by age",
-        "description": "The median path of each compared plan, drawn on one scale.",
-        "aria": "Line chart overlaying the median asset path of each compared plan by age.",
-        "tooltip": "Age {age}"
-      },
-      "stale": "Parameters changed since this comparison ran — run it again for current numbers.",
-      "emptyReady": "{count} plans are already selected — press “Run comparison” to line them up.",
-      "emptyNeedsSelection": "Select at least {min} plans, then run the comparison.",
-      "selectMore": "Select at least {min} plans — a comparison needs two to say anything.",
-      "staleRerun": "Re-run",
-      "base": "Base",
-      "deltaPoints": "{value} pts",
-      "deltaYears": "{value} yrs",
-      "deltaSame": "same",
       "assumptions": {
-        "title": "Assumptions",
-        "description": "The inputs behind these numbers. Rows that differ are highlighted.",
-        "expand": "Show assumptions",
-        "collapse": "Hide assumptions",
-        "identical": "These plans share every assumption we compare — only the run-to-run noise differs.",
-        "groups": {
-          "timeline": "Timeline",
-          "income": "Assets & income",
-          "spending": "Spending",
-          "market": "Market assumptions",
-          "tax": "Taxes",
-          "strategy": "Withdrawal strategy",
-          "goals": "Goals"
-        },
         "rows": {
           "currentAge": "Current age",
           "retirementAge": "Retirement age",
@@ -1621,15 +1283,8 @@
           "spendingFloorReal": "Annual spending floor",
           "annualCostRate": "Annual costs",
           "advanceTaxBaseRate": "Vorabpauschale (base rate)"
-        },
-        "differsCount": "{count, plural, one {# difference} other {# differences}}"
+        }
       },
-      "selectionChanged": "Selection changed since this comparison ran — run it again for the plans you picked.",
-      "staleBadge": "Stale",
-      "staleDirty": "The active plan has unsaved edits — this row still shows the saved plan.",
-      "staleRanAt": "Run {time}",
-      "runsNoteEntry": "{name}: {runs} runs",
-      "runsNoteEntryHistorical": "{name}: {runs} historical paths",
       "incomeTiming": {
         "bookingAge": "Start of booked year",
         "yearEnd": "End of booked year"
@@ -1651,7 +1306,6 @@
       "clean": "Saved",
       "hint": "These edits drive the simulation but are not stored in this plan yet.",
       "savedToast": "Saved to “{name}”",
-      "revertedToast": "Reverted to the saved “{name}”",
       "ariaSave": "Save unsaved changes to {name}",
       "ariaRevert": "Discard unsaved changes to {name}"
     },
@@ -1692,7 +1346,6 @@
     "trigger": "Language and appearance",
     "title": "Display settings",
     "description": "Switch the interface language or the appearance (light, dark or like your device).",
-    "close": "Close",
     "account": "Account"
   },
   "planEditor": {
@@ -1705,15 +1358,11 @@
       }
     },
     "summary": {
-      "workingYears": "Working years left",
-      "retirementYears": "Years in retirement",
-      "years": "{count, plural, =1 {# year} other {# years}}",
       "monthlyTotal": "Monthly expenses",
       "annualExtras": "Annual extras",
       "savingsRate": "Savings rate",
       "savingsRateHint": "Savings ÷ (savings + spending)",
       "realReturn": "Real return after inflation",
-      "pensionGap": "Statutory pension starts at {age}",
       "expenseCount": "{count, plural, =0 {No entries} =1 {# entry} other {# entries}}",
       "pensions": "Pensions at {age}",
       "pensionsHint": "{count, plural, =0 {no pension} =1 {# pension} other {# pensions}} · gross per month",
@@ -1803,12 +1452,8 @@
         "grossNote": "The right axis shows mean gross sales including taxes divided by the mean opening portfolio."
       },
       "legend": {
-        "band": "8 in 10 paths",
-        "median": "Median",
         "floor": "Planned floor",
         "ceiling": "Planned ceiling",
-        "rate": "Withdrawal rate (right, %)",
-        "meanRate": "Gross withdrawal ÷ portfolio (right, %)",
         "fromIncome": "Avg. from pensions & income",
         "fromPortfolio": "Avg. from the portfolio"
       },
@@ -1816,18 +1461,11 @@
         "label": "Age {age}",
         "p90": "Strong",
         "median": "Median",
-        "p10": "Weak",
-        "floor": "Planned floor",
-        "ceiling": "Planned ceiling"
-      },
-      "markers": {
-        "retirement": "Retirement",
-        "pension": "State pension"
+        "p10": "Weak"
       },
       "caveat": "The floor holds as long as the portfolio does — it is a rule, not a guarantee from a third party.",
       "noFloorHint": "This rule promises no floor. Set a spending floor under “Tune the rule” that your spending should not fall below.",
       "empty": "Run the simulation to see the corridor.",
-      "aria": "Spending corridor from age {retirementAge}: median spending with a band for 8 in 10 paths and the strategy’s planned floor and ceiling.",
       "keyboardAria": "Values by age – use the arrow keys to step through the years",
       "nominalMonthly": "per month · nominal €",
       "realMonthly": "per month · today’s €"
@@ -2064,7 +1702,6 @@
   },
   "cashflowSankey": {
     "periodAge": "Age {age}",
-    "periodSum": "Whole retirement, ages {from}–{to} (sum)",
     "unitNominal": "nominal euros",
     "unitReal": "today’s purchasing power",
     "summary": "{period}: {sources} {count, plural, one {funds} other {fund}} {uses}.",
@@ -2129,7 +1766,6 @@
     "taxEstimatedNote": "Tax pro rata: income under different tax rules is taxed jointly.",
     "categoryShare": "Share of “{category}”",
     "period": "Period",
-    "creditedAt": "credited at {age}",
     "disabledFlows": "{count, plural, one {# item switched off} other {# items switched off}} – not calculated",
     "shareOf": "{share} of “{category}”",
     "taxPart": "incl. {amount} {withheld, select, yes {deductions} other {tax}}",
@@ -2376,7 +2012,6 @@
     "calculate": "Recalculate",
     "loadingView": "Loading view…",
     "computing": "Calculating …",
-    "edit": "Edit",
     "footer": "All results depend on your assumptions. Taxes and capital markets are simplified models. A model, not a guarantee.",
     "discard": "Discard",
     "discardedToast": "Discarded unsaved changes to “{name}”",
@@ -2481,36 +2116,22 @@
     "pageTitle": "{plan} – Retirement planner",
     "sections": {
       "result": {
-        "title": "Result",
-        "short": "Result",
-        "description": "How likely your money is to last, and how your assets may develop."
-      },
-      "assumptions": {
-        "title": "Assumptions",
-        "short": "Inputs",
-        "description": "Your plan's starting values. Changes recalculate instantly and stay a draft until you save."
+        "title": "Result"
       },
       "cashflow": {
-        "title": "Cash flow",
-        "short": "Flows",
-        "description": "Where your money comes from and where it goes – year by year, after tax."
+        "title": "Cash flow"
       },
       "withdrawal": {
-        "title": "Withdrawal",
-        "short": "Drawdown",
-        "description": "What your withdrawal rule makes of the portfolio – in weak years too."
+        "title": "Withdrawal"
       },
       "levers": {
-        "title": "Impact",
-        "short": "Impact",
-        "description": "What moves your result most – measured on your plan."
+        "title": "Impact"
       }
     },
     "bar": {
       "label": "Your plan's result",
       "checkItem": "Check item",
       "pendingItem": "Item open",
-      "deltaAria": "Change against the saved plan: {delta}",
       "saveAsNew": "Save as a variant …",
       "saveMenu": "Save",
       "saveMore": "More ways to save",
@@ -2732,8 +2353,7 @@
         "applied": "{count, plural, one {# change applied to your draft.} other {# changes applied to your draft.}}",
         "name": {
           "laterRetirement": "Retire at {age}",
-          "moreSavings": "Savings +10%",
-          "lowerSpending": "Spending −10%"
+          "moreSavings": "Savings +10%"
         },
         "paths": "{runs} shared market paths",
         "historical": "{runs} historical start years",
@@ -2812,7 +2432,6 @@
       "example": "Example · Enter data",
       "retirement": "Retire at {age}",
       "label": "Result in view",
-      "navLabel": "Workspace sections",
       "assets": "End assets",
       "duration": "Lasts to",
       "rate": "Success rate",

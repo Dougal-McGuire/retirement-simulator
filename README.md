@@ -559,7 +559,7 @@ corridor looks like, and which levers move the result.
 ## Tech Stack
 
 - Node.js 24.14.0, pnpm 10, TypeScript 5
-- Next.js 16.4 (App Router) with Turbopack, React 19
+- Next.js 16.5 (App Router) with Turbopack, React 19
 - Tailwind CSS 4 + shadcn/ui, interactive SVG charts with keyboard and touch controls
 - Zustand, zod, next-intl
 - Auth.js (next-auth v5) + Upstash Redis REST, both optional

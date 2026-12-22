@@ -58,6 +58,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Unused messages
+        run: pnpm i18n:unused
+
       - name: Unit tests (with coverage floors)
         run: pnpm test:coverage
 

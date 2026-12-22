@@ -416,7 +416,7 @@ describe('assumption rows are translatable', () => {
     for (const key of ['choose', 'tune', 'effect', 'compare']) {
       expect(planner.steps[key]).toBeTruthy()
     }
-    for (const key of ['band', 'median', 'floor', 'ceiling']) {
+    for (const key of ['floor', 'ceiling', 'fromIncome', 'fromPortfolio']) {
       expect(planner.corridor.legend[key]).toBeTruthy()
     }
     for (const key of ['strategy', 'success', 'lifetimeSpending', 'floor', 'volatility']) {

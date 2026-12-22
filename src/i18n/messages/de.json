@@ -134,7 +134,6 @@
   "ui": {
     "close": "Schließen",
     "closeDialog": "Dialog schließen",
-    "age": "Alter",
     "ageLabel": "Alter {age}",
     "fieldHelp": "Hilfe: {label}",
     "errors": {
@@ -181,26 +180,15 @@
       "system": "System",
       "light": "Hell",
       "dark": "Dunkel"
-    },
-    "hint": "„System“ folgt der Einstellung deines Geräts."
+    }
   },
   "setup": {
     "header": {
-      "title": "Einrichtung",
-      "subtitle": "Passe die Beispielwerte Schritt für Schritt an deine Pläne an.",
-      "simulationLink": "Zur Simulation",
-      "badges": {
-        "guide": "Geführtes Setup",
-        "time": "≈5 Min"
-      }
+      "title": "Einrichtung"
     },
     "progress": {
       "step": "Schritt {current} von {total}",
-      "percentComplete": "{percent}% abgeschlossen",
-      "autosave": "Fortschritt wird lokal automatisch gespeichert",
-      "stepsLabel": "Setup-Schritte",
-      "timeRemaining": "Verbleibende Zeit",
-      "minutesRemaining": "~{minutes} Min."
+      "stepsLabel": "Setup-Schritte"
     },
     "buttons": {
       "changeSign": "Vorzeichen für „{label}“ ändern",
@@ -227,9 +215,7 @@
     },
     "units": {
       "currency": "€",
-      "percent": "%",
-      "percentPerYear": "%/Jahr",
-      "years": "J."
+      "percentPerYear": "%/Jahr"
     },
     "steps": {
       "personal": {
@@ -260,25 +246,18 @@
           "help": "Wie alt bist du aktuell?"
         },
         "retirementAge": {
-          "label": "Ruhestand mit",
-          "tooltip": "Wann möchtest du aufhören zu arbeiten und von deinem Vermögen leben? Ein früherer Ruhestand erfordert höhere Ersparnisse.",
           "help": "Geplanter Zeitpunkt für den Ruhestand. Bestimmt, wie viele Arbeitsjahre bis dahin verbleiben.",
-          "valueLabel": "Alter {value}",
-          "remaining": "Noch {count, plural, one {# Arbeitsjahr} other {# Arbeitsjahre}}"
+          "valueLabel": "Alter {value}"
         },
         "legalRetirementAge": {
-          "label": "Gesetzliches Rentenalter",
           "tooltip": "Dieses Alter gilt für Renten ohne eigenen Start. Im Posten kannst du einen anderen Beginn festlegen.",
           "help": "Standardbeginn für Renten ohne eigenes Startalter."
         },
         "endAge": {
-          "label": "Plan bis",
           "tooltip": "Auch für dieses Alter rechnet der Plan ein volles Jahr. Von 60 bis einschließlich 90 sind es 31 Jahresbudgets.",
           "help": "Das letzte Alter zählt als volles Jahr."
         }
-      },
-      "timeline": "{workingYears, plural, one {# Arbeitsjahr} other {# Arbeitsjahre}} bis zum Ruhestand · {retirementYears, plural, one {# Jahr} other {# Jahre}} Ruhestand zu finanzieren",
-      "years": "{count, plural, one {# Jahr} other {# Jahre}}"
+      }
     },
     "assets": {
       "fields": {
@@ -300,10 +279,6 @@
         "annualSavingsGrowthRate": {
           "label": "Sparratenwachstum",
           "help": "Erwartete jährliche Steigerung deiner Sparrate mit wachsendem Einkommen."
-        },
-        "monthlyPension": {
-          "label": "Monatliche Rente",
-          "help": "Erwartete gesetzliche Rente ab dem gesetzlichen Rentenalter"
         }
       },
       "oneTimeIncomes": {
@@ -323,33 +298,6 @@
         "confirmRemove": "Möchtest du „{income}“ aus deinem Plan entfernen?"
       }
     },
-    "expenses": {
-      "intro": "Lege deine erwarteten Ausgaben im Ruhestand fest. Füge so viele Posten hinzu, wie du brauchst:",
-      "add": "Ausgabe hinzufügen",
-      "empty": "Noch keine Ausgaben erfasst. Klicke unten auf eine Vorlage, um loszulegen, oder füge eigene hinzu.",
-      "emptyHint": "Füge wiederkehrende und einmalige Ausgaben wie Versicherungen, Lebensmittel, Urlaub oder Hausreparaturen hinzu",
-      "nameLabel": "Ausgabenname",
-      "namePlaceholder": "z.B. Lebensmittel, Nebenkosten, Urlaub",
-      "amountLabel": "Betrag (€)",
-      "intervalLabel": "Häufigkeit",
-      "intervalMonthly": "Monatlich",
-      "intervalAnnual": "Jährlich",
-      "remove": "Ausgabe entfernen",
-      "edit": "Ausgabe bearbeiten",
-      "save": "Änderungen speichern",
-      "cancel": "Bearbeitung abbrechen",
-      "summary": "Jährliche Gesamtkosten",
-      "table": {
-        "name": "Ausgabe",
-        "amount": "Betrag",
-        "interval": "Häufigkeit",
-        "actions": "Aktionen"
-      },
-      "templates": {
-        "label": "Schnellstart-Vorlagen (beliebige zum Hinzufügen klicken):"
-      },
-      "addHint": "Name und Betrag oben eingeben, um die Schaltfläche zu aktivieren."
-    },
     "market": {
       "realReturn": "Realrendite nach Kosten und Inflation",
       "averageROI": {
@@ -367,14 +315,6 @@
         "sample": "Die Vorschau nutzt {preview} Verläufe. Der Plan rechnet mit {total}."
       }
     },
-    "expenseTemplates": {
-      "healthInsurance": "Krankenversicherung",
-      "groceries": "Lebensmittel",
-      "utilities": "Nebenkosten",
-      "entertainment": "Unterhaltung",
-      "vacations": "Urlaub",
-      "homeRepairs": "Hausreparaturen"
-    },
     "planContext": {
       "editing": "Bearbeitet: {name}",
       "unsaved": "Ungespeicherte Änderungen",
@@ -390,7 +330,6 @@
       "descriptionClean": "Dein Plan ist unverändert. Du kannst direkt zu den Ergebnissen gehen.",
       "firstRunTitle": "Benenne deinen Plan",
       "firstRunDescription": "Wähle einen Namen oder behalte „{name}“. Du kannst ihn später ändern.",
-      "nameLabel": "Name des neuen Plans",
       "update": "Plan aktualisieren",
       "saveAsNew": "Als neuen Plan speichern",
       "discard": "Änderungen verwerfen",
@@ -402,7 +341,6 @@
       "discardDescription": "Du kehrst zum gespeicherten Stand von „{name}“ zurück. Deine ungespeicherten Änderungen gehen verloren."
     },
     "cashFlows": {
-      "intro": "Alles, was zusätzlich zum Gehalt hereinkommt oder abfließt — Renten eingeschlossen. Jeder Posten kann lebenslang gelten oder nur zwischen zwei Altern: eine Rente ab 67, eine Mieteinnahme, die endet, eine Reparatur in einem Jahr, Pflegekosten spät im Plan.",
       "kind": {
         "income": "Einnahme",
         "expense": "Ausgabe",
@@ -422,7 +360,6 @@
       },
       "fields": {
         "name": "Bezeichnung",
-        "namePlaceholder": "z. B. Lebensmittel, Mieteinnahmen, Dachsanierung",
         "amount": "Betrag (€)",
         "frequency": "Rhythmus",
         "startAge": "Ab Alter",
@@ -722,7 +659,6 @@
       "now": "jetzt",
       "saved": "gespeichert",
       "options": "Diagramm-Optionen",
-      "range": "Alter {from}–{to}",
       "period": "Altersbereich",
       "all": "Alle",
       "work": "Arbeitszeit",
@@ -876,7 +812,6 @@
       "mixedModels": "Die Pläne verwenden verschiedene Marktmodelle. Monte-Carlo-Pläne nutzen dieselben Zufallsziehungen. Historische Pläne durchlaufen alle verfügbaren Startjahre.",
       "historicalPaths": "Alle Pläne durchlaufen dieselben historischen Startjahre."
     },
-    "pageTitle": "Ruhestandsplanung",
     "error": "Die Simulation konnte nicht berechnet werden. Bitte erneut versuchen.",
     "retry": "Erneut berechnen",
     "tools": {
@@ -901,218 +836,46 @@
     }
   },
   "parameterControls": {
-    "title": "Simulationsparameter",
-    "customConfiguration": "Benutzerdefinierte Konfiguration",
-    "workingYearsRemaining": "Verbleibende Arbeitsjahre",
-    "workingYears": "{count, plural, one {# Jahr} other {# Jahre}}",
-    "accumulationPhase": "Ansparphase",
-    "agesRange": "Alter {start}–{end}",
-    "retirementYears": "Ruhestand: {years}J",
-    "currentlyLoaded": "Aktuell geladen",
-    "noSavedSetups": "Noch keine Pläne",
-    "saveParametersHint": "Speichere deine Parameter oben",
-    "noSetupsYet": "Noch keine Pläne",
-    "saveAsHint": "Nutze „Als neuen Plan speichern“, um eine Konfiguration zu sichern",
     "presets": {
       "investment": {
         "title": "Anlageperformance",
-        "description": "Basierend auf rollierenden 30-Jahres-Durchschnitten diversifizierter Industrieländer-Portfolios.",
-        "placeholder": "Preset auswählen…",
         "items": {
           "defensive": {
-            "name": "Defensiv 60/40",
-            "description": "Globales 60/40-Portfolio, 1994–2024 Ø ~5,5% nominal"
+            "name": "Defensiv 60/40"
           },
           "historical": {
-            "name": "Historischer Durchschnitt",
-            "description": "MSCI World rollierender 30-Jahres-Durchschnitt ~7,5%"
+            "name": "Historischer Durchschnitt"
           },
           "growth": {
-            "name": "Hohes Wachstum",
-            "description": "US-Bullenmarkt-Phase Ø ~9,5%"
+            "name": "Hohes Wachstum"
           }
         }
       },
       "inflation": {
         "title": "Inflationserwartungen",
-        "description": "An aktuelle Verbraucherpreis-Trends in Industrieländern angelehnt.",
-        "placeholder": "Inflationsszenario wählen…",
         "items": {
           "low": {
-            "name": "Niedrige Inflation",
-            "description": "Industrieländer 1990er Ø ~1,8%"
+            "name": "Niedrige Inflation"
           },
           "target": {
-            "name": "Notenbankziel",
-            "description": "Zielkorridor 2–3% mit moderaten Schwankungen"
+            "name": "Notenbankziel"
           },
           "elevated": {
-            "name": "Erhöhtes Preisniveau",
-            "description": "Nach-2020-Spitzen Ø ~3,5%"
+            "name": "Erhöhtes Preisniveau"
           }
         }
       }
-    },
-    "tabs": {
-      "personal": "Persönlich",
-      "financial": "Finanzen",
-      "simulation": "Simulation"
     },
     "sliderControls": {
       "decrease": "{label} verringern",
       "increase": "{label} erhöhen"
     },
-    "sections": {
-      "personal": {
-        "timeline": {
-          "title": "Alter & Zeitplan",
-          "description": "Alter und Ruhestandszeitraum festlegen"
-        }
-      },
-      "financial": {
-        "assets": {
-          "title": "Vermögen & Sparen",
-          "description": "Aktuelles Vermögen und zukünftige Sparleistung"
-        },
-        "pension": {
-          "title": "Rente & Steuern",
-          "description": "Gesetzliche Rente und steuerliche Aspekte"
-        },
-        "oneTime": {
-          "title": "Einmalige Einnahmen",
-          "description": "Plane Einmalzuflüsse wie Versicherungsleistungen oder Erbschaften"
-        },
-        "expenses": {
-          "title": "Ausgaben",
-          "description": "Jährliche Gesamtkosten: {value}"
-        }
-      },
-      "simulation": {
-        "market": {
-          "title": "Marktrenditen",
-          "description": "Annahmen zur Wertentwicklung"
-        },
-        "inflation": {
-          "title": "Inflationsannahmen",
-          "description": "Wie sich Kosten im Zeitverlauf verändern"
-        },
-        "withdrawal": {
-          "title": "Entnahmestrategie",
-          "description": "Wie sich Ausgaben im Ruhestand anpassen"
-        },
-        "quality": {
-          "title": "Simulationsqualität",
-          "description": "Abwägung zwischen Genauigkeit und Laufzeit",
-          "level": {
-            "high": "Hohe Genauigkeit",
-            "medium": "Mittlere Genauigkeit",
-            "low": "Geringe Genauigkeit"
-          }
-        }
-      }
-    },
     "fields": {
-      "currentAge": {
-        "label": "Aktuelles Alter",
-        "tooltip": "Dein aktuelles Alter für die Planung. Bestimmt die verbleibenden Arbeitsjahre bis zum Ruhestand."
-      },
-      "retirementAge": {
-        "label": "Ruhestand mit",
-        "tooltip": "Zeitpunkt, zu dem du nicht mehr arbeiten möchtest. Ein früherer Ruhestand verlangt höhere Ersparnisse.",
-        "valueLabel": "Alter {value}",
-        "remaining": "Noch {count, plural, one {# Arbeitsjahr} other {# Arbeitsjahre}}"
-      },
-      "legalRetirementAge": {
-        "label": "Gesetzliches Rentenalter",
-        "tooltip": "Offizielles Rentenalter, ab dem Rentenleistungen beginnen."
-      },
-      "endAge": {
-        "label": "Planungsende",
-        "tooltip": "Alter, bis zu dem die Simulation läuft. Üblicherweise Lebenserwartung plus Sicherheitspuffer."
-      },
-      "currentAssets": {
-        "label": "Aktuelles Vermögen (€)",
-        "tooltip": "Gesamtwert deiner derzeitigen Anlagen, Ersparnisse und Ruhestandskonten."
-      },
-      "annualSavings": {
-        "label": "Jährliche Sparrate (€)",
-        "tooltip": "Betrag, den du bis zum Ruhestand jährlich sparen und investieren kannst."
-      },
-      "annualSavingsGrowthRate": {
-        "label": "Wachstum der Sparrate",
-        "tooltip": "Erwartete jährliche Steigerung deiner Sparrate vor dem Ruhestand, z. B. durch Einkommenszuwachs."
-      },
-      "monthlyPension": {
-        "label": "Monatliche Rente (€)",
-        "tooltip": "Erwartete gesetzliche Rente ab dem gesetzlichen Rentenalter – reduziert den privaten Bedarf."
-      },
-      "oneTimeIncomes": {
-        "label": "Einmalige Einnahmen",
-        "tooltip": "Erfasse Einmalzuflüsse (Versicherungen, Immobilienverkauf, Erbschaften).",
-        "description": "Verwalte einmalige Cash-Zuflüsse für den Plan.",
-        "add": "Einnahme hinzufügen",
-        "empty": "Bereit für Einmalzahlungen?",
-        "emptyHint": "Füge erwartete Zuflüsse wie Erbschaften, Versicherungen, Immobilienverkäufe oder Bonuszahlungen hinzu",
-        "nameLabel": "Name",
-        "namePlaceholder": "z.B. Erbschaft, Immobilienverkauf",
-        "ageLabel": "Alter bei Auszahlung",
-        "amountLabel": "Betrag (€)",
-        "remove": "Einnahme entfernen",
-        "edit": "Einnahme bearbeiten",
-        "save": "Änderungen speichern",
-        "cancel": "Bearbeitung abbrechen",
-        "table": {
-          "name": "Name / Alter",
-          "age": "Alter",
-          "amount": "Betrag (€)",
-          "actions": "Aktionen"
-        },
-        "summary": "Geplante Gesamtsumme"
-      },
-      "expenses": {
-        "add": "Ausgabe hinzufügen",
-        "empty": "Noch keine Ausgaben definiert",
-        "emptyHint": "Füge wiederkehrende und einmalige Ausgaben wie Versicherungen, Lebensmittel, Urlaub oder Hausreparaturen hinzu",
-        "nameLabel": "Name",
-        "namePlaceholder": "z.B. Lebensmittel, Nebenkosten, Urlaub",
-        "amountLabel": "Betrag (€)",
-        "intervalLabel": "Intervall",
-        "categoryLabel": "Kategorie",
-        "intervalMonthly": "Monatlich",
-        "intervalAnnual": "Jährlich",
-        "remove": "Ausgabe entfernen",
-        "edit": "Ausgabe bearbeiten",
-        "save": "Änderungen speichern",
-        "cancel": "Bearbeitung abbrechen",
-        "summary": "Jährlich gesamt",
-        "viewByList": "Listenansicht",
-        "viewByCategory": "Nach Kategorie",
-        "categories": {
-          "housing": "Wohnen",
-          "food": "Lebensmittel & Einkauf",
-          "healthcare": "Gesundheit",
-          "transportation": "Mobilität",
-          "entertainment": "Unterhaltung",
-          "utilities": "Nebenkosten",
-          "travel": "Reisen & Urlaub",
-          "shopping": "Einkaufen",
-          "insurance": "Versicherungen",
-          "other": "Sonstiges"
-        },
-        "table": {
-          "name": "Name",
-          "amount": "Betrag",
-          "interval": "Intervall",
-          "category": "Kategorie",
-          "actions": "Aktionen"
-        }
-      },
       "capitalGainsTax": {
         "label": "Abgeltungsteuer",
         "tooltip": "Pauschaler Steuersatz auf realisierte Kursgewinne inkl. Solidaritätszuschlag — für die meisten Anleger 26,375 %. Besteuert wird nur der Gewinnanteil eines Verkaufs."
       },
       "averageROI": {
-        "label": "Durchschnittliche Rendite",
         "tooltip": "Erwartete jährliche Rendite. Aktienmarkt ~7–10 %, Anleihen ~3–5 %, Mischportfolio ~6–8 %.",
         "cagrHint": "Arithmetisches Mittel — entspricht ca. {cagr} langfristiger Jahresrendite (geometrisch) bei {volatility} Volatilität."
       },
@@ -1121,22 +884,14 @@
         "tooltip": "Standardabweichung der Renditen. Höhere Volatilität bedeutet mehr Unsicherheit.",
         "range": "{range} der Renditen liegen zwischen {lower} und {upper}"
       },
-      "averageInflation": {
-        "label": "Durchschnittliche Inflation",
-        "tooltip": "Erwartete jährliche Inflationsrate. EZB-Ziel 2 %, historisch 2–3 %."
-      },
       "inflationVolatility": {
-        "label": "Inflationsvolatilität",
-        "summary": "Inflationsschwankung ({value})",
-        "tooltip": "Jährliche Schwankung der Inflation. Historisch 0,5–1,5 %. Höhere Volatilität erhöht die Unsicherheit bei den Ausgaben."
+        "label": "Inflationsvolatilität"
       },
       "simulationRuns": {
         "label": "Anzahl der Läufe",
         "tooltip": "Mehr Verläufe verkleinern das Stichprobenintervall und verlängern die Rechenzeit. Die Marktannahmen bleiben gleich."
       },
       "withdrawalStrategy": {
-        "label": "Entnahmestrategie",
-        "tooltip": "Fünf Regeln, um aus einem Depot ein Einkommen zu machen. Sie tauschen stabile Ausgaben gegen Pleiterisiko — der Planer unten zeigt beides.",
         "options": {
           "fixedReal": {
             "label": "Feste Kaufkraft",
@@ -1174,7 +929,6 @@
       },
       "marketModel": {
         "label": "Marktmodell",
-        "tooltip": "Monte Carlo zieht Renditen aus deinen Annahmen. Der historische Marktverlauf spielt eine echte Renditereihe Jahr für Jahr nach.",
         "options": {
           "monteCarlo": {
             "label": "Monte-Carlo-Simulation",
@@ -1188,8 +942,7 @@
         "historicalNotice": "Der historische Modus liefert Rendite, Schwankung und Inflation aus den Daten selbst ({count} Startjahre, {from}–{to}). Die Annahmen unten bleiben so lange ohne Wirkung.",
         "runsIgnored": "Im historischen Modus fest auf {count} – ein Verlauf je Startjahr, keine Stichprobe.",
         "pathsLabel": "Historische Verläufe",
-        "pathsHint": "Einer je Startjahr",
-        "leverIgnored": "Im historischen Modus ohne Wirkung – die Renditen stammen aus den Daten."
+        "pathsHint": "Einer je Startjahr"
       },
       "glidePath": {
         "label": "Gleitpfad",
@@ -1257,7 +1010,6 @@
         }
       },
       "householdType": {
-        "label": "Veranlagung",
         "options": {
           "single": {
             "label": "Einzelveranlagung"
@@ -1281,24 +1033,6 @@
         "tooltip": "Laufende Fondskosten (TER) plus Depot- und Beratungsgebühren. Sie gehen jedes Jahr vom gesamten Depot ab, auch in Verlustjahren. Die Rendite darüber gilt vor diesen Kosten.",
         "typical": "Üblich: ETF 0,1–0,3 %, aktive Fonds 1–2 %.",
         "inEuros": "Bei {assets} sind das {amount} im Jahr."
-      }
-    },
-    "saved": {
-      "title": "Pläne",
-      "empty": "Noch keine Pläne",
-      "actions": {
-        "saveAs": "Als neuen Plan speichern",
-        "loadPlaceholder": "Plan wechseln",
-        "delete": "{name} löschen",
-        "reset": "Auf Standardwerte zurücksetzen"
-      },
-      "dialog": {
-        "title": "Als neuen Plan speichern",
-        "description": "Benenne deine aktuellen Parameter. Daraus wird ein Plan, zu dem du wechseln und den du vergleichen kannst.",
-        "nameLabel": "Planname",
-        "placeholder": "z. B. Rente mit 60, Barista FIRE",
-        "cancel": "Abbrechen",
-        "confirm": "Plan erstellen"
       }
     },
     "toggle": {
@@ -1368,20 +1102,12 @@
     }
   },
   "simulationChart": {
-    "empty": {
-      "title": "Keine Simulationsdaten verfügbar",
-      "subtitle": "Passe die Parameter an und starte die Simulation."
-    },
     "assetTable": {
       "toggle": "Tabelle der Vermögensmeilensteine anzeigen",
       "caption": "Vermögensstände nach Alter und Perzentil",
       "headers": {
-        "age": "Alter",
-        "p10": "P10",
-        "p50": "P50",
-        "p90": "P90"
-      },
-      "retirementFlag": "Ruhestand"
+        "age": "Alter"
+      }
     },
     "spendingTable": {
       "toggle": "Tabelle der Ausgaben anzeigen"
@@ -1398,14 +1124,8 @@
       "p10": "Unterer Rand · 8 von 10"
     },
     "scale": {
-      "label": "Skalierung der Werteachse",
       "focus": "Median im Fokus",
       "full": "Gesamtbereich"
-    },
-    "aria": {
-      "brush": "Angezeigter Altersbereich, {startAge} bis {endAge}. Ziehe die Griffe, um in einen Teil des Zeitraums zu zoomen.",
-      "brushStart": "Zeitraum: Beginn (Alter {startAge} bis {endAge} verfügbar)",
-      "brushEnd": "Zeitraum: Ende (Alter {startAge} bis {endAge} verfügbar)"
     }
   },
   "spendingChart": {
@@ -1432,10 +1152,8 @@
       "ariaLabel": "Aktiver Plan",
       "count": "{count} von {max} Plänen",
       "limit": "Planlimit erreicht ({max}). Lösche einen Plan, um einen neuen anzulegen.",
-      "active": "Aktiv",
       "successRate": "{rate} Erfolg",
       "notSimulated": "Noch nicht simuliert",
-      "modified": "Geändert",
       "allPlans": "Alle Pläne",
       "other": "Weitere Pläne",
       "age": "Ruhestand mit {age}",
@@ -1460,8 +1178,7 @@
       "confirmDuplicate": "Plan duplizieren",
       "saveToPlan": "Im Plan speichern",
       "revert": "Verwerfen",
-      "undo": "Rückgängig",
-      "saveAsNew": "Als neuen Plan speichern"
+      "undo": "Rückgängig"
     },
     "dialogs": {
       "new": {
@@ -1478,8 +1195,6 @@
         "background": "Du erstellst eine Kopie von „{name}“. Dein aktueller Plan bleibt geöffnet."
       },
       "rename": {
-        "title": "Plan umbenennen",
-        "description": "Gib dem Plan einen Namen, den du später wiedererkennst.",
         "label": "Planname",
         "placeholder": "z. B. Barista FIRE"
       },
@@ -1493,8 +1208,7 @@
         "description": "Benenne deine Konfiguration, um sie später mit anderen Plänen zu vergleichen.",
         "label": "Planname",
         "placeholder": "z. B. Basisplan",
-        "save": "Als neuen Plan speichern",
-        "skip": "Aktuellen Plan aktualisieren"
+        "save": "Als neuen Plan speichern"
       },
       "scenario": {
         "title": "Als neuen Plan speichern",
@@ -1524,59 +1238,7 @@
       }
     },
     "comparison": {
-      "title": "Pläne vergleichen",
-      "subtitle": "Vergleiche zwei oder drei Pläne direkt nebeneinander und sieh, was jede Entscheidung kostet.",
-      "select": "Zu vergleichende Pläne",
-      "hint": "Wähle {min}–{max} Pläne und starte den Vergleich.",
-      "run": "Vergleich starten",
-      "rerun": "Erneut berechnen",
-      "running": "Berechnung läuft…",
-      "needMorePlans": "Lege einen zweiten Plan an, um den Vergleich zu nutzen.",
-      "empty": "Noch kein Vergleich — wähle Pläne aus und starte die Berechnung.",
-      "error": "Der Vergleich konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
-      "runsNote": "Gerechnete Verläufe: {detail}. Neu berechnet wird nur auf Knopfdruck.",
-      "active": "Aktiv",
-      "best": "Bester",
-      "never": "Nie",
-      "columns": {
-        "plan": "Plan",
-        "successRate": "Erfolgsquote",
-        "medianEnd": "Median-Vermögen am Ende",
-        "depletionRisk": "Erschöpfungsrisiko",
-        "shortfallAge": "Erste Lücke (1 von 10)",
-        "healthScore": "Gesundheitswert",
-        "firstYearWithdrawal": "Entnahme im 1. Jahr"
-      },
-      "chart": {
-        "title": "Median-Vermögen nach Alter",
-        "description": "Der mittlere Verlauf (Median) jedes verglichenen Plans auf einer gemeinsamen Skala.",
-        "aria": "Liniendiagramm, das den Median-Vermögenspfad jedes verglichenen Plans nach Alter überlagert.",
-        "tooltip": "Alter {age}"
-      },
-      "stale": "Parameter haben sich seit dem Vergleich geändert — bitte erneut berechnen.",
-      "emptyReady": "{count} Pläne sind bereits ausgewählt — starte den Vergleich, um sie nebeneinander zu sehen.",
-      "emptyNeedsSelection": "Wähle mindestens {min} Pläne und starte dann den Vergleich.",
-      "selectMore": "Wähle mindestens {min} Pläne — ein Vergleich braucht zwei.",
-      "staleRerun": "Neu berechnen",
-      "base": "Basis",
-      "deltaPoints": "{value} Pkt.",
-      "deltaYears": "{value} J.",
-      "deltaSame": "gleich",
       "assumptions": {
-        "title": "Annahmen",
-        "description": "Die Eingaben hinter diesen Zahlen. Abweichende Zeilen sind hervorgehoben.",
-        "expand": "Annahmen anzeigen",
-        "collapse": "Annahmen ausblenden",
-        "identical": "Diese Pläne teilen alle verglichenen Annahmen — nur das Simulationsrauschen unterscheidet sich.",
-        "groups": {
-          "timeline": "Zeitplan",
-          "income": "Vermögen & Einkommen",
-          "spending": "Ausgaben",
-          "market": "Marktannahmen",
-          "tax": "Steuern",
-          "strategy": "Entnahmestrategie",
-          "goals": "Ziele"
-        },
         "rows": {
           "currentAge": "Aktuelles Alter",
           "retirementAge": "Ruhestand mit",
@@ -1621,15 +1283,8 @@
           "spendingFloorReal": "Jährliche Ausgabenuntergrenze",
           "annualCostRate": "Kosten pro Jahr",
           "advanceTaxBaseRate": "Vorabpauschale (Basiszins)"
-        },
-        "differsCount": "{count, plural, one {# Abweichung} other {# Abweichungen}}"
+        }
       },
-      "selectionChanged": "Die Auswahl hat sich seit dem Vergleich geändert — starte ihn neu für die gewählten Pläne.",
-      "staleBadge": "Veraltet",
-      "staleDirty": "Der aktive Plan hat ungespeicherte Änderungen — diese Zeile zeigt weiterhin den gespeicherten Plan.",
-      "staleRanAt": "Berechnet {time}",
-      "runsNoteEntry": "{name}: {runs} Läufe",
-      "runsNoteEntryHistorical": "{name}: {runs} historische Verläufe",
       "incomeTiming": {
         "bookingAge": "Zu Jahresbeginn",
         "yearEnd": "Zum Jahresende"
@@ -1651,7 +1306,6 @@
       "clean": "Gespeichert",
       "hint": "Diese Änderungen steuern die Simulation, sind aber noch nicht im Plan gespeichert.",
       "savedToast": "In „{name}“ gespeichert",
-      "revertedToast": "Auf den gespeicherten Stand von „{name}“ zurückgesetzt",
       "ariaSave": "Ungespeicherte Änderungen in {name} speichern",
       "ariaRevert": "Ungespeicherte Änderungen an {name} verwerfen"
     },
@@ -1692,7 +1346,6 @@
     "trigger": "Sprache und Darstellung",
     "title": "Anzeigeeinstellungen",
     "description": "Wechsle die Sprache der Oberfläche oder die Darstellung (hell, dunkel oder wie dein Gerät).",
-    "close": "Schließen",
     "account": "Konto"
   },
   "planEditor": {
@@ -1705,15 +1358,11 @@
       }
     },
     "summary": {
-      "workingYears": "Verbleibende Arbeitsjahre",
-      "retirementYears": "Jahre im Ruhestand",
-      "years": "{count, plural, =1 {# Jahr} other {# Jahre}}",
       "monthlyTotal": "Monatliche Ausgaben",
       "annualExtras": "Jährliche Extras",
       "savingsRate": "Sparquote",
       "savingsRateHint": "Sparen ÷ (Sparen + Ausgaben)",
       "realReturn": "Reale Rendite nach Inflation",
-      "pensionGap": "Gesetzliche Rente beginnt mit {age}",
       "expenseCount": "{count, plural, =0 {Keine Einträge} =1 {# Eintrag} other {# Einträge}}",
       "pensions": "Renten mit {age}",
       "pensionsHint": "{count, plural, =0 {keine Rente} =1 {# Rente} other {# Renten}} · brutto pro Monat",
@@ -1803,12 +1452,8 @@
         "grossNote": "Die rechte Achse zeigt den mittleren Bruttoverkauf einschließlich Steuern geteilt durch den mittleren Depotwert zu Jahresbeginn."
       },
       "legend": {
-        "band": "8 von 10 Verläufen",
-        "median": "Median",
         "floor": "Geplante Untergrenze",
         "ceiling": "Geplante Obergrenze",
-        "rate": "Entnahmerate (rechts, %)",
-        "meanRate": "Bruttoentnahme ÷ Depot (rechts, %)",
         "fromIncome": "Ø aus Rente & Einnahmen",
         "fromPortfolio": "Ø aus dem Depot"
       },
@@ -1816,18 +1461,11 @@
         "label": "Alter {age}",
         "p90": "Stark",
         "median": "Median",
-        "p10": "Schwach",
-        "floor": "Geplante Untergrenze",
-        "ceiling": "Geplante Obergrenze"
-      },
-      "markers": {
-        "retirement": "Ruhestand",
-        "pension": "Gesetzliche Rente"
+        "p10": "Schwach"
       },
       "caveat": "Die Untergrenze gilt, solange das Depot reicht — sie ist eine Regel, keine Garantie eines Dritten.",
       "noFloorHint": "Diese Regel sagt keine Untergrenze zu. Leg unter „Regel einstellen“ eine Ausgaben-Untergrenze fest, unter die deine Ausgaben nicht fallen sollen.",
       "empty": "Starte die Simulation, um den Korridor zu sehen.",
-      "aria": "Entnahmekorridor ab Alter {retirementAge}: mediane Ausgaben mit einem Band für 8 von 10 Verläufen sowie geplanter Unter- und Obergrenze der Strategie.",
       "keyboardAria": "Werte je Alter – mit den Pfeiltasten durch die Jahre gehen",
       "nominalMonthly": "pro Monat · nominale €",
       "realMonthly": "pro Monat · heutige €"
@@ -2064,7 +1702,6 @@
   },
   "cashflowSankey": {
     "periodAge": "Alter {age}",
-    "periodSum": "Ganzer Ruhestand, Alter {from}–{to} (Summe)",
     "unitNominal": "nominale Euro",
     "unitReal": "heutige Kaufkraft",
     "summary": "{period}: {sources} {count, plural, one {finanziert} other {finanzieren}} {uses}.",
@@ -2129,7 +1766,6 @@
     "taxEstimatedNote": "Steuer anteilig: Einnahmen mit unterschiedlicher Besteuerung werden gemeinsam versteuert.",
     "categoryShare": "Anteil an „{category}“",
     "period": "Zeitraum",
-    "creditedAt": "gutgeschrieben mit {age}",
     "disabledFlows": "{count, plural, one {# Posten ausgeschaltet} other {# Posten ausgeschaltet}} – nicht berechnet",
     "shareOf": "{share} von „{category}“",
     "taxPart": "davon {amount} {withheld, select, yes {Abzüge} other {Steuer}}",
@@ -2376,7 +2012,6 @@
     "calculate": "Neu berechnen",
     "loadingView": "Ansicht wird geladen …",
     "computing": "Berechnung läuft …",
-    "edit": "Bearbeiten",
     "footer": "Alle Ergebnisse hängen von deinen Annahmen ab. Steuern und Kapitalmärkte werden vereinfacht modelliert. Eine Modellrechnung, keine Garantie.",
     "discard": "Verwerfen",
     "discardedToast": "Ungespeicherte Änderungen an „{name}“ verworfen",
@@ -2481,36 +2116,22 @@
     "pageTitle": "{plan} – Ruhestandsplanung",
     "sections": {
       "result": {
-        "title": "Ergebnis",
-        "short": "Ergebnis",
-        "description": "Wie wahrscheinlich dein Geld reicht und wie sich dein Vermögen entwickeln kann."
-      },
-      "assumptions": {
-        "title": "Annahmen",
-        "short": "Annahmen",
-        "description": "Die Ausgangswerte deines Plans. Änderungen rechnen sofort durch und bleiben ein Entwurf, bis du speicherst."
+        "title": "Ergebnis"
       },
       "cashflow": {
-        "title": "Geldfluss",
-        "short": "Geldfluss",
-        "description": "Woher dein Geld kommt und wohin es fließt – Jahr für Jahr, nach Steuern."
+        "title": "Geldfluss"
       },
       "withdrawal": {
-        "title": "Entnahme",
-        "short": "Entnahme",
-        "description": "Was deine Entnahmeregel aus dem Depot macht – auch in schwachen Jahren."
+        "title": "Entnahme"
       },
       "levers": {
-        "title": "Wirkung",
-        "short": "Wirkung",
-        "description": "Was dein Ergebnis am meisten bewegt – gemessen an deinem Plan."
+        "title": "Wirkung"
       }
     },
     "bar": {
       "label": "Ergebnis deines Plans",
       "checkItem": "Posten prüfen",
       "pendingItem": "Posten offen",
-      "deltaAria": "Veränderung gegenüber dem gespeicherten Plan: {delta}",
       "saveAsNew": "Als Variante speichern …",
       "saveMenu": "Speichern",
       "saveMore": "Weitere Möglichkeiten zum Speichern",
@@ -2732,8 +2353,7 @@
         "applied": "{count, plural, one {# Änderung im Entwurf übernommen.} other {# Änderungen im Entwurf übernommen.}}",
         "name": {
           "laterRetirement": "Ruhestand mit {age}",
-          "moreSavings": "Sparen +10 %",
-          "lowerSpending": "Ausgaben −10 %"
+          "moreSavings": "Sparen +10 %"
         },
         "paths": "{runs} gemeinsame Marktverläufe",
         "historical": "{runs} historische Startjahre",
@@ -2812,7 +2432,6 @@
       "example": "Beispiel · Eigene Daten",
       "retirement": "Ruhestand mit {age}",
       "label": "Ergebnis im Blick",
-      "navLabel": "Bereiche",
       "assets": "Endvermögen",
       "duration": "Reicht bis",
       "rate": "Erfolgsquote",
