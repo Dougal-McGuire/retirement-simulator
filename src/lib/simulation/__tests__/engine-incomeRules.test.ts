@@ -63,6 +63,7 @@ const BASE: SimulationParams = {
   averageInflation: 0.025,
   inflationVolatility: 0.01,
   annualCostRate: 0,
+  advanceTaxBaseRate: 0,
   capitalGainsTax: 26.25,
   taxAllowanceAnnual: 1000,
   householdType: 'single',

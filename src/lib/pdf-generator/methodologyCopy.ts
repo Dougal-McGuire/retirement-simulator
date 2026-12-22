@@ -166,10 +166,17 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
         : ` Health and care contributions take ${rate} off “${flow.name}”.`
     })
     .join('')
+  const advance = assumptions.advanceTaxBaseRate > 0
+  const advanceRate = fmtInputRate(assumptions.advanceTaxBaseRate, 2, intlLocale)
+  const advanceTax = !advance
+    ? ''
+    : isGerman
+      ? ` Die Vorabpauschale wird jedes Jahr mit einem Basiszins von ${advanceRate} angesetzt und beim Verkauf angerechnet.`
+      : ` The Vorabpauschale is charged every year at a base rate of ${advanceRate} and credited on sale.`
   const taxMissing = isGerman
-    ? ' Für Kapitalerträge und pauschale Rentenbesteuerung bleiben Progression, Kirchensteuer und Vorabpauschale unberücksichtigt.'
-    : ' Progressive rates on capital gains or flat-rate pensions, church tax and the Vorabpauschale are not modelled.'
-  const taxLimitation = `${taxParts.join(', ')}.${pensionTax}${contributions}${taxMissing}`
+    ? ` Für Kapitalerträge und pauschale Rentenbesteuerung bleiben ${advance ? 'Progression und Kirchensteuer' : 'Progression, Kirchensteuer und Vorabpauschale'} unberücksichtigt.`
+    : ` Progressive rates on capital gains or flat-rate pensions${advance ? ' and church tax' : ', church tax and the Vorabpauschale'} are not modelled.`
+  const taxLimitation = `${taxParts.join(', ')}.${advanceTax}${pensionTax}${contributions}${taxMissing}`
 
   const marketLimitation = isHistorical
     ? isGerman

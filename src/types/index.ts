@@ -154,6 +154,11 @@ export interface SimulationParams {
    */
   equityFundExemption: number
   /**
+   * Basiszins the yearly Vorabpauschale is measured with, the same in every
+   * year (0.032 = 3.2 %, the 2026 rate). 0 leaves the Vorabpauschale out.
+   */
+  advanceTaxBaseRate: number
+  /**
    * Besteuerungsanteil: the share of the statutory pension that counts as
    * taxable income for this cohort.
    */
@@ -297,6 +302,8 @@ export interface AnnualCashFlow {
   incomeGross: number
   incomeTax: number
   capitalGainsTax: number
+  /** Part of `capitalGainsTax` due on last year's Vorabpauschale. Only booked when the plan has it. */
+  advanceTax?: number
   /** Gross sale proceeds less allocated acquisition cost, before exemptions or allowance. */
   realizedGain?: number
   /** Requested spending; shortfall is the part that could not be funded. */
@@ -800,6 +807,7 @@ export const DEFAULT_PARAMS: SimulationParams = {
   taxAllowanceAnnual: 1000,
   householdType: 'single',
   equityFundExemption: 0.3,
+  advanceTaxBaseRate: 0,
   pensionTaxablePortion: DEFAULT_PENSION_TAXABLE_PORTION,
   pensionTaxRate: 0.18,
   legacyTargetReal: 0,

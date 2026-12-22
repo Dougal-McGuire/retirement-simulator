@@ -125,6 +125,7 @@ const FIELD_SPECS: readonly FieldSpec[] = [
   { key: 'taxAllowanceAnnual', group: 'market', kind: 'currency' },
   { key: 'householdType', group: 'market', kind: 'householdType' },
   { key: 'equityFundExemption', group: 'market', kind: 'rate' },
+  { key: 'advanceTaxBaseRate', group: 'market', kind: 'rate' },
   { key: 'pensionTaxablePortion', group: 'market', kind: 'rate' },
   { key: 'pensionTaxRate', group: 'market', kind: 'rate' },
   { key: 'legacyTargetReal', group: 'market', kind: 'currency' },

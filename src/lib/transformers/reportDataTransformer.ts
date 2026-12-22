@@ -324,6 +324,7 @@ export function transformToReportData(
       taxAllowanceAnnual: params.taxAllowanceAnnual,
       householdType: params.householdType,
       equityFundExemption: params.equityFundExemption,
+      advanceTaxBaseRate: params.advanceTaxBaseRate ?? 0,
       pensionTaxablePortion: params.pensionTaxablePortion,
       pensionTaxRate: params.pensionTaxRate,
       legacyTargetReal: params.legacyTargetReal,

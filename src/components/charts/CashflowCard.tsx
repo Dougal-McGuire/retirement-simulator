@@ -428,6 +428,11 @@ export function CashflowCard({ results, onEdit }: CashflowCardProps) {
                   })
                 : t('totalTax', { withheld, amount: money(row.incomeTax + row.capitalGainsTax) })}
             </p>
+            {row.advanceTax !== undefined && row.advanceTax >= 0.5 && (
+              <p className="ws-footnote" data-testid="cashflow-advance-tax">
+                {t('advanceTaxNote', { amount: money(row.advanceTax) })}
+              </p>
+            )}
             {row.shortfall > 0.01 && <p className="ws-note-danger">{t('shortfallNote')}</p>}
             {selected.phase === 'working' && <p className="ws-footnote">{t('workingYears')}</p>}
           </div>

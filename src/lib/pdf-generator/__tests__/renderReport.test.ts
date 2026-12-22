@@ -125,11 +125,12 @@ const VARIANTS = {
   // "what matters first" text all have to fit.
   strained: { params: strainedPlan, locale: 'de', displayReal: true, planName: 'Früh raus' },
   'strained-en': { params: strainedPlan, locale: 'en', displayReal: false, planName: 'Out early' },
-  // Costs and contributions each add a sentence to the longest appendix.
+  // Costs, contributions and the Vorabpauschale each add a sentence to the longest appendix.
   contributions: {
     params: applyCashFlows({
       ...historicalPlan,
       annualCostRate: 0.0025,
+      advanceTaxBaseRate: 0.032,
       cashFlows: historicalPlan.cashFlows.map((flow) =>
         flow.kind === 'pension' ? { ...flow, insuranceRate: 0.124 } : flow
       ),

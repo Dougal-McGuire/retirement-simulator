@@ -14,6 +14,7 @@ import {
   HISTORICAL_MARKET_YEARS,
   type HistoricalMarketYear,
 } from '@/lib/simulation/data/historicalMarket'
+import { MAX_ADVANCE_TAX_BASE_RATE, advanceAmount } from '@/lib/simulation/advanceTax'
 import { ShortfallDistribution, budgetLevels, BUDGET_TOLERANCE } from '@/lib/simulation/shortfalls'
 import {
   DEFAULT_PATH_SEED,
@@ -121,6 +122,8 @@ export function hashSimulationParams(params: SimulationParams): number {
     averageInflation: params.averageInflation,
     inflationVolatility: params.inflationVolatility,
     annualCostRate: params.annualCostRate ?? 0,
+    // Only when set, so no plan's fingerprint changes.
+    ...(params.advanceTaxBaseRate ? { advanceTaxBaseRate: params.advanceTaxBaseRate } : {}),
     capitalGainsTax: params.capitalGainsTax,
     taxAllowanceAnnual: params.taxAllowanceAnnual,
     householdType: params.householdType,
@@ -1074,6 +1077,11 @@ export function normalizeSimulationParams(params: SimulationParams): SimulationP
       100
     ),
     taxAllowanceAnnual: clamp(sanitizeFiniteNumber(params.taxAllowanceAnnual, 0), 0, 100000),
+    advanceTaxBaseRate: clamp(
+      sanitizeFiniteNumber(params.advanceTaxBaseRate, 0),
+      0,
+      MAX_ADVANCE_TAX_BASE_RATE
+    ),
     householdType: normalizeHouseholdType(params.householdType),
     equityFundExemption: clamp(sanitizeFiniteNumber(params.equityFundExemption, 0), 0, 1),
     pensionTaxablePortion: clamp(sanitizeFiniteNumber(params.pensionTaxablePortion, 0), 0, 1),
@@ -1220,7 +1228,7 @@ export function runSingleSimulation(
   depletionIndex: number | null
   /** Everything sold out of the portfolio over the run, before tax. */
   grossWithdrawn: number
-  /** Capital gains tax paid on those sales. */
+  /** Capital gains tax paid on those sales and on Vorabpauschalen. */
   taxPaid: number
 } {
   const cashFlowHistory: AnnualCashFlow[] = []
@@ -1257,6 +1265,11 @@ export function runSingleSimulation(
   const { effectiveRetirementAge, usesRuleBasedSpending, flows, annualAllowance, exemption } =
     schedule
   const taxRate = Math.max(0, params.capitalGainsTax / 100)
+  const advanceBaseRate = params.advanceTaxBaseRate ?? 0
+  /** Last year's Vorabpauschale; it counts as received this January. */
+  let pendingAdvance = 0
+  /** Share of the units that saw this year's growth and are still held. */
+  let keptShare = 1
 
   /**
    * Sparerpauschbetrag left for the current year. Refills every January (see
@@ -1272,16 +1285,11 @@ export function runSingleSimulation(
 
   /**
    * Sells enough of the portfolio to raise `netNeeded` after capital gains tax,
-   * returning the shortfall (0 when the need was met). Shared by both phases:
-   * a windowed expense during the working years has to be funded too, and
-   * letting it quietly drive the balance negative would flatter every plan.
+   * returning the shortfall (0 when the need was met).
    */
-  const withdrawNet = (netNeeded: number): number => {
+  const sell = (netNeeded: number): number => {
     if (netNeeded <= 0) return 0
-    if (currentAssets <= 0) {
-      yearShortfall += netNeeded
-      return netNeeded
-    }
+    if (currentAssets <= 0) return netNeeded
     const shelter = { exemption, allowance: allowanceRemaining }
     const totalWithdrawal = computeGrossWithdrawal(
       currentAssets,
@@ -1304,9 +1312,37 @@ export function runSingleSimulation(
     grossWithdrawn += withdrawal
     costBasis = Math.max(0, costBasis * (1 - withdrawalRatio))
     currentAssets = Math.max(0, currentAssets - withdrawal)
-    const shortfall = Math.max(0, netNeeded - (withdrawal - saleTax))
-    yearShortfall += shortfall
-    return shortfall
+    keptShare *= 1 - withdrawalRatio
+    return Math.max(0, netNeeded - (withdrawal - saleTax))
+  }
+
+  /**
+   * A sale for spending. Shared by both phases: a windowed expense during the
+   * working years has to be funded too, and letting it quietly drive the
+   * balance negative would flatter every plan.
+   */
+  const withdrawNet = (netNeeded: number) => {
+    yearShortfall += sell(netNeeded)
+  }
+
+  /**
+   * Settles last year's Vorabpauschale in January: the full amount raises the
+   * cost basis, the taxable part uses the new year's allowance first, and the
+   * bank collects the tax from the portfolio. Returns that tax.
+   */
+  const settleAdvance = (): number => {
+    if (!(pendingAdvance > 0)) return 0
+    const taxable = pendingAdvance * (1 - exemption)
+    costBasis += pendingAdvance
+    pendingAdvance = 0
+    const sheltered = Math.min(allowanceRemaining, taxable)
+    allowanceRemaining -= sheltered
+    const tax = (taxable - sheltered) * taxRate
+    if (!(tax > 0)) return 0
+    // The tax is a fraction of last year's gain, so the portfolio can pay it.
+    sell(tax)
+    taxPaid += tax
+    return tax
   }
 
   for (let age = params.currentAge; age <= params.endAge; age++) {
@@ -1330,6 +1366,8 @@ export function runSingleSimulation(
     // One person keeps one person's allowance.
     const widowed = flows.budgetStep !== undefined && yearIndex >= flows.budgetStep.offset
     if (widowed && params.householdType === 'couple') allowanceRemaining /= 2
+    const advanceTax = settleAdvance()
+    keptShare = 1
 
     // Scheduled flows are quoted in today's euros; inflation-linked ones are
     // re-priced with this path's realised price level, fixed ones are not.
@@ -1348,6 +1386,8 @@ export function runSingleSimulation(
       currentAssets += scheduledIncome
       costBasis += scheduledIncome
     }
+    /** What this year's growth acts on; both phases sell only after it. */
+    const growthBase = currentAssets
 
     if (age < effectiveRetirementAge) {
       // Accumulation phase (working years)
@@ -1476,6 +1516,10 @@ export function runSingleSimulation(
       }
     }
 
+    if (advanceBaseRate > 0) {
+      pendingAdvance = advanceAmount(growthBase, investmentReturn, advanceBaseRate, keptShare)
+    }
+
     // What was actually spent: a depleted path pays for what its income
     // covers, not for the budget it asked for. Percentiles, the corridor and
     // the strategy comparison all read this series; the ledger keeps the
@@ -1529,6 +1573,7 @@ export function runSingleSimulation(
       incomeGross: extraIncome + oneOffIncomeNet + incomeTax,
       incomeTax,
       capitalGainsTax: taxPaid - taxesBefore,
+      ...(advanceBaseRate > 0 ? { advanceTax } : {}),
       realizedGain: yearRealizedGain,
       expenses: requestedSpending,
       portfolioWithdrawal: grossWithdrawn - withdrawalsBefore,

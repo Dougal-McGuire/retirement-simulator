@@ -63,6 +63,7 @@ const FIELD_PANELS: Record<string, AssumptionPanel> = {
   'editor-capitalGainsTax': 'market',
   'editor-taxAllowanceAnnual': 'market',
   'editor-equityFundExemption': 'market',
+  'editor-advanceTaxBaseRate': 'market',
   'editor-pensionTaxablePortion': 'market',
   'editor-pensionTaxRate': 'market',
   'editor-bondReturn': 'market',

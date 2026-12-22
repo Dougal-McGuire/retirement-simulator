@@ -410,6 +410,7 @@ export function sumLedgerRows(rows: readonly AnnualCashFlow[]): AnnualCashFlow |
     'oneOffIncomeGross',
     'oneOffIncomeTax',
     'scheduledExpenses',
+    'advanceTax',
   ] as const satisfies readonly (keyof AnnualCashFlow)[]
 
   const total: AnnualCashFlow = {

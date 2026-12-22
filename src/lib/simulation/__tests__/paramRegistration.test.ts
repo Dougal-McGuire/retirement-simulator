@@ -135,6 +135,7 @@ const RATE_KEYS = new Set<keyof SimulationParams>([
   'dsCeilingRate',
   'dsFloorRate',
   'equityFundExemption',
+  'advanceTaxBaseRate',
   'pensionTaxablePortion',
   'pensionTaxRate',
 ])

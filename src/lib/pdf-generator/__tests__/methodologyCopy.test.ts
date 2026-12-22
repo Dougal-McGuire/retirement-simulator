@@ -58,6 +58,19 @@ describe('report methodology copy — market model', () => {
 })
 
 describe('report methodology copy — tax model', () => {
+  it('names the Vorabpauschale as missing only while it is', () => {
+    const text = (rate: number, locale: ReportLocale) =>
+      buildMethodologyCopy(contentFor({ advanceTaxBaseRate: rate }, locale).content)
+        .limitations.join(' ')
+        .replace(/[\u00a0\u202f]/g, ' ')
+    expect(text(0, 'de')).toContain('Kirchensteuer und Vorabpauschale unberücksichtigt')
+    expect(text(0, 'en')).toContain('church tax and the Vorabpauschale are not modelled')
+    const de = text(0.032, 'de')
+    expect(de).toMatch(/Vorabpauschale wird jedes Jahr mit einem Basiszins von 3,20? % angesetzt/)
+    expect(de).toContain('Progression und Kirchensteuer unberücksichtigt')
+    expect(text(0.032, 'en')).toContain('and church tax are not modelled')
+  })
+
   it('describes the German tax model the engine actually applies', () => {
     const { content } = contentFor({})
     const [, tax] = buildMethodologyCopy(content).limitations
@@ -91,9 +104,7 @@ describe('report methodology copy — pension contributions', () => {
   it('names the pension and the rate that is withheld', () => {
     const [, german] = buildMethodologyCopy(contentFor({ cashFlows }, 'de').content).limitations
     const [, english] = buildMethodologyCopy(contentFor({ cashFlows }).content).limitations
-    expect(german).toMatch(
-      /Von „Gesetzliche Rente“ gehen 12,4\s?% Kranken- und Pflegebeiträge ab/
-    )
+    expect(german).toMatch(/Von „Gesetzliche Rente“ gehen 12,4\s?% Kranken- und Pflegebeiträge ab/)
     expect(english).toMatch(/Health and care contributions take 12\.4% off “/)
   })
 

@@ -132,6 +132,12 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
       value: fmtInputRate(assumptions.equityFundExemption, 0, locale),
     })
   }
+  if (assumptions.advanceTaxBaseRate > 0) {
+    marketRows.push({
+      label: isGerman ? 'Basiszins der Vorabpauschale' : 'Base rate of the Vorabpauschale',
+      value: fmtInputRate(assumptions.advanceTaxBaseRate, 2, locale),
+    })
+  }
   if (pension && assumptions.pensionTaxablePortion > 0 && assumptions.pensionTaxRate > 0) {
     marketRows.push({
       label: isGerman ? 'Rentenbesteuerung' : 'Pension taxation',

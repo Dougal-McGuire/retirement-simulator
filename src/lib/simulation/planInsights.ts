@@ -52,6 +52,7 @@ const comparableNumericParamKeys = [
   'capitalGainsTax',
   'taxAllowanceAnnual',
   'equityFundExemption',
+  'advanceTaxBaseRate',
   'pensionTaxablePortion',
   'pensionTaxRate',
   'legacyTargetReal',

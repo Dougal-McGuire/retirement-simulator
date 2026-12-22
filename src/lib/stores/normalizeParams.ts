@@ -71,6 +71,7 @@ const numericParamKeys = [
   'capitalGainsTax',
   'taxAllowanceAnnual',
   'equityFundExemption',
+  'advanceTaxBaseRate',
   'pensionTaxablePortion',
   'pensionTaxRate',
   'legacyTargetReal',

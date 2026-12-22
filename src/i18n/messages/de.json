@@ -1248,6 +1248,12 @@
           "value": "≈{rate} aller Entnahmen dieses Plans",
           "hint": "Median über alle simulierten Verläufe, nach Pauschbetrag und Teilfreistellung.",
           "empty": "Dieser Plan muss nie verkaufen — es fällt keine Abgeltungsteuer an."
+        },
+        "advance": {
+          "label": "Vorabpauschale: Basiszins",
+          "help": "Fonds, die wenig oder nichts ausschütten, werden trotzdem jedes Jahr besteuert: auf 70 % des Basiszinses, höchstens auf den Gewinn des Jahres. Beim Verkauf wird der Betrag angerechnet. Das Modell nimmt für alle Jahre denselben Satz und zahlt die Steuer im Januar aus dem Depot. 0 lässt die Vorabpauschale weg.",
+          "off": "Nicht eingerechnet. Für {year} gilt ein Basiszins von {rate}.",
+          "inEuros": "Bei {assets} sind das bis zu {amount} Vorabpauschale und {tax} Steuer im Jahr."
         }
       },
       "householdType": {
@@ -1613,7 +1619,8 @@
           "legacyTargetReal": "Nachlassziel (heutige Kaufkraft)",
           "lifestyleFloorMonthlyReal": "Monatsminimum für den Alltag",
           "spendingFloorReal": "Jährliche Ausgabenuntergrenze",
-          "annualCostRate": "Kosten pro Jahr"
+          "annualCostRate": "Kosten pro Jahr",
+          "advanceTaxBaseRate": "Vorabpauschale (Basiszins)"
         },
         "differsCount": "{count, plural, one {# Abweichung} other {# Abweichungen}}"
       },
@@ -2051,7 +2058,8 @@
       "gain": "Davon Gewinn oder Verlust",
       "tax": "Kapitalertragsteuer",
       "net": "Verfügbar",
-      "explain": "Wie viel vom Verkauf bleibt?"
+      "explain": "Wie viel vom Verkauf bleibt?",
+      "advance": "Davon auf die Vorabpauschale"
     }
   },
   "cashflowSankey": {
@@ -2178,7 +2186,7 @@
     "allYears": "Alle Jahre anzeigen",
     "tableNote": "Jährliche Durchschnittswerte. Steuern sind im Depotstand bereits berücksichtigt.",
     "assumptionsTitle": "Steuerannahmen und Zahlungszeitpunkt",
-    "assumptions": "Die Besteuerung folgt der Einstellung des jeweiligen Postens (Tarif 2026 für gewöhnliche Einkünfte und Fünftelregelung). Für Renten gilt der eingestellte effektive Steuersatz auf den steuerpflichtigen Anteil, dazu der eingetragene Satz für Kranken- und Pflegeversicherung auf den Bruttobetrag. Kapitalertragsteuer fällt auf realisierte Gewinne nach gewähltem Freibetrag und Teilfreistellung an. Es bleibt eine Planungsnäherung: Gehalt über den Sparbeitrag hinaus, individuelle Abzüge, Kirchensteuer und Solidaritätszuschlag auf Einkommensteuer sind nicht abgebildet.",
+    "assumptions": "Die Besteuerung folgt der Einstellung des jeweiligen Postens (Tarif 2026 für gewöhnliche Einkünfte und Fünftelregelung). Für Renten gilt der eingestellte effektive Steuersatz auf den steuerpflichtigen Anteil, dazu der eingetragene Satz für Kranken- und Pflegeversicherung auf den Bruttobetrag. Kapitalertragsteuer fällt auf realisierte Gewinne nach gewähltem Freibetrag und Teilfreistellung an, dazu jedes Jahr auf die Vorabpauschale, wenn ein Basiszins eingetragen ist. Es bleibt eine Planungsnäherung: Gehalt über den Sparbeitrag hinaus, individuelle Abzüge, Kirchensteuer und Solidaritätszuschlag auf Einkommensteuer sind nicht abgebildet.",
     "legacyOneOffTiming": "Dieser Plan bucht Einmaleinnahmen zum Ende des eingetragenen Jahres. Die Tabelle zeigt Gutschrift und Steuer beim nächsten Alter oder zum Ende des letzten Planjahrs.",
     "oneOffTiming": "Einmaleinnahmen stehen ab dem eingetragenen Alter zur Verfügung. Die Tabelle zeigt Gutschrift und Steuer in diesem Jahr.",
     "timeline": {
@@ -2205,7 +2213,8 @@
       "shortfall": "Nicht gedeckt",
       "portfolioContribution": "Einzahlung ins Depot",
       "closingAssets": "Depot am Jahresende"
-    }
+    },
+    "advanceTaxNote": "Darin enthalten: {amount} Steuer auf die Vorabpauschale des Vorjahres. Im Modell wird sie im Januar aus dem Depot bezahlt."
   },
   "workspace": {
     "agePlanner": {
@@ -2757,7 +2766,7 @@
       },
       "limits": {
         "title": "Grenzen des Modells",
-        "body": "Monte-Carlo-Ziehungen nehmen unabhängige Jahresrenditen ohne Crash-Häufung an; nutze den historischen Modus, um reale Krisenphasen zu prüfen. Das vereinfachte Steuermodell berücksichtigt keine Vorabpauschale, keine einzelnen FIFO-Tranchen, keine Verlusttöpfe und keine Kirchensteuer. Beiträge zur Krankenversicherung auf Kapitalerträge und die Beitragsbemessungsgrenze fehlen ebenfalls. Die Ergebnisse sind eine Modellrechnung, keine Finanz- oder Steuerberatung."
+        "body": "Monte-Carlo-Ziehungen nehmen unabhängige Jahresrenditen ohne Crash-Häufung an; nutze den historischen Modus, um reale Krisenphasen zu prüfen. Das vereinfachte Steuermodell berücksichtigt keine einzelnen FIFO-Tranchen, keine Verlusttöpfe und keine Kirchensteuer. Die Vorabpauschale rechnet es nur ein, wenn du bei den Steuern einen Basiszins einträgst. Beiträge zur Krankenversicherung auf Kapitalerträge und die Beitragsbemessungsgrenze fehlen ebenfalls. Die Ergebnisse sind eine Modellrechnung, keine Finanz- oder Steuerberatung."
       },
       "sources": {
         "title": "Quellen & Rechtsgrundlagen"
@@ -2932,7 +2941,8 @@
         "pensionTaxablePortion": "Besteuerungsanteil der Rente",
         "pensionTaxRate": "Steuersatz auf die Rente",
         "legacyTargetReal": "Vermögensziel",
-        "annualCostRate": "Kosten pro Jahr"
+        "annualCostRate": "Kosten pro Jahr",
+        "advanceTaxBaseRate": "Vorabpauschale (Basiszins)"
       }
     },
     "coverage": {

@@ -526,6 +526,12 @@ corridor looks like, and which levers move the result.
   of your age outlive the plan, and for couples how often at least one does.
   The figures come from the German life table 2023/2025 (Destatis) and leave
   out future progress. They inform the horizon and never enter the simulation.
+- **Vorabpauschale** is part of the tax settings. Enter the base rate the
+  ministry of finance publishes each January (3.20 % for 2026) and the plan
+  pays tax on the yearly minimum amount the January after a gain, uses that
+  year's allowance for it and credits it when you sell. The cash flow and the
+  first sale name the tax. The rate stays the same in every year. Existing
+  plans keep 0, which leaves it out.
 - **Health and care insurance** can come off each pension: the advanced options
   of a pension take the share of the gross amount that is withheld. The cash
   flow then shows taxes and contributions together. If the plan already has a

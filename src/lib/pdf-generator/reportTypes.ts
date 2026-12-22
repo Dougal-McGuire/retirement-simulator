@@ -228,6 +228,8 @@ export interface ReportAssumptions {
   householdType: 'single' | 'couple'
   /** Teilfreistellung on realised fund gains. */
   equityFundExemption: number
+  /** Basiszins of the yearly Vorabpauschale; 0 leaves it out. */
+  advanceTaxBaseRate: number
   pensionTaxablePortion: number
   pensionTaxRate: number
   /** Bequest goal in today's euros; 0 when the plan has none. */
@@ -594,6 +596,7 @@ export function mapReportDataToContent(data: ReportData): ReportContent {
           : data.assumptions.taxAllowanceAnnual,
       householdType: data.assumptions.householdType,
       equityFundExemption: data.assumptions.equityFundExemption,
+      advanceTaxBaseRate: data.assumptions.advanceTaxBaseRate,
       pensionTaxablePortion: data.assumptions.pensionTaxablePortion,
       pensionTaxRate: data.assumptions.pensionTaxRate,
       legacyTargetReal: data.assumptions.legacyTargetReal,

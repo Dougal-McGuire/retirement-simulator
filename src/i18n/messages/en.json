@@ -1248,6 +1248,12 @@
           "value": "≈{rate} of everything this plan withdraws",
           "hint": "Median across all simulated futures, after allowance and Teilfreistellung.",
           "empty": "This plan never has to sell anything, so no capital gains tax is due."
+        },
+        "advance": {
+          "label": "Vorabpauschale: base rate",
+          "help": "Funds that pay out little or nothing are still taxed every year: on 70% of the base rate, and never on more than the year’s gain. The amount is credited when you sell. The model uses the same rate in every year and pays the tax from the portfolio in January. 0 leaves the Vorabpauschale out.",
+          "off": "Not included. The base rate for {year} is {rate}.",
+          "inEuros": "On {assets} that is up to {amount} of Vorabpauschale and {tax} of tax a year."
         }
       },
       "householdType": {
@@ -1613,7 +1619,8 @@
           "legacyTargetReal": "Legacy goal (today's €)",
           "lifestyleFloorMonthlyReal": "Monthly lifestyle minimum",
           "spendingFloorReal": "Annual spending floor",
-          "annualCostRate": "Annual costs"
+          "annualCostRate": "Annual costs",
+          "advanceTaxBaseRate": "Vorabpauschale (base rate)"
         },
         "differsCount": "{count, plural, one {# difference} other {# differences}}"
       },
@@ -2051,7 +2058,8 @@
       "gain": "Gain or loss included",
       "tax": "Capital gains tax",
       "net": "Available",
-      "explain": "How much of the sale is available?"
+      "explain": "How much of the sale is available?",
+      "advance": "Of which on the Vorabpauschale"
     }
   },
   "cashflowSankey": {
@@ -2178,7 +2186,7 @@
     "allYears": "Show every year",
     "tableNote": "Annual averages. The closing balance already accounts for taxes.",
     "assumptionsTitle": "Tax assumptions and payment timing",
-    "assumptions": "Income-tax treatment follows each item’s settings (2026 tariff for ordinary and one-fifth-rule income). Pension tax uses the configured effective rate on its taxable portion, plus the health and care insurance rate you entered on the gross amount. Capital gains tax applies to realised gains after the selected allowance and fund exemption. This is a planning approximation: wages beyond the savings contribution, deductions, church tax and the income-tax solidarity surcharge are not modelled.",
+    "assumptions": "Income-tax treatment follows each item’s settings (2026 tariff for ordinary and one-fifth-rule income). Pension tax uses the configured effective rate on its taxable portion, plus the health and care insurance rate you entered on the gross amount. Capital gains tax applies to realised gains after the selected allowance and fund exemption, and every year to the Vorabpauschale if a base rate is set. This is a planning approximation: wages beyond the savings contribution, deductions, church tax and the income-tax solidarity surcharge are not modelled.",
     "legacyOneOffTiming": "This plan credits one-off income at the end of the entered year. The table shows it with its tax at the next age, or at the close of the final year.",
     "oneOffTiming": "One-off income is available at the start of the entered age. The table shows the credit and its tax in that year.",
     "timeline": {
@@ -2205,7 +2213,8 @@
       "shortfall": "Unfunded amount",
       "portfolioContribution": "Portfolio deposits",
       "closingAssets": "Closing balance"
-    }
+    },
+    "advanceTaxNote": "This includes {amount} of tax on last year’s Vorabpauschale. The model pays it from the portfolio in January."
   },
   "workspace": {
     "agePlanner": {
@@ -2757,7 +2766,7 @@
       },
       "limits": {
         "title": "Limits of the model",
-        "body": "Monte Carlo draws assume independent annual returns without crash clustering; switch to Historical mode to stress-test real crisis sequences. Simplified German taxation omits Vorabpauschale, individual FIFO tax lots, loss carryforwards and church tax. Health contributions on investment income and the contribution ceiling are missing too. Results are a planning model, not financial or tax advice."
+        "body": "Monte Carlo draws assume independent annual returns without crash clustering; switch to Historical mode to stress-test real crisis sequences. Simplified German taxation omits individual FIFO tax lots, loss carryforwards and church tax. It includes the Vorabpauschale only if you enter a base rate under taxes. Health contributions on investment income and the contribution ceiling are missing too. Results are a planning model, not financial or tax advice."
       },
       "sources": {
         "title": "References & statutory basis"
@@ -2932,7 +2941,8 @@
         "pensionTaxablePortion": "Taxable share of pension",
         "pensionTaxRate": "Tax rate on pension",
         "legacyTargetReal": "Legacy goal",
-        "annualCostRate": "Annual costs"
+        "annualCostRate": "Annual costs",
+        "advanceTaxBaseRate": "Vorabpauschale (base rate)"
       }
     },
     "coverage": {

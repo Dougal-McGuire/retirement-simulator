@@ -10,6 +10,11 @@ import { EquityGlideSparkline } from '@/components/charts/EquityGlideSparkline'
 import { mainPension } from '@/lib/insights/ledger'
 import { pensionYearAmounts } from '@/lib/simulation/planInsights'
 import { annualTaxAllowance, geometricMeanFromArithmetic } from '@/lib/simulation/engine'
+import {
+  LATEST_BASE_RATE,
+  MAX_ADVANCE_TAX_BASE_RATE,
+  advanceTaxToday,
+} from '@/lib/simulation/advanceTax'
 import { expectedRealReturn } from '@/lib/simulation/realReturn'
 import {
   HISTORICAL_FIRST_YEAR,
@@ -81,6 +86,7 @@ export function MarketGroup() {
   // future rather than re-derived here, so the number the editor promises is
   // the number the projection actually paid.
   const effectiveAllowance = annualTaxAllowance(params)
+  const advance = advanceTaxToday(params, effectiveAllowance)
   const pension = mainPension(params)
   const amounts = pension && pensionYearAmounts(params, pension.startAge)
   const taxDrag = results?.withdrawalTaxDrag
@@ -532,6 +538,33 @@ export function MarketGroup() {
               minLabel={formatPercent(0, 0)}
               maxLabel={formatPercent(0.5, 0)}
               helpText={tTax('exemption.help')}
+            />
+
+            <LabeledRateInput
+              id="editor-advanceTaxBaseRate"
+              label={tTax('advance.label')}
+              value={params.advanceTaxBaseRate}
+              onChange={(value) => updateParams({ advanceTaxBaseRate: value })}
+              helpText={tTax('advance.help')}
+              className="w-full"
+              unit={tSetup('units.percentPerYear')}
+              min={0}
+              max={MAX_ADVANCE_TAX_BASE_RATE * 100}
+              rangeMessage={numberRange(0, MAX_ADVANCE_TAX_BASE_RATE * 100)}
+              invalidMessage={invalidPercent}
+              onInvalidChange={(invalid) => markInvalid('editor-advanceTaxBaseRate', invalid)}
+              meta={
+                params.advanceTaxBaseRate > 0
+                  ? tTax('advance.inEuros', {
+                      assets: formatCurrency(params.currentAssets),
+                      amount: formatCurrency(advance.amount),
+                      tax: formatCurrency(advance.tax),
+                    })
+                  : tTax('advance.off', {
+                      year: String(LATEST_BASE_RATE.year),
+                      rate: formatPercent(LATEST_BASE_RATE.rate, 2),
+                    })
+              }
             />
 
             <details className="ws-disclosure">

@@ -638,6 +638,14 @@ const rowSpecs: RowSpec[] = [
     read: (p) => p.equityFundExemption,
   },
   {
+    key: 'advanceTaxBaseRate',
+    group: 'tax',
+    kind: 'rate',
+    // Plans from before the field leave the Vorabpauschale out.
+    read: (p) => p.advanceTaxBaseRate ?? 0,
+    optional: true,
+  },
+  {
     key: 'pensionTaxablePortion',
     group: 'tax',
     kind: 'rate',

@@ -1198,7 +1198,7 @@
 }
 /* Progressive module cards: compact summary row when folded, sharp 2px frame
    with a left accent rule when active. Scales cleanly as new Wealth-OS
-   modules (health insurance, partner, real estate, Vorabpauschale) join. */
+   modules (partner, real estate) join. */
 .ws-module-stack {
   display: flex;
   flex-direction: column;

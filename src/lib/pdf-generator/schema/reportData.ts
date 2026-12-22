@@ -159,6 +159,7 @@ export const AssumptionsSchema = z.object({
   taxAllowanceAnnual: z.number().min(0).max(100_000).default(0),
   householdType: z.enum(['single', 'couple']).default('single'),
   equityFundExemption: z.number().min(0).max(1).default(0),
+  advanceTaxBaseRate: z.number().min(0).max(1).default(0),
   pensionTaxablePortion: z.number().min(0).max(1).default(0),
   pensionTaxRate: z.number().min(0).max(1).default(0),
   legacyTargetReal: z.number().min(0).default(0),
