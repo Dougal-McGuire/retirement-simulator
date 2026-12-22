@@ -411,7 +411,7 @@
         "noYear": "Jahr …",
         "insuranceRate": "Kranken- und Pflegeversicherung (% vom Brutto)",
         "insuranceRateHint": "Wird vor der Auszahlung abgezogen. Leer = kein Abzug. Pflichtversicherte mit Kindern zahlen auf die gesetzliche Rente im Schnitt rund 12,4 %, ohne Kinder 13 % (Stand 2026). Auf Betriebsrenten sind es bis zu 21 %, der Krankenkassenbeitrag gilt dort erst ab 197,75 € im Monat. Bist du privat versichert, plane den Beitrag als Ausgabe.",
-        "insuranceTag": "Kranken-/Pflegeversicherung {rate}",
+        "insuranceTag": "Kranken- und Pflegeversicherung {rate}",
         "insuranceDouble": "Dein Plan enthält auch „{name}“ ({amount}). Stecken diese Beiträge dort schon drin, zählen sie doppelt."
       },
       "credit": {

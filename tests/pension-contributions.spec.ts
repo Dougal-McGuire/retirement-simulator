@@ -24,7 +24,7 @@ test('contributions come off a pension and rename the deductions', async ({ page
   await expect(double).toContainText('Krankenversicherung')
   await save.click()
 
-  await expect(row).toContainText(/Kranken-\/Pflegeversicherung 12,4\s?%/)
+  await expect(row).toContainText(/Kranken- und Pflegeversicherung 12,4\s?%/)
   await expect
     .poll(async () => {
       const flows = (await readPersistedState(page))?.working?.cashFlows as CashFlow[] | undefined
@@ -36,7 +36,10 @@ test('contributions come off a pension and rename the deductions', async ({ page
   await page.getByTestId('cashflow-pension').click()
   const diagram = page.getByTestId('cashflow-sankey')
   await expect(diagram.locator('[data-node="incomeTax"]')).toContainText('Steuern und Beiträge')
-  await expect(diagram.locator('[data-node="available"]')).toContainText('Verfügbar nach Abzügen')
+  // The stacked list of a narrow canvas has no step between sources and uses.
+  if ((await diagram.locator('[data-layout]').getAttribute('data-layout')) === 'sankey') {
+    await expect(diagram.locator('[data-node="available"]')).toContainText('Verfügbar nach Abzügen')
+  }
   await expect(page.getByTestId('cashflow-tax-total')).toContainText('Steuern und Beiträge')
   await expectNoHorizontalOverflow(page)
 })
