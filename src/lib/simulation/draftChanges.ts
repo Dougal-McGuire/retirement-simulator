@@ -112,6 +112,7 @@ const FIELD_SPECS: readonly FieldSpec[] = [
   { key: 'marketModel', group: 'market', kind: 'marketModel' },
   { key: 'averageROI', group: 'market', kind: 'rate' },
   { key: 'roiVolatility', group: 'market', kind: 'rate' },
+  { key: 'annualCostRate', group: 'market', kind: 'rate' },
   { key: 'averageInflation', group: 'market', kind: 'rate' },
   { key: 'inflationVolatility', group: 'market', kind: 'rate' },
   { key: 'glidePathEnabled', group: 'market', kind: 'toggle' },

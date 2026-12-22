@@ -118,6 +118,12 @@ export interface SimulationParams {
   roiVolatility: number
   averageInflation: number
   inflationVolatility: number
+  /**
+   * Fund and custody costs per year as a share of the portfolio (0.002 = 0.2 %).
+   * Taken from every year's growth in both market models: the return inputs
+   * and the recorded index returns are before costs.
+   */
+  annualCostRate: number
   /** Abgeltungsteuer incl. Soli, in percentage points (e.g. 26.375). */
   capitalGainsTax: number
 
@@ -770,6 +776,7 @@ export const DEFAULT_PARAMS: SimulationParams = {
   roiVolatility: 0.15,
   averageInflation: 0.025,
   inflationVolatility: 0.01,
+  annualCostRate: 0,
   capitalGainsTax: DEFAULT_CAPITAL_GAINS_TAX,
   taxAllowanceAnnual: 1000,
   householdType: 'single',

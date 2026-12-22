@@ -1,7 +1,6 @@
 import { runMonteCarloSimulation } from '@/lib/simulation/engine'
 import { DEFAULT_PARAMS, type SimulationParams } from '@/types'
 
-
 /**
  * The withdrawal rate the master was frozen at. The shipped default moved from
  * 5% to 4% on 2026-11-10 — a change of one default, not of the engine — and
@@ -204,6 +203,7 @@ const GOLDEN_PARAMS: SimulationParams = {
   roiVolatility: 0.15,
   averageInflation: 0.025,
   inflationVolatility: 0.01,
+  annualCostRate: 0,
   capitalGainsTax: 26.375,
   taxAllowanceAnnual: 1000,
   householdType: 'single',

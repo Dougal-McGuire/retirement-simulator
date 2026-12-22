@@ -106,10 +106,18 @@ export function buildMethodologyCopy(content: ReportContent): MethodologyCopy {
       ? `Die Analyse basiert auf einer Monte-Carlo-Simulation mit ${runsLabel} Läufen. Marktrenditen werden als lognormalverteilte Zufallsgrößen mit einem Erwartungswert von ${fmtInputRate(assumptions.expectedReturn, 1, intlLocale)} p.a. und einer Volatilität von ${fmtInputRate(assumptions.returnVolatility, 1, intlLocale)} modelliert; die Inflation folgt einem Erwartungswert von ${fmtInputRate(assumptions.inflation, 1, intlLocale)} bei ${fmtInputRate(assumptions.inflationVolatility, 1, intlLocale)} Volatilität. Die Pfade stammen aus einem festen Zufallsstrom (${simulation.seedLabel || 'fester Startwert'}), damit Parameteränderungen vergleichbar bleiben. ${strategyClause} Zur Besteuerung siehe „Grenzen des Modells“.`
       : `The analysis is based on a Monte Carlo simulation with ${runsLabel} runs. Market returns are modelled as lognormally distributed random variables with an expected value of ${fmtInputRate(assumptions.expectedReturn, 1, intlLocale)} p.a. and a volatility of ${fmtInputRate(assumptions.returnVolatility, 1, intlLocale)}; inflation follows an expected value of ${fmtInputRate(assumptions.inflation, 1, intlLocale)} with ${fmtInputRate(assumptions.inflationVolatility, 1, intlLocale)} volatility. Paths come from one fixed random stream (${simulation.seedLabel || 'fixed seed'}) so that parameter changes stay comparable. ${strategyClause} For taxes see "Limits of the Model".`
 
+  // Both market models describe the market; what the reader pays comes on top.
+  const costs =
+    assumptions.annualCostRate > 0
+      ? isGerman
+        ? ` Von jeder Jahresrendite gehen ${fmtInputRate(assumptions.annualCostRate, 2, intlLocale)} Fonds- und Depotkosten ab.`
+        : ` Fund and custody costs of ${fmtInputRate(assumptions.annualCostRate, 2, intlLocale)} are taken off every year's return.`
+      : ''
+
   // How the printed euros relate to the simulated ones — per-path deflation in
   // real mode, exactly as the app does it.
   const units = buildEuroUnitCopy(content.units, content.locale).methodology
-  const methodology = `${modelText} ${units}`
+  const methodology = `${modelText}${costs} ${units}`
 
   /**
    * What the tax model really does. The old wording ("taxes are applied as a

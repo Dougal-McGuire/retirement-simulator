@@ -304,6 +304,7 @@ export function transformToReportData(
       oneOffIncomeTiming: params.oneOffIncomeTiming,
       roiMean: params.averageROI,
       roiStdev: params.roiVolatility,
+      annualCostRate: params.annualCostRate ?? 0,
       inflationMean: params.averageInflation,
       inflationStdev: params.inflationVolatility,
       withdrawalStrategy: params.withdrawalStrategy,

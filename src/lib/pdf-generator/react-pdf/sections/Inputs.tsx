@@ -101,6 +101,13 @@ export function Inputs({ content, sectionNumber = '02' }: InputsProps) {
     },
   ]
 
+  if (assumptions.annualCostRate > 0) {
+    marketRows.splice(2, 0, {
+      label: isGerman ? 'Fonds- und Depotkosten p.a.' : 'Fund and custody costs p.a.',
+      value: fmtInputRate(assumptions.annualCostRate, 2, locale),
+    })
+  }
+
   // German tax detail, only when the plan actually uses it — a report for a
   // plan run on the neutral defaults should not sprout four zero rows.
   if (assumptions.taxAllowance > 0) {

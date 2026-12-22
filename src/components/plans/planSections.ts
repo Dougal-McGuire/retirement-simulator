@@ -56,6 +56,7 @@ const FIELD_PANELS: Record<string, AssumptionPanel> = {
   'editor-annualSavingsGrowthRate': 'savings',
   'editor-averageROI': 'market',
   'editor-roiVolatility': 'market',
+  'editor-annualCostRate': 'market',
   'editor-averageInflation': 'market',
   'editor-inflationVolatility': 'market',
   'editor-simulationRuns': 'market',

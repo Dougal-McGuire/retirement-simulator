@@ -36,8 +36,9 @@
  *       outdated-client`) on every request and can neither read nor write.
  *   4 — plan-specific one-off income timing, opening unrealized gains and the real lifestyle floor.
  *   5 — `lifecycleDynamic` withdrawal strategy (Schreiber & Weber B1); older v4 tabs would normalize it back to `vanguardDynamic`.
+ *   6 — `annualCostRate` (fund and custody costs); a v5 tab drops the field and the plan silently gets better.
  */
-export const PLAN_SCHEMA_VERSION = 5
+export const PLAN_SCHEMA_VERSION = 6
 
 /** Request and response header carrying a plan schema version. */
 export const PLAN_SCHEMA_HEADER = 'x-plan-schema'
@@ -105,7 +106,10 @@ export const BUILD_ID: string = process.env.NEXT_PUBLIC_BUILD_ID ?? ''
  * hint ("a new version is available"): schema compatibility is decided by the
  * schema version, never by the build id.
  */
-export function isDifferentBuild(serverBuildId: string | null | undefined, clientBuildId = BUILD_ID): boolean {
+export function isDifferentBuild(
+  serverBuildId: string | null | undefined,
+  clientBuildId = BUILD_ID
+): boolean {
   if (!serverBuildId || !clientBuildId) return false
   return serverBuildId.trim() !== clientBuildId.trim()
 }

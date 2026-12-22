@@ -513,6 +513,10 @@ corridor looks like, and which levers move the result.
   Select “Alle im Jahr” to see all paths with a gap in a particular year
   and their average monthly shortfall. “Erste Lücke” counts only paths
   that first ran short in that year. Both views keep the age you picked.
+- **Costs per year** sit beside the return in setup and under Markt: fund
+  charges plus custody and advice fees, taken from the whole portfolio every
+  year. They also apply to recorded market history, whose index returns are
+  before costs. Existing plans keep 0 until you enter something.
 - **Portfolio inputs** accept opening unrealised gains or losses. New plans
   credit one-off income in the booking year. Existing plans keep their timing.
 - **Plans** let you keep up to 12 named versions in `localStorage` (per Google

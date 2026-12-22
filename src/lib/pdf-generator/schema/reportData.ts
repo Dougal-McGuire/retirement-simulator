@@ -125,6 +125,7 @@ export const AssumptionsSchema = z.object({
   glidePathEnabled: z.boolean().default(false),
   equityAllocationStart: z.number().min(0).max(1).default(0.8),
   equityAllocationEnd: z.number().min(0).max(1).default(0.4),
+  annualCostRate: z.number().min(0).max(1).default(0),
   bondReturn: z.number().min(-1).max(10).default(0.03),
   bondVolatility: z.number().min(0).max(10).default(0.06),
   dsWithdrawalRate: z.number().min(0).max(1).default(0.05),

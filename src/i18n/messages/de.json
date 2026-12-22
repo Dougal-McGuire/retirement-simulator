@@ -351,7 +351,7 @@
       "addHint": "Name und Betrag oben eingeben, um die Schaltfläche zu aktivieren."
     },
     "market": {
-      "realReturn": "Implizite Realrendite nach Inflation",
+      "realReturn": "Realrendite nach Kosten und Inflation",
       "averageROI": {
         "label": "Rendite pro Jahr",
         "help": "Erwartete durchschnittliche jährliche Rendite deiner Anlagen"
@@ -1261,6 +1261,12 @@
       "spendingFloorReal": {
         "label": "Ausgaben-Untergrenze (heutige €, pro Jahr)",
         "tooltip": "So viel gibst du pro Jahr mindestens aus, auch wenn die Regel nach einem Börsencrash weniger vorsieht. Renten und andere Einnahmen zählen dabei mit, den Rest zahlt das Depot – solange es reicht. 0 schaltet die Untergrenze aus."
+      },
+      "annualCostRate": {
+        "label": "Kosten pro Jahr",
+        "tooltip": "Laufende Fondskosten (TER) plus Depot- und Beratungsgebühren. Sie gehen jedes Jahr vom gesamten Depot ab, auch in Verlustjahren. Die Rendite darüber gilt vor diesen Kosten.",
+        "typical": "Üblich: ETF 0,1–0,3 %, aktive Fonds 1–2 %.",
+        "inEuros": "Bei {assets} sind das {amount} im Jahr."
       }
     },
     "saved": {
@@ -1598,7 +1604,8 @@
           "pensionTaxRate": "Einkommensteuersatz auf die Rente",
           "legacyTargetReal": "Nachlassziel (heutige Kaufkraft)",
           "lifestyleFloorMonthlyReal": "Monatsminimum für den Alltag",
-          "spendingFloorReal": "Jährliche Ausgabenuntergrenze"
+          "spendingFloorReal": "Jährliche Ausgabenuntergrenze",
+          "annualCostRate": "Kosten pro Jahr"
         },
         "differsCount": "{count, plural, one {# Abweichung} other {# Abweichungen}}"
       },
@@ -2729,7 +2736,7 @@
       "intro": "Kurzer Überblick über Rechenmodell, Steuern, Entnahmeregeln und Grenzen.",
       "model": {
         "title": "Simulation & Renditeannahmen",
-        "body": "Im Monte-Carlo-Modus zieht jedes Jahr unabhängige lognormale Renditen und Inflation aus deinem arithmetischen Mittel und deiner Volatilität (im Editor siehst du zusätzlich die entsprechende langfristige geometrische Jahresrendite). Im historischen Modus beginnt stattdessen in jedem der {count} Jahre von {first} bis {last} ein Verlauf mit den tatsächlichen Renditen und Inflationsraten; späte Startjahre laufen am Ende der Daten wieder bei {first} weiter. Beim Umschalten auf heutige € wird jeder Verlauf mit seiner eigenen realisierten Inflation bereinigt, bevor Perzentile gebildet werden."
+        "body": "Im Monte-Carlo-Modus zieht jedes Jahr unabhängige lognormale Renditen und Inflation aus deinem arithmetischen Mittel und deiner Volatilität, abzüglich deiner Kosten pro Jahr (im Editor siehst du zusätzlich die entsprechende langfristige geometrische Jahresrendite). Im historischen Modus beginnt stattdessen in jedem der {count} Jahre von {first} bis {last} ein Verlauf mit den tatsächlichen Renditen und Inflationsraten; späte Startjahre laufen am Ende der Daten wieder bei {first} weiter. Beim Umschalten auf heutige € wird jeder Verlauf mit seiner eigenen realisierten Inflation bereinigt, bevor Perzentile gebildet werden."
       },
       "taxes": {
         "title": "Deutsche Steuern & Geldflüsse",
@@ -2915,7 +2922,8 @@
         "equityFundExemption": "Teilfreistellung",
         "pensionTaxablePortion": "Besteuerungsanteil der Rente",
         "pensionTaxRate": "Steuersatz auf die Rente",
-        "legacyTargetReal": "Vermögensziel"
+        "legacyTargetReal": "Vermögensziel",
+        "annualCostRate": "Kosten pro Jahr"
       }
     },
     "coverage": {

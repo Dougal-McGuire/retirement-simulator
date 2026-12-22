@@ -110,7 +110,7 @@ This is a Next.js 16.4 retirement planning simulator using React 19, TypeScript,
 
 ### Data Model
 
-- **SimulationParams**: Demographics (ages), assets, income (savings, pension), expenses (monthly, annual), market assumptions (ROI, inflation, volatility, taxes)
+- **SimulationParams**: Demographics (ages), assets, income (savings, pension), expenses (monthly, annual), market assumptions (ROI, inflation, volatility, taxes). `annualCostRate` is taken off every year's growth in both market models (`withAnnualCosts`); `expectedRealReturn` is the one formula for the real return the inputs show
 - **SimulationResults**: Percentile data for assets and spending at each age, success rate
 - **Plan**: Named `SimulationParams` snapshot with id and timestamps (`MAX_PLANS = 12`)
 - **One-off income timing**: new plans deposit income at the opening of its booking age. Plans and pre-plan setups without `oneOffIncomeTiming` keep the previous `yearEnd` convention: the next age's opening, or the final year's close after spending for a booking at `endAge`. Both conventions assess tax at the booked age. Duplicates and variants retain the source timing.

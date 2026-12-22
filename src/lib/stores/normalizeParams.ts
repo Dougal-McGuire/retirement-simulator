@@ -66,6 +66,7 @@ const numericParamKeys = [
   'roiVolatility',
   'averageInflation',
   'inflationVolatility',
+  'annualCostRate',
   'capitalGainsTax',
   'taxAllowanceAnnual',
   'equityFundExemption',

@@ -570,6 +570,14 @@ const rowSpecs: RowSpec[] = [
 
   { key: 'averageROI', group: 'market', kind: 'rate', read: (p) => p.averageROI },
   { key: 'roiVolatility', group: 'market', kind: 'rate', read: (p) => p.roiVolatility },
+  {
+    key: 'annualCostRate',
+    group: 'market',
+    kind: 'rate',
+    // Plans from before the field have no costs.
+    read: (p) => p.annualCostRate ?? 0,
+    optional: true,
+  },
   { key: 'averageInflation', group: 'market', kind: 'rate', read: (p) => p.averageInflation },
   {
     key: 'inflationVolatility',

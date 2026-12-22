@@ -120,6 +120,7 @@ export function hashSimulationParams(params: SimulationParams): number {
     roiVolatility: params.roiVolatility,
     averageInflation: params.averageInflation,
     inflationVolatility: params.inflationVolatility,
+    annualCostRate: params.annualCostRate ?? 0,
     capitalGainsTax: params.capitalGainsTax,
     taxAllowanceAnnual: params.taxAllowanceAnnual,
     householdType: params.householdType,
@@ -410,6 +411,21 @@ export function createHistoricalSampler(
       return Math.max(0, 1 + blended)
     },
     nextInflationFactor: (yearIndex, run) => Math.max(0, 1 + rowAt(yearIndex, run).inflation),
+  }
+}
+
+/**
+ * Fund and custody costs come off the portfolio every year, whatever the
+ * market did. Without costs the sampler is returned as it is, so plans from
+ * before this field keep their exact numbers.
+ */
+export function withAnnualCosts(sampler: MarketSampler, rate: number): MarketSampler {
+  if (!(rate > 0)) return sampler
+  const kept = 1 - rate
+  return {
+    ...sampler,
+    nextGrowthFactor: (yearIndex, run, random) =>
+      sampler.nextGrowthFactor(yearIndex, run, random) * kept,
   }
 }
 
@@ -922,13 +938,14 @@ export function applyWithdrawalStrategy({
  * single path compounds at, and run the median path dry before `endAge`.
  */
 export function expectedLifecycleRealGrowthFactor(params: SimulationParams): number {
+  const kept = 1 - (params.annualCostRate ?? 0)
   if (params.marketModel === 'historical') {
     // Long-run geometric real equity return (~5%) blended with real bonds
     // (~1.5%) when the glide path is on.
     const realReturn = params.glidePathEnabled
       ? params.equityAllocationEnd * 0.05 + (1 - params.equityAllocationEnd) * 0.015
       : 0.05
-    return clamp(1 + realReturn, 0.95, 1.15)
+    return clamp((1 + realReturn) * kept, 0.95, 1.15)
   }
   const { mean, stdev } = params.glidePathEnabled
     ? blendPortfolioMoments(
@@ -941,8 +958,11 @@ export function expectedLifecycleRealGrowthFactor(params: SimulationParams): num
     : { mean: params.averageROI, stdev: params.roiVolatility }
   const nominalGeometric = geometricMeanFromArithmetic(mean, stdev)
   const inflation = Math.max(-0.5, params.averageInflation)
-  return clamp((1 + nominalGeometric) / (1 + inflation), 0.95, 1.15)
+  return clamp(((1 + nominalGeometric) * kept) / (1 + inflation), 0.95, 1.15)
 }
+
+/** Above this a cost entry is a typo, not a product. */
+export const MAX_ANNUAL_COST_RATE = 0.05
 
 /** Youngest plan age the engine accepts — the same bound the editor and the wizard use. */
 export const MIN_CURRENT_AGE = 16
@@ -1045,6 +1065,7 @@ export function normalizeSimulationParams(params: SimulationParams): SimulationP
     roiVolatility: clamp(sanitizeFiniteNumber(params.roiVolatility, 0.15), 0, 1),
     averageInflation: clamp(sanitizeFiniteNumber(params.averageInflation, 0.025), -0.1, 0.3),
     inflationVolatility: clamp(sanitizeFiniteNumber(params.inflationVolatility, 0.01), 0, 0.3),
+    annualCostRate: clamp(sanitizeFiniteNumber(params.annualCostRate, 0), 0, MAX_ANNUAL_COST_RATE),
     capitalGainsTax: clamp(
       sanitizeFiniteNumber(params.capitalGainsTax, DEFAULT_CAPITAL_GAINS_TAX),
       0,
@@ -1576,11 +1597,13 @@ export function runMonteCarloSimulation(
   const distributions = buildSimulationDistributions(normalizedParams, ages.length)
 
   const usesHistory = normalizedParams.marketModel === 'historical'
-  const sampler =
+  const sampler = withAnnualCosts(
     options.sampler ??
-    (usesHistory
-      ? createHistoricalSampler(buildEquityGlidePath(normalizedParams, ages.length))
-      : createMonteCarloSampler(distributions))
+      (usesHistory
+        ? createHistoricalSampler(buildEquityGlidePath(normalizedParams, ages.length))
+        : createMonteCarloSampler(distributions)),
+    normalizedParams.annualCostRate
+  )
 
   /**
    * Historical mode has exactly as many paths as the series has start years —

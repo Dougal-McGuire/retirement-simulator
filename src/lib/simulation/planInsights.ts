@@ -1,3 +1,4 @@
+import { expectedRealReturn } from '@/lib/simulation/realReturn'
 import { retirementSliderRange } from '@/lib/validation/fieldValidation'
 import type { CashFlow, CustomExpense, SimulationParams, SimulationResults } from '@/types'
 import {
@@ -47,6 +48,7 @@ const comparableNumericParamKeys = [
   'roiVolatility',
   'averageInflation',
   'inflationVolatility',
+  'annualCostRate',
   'capitalGainsTax',
   'taxAllowanceAnnual',
   'equityFundExemption',
@@ -245,7 +247,7 @@ export function buildPlanInsightMetrics(
   // The one definition the report and the plan score use: what the engine
   // booked, not a rate re-derived from the budget and the median portfolio.
   const firstYearWithdrawalRate = results ? ledgerWithdrawalRate(params, results) : null
-  const realReturn = (1 + params.averageROI) / (1 + params.averageInflation) - 1
+  const realReturn = expectedRealReturn(params)
 
   return {
     health: getPlanHealth(results?.successRate ?? 0),

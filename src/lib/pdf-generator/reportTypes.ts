@@ -210,6 +210,8 @@ export interface ReportAssumptions {
   oneOffIncomeTiming: OneOffIncomeTiming
   expectedReturn: number
   returnVolatility: number
+  /** Fund and custody costs per year, taken from the return. */
+  annualCostRate: number
   inflation: number
   inflationVolatility: number
   withdrawalStrategy: WithdrawalStrategy
@@ -575,6 +577,7 @@ export function mapReportDataToContent(data: ReportData): ReportContent {
       oneOffIncomeTiming: data.assumptions.oneOffIncomeTiming ?? 'yearEnd',
       expectedReturn: data.assumptions.roiMean,
       returnVolatility: data.assumptions.roiStdev,
+      annualCostRate: data.assumptions.annualCostRate,
       inflation: data.assumptions.inflationMean,
       inflationVolatility: data.assumptions.inflationStdev,
       withdrawalStrategy: data.assumptions.withdrawalStrategy,

@@ -1,3 +1,4 @@
+import { expectedRealReturn } from '@/lib/simulation/realReturn'
 import { View, Text } from '@react-pdf/renderer'
 import { styles, tokens } from '../styles'
 import { SectionHeader, Table, TableRow, TableCell } from '../primitives'
@@ -95,7 +96,11 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
    * cash flows pushed them onto a page of their own that was 85% white.
    */
   const baseSpend = expenses.monthlyTotal * 12 + expenses.annualTotal
-  const realReturn = (1 + assumptions.expectedReturn) / (1 + assumptions.inflation) - 1
+  const realReturn = expectedRealReturn({
+    averageROI: assumptions.expectedReturn,
+    averageInflation: assumptions.inflation,
+    annualCostRate: assumptions.annualCostRate,
+  })
   // The ledger's one definition (portfolio withdrawal ÷ opening portfolio in
   // the first retirement year). No ledger, no figure — never a second formula.
   const firstYearWithdrawalRate = projections.ratios?.firstYearWithdrawalRate ?? null
@@ -107,7 +112,14 @@ export function Results({ content, sectionNumber = '03' }: ResultsProps) {
     {
       label: isGerman ? 'Reale Rendite' : 'Real return',
       value: fmtPercent(realReturn, 1, locale),
-      note: isGerman ? 'Rendite nach Inflation' : 'return after inflation',
+      note:
+        assumptions.annualCostRate > 0
+          ? isGerman
+            ? 'Rendite nach Kosten und Inflation'
+            : 'return after costs and inflation'
+          : isGerman
+            ? 'Rendite nach Inflation'
+            : 'return after inflation',
     },
     {
       label: isGerman ? 'Entnahmerate' : 'Withdrawal rate',

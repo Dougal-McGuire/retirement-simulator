@@ -14,6 +14,7 @@ import {
 import { OpeningGainField } from '@/components/forms/fields/OpeningGainField'
 import { LabeledNumberInput, LabeledRateInput } from '@/components/forms/fields/LabeledNumberInput'
 import { PlanTimeline } from '@/components/forms/fields/PlanTimeline'
+import { expectedRealReturn } from '@/lib/simulation/realReturn'
 import { sliderPercent } from '@/lib/utils/numberFormat'
 import { setupPreviewRuns, WizardLiveResult } from '@/components/forms/WizardLiveResult'
 import {
@@ -273,7 +274,7 @@ export default function SetupPage() {
     updateParams({ cashFlows: toggleFlow(params.cashFlows, id) })
   }
 
-  const realReturn = (1 + params.averageROI) / (1 + params.averageInflation) - 1
+  const realReturn = expectedRealReturn(params)
 
   // Same helper the plan editor uses, so the wizard and the editor can never
   // disagree about whether four ages make sense.
@@ -577,6 +578,22 @@ export default function SetupPage() {
               helpText={t('market.averageROI.help')}
             />
 
+            <LabeledRateInput
+              id="annualCostRate"
+              label={tControls('fields.annualCostRate.label')}
+              value={params.annualCostRate}
+              onChange={(value) => updateParams({ annualCostRate: value })}
+              helpText={tControls('fields.annualCostRate.tooltip')}
+              className="w-full"
+              unit={t('units.percentPerYear')}
+              min={0}
+              max={5}
+              rangeMessage={t('validation.range', { min: 0, max: 5 })}
+              invalidMessage={t('validation.invalidPercent')}
+              onInvalidChange={(invalid) => markInvalid('annualCostRate', invalid)}
+              meta={tControls('fields.annualCostRate.typical')}
+            />
+
             <WizardSliderField
               className="setup-slider"
               id="averageInflation"
@@ -600,7 +617,9 @@ export default function SetupPage() {
               <div className="setup-real-return">
                 <span>{t('market.realReturn')}</span>
                 <strong>
-                  {invalidFields.averageROI || invalidFields.averageInflation
+                  {invalidFields.averageROI ||
+                  invalidFields.averageInflation ||
+                  invalidFields.annualCostRate
                     ? '—'
                     : formatPercent(realReturn, 2)}
                 </strong>

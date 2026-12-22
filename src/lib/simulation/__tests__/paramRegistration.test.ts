@@ -130,6 +130,7 @@ const RATE_KEYS = new Set<keyof SimulationParams>([
   'bondVolatility',
   'averageInflation',
   'inflationVolatility',
+  'annualCostRate',
   'dsWithdrawalRate',
   'dsCeilingRate',
   'dsFloorRate',

@@ -10,6 +10,7 @@ import { EquityGlideSparkline } from '@/components/charts/EquityGlideSparkline'
 import { mainPension } from '@/lib/insights/ledger'
 import { pensionYearAmounts } from '@/lib/simulation/planInsights'
 import { annualTaxAllowance, geometricMeanFromArithmetic } from '@/lib/simulation/engine'
+import { expectedRealReturn } from '@/lib/simulation/realReturn'
 import {
   HISTORICAL_FIRST_YEAR,
   HISTORICAL_LAST_YEAR,
@@ -56,7 +57,7 @@ export function MarketGroup() {
   const { formatCurrency, formatPercent, formatInteger, numberRange, invalidPercent } =
     useEditorFormat()
 
-  const realReturn = (1 + params.averageROI) / (1 + params.averageInflation) - 1
+  const realReturn = expectedRealReturn(params)
   const geometricReturn = geometricMeanFromArithmetic(params.averageROI, params.roiVolatility)
   // Historical mode takes returns, volatility and inflation from the record, so
   // those inputs are shown but inert rather than hidden — a plan's assumptions
@@ -244,6 +245,28 @@ export function MarketGroup() {
                 upper: formatPercent(params.averageROI + params.roiVolatility, 2),
               })}
             </p>
+          }
+        />
+        <LabeledRateInput
+          id="editor-annualCostRate"
+          label={tControls('fields.annualCostRate.label')}
+          value={params.annualCostRate}
+          onChange={(value) => updateParams({ annualCostRate: value })}
+          helpText={tControls('fields.annualCostRate.tooltip')}
+          className="w-full"
+          unit={tSetup('units.percentPerYear')}
+          min={0}
+          max={5}
+          rangeMessage={numberRange(0, 5)}
+          invalidMessage={invalidPercent}
+          onInvalidChange={(invalid) => markInvalid('editor-annualCostRate', invalid)}
+          meta={
+            params.annualCostRate > 0
+              ? tControls('fields.annualCostRate.inEuros', {
+                  assets: formatCurrency(params.currentAssets),
+                  amount: formatCurrency(params.currentAssets * params.annualCostRate),
+                })
+              : tControls('fields.annualCostRate.typical')
           }
         />
       </div>

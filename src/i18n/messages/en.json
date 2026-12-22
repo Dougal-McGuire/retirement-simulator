@@ -351,7 +351,7 @@
       "addHint": "Enter a name and an amount above to enable this button."
     },
     "market": {
-      "realReturn": "Implied real return after inflation",
+      "realReturn": "Real return after costs and inflation",
       "averageROI": {
         "label": "Annual return",
         "help": "Expected average annual return on your investments"
@@ -1261,6 +1261,12 @@
       "spendingFloorReal": {
         "label": "Spending floor (today’s €, per year)",
         "tooltip": "The least you spend per year, even when the rule would allow less after a crash. Pensions and other income count towards it; the portfolio pays the rest – as long as it lasts. 0 switches the floor off."
+      },
+      "annualCostRate": {
+        "label": "Costs per year",
+        "tooltip": "Ongoing fund charges (TER) plus custody and advice fees. They come off the whole portfolio every year, including losing years. The return above is before these costs.",
+        "typical": "Typical: ETFs 0.1–0.3%, active funds 1–2%.",
+        "inEuros": "On {assets} that is {amount} a year."
       }
     },
     "saved": {
@@ -1598,7 +1604,8 @@
           "pensionTaxRate": "Income tax on pension",
           "legacyTargetReal": "Legacy goal (today's €)",
           "lifestyleFloorMonthlyReal": "Monthly lifestyle minimum",
-          "spendingFloorReal": "Annual spending floor"
+          "spendingFloorReal": "Annual spending floor",
+          "annualCostRate": "Annual costs"
         },
         "differsCount": "{count, plural, one {# difference} other {# differences}}"
       },
@@ -2729,7 +2736,7 @@
       "intro": "Plain overview of the model, taxes, withdrawal rules and their limits.",
       "model": {
         "title": "Simulation & return assumptions",
-        "body": "In Monte Carlo mode each year draws independent lognormal investment returns and inflation from your arithmetic mean and volatility (the editor also shows the implied long-term geometric CAGR). Historical mode instead starts one path in each of the {count} years from {first} to {last} with the actual returns and inflation; late start years wrap around to {first} at the end of the data. Switching between nominal and today’s € deflates each path by its own realised inflation before percentiles are taken."
+        "body": "In Monte Carlo mode each year draws independent lognormal investment returns and inflation from your arithmetic mean and volatility, less your annual costs (the editor also shows the implied long-term geometric CAGR). Historical mode instead starts one path in each of the {count} years from {first} to {last} with the actual returns and inflation; late start years wrap around to {first} at the end of the data. Switching between nominal and today’s € deflates each path by its own realised inflation before percentiles are taken."
       },
       "taxes": {
         "title": "German taxes & cash flows",
@@ -2915,7 +2922,8 @@
         "equityFundExemption": "Partial exemption",
         "pensionTaxablePortion": "Taxable share of pension",
         "pensionTaxRate": "Tax rate on pension",
-        "legacyTargetReal": "Legacy goal"
+        "legacyTargetReal": "Legacy goal",
+        "annualCostRate": "Annual costs"
       }
     },
     "coverage": {
