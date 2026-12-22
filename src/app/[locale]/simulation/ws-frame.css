@@ -755,26 +755,45 @@
 .ws-figure-run-button:disabled {
   opacity: 0.55;
 }
-.ws-head-precision .ws-precision-groups {
+.ws-head-precision {
   display: flex;
   flex-wrap: wrap;
   gap: 1px 12px;
   align-items: center;
-}
-.ws-head-precision .ws-precision-separator {
-  display: none;
-}
-.ws-head-precision .ws-precision-interval {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.ws-head-precision {
   margin: 2px 0 0;
   font-size: var(--ui-font-small);
   line-height: 1.4;
   color: var(--ui-muted);
   font-variant-numeric: tabular-nums;
+}
+.ws-precision-count,
+.ws-return-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.ws-return-range .ws-link-button {
+  position: relative;
+}
+.ws-return-range .ws-link-button::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+.ws-return-range strong {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+/* Wide enough for "84–95 %": the pending line has the final width. */
+.ws-return-range-value {
+  display: inline-block;
+  min-width: 4.4em;
+}
+.ws-return-range .ws-skeleton {
+  display: inline-block;
+  width: 3.6em;
+  height: 0.7em;
 }
 @container ws-head (max-width: 835px) {
   .ws-head-run .ws-figure-status-label {

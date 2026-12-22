@@ -695,7 +695,8 @@
       "intervalDetail": "The Wilson interval estimates how precisely this sample measures the success rate under your assumptions. Future market returns and errors in those assumptions add separate uncertainty.",
       "historical": "Goal met in {successes} of {runs} historical starting years",
       "historicalLabel": "Historical starting years",
-      "historicalDetail": "Each year from {first} to {last} starts one replay. Paths overlap and wrap to the start of the record. This share describes those recorded histories."
+      "historicalDetail": "Each year from {first} to {last} starts one replay. Paths overlap and wrap to the start of the record. This share describes those recorded histories.",
+      "intervalBrief": "How precisely this sample measures the success rate under your assumptions: 95% interval {lower}–{upper}. It says nothing about whether the assumptions themselves hold."
     }
   },
   "simulationCompact": {
@@ -2944,6 +2945,26 @@
       "tenth": "≥10% with gaps by {age}",
       "newGaps": "First gap at {age}",
       "unchanged": "Same share as in the saved plan."
+    },
+    "assumptions": {
+      "range": "With ±1 point of return:",
+      "open": "Check uncertain assumptions",
+      "title": "Uncertain assumptions",
+      "description": "Nobody knows future returns, inflation or their own lifespan. Each row changes one of them and keeps everything else. Amounts in today’s euros.",
+      "assumption": "Assumption",
+      "rate": "Success rate",
+      "spending": "At least per month",
+      "spendingBasis": "in 9 of 10 paths",
+      "plan": "Your plan",
+      "checks": {
+        "lowerReturn": "1 point less return",
+        "higherReturn": "1 point more return",
+        "higherInflation": "1 point more inflation",
+        "longerLife": "Live {years, plural, one {# year} other {# years}} longer"
+      },
+      "perYear": "{after} instead of {before} a year",
+      "perAsset": "Equities {after} instead of {before}, bonds {bondAfter} instead of {bondBefore}",
+      "untilAge": "Plan to {after} instead of {before}"
     }
   }
 }

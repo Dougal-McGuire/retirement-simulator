@@ -15,6 +15,20 @@ export function formatSimulationRate(rate: number, locale: string, target?: numb
   return percent.format(rate / 100)
 }
 
+/** Two rates from different assumptions, in whole percent: a tenth would
+ * claim a precision the assumptions do not have. 0% and 100% stay reserved
+ * for rates that really are at the end of the scale. */
+export function formatSimulationRateRange(rates: readonly number[], locale: string): string {
+  const number = numberFormat(locale, { maximumFractionDigits: 0 })
+  const percent = numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 })
+  const whole = (rate: number) =>
+    rate <= 0 ? 0 : rate >= 100 ? 100 : Math.min(99, Math.max(1, Math.round(rate)))
+  const low = whole(Math.min(...rates))
+  const high = whole(Math.max(...rates))
+  const end = percent.format(high / 100)
+  return low === high ? end : number.format(low) + '–' + end
+}
+
 type ChangeMessage = 'points' | 'smallGain' | 'smallLoss'
 
 /** A nonzero difference must retain its direction even when it rounds to zero. */

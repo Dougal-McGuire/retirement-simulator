@@ -118,20 +118,25 @@ async function sameLine(el: Locator, pattern: RegExp) {
   }, pattern.source)
 }
 
-test('the interval stays together with both ends readable in a narrow summary', async ({
+test('the count and the return range each stay on one line in a narrow summary', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1194, height: 834 })
   await gotoWorkspace(page, '/de/simulation')
-  const precision = page.locator('#result').getByTestId('simulation-precision')
-  await expect(precision).toContainText('95-%-Intervall')
+  const head = page.locator('#result')
+  await expect(head.getByTestId('return-range').locator('strong')).toContainText('%')
   for (const width of [1194, 320, 390, 834, 1180, 1366]) {
     await page.setViewportSize({ width, height: 834 })
-    await expect
-      .poll(() => sameLine(precision, /95-%-Intervall.*%/), {
-        message: 'complete interval at ' + width,
-      })
-      .toBe(true)
+    for (const [id, text] of [
+      ['simulation-precision', /von.*Pfaden/],
+      ['return-range', /–.*%/],
+    ] as const) {
+      await expect
+        .poll(() => sameLine(head.getByTestId(id), text), {
+          message: 'complete ' + id + ' at ' + width,
+        })
+        .toBe(true)
+    }
     await expectNoHorizontalOverflow(page)
   }
 })

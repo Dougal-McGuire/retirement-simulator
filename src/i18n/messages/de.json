@@ -695,7 +695,8 @@
       "intervalDetail": "Das Wilson-Intervall zeigt, wie genau diese Stichprobe die Erfolgsquote unter deinen Annahmen schätzt. Künftige Marktrenditen und Fehler in den Annahmen bringen zusätzliche Unsicherheit mit sich.",
       "historical": "Ziel in {successes} von {runs} historischen Startjahren erreicht",
       "historicalLabel": "Historische Startjahre",
-      "historicalDetail": "Jedes Jahr von {first} bis {last} dient einmal als Startjahr. Die Verläufe überlappen sich und beginnen nach dem letzten Datenjahr wieder im ersten. Die Quote beschreibt diese historischen Verläufe."
+      "historicalDetail": "Jedes Jahr von {first} bis {last} dient einmal als Startjahr. Die Verläufe überlappen sich und beginnen nach dem letzten Datenjahr wieder im ersten. Die Quote beschreibt diese historischen Verläufe.",
+      "intervalBrief": "So genau schätzt diese Stichprobe die Erfolgsquote unter deinen Annahmen: 95-%-Intervall {lower}–{upper}. Ob die Annahmen selbst stimmen, sagt dieser Wert nicht."
     }
   },
   "simulationCompact": {
@@ -2944,6 +2945,26 @@
       "tenth": "≥ 10 % mit Lücke bis {age}",
       "newGaps": "Davon neu mit {age}",
       "unchanged": "Gleicher Anteil wie im gespeicherten Plan."
+    },
+    "assumptions": {
+      "range": "Bei ±1 Punkt Rendite:",
+      "open": "Unsichere Annahmen prüfen",
+      "title": "Unsichere Annahmen",
+      "description": "Rendite, Inflation und Lebensdauer kennt niemand im Voraus. Jede Zeile ändert eine davon, alles andere bleibt gleich. Beträge in heutigen Euro.",
+      "assumption": "Annahme",
+      "rate": "Erfolgsquote",
+      "spending": "Mind. pro Monat",
+      "spendingBasis": "in 9 von 10 Verläufen",
+      "plan": "Dein Plan",
+      "checks": {
+        "lowerReturn": "1 Punkt weniger Rendite",
+        "higherReturn": "1 Punkt mehr Rendite",
+        "higherInflation": "1 Punkt mehr Inflation",
+        "longerLife": "{years, plural, one {# Jahr} other {# Jahre}} länger leben"
+      },
+      "perYear": "{after} statt {before} im Jahr",
+      "perAsset": "Aktien {after} statt {before}, Anleihen {bondAfter} statt {bondBefore}",
+      "untilAge": "Plan bis {after} statt {before}"
     }
   }
 }

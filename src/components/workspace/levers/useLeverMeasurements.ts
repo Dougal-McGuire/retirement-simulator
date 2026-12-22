@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { worstDecileEnds } from '@/lib/insights/leverEffects'
 import { measureImpact, type Impact } from './impact'
 import type { SimulationParams, SimulationResults } from '@/types'
@@ -172,7 +172,7 @@ export function useSettledBase({ near }: { near: boolean }): SettledBase {
   return { gateOpen, gateRef, settled }
 }
 
-interface ImpactRequest<T> {
+export interface ImpactRequest<T> {
   id: string
   params: SimulationParams
   measure: (scenario: SimulationResults) => T
@@ -268,12 +268,16 @@ export function useImpactMeasurements<T>(
     if (!last) return 'pending'
     return areSimulationParamsEqual(store.params, last.base.params) ? 'ready' : 'stale'
   })
-  return {
-    measurement: state === 'error' || state === 'blocked' ? null : last,
-    state,
-    progress,
-    retry: state === 'blocked' ? recalculate : state === 'error' ? retry : undefined,
-  }
+  const again = state === 'blocked' ? recalculate : state === 'error' ? retry : undefined
+  return useMemo(
+    () => ({
+      measurement: state === 'error' || state === 'blocked' ? null : last,
+      state,
+      progress,
+      retry: again,
+    }),
+    [state, last, progress, again]
+  )
 }
 
 function leverRequests(base: SimulationResults): ImpactRequest<LeverResult>[] {

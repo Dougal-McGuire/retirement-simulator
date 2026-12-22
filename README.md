@@ -495,6 +495,12 @@ corridor looks like, and which levers move the result.
   If a budget item is still open, its switch and any new amounts stay in
   sync. Before a spending cut affects unfinished edits, you can keep
   editing or apply both. Undo restores the amount you entered.
+- **Uncertain assumptions.** Beside the success rate the result shows what
+  one point less and one point more return would do to it. The line leads to
+  “Unsichere Annahmen” in Wirkung, which also tries higher inflation and a
+  longer life, each with the monthly amount nine in ten paths keep. These
+  are measurements, not suggestions, so there is nothing to apply. Plans on
+  recorded history only test the longer life.
 - **Gemeinsam testen** in Wirkung lets you try retiring later, saving
   more and spending less in any combination. The checked changes run
   together with your plan’s settings. Compare the success rate, median

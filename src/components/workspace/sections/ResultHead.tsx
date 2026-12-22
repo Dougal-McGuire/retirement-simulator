@@ -26,6 +26,7 @@ import { Skeleton } from '../Skeleton'
 import { useSavedComparison } from '../useSavedPlanResults'
 import { useUsableResults } from '../useUsableResults'
 import { FirstDrawLink } from '../FirstDrawLink'
+import { ReturnRange } from '../ReturnRange'
 import { useProjectionNotice } from '../useRunStatus'
 import { SimulationPrecision } from '@/components/simulation-compact/SimulationPrecision'
 import { ShortfallDetails } from './ShortfallDetails'
@@ -94,7 +95,8 @@ const HeadNumbers = memo(function HeadNumbers() {
             {results && <DependableSpending results={results} />}
             {results && (
               <p className="ws-head-precision">
-                <SimulationPrecision results={results} />
+                <SimulationPrecision results={results} brief />
+                <ReturnRange results={results} />
               </p>
             )}
           </div>
