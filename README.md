@@ -91,6 +91,11 @@ corridor looks like, and which levers move the result.
 - **What a weak path leaves** is spelled out under the success rate: the
   monthly amount nine in ten paths kept up in every retirement year, next
   to the budget. A flexible rule can reach a high rate by spending less.
+- **Say what a pension amount means.** The form asks beside the amount
+  whether it is in today's euros (it rises with prices, right for the
+  statutory pension) or a fixed payment, and shows what it pays and is
+  worth at the start and at the end of the plan. A fixed statutory pension
+  names its later value in the list and can be switched with one tap.
 - **Budget met every year** sits beside the success rate on wide screens
   and below the chart on phones. A flexible withdrawal rule can reduce
   spending in a lean year. The plan can then cover the reduced expenses

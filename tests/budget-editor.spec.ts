@@ -109,8 +109,7 @@ test('changing a pension amount retains its link to pension age and its indexing
   const edit = row.getByRole('button', { name: /^Edit:/ })
   await edit.click()
   await list.locator('#cashflow-amount-pension-statutory').fill('4300')
-  await list.getByRole('button', { name: /Advanced options/ }).click()
-  await list.getByRole('checkbox').check()
+  await list.getByRole('radio', { name: 'In today’s euros' }).check()
   await list.getByTestId('cashflow-save-pension-statutory').click()
   const entry = (await flows(page)).find((flow) => flow.id === 'pension-statutory')
   expect(entry?.startAge).toBeUndefined()
@@ -122,8 +121,7 @@ test('changing a pension amount retains its link to pension age and its indexing
   await age.blur()
   await expect(row).toContainText('From age 69')
   await edit.click()
-  await list.getByRole('button', { name: /Advanced options/ }).click()
-  await expect(list.getByRole('checkbox')).toBeChecked()
+  await expect(list.getByRole('radio', { name: 'In today’s euros' })).toBeChecked()
 })
 
 test('an advanced setting outside its limits never gets silently replaced', async ({ page }) => {

@@ -570,3 +570,107 @@ html .budget-table td.budget-edit {
     font-size: 12px;
   }
 }
+
+/* How a pension amount is meant */
+.budget-basis {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.budget-basis legend {
+  margin-bottom: 6px;
+}
+.budget-basis label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px;
+  min-height: 44px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  cursor: pointer;
+}
+.budget-basis label[data-checked] {
+  border-color: var(--ui-accent);
+  background: var(--ui-tint-accent);
+}
+.budget-basis label:focus-within {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.budget-form .budget-basis input[type='radio'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--ui-accent);
+}
+.budget-basis label > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.budget-basis label strong {
+  font-weight: 600;
+}
+.budget-basis label span span {
+  color: var(--ui-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.budget-basis table {
+  width: 100%;
+  margin-top: 2px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.budget-basis caption {
+  text-align: start;
+  color: var(--ui-muted);
+  padding-bottom: 2px;
+}
+html .budget .budget-basis :is(th, td) {
+  padding: 4px 0;
+  text-align: end;
+  border-top: 1px solid var(--ui-border);
+}
+html .budget .budget-basis thead th {
+  color: var(--ui-muted);
+  font-weight: 500;
+  border: 0;
+}
+html .budget .budget-basis tr > :first-child {
+  text-align: start;
+}
+.budget-basis td:last-child {
+  font-weight: 600;
+}
+.budget-worth {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  padding-inline-start: 20px;
+  color: var(--ui-muted);
+  font-size: var(--ui-font-small);
+}
+.budget-worth button {
+  min-height: 44px;
+  color: var(--ui-accent);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.budget-worth button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@container budget (width < 420px) {
+  .budget-worth {
+    padding-inline-start: 0;
+  }
+}

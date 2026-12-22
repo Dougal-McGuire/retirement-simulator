@@ -20,6 +20,8 @@ import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import {
   buildCashFlowSeries,
   isCashFlowEnabled,
+  pensionWorthAtAge,
+  STATUTORY_PENSION_FLOW_ID,
   type PensionContext,
 } from '@/lib/simulation/cashFlows'
 import { cn } from '@/lib/utils'
@@ -341,7 +343,11 @@ export function CashFlowList({
     const flow: CashFlow = {
       ...values,
       id: createFlowId(),
-      ...(template.kind === 'pension' ? { inflationLinked: false } : {}),
+      // A survivor's or partner's statutory pension is adjusted every year;
+      // company and private pensions are mostly a fixed payment.
+      ...(template.kind === 'pension'
+        ? { inflationLinked: template.key === 'partnerPension' }
+        : {}),
     }
     // A previous draft may just have been accepted in the leave dialog.
     const current = useSimulationStore.getState().params.cashFlows ?? []
@@ -435,7 +441,8 @@ export function CashFlowList({
   function rowDetails(flow: CashFlow) {
     const tax = taxByFlow.get(flow.id)
     const details = []
-    if (flow.inflationLinked === false) details.push(t('fields.nominalTag'))
+    if (flow.inflationLinked === false)
+      details.push(t(flow.kind === 'pension' ? 'pension.fixedTag' : 'fields.nominalTag'))
     if (flow.frequency !== 'once' && flow.growthRate)
       details.push(format.number(flow.growthRate, { style: 'percent', maximumFractionDigits: 5 }))
     if (tax && flow.kind === 'income') {
@@ -450,6 +457,44 @@ export function CashFlowList({
       details.push(creditLabel(flow.startAge ?? currentAge))
     }
     return details
+  }
+
+  /** A fixed pension quietly loses value for decades. Name the amount it
+   * comes down to, and offer the reading the statutory pension needs. */
+  function pensionLoss(flow: CashFlow) {
+    if (flow.kind !== 'pension' || flow.inflationLinked === true || flow.amount <= 0) return null
+    const last = Math.min(endAge, flow.endAge ?? endAge)
+    if (last < Math.max(currentAge, flow.startAge ?? legalRetirementAge)) return null
+    const { real } = pensionWorthAtAge(flow, last, { ...taxContext, currentAge })
+    if (Math.round(real) >= flow.amount) return null
+    return (
+      <span className="budget-worth" data-testid={`cashflow-worth-${flow.id}`}>
+        <span>
+          {t('pension.loses', {
+            age: last,
+            amount: tUnits(flow.frequency, { amount: formatCurrency(real) }),
+          })}
+        </span>
+        {flow.id === STATUTORY_PENSION_FLOW_ID && (
+          <button
+            type="button"
+            data-testid="pension-use-today"
+            onClick={() =>
+              leaveFlowEditor(guard, () => {
+                onChange(
+                  safeFlows.map((entry) =>
+                    entry.id === flow.id ? { ...entry, inflationLinked: true } : entry
+                  )
+                )
+                focusBudgetControl(priceId(flow.id), true)
+              })
+            }
+          >
+            {t('pension.useToday')}
+          </button>
+        )}
+      </span>
+    )
   }
 
   const table = safeFlows.length > 0 && (
@@ -532,6 +577,7 @@ export function CashFlowList({
                         <span className="budget-frequency">{frequencyLabel(flow.frequency)}</span>
                         {details.length > 0 && ` · ${details.join(' · ')}`}
                       </span>
+                      {pensionLoss(flow)}
                       {flow.note && (
                         <span
                           className="budget-note"

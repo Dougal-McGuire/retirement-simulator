@@ -50,6 +50,7 @@ import {
   type CashFlowDraftIssue,
 } from './cashFlowDraftValidation'
 import { PaymentCalendar, PaymentAges } from './PaymentDate'
+import { PensionBasis } from './PensionBasis'
 import { ChangeSignButton } from './ChangeSignButton'
 import { useGroupedNumber } from './useGroupedNumber'
 import { FlowPendingContext, type FlowEditorGuard } from './flowEditorGuard'
@@ -148,6 +149,12 @@ export function CashFlowForm({
   const afterYear =
     !once && growth && !issues.includes('amount') && !issues.includes('growth')
       ? amount + (amount * growth) / 100
+      : null
+  const from = Math.max(start, currentAge)
+  const to = Math.min(end, endAge)
+  const paidAges =
+    from <= to && !issues.some((issue) => ['start', 'end', 'order'].includes(issue))
+      ? { start, from, to }
       : null
   const incomplete = issues.length > 0
   useLayoutEffect(() => {
@@ -449,6 +456,18 @@ export function CashFlowForm({
             </div>
           )}
         </div>
+        {pension && (
+          <PensionBasis
+            id={fieldId('basis')}
+            linked={draft.inflationLinked}
+            amount={issues.includes('amount') ? 0 : amount}
+            growthRate={issues.includes('growth') ? 0 : (growth ?? 0) / 100}
+            ages={paidAges}
+            currentAge={currentAge}
+            expectedInflation={tax.expectedInflation ?? 0}
+            onChange={(inflationLinked) => patch({ inflationLinked })}
+          />
+        )}
         <div className="budget-options">
           <button
             type="button"
@@ -462,26 +481,26 @@ export function CashFlowForm({
           <div id={fieldId('options')} hidden={!advanced}>
             {advanced && (
               <>
-                <div className="budget-field">
-                  <label className="budget-index">
-                    <input
-                      type="checkbox"
-                      checked={draft.inflationLinked}
-                      aria-describedby={fieldId('index-hint')}
-                      onChange={(event) => patch({ inflationLinked: event.target.checked })}
-                    />
-                    {t('fields.inflationLinked')}
-                  </label>
-                  <p id={fieldId('index-hint')}>
-                    {t(
-                      draft.inflationLinked
-                        ? 'fields.inflationLinkedOn'
-                        : pension
-                          ? 'fields.pensionIndexedOff'
+                {!pension && (
+                  <div className="budget-field">
+                    <label className="budget-index">
+                      <input
+                        type="checkbox"
+                        checked={draft.inflationLinked}
+                        aria-describedby={fieldId('index-hint')}
+                        onChange={(event) => patch({ inflationLinked: event.target.checked })}
+                      />
+                      {t('fields.inflationLinked')}
+                    </label>
+                    <p id={fieldId('index-hint')}>
+                      {t(
+                        draft.inflationLinked
+                          ? 'fields.inflationLinkedOn'
                           : 'fields.inflationLinkedOff'
-                    )}
-                  </p>
-                </div>
+                      )}
+                    </p>
+                  </div>
+                )}
                 {!once && (
                   <div className="budget-field">
                     <Label htmlFor={fieldId('growth')}>{t('fields.growthRate')}</Label>

@@ -440,7 +440,6 @@
         "growthTo": "to",
         "taxablePortion": "Taxable share (%)",
         "taxablePortionHint": "Share of this pension taxed at your income-tax rate. Blank = the plan’s default of {portion}.",
-        "pensionIndexedOff": "Turn on inflation adjustment if your pension tracks inflation.",
         "startDate": "Month & year (optional)",
         "paymentMismatch": "The plan uses age {age}, in {year}. The saved date is {date}.",
         "paymentKeepAge": "Change year to {year}",
@@ -617,6 +616,20 @@
         "keep": "Keep editing",
         "discard": "Discard",
         "removed": "Removed “{name}”."
+      },
+      "pension": {
+        "legend": "How is this amount meant?",
+        "today": "In today’s euros",
+        "todayHint": "Rises with prices, also after the pension starts. For the statutory pension, enter the amount before future increases from your pension statement.",
+        "fixed": "Fixed euro amount",
+        "fixedHint": "Paid out exactly as entered and loses purchasing power. Typical of many company and private pensions.",
+        "caption": "At {rate} inflation a year",
+        "age": "Age",
+        "paid": "Paid out",
+        "worth": "In today’s €",
+        "fixedTag": "fixed amount",
+        "loses": "Worth only {amount} at {age} (today’s €).",
+        "useToday": "Treat as today’s €"
       }
     },
     "corrections": {

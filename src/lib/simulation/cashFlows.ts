@@ -259,6 +259,28 @@ export function pensionMonthlyAtAge(
   return { fixed, linked, total: fixed + linked }
 }
 
+/**
+ * What a pension pays at `age` per occurrence (a month or a year, as entered):
+ * the euros of that year and what they buy at today's prices, with the plan's
+ * expected inflation. The same rules as `buildCashFlowSeries`: an indexed
+ * amount is quoted in today's euros, a fixed one in the euros of its own year.
+ */
+export function pensionWorthAtAge(
+  flow: Pick<CashFlow, 'amount' | 'growthRate' | 'inflationLinked' | 'startAge'>,
+  age: number,
+  context: { currentAge: number; legalRetirementAge: number; expectedInflation?: number }
+): { nominal: number; real: number } {
+  const start = flow.startAge ?? context.legalRetirementAge
+  const quoted = Math.max(0, flow.amount) * Math.pow(1 + (flow.growthRate ?? 0), age - start)
+  const level = Math.pow(
+    1 + clamp(context.expectedInflation ?? 0, -0.5, 1),
+    Math.max(0, age - context.currentAge)
+  )
+  return flow.inflationLinked === true
+    ? { nominal: quoted * level, real: quoted }
+    : { nominal: quoted, real: quoted / level }
+}
+
 /** Net pension income per year at `age`, after the income tax on each pension. */
 export function netPensionAnnualAtAge(
   flows: readonly CashFlow[],

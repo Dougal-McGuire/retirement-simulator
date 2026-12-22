@@ -440,7 +440,6 @@
         "growthTo": "auf",
         "taxablePortion": "Besteuerungsanteil (%)",
         "taxablePortionHint": "Anteil dieser Rente, der mit deinem Einkommensteuersatz besteuert wird. Leer = Plan-Standard von {portion}.",
-        "pensionIndexedOff": "Aktiviere die Anpassung, wenn deine Rente der Inflation folgt.",
         "startDate": "Monat & Jahr (optional)",
         "paymentMismatch": "Der Plan rechnet mit Alter {age} im Jahr {year}. Notiert ist {date}.",
         "paymentKeepAge": "Auf {year} ändern",
@@ -617,6 +616,20 @@
         "keep": "Weiter bearbeiten",
         "discard": "Verwerfen",
         "removed": "„{name}“ entfernt."
+      },
+      "pension": {
+        "legend": "Wie ist der Betrag gemeint?",
+        "today": "In heutigen Euro",
+        "todayHint": "Steigt mit den Preisen, auch nach Rentenbeginn. Für die gesetzliche Rente trägst du den Betrag ohne künftige Anpassungen aus deiner Renteninformation ein.",
+        "fixed": "Fester Eurobetrag",
+        "fixedHint": "Wird ab Rentenbeginn genau so ausgezahlt und verliert an Kaufkraft. Typisch für viele Betriebs- und Privatrenten.",
+        "caption": "Bei {rate} Inflation pro Jahr",
+        "age": "Alter",
+        "paid": "Ausgezahlt",
+        "worth": "In heutigen €",
+        "fixedTag": "fester Betrag",
+        "loses": "Mit {age} nur noch {amount} wert (heutige €).",
+        "useToday": "In heutigen € rechnen"
       }
     },
     "corrections": {
