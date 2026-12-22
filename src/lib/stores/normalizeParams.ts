@@ -37,6 +37,7 @@ type NumericParamKey = keyof Omit<
   | 'marketModel'
   | 'glidePathEnabled'
   | 'householdType'
+  | 'survivor'
 >
 
 export type PersistedParams = Partial<Record<NumericParamKey, unknown>> & {

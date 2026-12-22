@@ -8,6 +8,7 @@ import {
   type OneTimeIncome,
   type OneOffIncomeTiming,
   type SimulationParams,
+  type SurvivorCase,
 } from '@/types'
 import {
   besteuerungsanteil,
@@ -143,6 +144,8 @@ export interface PensionContext {
   pensionTaxRate?: number
   /** A jointly assessed couple gets the splitting tariff on taxed income. */
   householdType?: 'single' | 'couple'
+  /** One of the couple dies: a smaller budget and a survivor's pension from that age. */
+  survivor?: SurvivorCase
   /**
    * Calendar year `currentAge` falls in — what turns an age into the start
    * year the German pension tables are keyed by. Defaults to this year.
@@ -811,6 +814,12 @@ export interface CashFlowSeries {
   oneTimeIncomeTaxLinked: number[]
   oneTimeIncomeTaxFixed: number[]
   /**
+   * The year offset at which the budget steps down to one person, and to what
+   * share. The `baseline*` series already contain the step; a rule that works
+   * from last year's spending has to take it too.
+   */
+  budgetStep?: { offset: number; share: number }
+  /**
    * What tax each taxed flow pays in its first paying year (a one-off: its
    * only year), keyed by flow id — for the editor to show "tax · net".
    */
@@ -927,6 +936,14 @@ export function buildCashFlowSeries(
 
   const expanded: Expanded[] = []
 
+  const expectedInflation = 1 + clamp(pension.expectedInflation ?? 0, -0.5, 1)
+  /** Expected price level at the start of year `offset`, relative to today. */
+  const priceLevel = (offset: number) =>
+    expectedInflation === 1 ? 1 : Math.pow(expectedInflation, offset)
+  /** An amount of `entry`, quoted in its own unit, in today's euros. */
+  const inTodaysEuros = (entry: Expanded, value: number, offset: number) =>
+    entry.linked ? value : value / priceLevel(offset)
+
   for (const flow of flows) {
     // A switched-off flow stays in the plan but is invisible to the model.
     if (!isCashFlowEnabled(flow)) continue
@@ -1011,6 +1028,41 @@ export function buildCashFlowSeries(
     expanded.push({ flow, linked, gross, once: false, taxable })
   }
 
+  let budgetStep: CashFlowSeries['budgetStep']
+  const survivor = pension.survivor
+  const widowedAt = survivor ? Math.max(0, Math.round(survivor.fromAge) - currentAge) : years
+  if (survivor && widowedAt < years) {
+    const share = clamp(survivor.budgetShare, 0, 1)
+    budgetStep = { offset: widowedAt, share }
+    // The plain budget is one figure for the whole plan, so the step is an
+    // amount per year next to it, like every other budget that changes.
+    const drop = (1 - share) * (baselineMonthly * 12 + baselineAnnual)
+    for (let offset = widowedAt; offset < years; offset++) {
+      baselineExtraLinked[offset] = baselineExtraLinked[offset] * share - drop
+      baselineExtraFixed[offset] *= share
+    }
+    // The harder case: the larger pension is the one that ends, and a
+    // survivor's pension takes its place under the same rules.
+    const paidThen = (entry: Expanded) => {
+      const from = Math.max(
+        widowedAt,
+        entry.gross.findIndex((value) => value > 0)
+      )
+      return inTodaysEuros(entry, entry.gross[from] ?? 0, from)
+    }
+    const largest = expanded
+      .filter((entry) => entry.taxable)
+      .reduce<Expanded | null>(
+        (best, entry) => (!best || paidThen(entry) > paidThen(best) ? entry : best),
+        null
+      )
+    const keeps = clamp(survivor.pensionShare, 0, 1)
+    for (let offset = widowedAt; largest && offset < years; offset++) {
+      largest.gross[offset] *= keeps
+      if (largest.taxable) largest.taxable[offset] *= keeps
+    }
+  }
+
   // ---------------------------------------------------------------------
   // Income tax on taxed income flows
   //
@@ -1034,14 +1086,6 @@ export function buildCashFlowSeries(
   // path's realised one. On a path with more inflation than expected a fixed
   // amount is worth a little less than assumed here, and vice versa.
   // ---------------------------------------------------------------------
-  const expectedInflation = 1 + clamp(pension.expectedInflation ?? 0, -0.5, 1)
-  /** Expected price level at the start of year `offset`, relative to today. */
-  const priceLevel = (offset: number) =>
-    expectedInflation === 1 ? 1 : Math.pow(expectedInflation, offset)
-  /** An amount of `entry`, quoted in its own unit, in today's euros. */
-  const inTodaysEuros = (entry: Expanded, value: number, offset: number) =>
-    entry.linked ? value : value / priceLevel(offset)
-
   const taxedAs = (entry: Expanded) =>
     entry.flow.kind === 'income' &&
     (entry.flow.taxTreatment === 'ordinary' || entry.flow.taxTreatment === 'oneFifth')
@@ -1171,6 +1215,7 @@ export function buildCashFlowSeries(
     pensionTaxFixed,
     oneTimeIncomeTaxLinked,
     oneTimeIncomeTaxFixed,
+    ...(budgetStep ? { budgetStep } : {}),
     taxByFlow,
   }
 }

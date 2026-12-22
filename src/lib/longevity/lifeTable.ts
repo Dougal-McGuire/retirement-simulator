@@ -54,6 +54,18 @@ export interface Longevity {
 }
 
 /**
+ * The age at which, in half of all couples of a woman and a man of this age,
+ * at most one is still alive. `null` past the end of the table.
+ */
+export function firstDeathMedianAge(currentAge: number): number | null {
+  for (let age = Math.floor(currentAge) + 1; age <= LAST_TABLE_AGE; age++) {
+    if (survivalShare('women', currentAge, age) * survivalShare('men', currentAge, age) < 0.5)
+      return age
+  }
+  return null
+}
+
+/**
  * How many people outlive a plan. The plan's last age counts as a full year,
  * so it is outlived on the birthday after it. The table stops at 100; a plan
  * that runs further is measured against that birthday.

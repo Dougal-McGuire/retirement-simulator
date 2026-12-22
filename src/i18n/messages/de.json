@@ -568,7 +568,8 @@
           "roof": "Dachsanierung",
           "companyPension": "Betriebsrente",
           "healthBridge": "Krankenversicherung bis zur Rente",
-          "healthBridgeNote": "Mindestbeitrag freiwillig Versicherter (2026) mit Pflege. Kapitalerträge und Mieten kosten extra."
+          "healthBridgeNote": "Mindestbeitrag freiwillig Versicherter (2026) mit Pflege. Kapitalerträge und Mieten kosten extra.",
+          "partnerPensionNote": "Alter in deinen Lebensjahren: Ist dein Partner 3 Jahre jünger, beginnt seine Rente 3 Jahre später."
         },
         "added": "„{name}“ hinzugefügt — Betrag und Altersfenster unten prüfen.",
         "undo": "Rückgängig"
@@ -2976,11 +2977,15 @@
         "lowerReturn": "1 Punkt weniger Rendite",
         "higherReturn": "1 Punkt mehr Rendite",
         "higherInflation": "1 Punkt mehr Inflation",
-        "longerLife": "{years, plural, one {# Jahr} other {# Jahre}} länger leben"
+        "longerLife": "{years, plural, one {# Jahr} other {# Jahre}} länger leben",
+        "survivor": "Ab {age} lebt nur noch einer von euch"
       },
       "perYear": "{after} statt {before} im Jahr",
       "perAsset": "Aktien {after} statt {before}, Anleihen {bondAfter} statt {bondBefore}",
-      "untilAge": "Plan bis {after} statt {before}"
+      "untilAge": "Plan bis {after} statt {before}",
+      "survivorPension": "{pension} der größten Rente, {budget} der Ausgaben",
+      "survivorBudget": "{budget} der Ausgaben, keine Rente betroffen",
+      "survivorNote": "Mit {age} lebt in der Hälfte der Paare deines Alters höchstens noch einer (Sterbetafel {period}). Gerechnet ist der härtere Fall: Die größte Rente endet, dafür kommt die große Witwenrente. Eigenes Einkommen kann sie weiter kürzen."
     },
     "longevity": {
       "reach": "Den {age}. Geburtstag erleben {women} von 100 Frauen und {men} von 100 Männern deines Alters.",

@@ -568,7 +568,8 @@
           "roof": "Roof renovation",
           "companyPension": "Company pension",
           "healthBridge": "Health insurance until the pension",
-          "healthBridgeNote": "Minimum contribution for voluntary members (2026) incl. care. Investment and rental income cost extra."
+          "healthBridgeNote": "Minimum contribution for voluntary members (2026) incl. care. Investment and rental income cost extra.",
+          "partnerPensionNote": "Ages are your own: if your partner is 3 years younger, their pension starts 3 years later."
         },
         "added": "Added “{name}” — check the amount and the age window below.",
         "undo": "Undo"
@@ -2976,11 +2977,15 @@
         "lowerReturn": "1 point less return",
         "higherReturn": "1 point more return",
         "higherInflation": "1 point more inflation",
-        "longerLife": "Live {years, plural, one {# year} other {# years}} longer"
+        "longerLife": "Live {years, plural, one {# year} other {# years}} longer",
+        "survivor": "Only one of you is alive from {age}"
       },
       "perYear": "{after} instead of {before} a year",
       "perAsset": "Equities {after} instead of {before}, bonds {bondAfter} instead of {bondBefore}",
-      "untilAge": "Plan to {after} instead of {before}"
+      "untilAge": "Plan to {after} instead of {before}",
+      "survivorPension": "{pension} of the largest pension, {budget} of the spending",
+      "survivorBudget": "{budget} of the spending, no pension affected",
+      "survivorNote": "By {age}, at most one partner is still alive in half of all couples your age (German life table {period}). This is the harder case: the largest pension ends and the German survivor’s pension replaces it. Other income can reduce it further."
     },
     "longevity": {
       "reach": "{women} in 100 women and {men} in 100 men your age live to their {age, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} birthday.",

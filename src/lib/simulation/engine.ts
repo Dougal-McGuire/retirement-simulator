@@ -124,6 +124,8 @@ export function hashSimulationParams(params: SimulationParams): number {
     capitalGainsTax: params.capitalGainsTax,
     taxAllowanceAnnual: params.taxAllowanceAnnual,
     householdType: params.householdType,
+    // Only when set, so no plan's fingerprint changes.
+    ...(params.survivor ? { survivor: params.survivor } : {}),
     equityFundExemption: params.equityFundExemption,
     pensionTaxablePortion: params.pensionTaxablePortion,
     pensionTaxRate: params.pensionTaxRate,
@@ -1325,6 +1327,9 @@ export function runSingleSimulation(
     if (recordHistory) inflationIndexHistory.push(inflationIndex)
     // A new tax year: the allowance is use-it-or-lose-it.
     allowanceRemaining = annualAllowance
+    // One person keeps one person's allowance.
+    const widowed = flows.budgetStep !== undefined && yearIndex >= flows.budgetStep.offset
+    if (widowed && params.householdType === 'couple') allowanceRemaining /= 2
 
     // Scheduled flows are quoted in today's euros; inflation-linked ones are
     // re-priced with this path's realised price level, fixed ones are not.
@@ -1407,6 +1412,9 @@ export function runSingleSimulation(
        * was paid into the portfolio above and is part of `priorYearPortfolioValue`.
        */
       const annualIncome = extraIncome
+      if (flows.budgetStep?.offset === yearIndex && previousDynamicAnnualSpending !== null) {
+        previousDynamicAnnualSpending *= flows.budgetStep.share
+      }
       const guardrailedAnnualSpending: number = applyWithdrawalStrategy({
         strategy: params.withdrawalStrategy,
         baselineAnnualSpending: baselineAnnualExpenseThisYear,
@@ -1997,6 +2005,7 @@ export function taxContext(params: SimulationParams): PensionContext {
     pensionTaxablePortion: params.pensionTaxablePortion,
     pensionTaxRate: params.pensionTaxRate,
     householdType: params.householdType === 'couple' ? 'couple' : 'single',
+    ...(params.survivor ? { survivor: params.survivor } : {}),
     expectedInflation: params.averageInflation,
     oneOffIncomeTiming: params.oneOffIncomeTiming,
   }

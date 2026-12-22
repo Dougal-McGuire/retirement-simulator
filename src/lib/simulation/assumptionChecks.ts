@@ -1,3 +1,4 @@
+import { firstDeathMedianAge } from '@/lib/longevity/lifeTable'
 import type { SimulationParams } from '@/types'
 
 /** One percentage point: wide enough to matter, small enough to be plausible. */
@@ -6,7 +7,20 @@ const LONGER_LIFE_YEARS = 5
 /** The engine's last possible year. */
 const MAX_END_AGE = 120
 
-export type AssumptionCheckId = 'lowerReturn' | 'higherReturn' | 'higherInflation' | 'longerLife'
+/** "Große Witwenrente": § 67 SGB VI, for marriages under the law since 2002. */
+export const SURVIVOR_PENSION_SHARE = 0.55
+/**
+ * What one person needs of a couple's budget. The modified OECD scale says
+ * two thirds (1 / 1.5); rent, heating and insurance rarely shrink that far.
+ */
+export const SURVIVOR_BUDGET_SHARE = 0.7
+
+export type AssumptionCheckId =
+  | 'lowerReturn'
+  | 'higherReturn'
+  | 'higherInflation'
+  | 'longerLife'
+  | 'survivor'
 
 export interface AssumptionCheck {
   id: AssumptionCheckId
@@ -65,5 +79,19 @@ export function buildAssumptionChecks(params: SimulationParams): AssumptionCheck
     )
   }
   if (params.endAge < MAX_END_AGE) checks.push({ id: 'longerLife', params: withLongerLife(params) })
+  const fromAge = params.householdType === 'couple' ? firstDeathMedianAge(params.currentAge) : null
+  if (fromAge !== null && fromAge > params.retirementAge && fromAge <= params.endAge) {
+    checks.push({
+      id: 'survivor',
+      params: {
+        ...params,
+        survivor: {
+          fromAge,
+          budgetShare: SURVIVOR_BUDGET_SHARE,
+          pensionShare: SURVIVOR_PENSION_SHARE,
+        },
+      },
+    })
+  }
   return checks
 }

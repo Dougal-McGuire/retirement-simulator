@@ -56,6 +56,7 @@ export function buildCashFlowTemplates(
       amount: 800,
       frequency: 'monthly',
       startAge: clampAge(legalRetirementAge),
+      note: t('partnerPensionNote'),
     },
     // Between the last salary and the pension nobody pays half of it.
     ...(Math.max(currentAge, retirementAge) < legalRetirementAge

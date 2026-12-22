@@ -4,6 +4,8 @@ import { memo, useRef } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { buildAssumptionChecks, type AssumptionCheckId } from '@/lib/simulation/assumptionChecks'
 import { LongevityNote } from '@/components/forms/fields/LongevityNote'
+import { LIFE_TABLE_PERIOD } from '@/lib/longevity/lifeTable'
+import { pensionMonthlyAtAge } from '@/lib/simulation/cashFlows'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { useSimulationParams } from '@/lib/stores/simulationStore'
 import type { SimulationParams } from '@/types'
@@ -32,6 +34,7 @@ export const AssumptionList = memo(function AssumptionList() {
 
   const checks = buildAssumptionChecks(params)
   const longer = checks.find(({ id }) => id === 'longerLife')
+  const alone = checks.find(({ id }) => id === 'survivor')?.params.survivor
   const measured = state === 'ready' ? measurement : null
   const base = measured ? assumptionOutcome(measured.base) : null
   const byId = new Map(measured?.rows.map((row) => [row.id, row]))
@@ -40,6 +43,14 @@ export const AssumptionList = memo(function AssumptionList() {
     format.number(value, { style: 'percent', maximumFractionDigits: 2 })
   const change = (id: AssumptionCheckId, next: SimulationParams) => {
     if (id === 'longerLife') return t('untilAge', { before: params.endAge, after: next.endAge })
+    if (id === 'survivor' && next.survivor) {
+      const { fromAge, budgetShare, pensionShare } = next.survivor
+      const pensions = pensionMonthlyAtAge(params.cashFlows, fromAge, params.legalRetirementAge)
+      return t(pensions.total > 0 ? 'survivorPension' : 'survivorBudget', {
+        budget: percent(budgetShare),
+        pension: percent(pensionShare),
+      })
+    }
     if (id === 'higherInflation')
       return t('perYear', {
         before: percent(params.averageInflation),
@@ -92,7 +103,10 @@ export const AssumptionList = memo(function AssumptionList() {
             <OutcomeRow
               key={id}
               id={id}
-              name={t(`checks.${id}`, { years: next.endAge - params.endAge })}
+              name={t(`checks.${id}`, {
+                years: next.endAge - params.endAge,
+                age: next.survivor?.fromAge ?? 0,
+              })}
               detail={change(id, next)}
               outcome={byId.get(id) ?? null}
               failed={!!retry}
@@ -100,6 +114,11 @@ export const AssumptionList = memo(function AssumptionList() {
           ))}
         </tbody>
       </table>
+      {alone && (
+        <p className="mt-2 text-sm text-muted-foreground" data-testid="survivor-note">
+          {t('survivorNote', { age: alone.fromAge, period: LIFE_TABLE_PERIOD })}
+        </p>
+      )}
       {longer && <LongevityNote params={params} endAge={longer.params.endAge} className="mt-2" />}
     </section>
   )

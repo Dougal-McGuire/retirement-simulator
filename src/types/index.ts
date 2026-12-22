@@ -69,6 +69,16 @@ export const HOUSEHOLD_TYPES = ['single', 'couple'] as const
 
 export type HouseholdType = (typeof HOUSEHOLD_TYPES)[number]
 
+/** One of a couple dies: what the household lives on from then on. */
+export interface SurvivorCase {
+  /** The plan age from which one person lives alone. */
+  fromAge: number
+  /** Share of the retirement budget one person needs, 0–1. */
+  budgetShare: number
+  /** Share of the largest pension that keeps being paid, 0–1. */
+  pensionShare: number
+}
+
 export const isHouseholdType = (value: unknown): value is HouseholdType =>
   typeof value === 'string' && (HOUSEHOLD_TYPES as readonly string[]).includes(value)
 
@@ -135,6 +145,8 @@ export interface SimulationParams {
   taxAllowanceAnnual: number
   /** Single or jointly assessed — the latter doubles `taxAllowanceAnnual`. */
   householdType: HouseholdType
+  /** A what-if of the assumption checks. No input sets it and no plan stores it. */
+  survivor?: SurvivorCase
   /**
    * Teilfreistellung: the share of a realised equity-fund gain that is exempt
    * from Abgeltungsteuer (0.30 for an equity fund, 0.15 for a mixed one, 0 for

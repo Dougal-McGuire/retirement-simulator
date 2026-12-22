@@ -513,6 +513,11 @@ corridor looks like, and which levers move the result.
   Select “Alle im Jahr” to see all paths with a gap in a particular year
   and their average monthly shortfall. “Erste Lücke” counts only paths
   that first ran short in that year. Both views keep the age you picked.
+- **Living alone** is one more uncertain assumption for couples: from the age
+  at which half of all couples are down to one person, the largest pension
+  drops to the 55 % survivor's pension and the budget to 70 %. The reduction
+  of a survivor's pension by other income and the change of the income-tax
+  tariff are left out.
 - **Costs per year** sit beside the return in setup and under Markt: fund
   charges plus custody and advice fees, taken from the whole portfolio every
   year. They also apply to recorded market history, whose index returns are

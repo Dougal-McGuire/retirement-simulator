@@ -20,6 +20,8 @@ describe('buildAssumptionChecks', () => {
           higherReturn: ['averageROI'],
           higherInflation: ['averageInflation'],
           longerLife: ['endAge'],
+          // Couples only; see survivor.test.ts.
+          survivor: ['survivor'],
         }[id],
       ])
     }
