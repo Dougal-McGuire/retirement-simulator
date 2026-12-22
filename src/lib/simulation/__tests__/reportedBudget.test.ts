@@ -1,7 +1,7 @@
 import { DEFAULT_PARAMS as plan, WITHDRAWAL_STRATEGIES } from '@/types'
 import { applyCashFlows } from '../cashFlows'
 import { runMonteCarloSimulation as run } from '../engine'
-import { reportedBudget } from '../budgetBreakdown'
+import { dependableSpending, reportedBudget } from '../budgetBreakdown'
 import { comparisonBudget, summarizeComparison } from '../strategyComparison'
 
 it('separates the initial budget from spending under a flexible rule, without setting a minimum', () => {
@@ -75,5 +75,34 @@ it('uses a set minimum exactly, and keeps the bequest condition distinct', () =>
     target: 2500,
     held: 447,
     breakdown: { bequestOnly: 312, fundedBelow: 9 },
+  })
+})
+
+describe('dependable spending beside the success rate', () => {
+  it('reports what nine in ten paths kept up every year, and that amount passes its own test', () => {
+    const result = run(plan)
+    const spending = dependableSpending(result.shortfallDetails, 0)!
+    expect(spending).toMatchObject({ target: 62900 / 12, minimum: false, met: false })
+    // The rate alone reads as safe while a weak path lives on far less.
+    expect(result.successRate).toBeGreaterThan(90)
+    expect(spending.amount).toBeLessThan(0.6 * spending.target)
+
+    const check = run({ ...plan, lifestyleFloorMonthlyReal: spending.amount })
+    const next = run({ ...plan, lifestyleFloorMonthlyReal: spending.amount + 0.01 })
+    expect(reportedBudget(check)!.held).toBeGreaterThanOrEqual(450)
+    expect(reportedBudget(next)!.held).toBeLessThan(450)
+  })
+
+  it('says the budget holds when nine in ten paths fund it, and follows a set minimum', () => {
+    const steady = { ...plan, withdrawalStrategy: 'fixedReal' as const, currentAssets: 3_000_000 }
+    expect(dependableSpending(run(steady).shortfallDetails, 0)).toMatchObject({ met: true })
+
+    const low = run({ ...plan, lifestyleFloorMonthlyReal: 1000 })
+    expect(dependableSpending(low.shortfallDetails, 1000)).toMatchObject({
+      target: 1000,
+      minimum: true,
+      met: true,
+    })
+    expect(dependableSpending(undefined, 0)).toBeNull()
   })
 })

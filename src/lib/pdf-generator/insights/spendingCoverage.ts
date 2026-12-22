@@ -1,5 +1,9 @@
 import type { ShortfallDetails, ShortfallSummary } from '@/types'
-import { budgetBreakdown, startingBudgetOutcome } from '@/lib/simulation/budgetBreakdown'
+import {
+  budgetBreakdown,
+  dependableSpending,
+  startingBudgetOutcome,
+} from '@/lib/simulation/budgetBreakdown'
 import type { ReportLocale } from '../reportTypes'
 import { fmtMonthlyGap, fmtNumber } from '../formatters'
 
@@ -38,6 +42,15 @@ export function reportCoverage({ details, minimum, runs, endAge, locale }: Cover
     count: de ? `${number(count)} von ${number(runs)}` : `${number(count)} of ${number(runs)}`,
     fraction: count / runs,
   })
+  // A flexible rule can succeed on a fraction of the budget. Say what is left.
+  const spending = dependableSpending(details, minimum)
+  const kept = spending && fmtMonthlyGap(spending.amount, language)
+  const dependable =
+    spending && !spending.met
+      ? de
+        ? `In 9 von 10 Verläufen blieben in jedem Rentenjahr mindestens ${kept} im Monat für den Alltag.`
+        : `In 9 of 10 paths, at least ${kept} a month was left for everyday spending in every retirement year.`
+      : null
   const rows = [row(de ? 'Ausgaben gedeckt' : 'Spending funded', runs - funding.affectedPaths)]
 
   if (!lifestyle || !(minimum > 0)) {
@@ -93,7 +106,7 @@ export function reportCoverage({ details, minimum, runs, endAge, locale }: Cover
           : de
             ? ` In ${count} ${missed === 1 ? 'Verlauf' : 'Verläufen'} waren alle Planjahre gedeckt, doch nach Sonderausgaben blieb zeitweise weniger als das Startbudget.`
             : ` In ${count} ${missed === 1 ? 'path' : 'paths'}, spending was funded every year but the amount left after scheduled expenses fell below that budget.`
-      reference = label + overlap
+      reference = [label + overlap, dependable].filter(Boolean).join(' ')
     }
     return { title, rows, note, gap: null, duration, reference }
   }
@@ -124,5 +137,5 @@ export function reportCoverage({ details, minimum, runs, endAge, locale }: Cover
       ? `Monatlich fehlten ${amount} in heutigen Euro (Median der betroffenen Verläufe, je Verlauf im Schnitt über die Jahre unter dem Minimum).`
       : `The monthly gap was ${amount} in today’s euros (median across affected paths, averaging only years below the minimum in each path).`
   }
-  return { title, rows, note, gap, duration: null, reference: null }
+  return { title, rows, note, gap, duration: null, reference: dependable }
 }

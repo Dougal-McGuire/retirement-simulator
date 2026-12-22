@@ -1623,7 +1623,7 @@ export function runMonteCarloSimulation(
           )
         : 0
   const lifestyleGaps = reportingTarget > 0 ? new ShortfallDistribution() : null
-  const minimumSpending = lifestyleFloor > 0 ? ([] as number[]) : null
+  const minimumSpending = lifestyleGaps ? ([] as number[]) : null
   let fundedBelow = 0
 
   const depletionCounts = new Array<number>(ages.length).fill(0)
@@ -1717,6 +1717,8 @@ export function runMonteCarloSimulation(
     }
   }
 
+  const spendingLevels = minimumSpending ? budgetLevels(minimumSpending) : undefined
+
   // Calculate percentiles
   const assetPercentiles = calculatePercentiles(assetRuns)
   const spendingPercentiles = calculatePercentiles(spendingRuns)
@@ -1770,12 +1772,13 @@ export function runMonteCarloSimulation(
               target: reportingTarget,
               summary: lifestyleGaps.summary(calculatePercentile),
               fundedBelow,
+              levels: spendingLevels,
             },
           }
         : {}),
       lifestyle:
-        lifestyleGaps && minimumSpending
-          ? { ...lifestyleGaps.summary(calculatePercentile), levels: budgetLevels(minimumSpending) }
+        lifestyleFloor > 0 && lifestyleGaps
+          ? { ...lifestyleGaps.summary(calculatePercentile), levels: spendingLevels }
           : null,
     },
     sampleAssetPaths,

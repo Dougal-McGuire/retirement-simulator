@@ -2534,6 +2534,12 @@
       "cashflow": "Geldfluss mit {age}",
       "shortLink": "Geldfluss"
     },
+    "dependable": {
+      "cut": "In 9 von 10 Verläufen bleiben dir jedes Jahr mindestens <b>{amount}/Monat</b> statt {target} (heutige €).",
+      "cutMinimum": "In 9 von 10 Verläufen bleiben dir jedes Jahr mindestens <b>{amount}/Monat</b>, dein Minimum sind {target} (heutige €).",
+      "met": "In 9 von 10 Verläufen ist dein Budget von {target}/Monat jedes Jahr gedeckt (heutige €).",
+      "metMinimum": "In 9 von 10 Verläufen erreichst du dein Minimum von {target}/Monat jedes Jahr (heutige €)."
+    },
     "budgetResult": {
       "inspectRate": "Erfolgsquote {rate} · Erfolg und Budget im Detail",
       "budget": "Budget jedes Jahr gedeckt",

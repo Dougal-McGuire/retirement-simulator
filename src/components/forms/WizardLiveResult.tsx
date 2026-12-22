@@ -12,6 +12,7 @@ import { isPreviewable } from '@/lib/validation/fieldValidation'
 import { useMoney } from '@/lib/hooks/useMoney'
 import { effectiveRunCount } from '@/lib/simulation/context'
 import { formatSimulationRate } from '@/lib/format/simulationRate'
+import { DependableSpending } from '@/components/workspace/DependableSpending'
 import { PreviewBudget } from './PreviewBudget'
 import { WizardProjection } from './WizardProjection'
 
@@ -191,6 +192,7 @@ export function WizardLiveResult({
                 {t(expanded ? 'hide' : 'show')} <ChevronDown size={16} aria-hidden="true" />
               </button>
             </div>
+            {results && <DependableSpending results={results} />}
           </div>
           <div id="setup-preview-chart">
             {results && series && (

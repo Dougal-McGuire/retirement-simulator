@@ -76,3 +76,26 @@ export function reportedBudget(result: SimulationResults) {
       : budgetOutcome(result)
   return budget?.breakdown ? budget : null
 }
+
+/** The share of paths the headline speaks for: "in 9 of 10 paths". */
+export const DEPENDABLE_SHARE = 90
+
+/**
+ * What the success rate leaves out. A flexible rule keeps the money lasting by
+ * spending less, so a plan can succeed on a fraction of its budget. This is
+ * the monthly amount for everyday spending that nine in ten paths kept up in
+ * every retirement year, next to the amount the plan asks for.
+ */
+export function dependableSpending(details: ShortfallDetails | undefined, floor: number) {
+  if (!details) return null
+  const minimum = floor > 0
+  const { startingBudget, lifestyle } = details
+  const target = minimum ? floor : startingBudget?.target
+  const level = (minimum ? lifestyle?.levels : startingBudget?.levels)?.find(
+    ({ percent }) => percent === DEPENDABLE_SHARE
+  )
+  if (!level || !target || !Number.isFinite(target)) return null
+  const amount = level.cents / 100
+  // The level is a whole cent, rounded down from what the paths really paid.
+  return { amount, target, minimum, met: amount >= Math.floor(target * 100) / 100 }
+}

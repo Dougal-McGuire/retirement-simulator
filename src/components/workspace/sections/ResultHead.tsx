@@ -10,6 +10,7 @@ import { useActivePlanId, usePlanIsDirty, useSimulationStore } from '@/lib/store
 import { simulationContextOf } from '@/lib/stores/useSimulationContext'
 import { BudgetFigure } from '../BudgetFigure'
 import { CoverageFigure } from '../CoverageFigure'
+import { DependableSpending } from '../DependableSpending'
 import { ChangeRow } from '../ChangeChips'
 import {
   EndDelta,
@@ -90,6 +91,7 @@ const HeadNumbers = memo(function HeadNumbers() {
                 ? t('verdict.previous')
                 : (sentence ?? t(status === 'running' ? 'computing' : 'status.empty'))}
             </p>
+            {results && <DependableSpending results={results} />}
             {results && (
               <p className="ws-head-precision">
                 <SimulationPrecision results={results} />

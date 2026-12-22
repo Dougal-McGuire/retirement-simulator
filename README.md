@@ -88,6 +88,9 @@ corridor looks like, and which levers move the result.
   two ages. The comparison shows both endings and calculates the
   differences at the last age the plans share. Switching between nominal
   and today’s euros updates both the comparison and the workspace.
+- **What a weak path leaves** is spelled out under the success rate: the
+  monthly amount nine in ten paths kept up in every retirement year, next
+  to the budget. A flexible rule can reach a high rate by spending less.
 - **Budget met every year** sits beside the success rate on wide screens
   and below the chart on phones. A flexible withdrawal rule can reduce
   spending in a lean year. The plan can then cover the reduced expenses

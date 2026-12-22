@@ -1321,6 +1321,25 @@ html .proposal-dialog.setup-changes[data-slot='dialog-content'] {
 .setup-live-metrics .setup-live-numbers {
   grid-column: 1/-1;
 }
+.setup-live .ws-dependable {
+  grid-column: 1/-1;
+  margin: 0 0 var(--ui-space-4);
+  font-size: var(--ui-font-small);
+  line-height: 1.45;
+  color: var(--ui-muted);
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+.setup-live .ws-dependable strong {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  /* The pinned preview keeps to one screen line; the sentence opens with it. */
+  .setup-live:not([data-expanded='true']) .ws-dependable {
+    display: none;
+  }
+}
 .setup-budget {
   display: grid;
   align-content: center;

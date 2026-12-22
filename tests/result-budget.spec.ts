@@ -36,6 +36,10 @@ test('the first result tells a flexible rule apart from a steady budget and open
     /Budget jedes Jahr gedeckt.*3,8.*19 von 500.*5\.241,67.*heute/
   )
   await expect(id('success-pill')).toHaveAttribute('data-value', '91')
+  // The rate alone would read as "the budget is safe".
+  await expect(id('dependable-spending')).toContainText(
+    'In 9 von 10 Verläufen bleiben dir jedes Jahr mindestens 2.452 €/Monat statt 5.242 €'
+  )
   await expect(chart).toBeVisible()
   const y = async () => chart.evaluate((el) => el.getBoundingClientRect().top)
   const start = await y()
@@ -82,6 +86,7 @@ test('personal minimum and bequest stay separate after rotating a small screen',
   await expect(entry).toHaveAccessibleName(
     /Minimum met every year.*89.4.*447 of 500.*€2,500.*today/
   )
+  await expect(id('dependable-spending')).toContainText('€2,500')
   await entry.tap()
   await expect(id('breakdown-status')).toContainText('minimum')
   await expect(id('breakdown-success')).toContainText('143 of 500')

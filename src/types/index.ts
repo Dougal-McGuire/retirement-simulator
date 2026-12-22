@@ -251,7 +251,13 @@ export interface ShortfallDetails {
   funding: ShortfallSummary
   /** When no minimum has been set, report how the starting budget
    * held up. This is a separate observation, never a saved assumption. */
-  startingBudget?: { target: number; summary: ShortfallSummary; fundedBelow: number }
+  startingBudget?: {
+    target: number
+    summary: ShortfallSummary
+    fundedBelow: number
+    /** What was left for everyday spending in every retirement year, by share of paths. */
+    levels?: BudgetLevel[]
+  }
   /** Null when the reader has not set a lifestyle benchmark. */
   lifestyle: (ShortfallSummary & { levels?: BudgetLevel[] }) | null
 }

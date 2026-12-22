@@ -88,6 +88,15 @@ describe('spending coverage in the report', () => {
     expect(en.reference).toContain('unrounded')
     expect(en.reference).toContain('436')
     expect(en.reference).not.toContain('minimum')
+    expect(en.reference).not.toContain('9 of 10')
+    const levels = [{ percent: 90, cents: 245_012, held: 450 }]
+    const kept = reportCoverage({
+      ...options,
+      minimum: 0,
+      details: { ...initial, startingBudget: { ...initial.startingBudget, levels } },
+    })!
+    expect(kept.reference).toContain('In 9 von 10 Verläufen')
+    expect(kept.reference).toContain('2.450,12')
     expect(details.lifestyle).toBe(lifestyle)
   })
 

@@ -687,6 +687,14 @@
   color: var(--ui-text);
   text-wrap: pretty;
 }
+.ws-head-summary .ws-dependable {
+  margin: 2px 0 0;
+  font-size: var(--ui-font-body);
+  line-height: 1.4;
+  color: var(--ui-text);
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
 .ws-head-run {
   display: inline-flex;
   flex: none;
