@@ -20,7 +20,9 @@ async function openMarket(page: Page, width: number, height: number) {
 }
 
 async function offsetTap(page: Page, anchor: Locator) {
-  await anchor.scrollIntoViewIfNeeded()
+  // Centred, not merely "in view": the setup's fixed footer covers the
+  // bottom of a small phone, and a tap there would leave the setup.
+  await anchor.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const at = await anchor.evaluate((el) => {
     const r = el.getBoundingClientRect()
     return { x: r.left + r.width / 2 + 17, y: r.top + r.height / 2 - 16 }
