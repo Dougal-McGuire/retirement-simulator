@@ -150,13 +150,14 @@ jobs:
           if-no-files-found: ignore
 
   webkit:
-    name: E2E on iPad WebKit (non-blocking, ${{ matrix.shard }}/2)
-    # The full suite can use all 45 minutes on a single runner. Run every
-    # test once, and keep both reports even if one half fails.
+    name: E2E on iPad WebKit (non-blocking, ${{ matrix.shard }}/4)
+    # The full suite can use all 45 minutes on a single runner. The next push
+    # to main waits for this whole run, these jobs included, so four runners
+    # share it. Every test runs once, and each part keeps its report.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     # Informational until the suite is stable on WebKit: a red result here
@@ -204,7 +205,7 @@ jobs:
           fi
           pnpm exec playwright install --with-deps webkit
       - name: E2E against the production build (webkit-ipad)
-        run: pnpm test:e2e:webkit --shard=${{ matrix.shard }}/2
+        run: pnpm test:e2e:webkit --shard=${{ matrix.shard }}/4
       - name: Upload WebKit report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
