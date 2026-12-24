@@ -19,11 +19,14 @@ import { flowWindowLabel, monthFormatter, oneOffCreditLabel } from '@/lib/plans/
 import { cashFlowDisplayName } from '@/lib/plans/cashFlowName'
 import {
   buildCashFlowSeries,
+  currentBaseYear,
   isCashFlowEnabled,
   pensionWorthAtAge,
   STATUTORY_PENSION_FLOW_ID,
   type PensionContext,
 } from '@/lib/simulation/cashFlows'
+import { PensionImportButton } from '@/components/pension-import/PensionImportButton'
+import { mergeImported, type ImportPlan } from '@/lib/pensionImport/proposal'
 import { cn } from '@/lib/utils'
 import { useMoney } from '@/lib/hooks/useMoney'
 import './budget.css'
@@ -82,6 +85,7 @@ export function CashFlowList({
   const t = useTranslations('setup.cashFlows')
   const tColumn = useTranslations('workspace.column.flows')
   const tUnits = useTranslations('workspace.units')
+  const tImport = useTranslations('pensionImport')
   const format = useFormatter()
   const locale = useLocale()
   const [editor, setEditor] = useState<{
@@ -374,6 +378,48 @@ export function CashFlowList({
     undoItem('template', flow)
   }
 
+  const importPlan = useMemo<ImportPlan>(
+    () => ({
+      currentAge,
+      retirementAge,
+      endAge,
+      baseYear: tax.baseYear ?? currentBaseYear(),
+      inflation: tax.expectedInflation ?? 0,
+      flows: safeFlows,
+    }),
+    [currentAge, retirementAge, endAge, tax.baseYear, tax.expectedInflation, safeFlows]
+  )
+
+  /** Adds what was read from pension papers. One undo takes all of it back. */
+  function importPensions(imported: CashFlow[]) {
+    const { activePlanId: plan, params } = useSimulationStore.getState()
+    const before = params.cashFlows ?? []
+    onChange(mergeImported(before, imported))
+    setKindFilter('all')
+    showActionToast({
+      testId: 'pension-import-toast',
+      message: tImport('added', { count: imported.length }),
+      undo: {
+        label: t('templates.undo'),
+        testId: 'pension-import-undo',
+        run: () => {
+          const state = useSimulationStore.getState()
+          if (state.activePlanId !== plan) return
+          const ids = new Set(imported.map((flow) => flow.id))
+          const replaced = new Map(
+            before.filter((flow) => ids.has(flow.id)).map((flow) => [flow.id, flow])
+          )
+          setEditor((open) => (open?.id && ids.has(open.id) ? null : open))
+          onChange(
+            (state.params.cashFlows ?? []).flatMap((flow) =>
+              ids.has(flow.id) ? (replaced.get(flow.id) ?? []) : flow
+            )
+          )
+        },
+      },
+    })
+  }
+
   const handleRemove = (item: CashFlow) => {
     const rows = filteredGroups.flatMap((group) => group.flows)
     const index = rows.findIndex((flow) => flow.id === item.id)
@@ -466,6 +512,13 @@ export function CashFlowList({
       details.push(
         t('fields.insuranceTag', {
           rate: format.number(flow.insuranceRate, { style: 'percent', maximumFractionDigits: 2 }),
+        })
+      )
+    if (flow.kind === 'pension' && flow.startOptions)
+      details.push(
+        t('pension.selectable', {
+          from: flow.startOptions[0].age,
+          to: flow.startOptions[flow.startOptions.length - 1].age,
         })
       )
     if (tax && flow.kind === 'income') {
@@ -703,6 +756,16 @@ export function CashFlowList({
           <Plus className="h-4 w-4" aria-hidden="true" />
           {tColumn('add')}
         </button>
+        <PensionImportButton
+          plan={importPlan}
+          onOpen={(proceed) =>
+            leaveFlowEditor(guard, () => {
+              setEditor(null)
+              proceed()
+            })
+          }
+          onImport={importPensions}
+        />
         <span className="ws-flows-count" data-testid="cashflow-count">
           {tColumn('count', { count: safeFlows.length })}
           {safeFlows.length > 0 &&

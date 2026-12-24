@@ -39,8 +39,9 @@
  *   6 — `annualCostRate` (fund and custody costs); a v5 tab drops the field and the plan silently gets better.
  *   7 — `CashFlow.insuranceRate` (health and care contributions of a pension); a v6 tab drops it.
  *   8 — `advanceTaxBaseRate` (Vorabpauschale); a v7 tab drops the field and the plan's taxes change.
+ *   9 — `CashFlow.startOptions` (the starts a pension statement offers); a v8 tab drops them.
  */
-export const PLAN_SCHEMA_VERSION = 8
+export const PLAN_SCHEMA_VERSION = 9
 
 /** Request and response header carrying a plan schema version. */
 export const PLAN_SCHEMA_HEADER = 'x-plan-schema'

@@ -1,0 +1,254 @@
+html .pension-import[data-slot='dialog-content'] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-4);
+  max-width: min(43rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  overflow: hidden;
+  color: var(--ui-text);
+  font-size: var(--ui-font-body);
+  overflow-wrap: anywhere;
+}
+.pension-import [data-slot='dialog-header'] {
+  text-align: start;
+  padding-inline-end: 36px;
+}
+.pension-import [data-slot='dialog-title'] {
+  line-height: 1.25;
+  outline: none;
+}
+.pension-import > [data-slot='dialog-close'] {
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.pension-import [data-slot='dialog-footer'] button {
+  min-height: 44px;
+}
+.pension-import-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  line-height: 1.45;
+}
+.pension-import-scroll > * {
+  flex: none;
+}
+.pension-import p {
+  margin: 0;
+}
+.pension-import p[role='alert'],
+.pension-import-failures {
+  color: var(--danger);
+}
+.pension-import ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pension-import-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--ui-space-6) var(--ui-space-4);
+  text-align: center;
+  color: var(--ui-accent);
+  background: var(--ui-bg);
+  border: 1px dashed var(--ui-accent);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+.pension-import-drop:is(:hover, .is-dragging) {
+  background: var(--ui-tint-accent);
+}
+.pension-import-drop:focus-within {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -4px;
+}
+.pension-import-drop > span,
+.pension-import-privacy,
+.pension-import-progress p {
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+.pension-import-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline-start: 10px;
+  border: 1px solid var(--ui-border);
+}
+.pension-import-files li + li {
+  border-top: 0;
+}
+.pension-import-files button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+.pension-import-progress {
+  display: grid;
+  gap: 8px;
+}
+.pension-import-progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--ui-accent);
+}
+.pension-import-cards {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+.pension-card {
+  min-width: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.pension-card legend {
+  float: inline-start;
+  width: 100%;
+  padding: 0;
+  background: var(--ui-subtle);
+}
+.pension-card legend label,
+.pension-card-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.pension-card legend label {
+  font-weight: 600;
+}
+.pension-card :is(legend, .pension-card-check) input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ui-accent);
+}
+.pension-card small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+.pension-card-fields {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: var(--ui-space-3);
+  padding: 12px;
+}
+.pension-card-fields > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.pension-card-fields > div > label {
+  font-weight: 500;
+}
+.pension-card-wide {
+  grid-column: 1 / -1;
+}
+html .pension-card-fields > div > :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+.pension-card-fields [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.pension-card-check {
+  padding-inline: 0;
+}
+.pension-import ul.pension-card-facts,
+.pension-import .pension-card details ul {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 18px;
+  list-style: disc;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+.pension-card summary {
+  min-height: 32px;
+  color: var(--ui-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pension-key-form {
+  display: grid;
+  gap: 10px;
+}
+.pension-key-form ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 20px;
+  list-style: decimal;
+}
+.pension-key-form a {
+  color: var(--ui-accent);
+  text-decoration: underline;
+}
+.pension-key-form label {
+  font-weight: 500;
+}
+html .pension-key-form input {
+  height: 44px;
+  font-size: 1rem;
+}
+.pension-key-form small,
+.pension-key-line {
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+.pension-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pension-key-actions button {
+  min-height: 44px;
+}
+.pension-key-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+}
+.pension-key-line button {
+  min-height: 44px;
+  color: var(--ui-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pension-key-line [role='alert'] {
+  flex-basis: 100%;
+}

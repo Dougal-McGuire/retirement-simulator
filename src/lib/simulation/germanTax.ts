@@ -116,3 +116,36 @@ export function versorgungsfreibetrag(startYear: number): Versorgungsfreibetrag 
     supplement: Math.max(0, Math.round(supplement)),
   }
 }
+
+/**
+ * § 22 Nr. 1 Satz 3 a) bb) EStG: the taxable share of a private annuity paid
+ * for with taxed money, by the age at which it starts.
+ */
+const ERTRAGSANTEIL: ReadonlyArray<readonly [fromAge: number, share: number]> = [
+  [50, 0.3],
+  [51, 0.29],
+  [53, 0.28],
+  [54, 0.27],
+  [55, 0.26],
+  [57, 0.25],
+  [58, 0.24],
+  [59, 0.23],
+  [60, 0.22],
+  [62, 0.21],
+  [63, 0.2],
+  [64, 0.19],
+  [65, 0.18],
+  [67, 0.17],
+  [68, 0.16],
+  [69, 0.15],
+  [71, 0.14],
+  [72, 0.13],
+  [74, 0.12],
+  [75, 0.11],
+]
+
+/** Ages outside 50–75 take the nearest row. */
+export function ertragsanteil(startAge: number): number {
+  const row = ERTRAGSANTEIL.findLast(([fromAge]) => startAge >= fromAge)
+  return (row ?? ERTRAGSANTEIL[0])[1]
+}

@@ -3,11 +3,13 @@
  * `planStore.ts` uses it: one Redis command per `POST`, sent as a JSON array.
  *
  * `EVAL` does not run Lua. It accepts exactly `COMPARE_AND_SET_SCRIPT` and
- * mirrors its logic in TypeScript, so a test fails loudly when the script
- * changes without this mirror following. The script itself is exercised
+ * `COUNT_IMPORT_SCRIPT` and mirrors their logic in TypeScript, so a test fails
+ * loudly when a script changes without this mirror following. The first one is
+ * also exercised
  * against a real Redis in `__tests__/planStoreRedis.test.ts`.
  */
 
+import { COUNT_IMPORT_SCRIPT } from '@/lib/server/importLimit'
 import { COMPARE_AND_SET_SCRIPT } from '@/lib/server/planStore'
 
 export const FAKE_UPSTASH_URL = 'https://redis.example.com'
@@ -51,6 +53,14 @@ function compareAndSet(data: Record<string, string>, args: string[]): unknown[] 
   data[blobKey] = blob
   data[metaKey] = meta
   return ['ok', rev + 1]
+}
+
+function countImport(data: Record<string, string>, args: string[]): number {
+  const [key, limit] = args
+  const used = Number(data[key] ?? 0)
+  if (used >= Number(limit)) return 0
+  data[key] = String(used + 1)
+  return 1
 }
 
 export function createFakeUpstash(url: string = FAKE_UPSTASH_URL): FakeUpstash {
@@ -98,10 +108,19 @@ export function createFakeUpstash(url: string = FAKE_UPSTASH_URL): FakeUpstash {
           fake.data[args[0]] = args[1]
           fake.writes += 1
           return Response.json({ result: 'OK' })
+        case 'DEL':
+          delete fake.data[args[0]]
+          fake.writes += 1
+          return Response.json({ result: 1 })
         case 'EVAL': {
           const [script, keyCount, ...rest] = args
+          if (script === COUNT_IMPORT_SCRIPT && keyCount === '1') {
+            const counted = countImport(fake.data, rest)
+            if (counted) fake.writes += 1
+            return Response.json({ result: counted })
+          }
           if (script !== COMPARE_AND_SET_SCRIPT || keyCount !== '2') {
-            throw new Error('fake Upstash: only the compare-and-set script is emulated')
+            throw new Error('fake Upstash: only the known scripts are emulated')
           }
           const result = compareAndSet(fake.data, rest)
           if (result[0] === 'ok') fake.writes += 1

@@ -33,6 +33,8 @@ push to main / PR to main
 
 The locale pages are prerendered, so whether the sign-in control and cloud sync are on (`isAuthConfigured()` / `isCloudStoreConfigured()` in `src/app/[locale]/layout.tsx`) is decided by the env `vercel pull` fetched, while `/api/auth` and `/api/plans` read the runtime env. To keep the two from drifting, the production deploy runs `scripts/check-deploy-env.mjs --require` on `.vercel/.env.production.local` and fails unless `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or their aliases) are non-empty. Previews only log what they bake in. Changing these variables in Vercel needs a new deploy.
 
+Reading pension papers is available wherever sign-in and the store are configured; the browser asks `/api/pension-import` at runtime. It uses no key of the deployment: every account enters its own, encrypted in the store with a key derived from `AUTH_SECRET`. After `AUTH_SECRET` changes, people have to enter theirs again.
+
 (Resolving the flags per request would avoid this, but makes every page dynamic.)
 
 ## Required settings

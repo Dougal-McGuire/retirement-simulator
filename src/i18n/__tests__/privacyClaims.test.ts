@@ -35,10 +35,10 @@ describe('privacy claims', () => {
 
   it('scopes the "nothing leaves the browser" promise to plan data without sign-in', () => {
     expect(en.landing.hero.note).toBe(
-      'No sign-up needed. Without signing in, your plan data never leaves this browser — only page views are counted. If you sign in, your plans are stored in your account.'
+      'No sign-up needed. Without signing in, your plan data never leaves this browser — only page views are counted. If you sign in, your plans are stored in your account. Only pension papers you choose to upload are sent to an AI service.'
     )
     expect(de.landing.hero.note).toBe(
-      'Keine Registrierung nötig. Ohne Anmeldung verlassen deine Plandaten diesen Browser nicht – gezählt werden nur Seitenaufrufe. Meldest du dich an, werden deine Pläne in deinem Konto gespeichert.'
+      'Keine Registrierung nötig. Ohne Anmeldung verlassen deine Plandaten diesen Browser nicht – gezählt werden nur Seitenaufrufe. Meldest du dich an, werden deine Pläne in deinem Konto gespeichert. Nur Rentenunterlagen, die du selbst zum Auslesen hochlädst, gehen an einen KI-Dienst.'
     )
   })
 
@@ -71,6 +71,8 @@ describe('the code behind the claim', () => {
     'lib/stores/planSync.ts': 'signed-in plan sync (/api/plans)',
     // GETs the report's four font files from the app's own origin.
     'lib/pdf-generator/client/loadReportFonts.ts': 'report fonts (GET, same origin)',
+    // Pension papers the reader picks, after a notice that names the AI service.
+    'lib/pensionImport/client.ts': 'signed-in document upload and API key (/api/pension-import)',
     // Server side: talks to the plan store, never runs in the browser.
     'lib/server/planStore.ts': 'server-side store',
   }
@@ -85,6 +87,20 @@ describe('the code behind the claim', () => {
       .map((file) => path.relative(SRC, file).split(path.sep).join('/'))
       .sort()
     expect(senders).toEqual(Object.keys(ALLOWED).sort())
+  })
+
+  it('names the AI service, its retention and what is kept before anything is uploaded', () => {
+    expect(de.pensionImport.privacy).toMatch(/Anthropic.*bis zu 30 Tage.*speichert keine Dokumente/)
+    expect(en.pensionImport.privacy).toMatch(/Anthropic.*up to 30 days.*stores no documents/)
+    expect(de.pensionImport.key.storage).toMatch(/verschlüsselt in deinem Konto/)
+    expect(en.pensionImport.key.storage).toMatch(/encrypted in your account/)
+  })
+
+  it('talks to the AI service from one server module only', () => {
+    const users = sourceFiles(SRC)
+      .filter((file) => readFileSync(file, 'utf8').includes('@anthropic-ai/sdk'))
+      .map((file) => path.relative(SRC, file).split(path.sep).join('/'))
+    expect(users).toEqual(['lib/server/pensionExtraction.ts'])
   })
 
   it('has no report endpoint to send a plan to', () => {

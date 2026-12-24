@@ -104,6 +104,7 @@ export function saveFlowDraft(draft: FlowDraft, amount: number, id: string): Cas
       : {}),
     ...(pension && pensionTaxMode !== 'share' ? { pensionTaxMode } : {}),
     ...(pension && insurance ? { insuranceRate: insurance } : {}),
+    ...(pension && original?.startOptions ? { startOptions: original.startOptions } : {}),
     ...(kind === 'income' && taxTreatment !== 'none' ? { taxTreatment } : {}),
     ...(draft.note.trim() ? { note: draft.note.trim() } : {}),
     ...(original?.enabled === false ? { enabled: false } : {}),

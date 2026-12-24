@@ -7,6 +7,7 @@ import {
   type CustomExpense,
   type OneTimeIncome,
   type OneOffIncomeTiming,
+  type PensionStartOption,
   type SimulationParams,
   type SurvivorCase,
 } from '@/types'
@@ -410,6 +411,24 @@ export function withStatutoryPension(flows: readonly CashFlow[], amount: number)
 const hasPlainBudgetTerms = (flow: CashFlow): boolean =>
   flow.inflationLinked !== false && (flow.growthRate === undefined || flow.growthRate === 0)
 
+/** A pension statement rarely names more than ten starts. */
+const MAX_START_OPTIONS = 15
+
+/** Usable starts in ascending order, one per age; undefined when there is no choice left. */
+function sanitizeStartOptions(value: unknown): PensionStartOption[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const byAge = new Map<number, PensionStartOption>()
+  for (const entry of value.slice(0, MAX_START_OPTIONS)) {
+    if (!entry || typeof entry !== 'object') continue
+    const raw = entry as Record<string, unknown>
+    const age = optionalAge(raw.age)
+    const amount = finiteOrNull(raw.amount)
+    if (age === undefined || amount === null || amount <= 0) continue
+    byAge.set(age, { age, amount, ...(raw.estimated === true ? { estimated: true } : {}) })
+  }
+  return byAge.size > 1 ? [...byAge.values()].sort((a, b) => a.age - b.age) : undefined
+}
+
 export function sanitizeCashFlow(entry: unknown, fallbackId: string): CashFlow | null {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null
   const raw = entry as Record<string, unknown>
@@ -432,6 +451,7 @@ export function sanitizeCashFlow(entry: unknown, fallbackId: string): CashFlow |
       ? raw.taxTreatment
       : undefined
   const insuranceRate = pension ? finiteOrNull(raw.insuranceRate) : null
+  const startOptions = pension ? sanitizeStartOptions(raw.startOptions) : undefined
   const pensionTaxMode =
     pension && isPensionTaxMode(raw.pensionTaxMode) && raw.pensionTaxMode !== 'share'
       ? raw.pensionTaxMode
@@ -484,6 +504,7 @@ export function sanitizeCashFlow(entry: unknown, fallbackId: string): CashFlow |
     ...(insuranceRate !== null && insuranceRate > 0
       ? { insuranceRate: Math.min(insuranceRate, MAX_PENSION_INSURANCE_RATE) }
       : {}),
+    ...(startOptions !== undefined ? { startOptions } : {}),
     ...(startDate !== undefined ? { startDate } : {}),
     ...(note !== undefined ? { note } : {}),
     ...(raw.enabled === false ? { enabled: false } : {}),
@@ -1245,6 +1266,9 @@ export function cashFlowSignature(flows: readonly CashFlow[]): string[] {
         // Appended only when set, so every existing signature (and whatever
         // fingerprint was built from it) stays byte-identical.
         ...(pensionInsuranceRate(flow) > 0 ? [`insurance:${flow.insuranceRate}`] : []),
+        ...(flow.startOptions
+          ? [`starts:${flow.startOptions.map(({ age, amount }) => `${age}=${amount}`).join(',')}`]
+          : []),
         ...(isCashFlowEnabled(flow) ? [] : ['off']),
       ].join('|')
     )

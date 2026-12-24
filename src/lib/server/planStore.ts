@@ -202,7 +202,10 @@ export function sanitizeCloudBlob(value: unknown, now = Date.now()): CloudPlanBl
  * non-2xx status, an error answer (`{ error }`, e.g. an exhausted quota) or a
  * timeout — never resolves with something that merely looks like "no data".
  */
-async function upstash(config: CloudStoreConfig, command: readonly string[]): Promise<unknown> {
+export async function upstash(
+  config: CloudStoreConfig,
+  command: readonly string[]
+): Promise<unknown> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), UPSTASH_TIMEOUT_MS)
 

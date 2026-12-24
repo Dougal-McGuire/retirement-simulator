@@ -66,7 +66,7 @@
       "review": "Review my inputs",
       "resume": "Continue at step {step} of {total}",
       "ctaPrimary": "Start planning for free",
-      "note": "No sign-up needed. Without signing in, your plan data never leaves this browser — only page views are counted. If you sign in, your plans are stored in your account.",
+      "note": "No sign-up needed. Without signing in, your plan data never leaves this browser — only page views are counted. If you sign in, your plans are stored in your account. Only pension papers you choose to upload are sent to an AI service.",
       "lede": "How long could your savings last?"
     },
     "preview": {
@@ -574,7 +574,11 @@
         "worth": "In today’s €",
         "fixedTag": "fixed amount",
         "loses": "Worth only {amount} at {age} (today’s €).",
-        "useToday": "Treat as today’s €"
+        "useToday": "Treat as today’s €",
+        "startOptions": "Starts in the statement",
+        "startOption": "At {age}",
+        "startOptionEstimated": "At {age}, estimated",
+        "selectable": "Start can be chosen from {from} to {to}"
       }
     },
     "corrections": {
@@ -2622,5 +2626,115 @@
       "either": "In {count} out of 100 couples of a woman and a man, at least one of them does.",
       "source": "German life table {period}, without future progress."
     }
+  },
+  "pensionImport": {
+    "beta": "Beta",
+    "open": "Read pension papers",
+    "title": "Read pension papers",
+    "cancel": "Cancel",
+    "signIn": {
+      "text": "Sign in to have pension statements and contracts read. The figures become entries in your plan.",
+      "action": "Sign in with Google"
+    },
+    "key": {
+      "text": "Reading needs your own API key from Anthropic. You pay for it directly there; a Claude subscription does not cover it.",
+      "create": "Create an API key in the <link>Claude Console</link>.",
+      "credit": "Add credit there and set yourself a spending limit.",
+      "paste": "Paste the key here. You only enter it once.",
+      "label": "API key",
+      "storage": "It is stored encrypted in your account and used for reading only. You can remove it at any time.",
+      "save": "Check and save",
+      "checking": "Checking …",
+      "loading": "Looking for your API key …",
+      "saved": "API key …{last4}",
+      "change": "Change",
+      "remove": "Remove"
+    },
+    "pick": {
+      "text": "A pension statement or contract becomes entries with an amount, a start and a yearly increase. You check everything before it goes into the plan.",
+      "choose": "Choose files",
+      "formats": "PDF or photos, up to 4 MB per document",
+      "photos": "{count, plural, =1 {# photo} other {# photos as pages of one letter}}",
+      "remove": "Remove “{name}”",
+      "rejected": "{count, plural, =1 {# file was not added.} other {# files were not added.}} You can use up to 10 documents as PDF, JPEG, PNG or WebP.",
+      "read": "Send to AI and read"
+    },
+    "privacy": "To be read, the files go through your API key to the AI service Claude by Anthropic, also outside the EU. Anthropic usually keeps them for up to 30 days and says it does not train models on them by default. The simulator itself stores no documents, only the entries you add. Your name, address and insurance number are not needed, so you can black them out first.",
+    "reading": {
+      "title": "Reading documents",
+      "progress": "{done} of {total} read",
+      "hint": "This can take one to two minutes per document. Keep this window open."
+    },
+    "review": {
+      "title": "{count, plural, =1 {# pension found} other {# pensions found}}",
+      "text": "Compare the figures with your papers. They go into the draft; nothing is saved yet.",
+      "payout": "Payout",
+      "payouts": {
+        "pension": "Monthly pension",
+        "lump": "Single capital payment"
+      },
+      "basis": "Based on",
+      "bases": {
+        "guaranteed": "Guarantee",
+        "projected": "Projection"
+      },
+      "start": "Start",
+      "startOption": "At {age} · {amount}",
+      "outdated": "As of {month}; there is a newer statement. Select it only if it is a separate pension.",
+      "startEstimated": "At {age} · {amount} (estimated)",
+      "monthly": "Gross per month (€)",
+      "lumpSum": "Gross capital (€)",
+      "growth": "Yearly increase once paid (%)",
+      "growthReal": "Increase above inflation (%)",
+      "target": "In the plan",
+      "new": "Add as new",
+      "replace": "Replaces “{name}” ({amount})",
+      "conflict": "Two pensions are set to replace the same entry. Choose “Add as new” for one of them.",
+      "stop": "Contributions end at retirement ({age})",
+      "stopHint": "The amount is estimated between today’s entitlement and the full pension.",
+      "firstYear": "In the plan from {year}.",
+      "today": "In today’s euros. The plan assumes the pension rises with inflation.",
+      "nominal": "A fixed euro amount at the start, without inflation adjustment.",
+      "estimatedStatutory": "Earlier starts are estimated with a deduction of 0.3% per month and require 35 years of insurance.",
+      "estimated": "Estimated starts follow the deduction named in the statement.",
+      "lumpTax": "Check the tax on the capital payment in the entry. It depends on the contract.",
+      "source": "Passages",
+      "sourceDated": "Passages · as of {month}",
+      "page": "(page {page})",
+      "apply": "{count, plural, =1 {Add # entry} other {Add # entries}}"
+    },
+    "categories": {
+      "statutory": "Statutory pension",
+      "professional": "Professional pension fund",
+      "occupational": "Occupational pension",
+      "directCommitment": "Direct commitment or support fund",
+      "civilService": "Civil service pension",
+      "basis": "Basic pension (Rürup)",
+      "riester": "Riester pension",
+      "private": "Private pension",
+      "other": "Other pension"
+    },
+    "note": {
+      "dated": "From statement {month}",
+      "undated": "From pension papers",
+      "contributions": "Contributions until {age}"
+    },
+    "errors": {
+      "unauthorized": "Your sign-in has expired. Sign in again.",
+      "unavailable": "Reading documents is not available right now.",
+      "too-large": "The file is too large. The limit is 4 MB per document.",
+      "too-long": "The document has too many pages. Upload only the pages with the pension figures.",
+      "unsupported": "This format cannot be read. Use PDF, JPEG, PNG or WebP.",
+      "unreadable": "The document could not be read. Unlock a password-protected PDF first.",
+      "no-pension": "No pension entitlement was found here.",
+      "no-amounts": "At least one pension has no amount or no start. Add it by hand.",
+      "limit": "The daily limit has been reached. Try again tomorrow.",
+      "busy": "The service is not responding. Try again in a few minutes.",
+      "network": "The connection was interrupted. Try again.",
+      "key-missing": "There is no API key in your account. Enter it again.",
+      "key-rejected": "Anthropic does not accept the API key, or it may not use Claude Opus 5.6.",
+      "no-credit": "Your credit at Anthropic is not enough. Top it up in the Claude Console."
+    },
+    "added": "{count, plural, =1 {# pension added.} other {# pensions added.}}"
   }
 }

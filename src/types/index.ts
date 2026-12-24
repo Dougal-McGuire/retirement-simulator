@@ -669,6 +669,15 @@ export const isPensionTaxMode = (value: unknown): value is PensionTaxMode =>
  * realised inflation, so "€1,200 of groceries" stays €1,200 of groceries in
  * 2045 too.
  */
+export interface PensionStartOption {
+  /** Age at the first payment. */
+  age: number
+  /** Gross monthly amount for that start, in the same euros as the pension itself. */
+  amount: number
+  /** Worked out from the deduction rule instead of read from the statement. */
+  estimated?: boolean
+}
+
 export interface CashFlow {
   id: string
   kind: CashFlowKind
@@ -751,6 +760,12 @@ export interface CashFlow {
    * the contribution as an expense of its own).
    */
   insuranceRate?: number
+  /**
+   * Pension flows only: the starts a statement offers, earlier ones included,
+   * each with its own monthly amount. `startAge` and `amount` are the ones that
+   * count; the list only lets the form switch between them.
+   */
+  startOptions?: PensionStartOption[]
   /**
    * Optional calendar month ("2033-01") a one-off was scheduled for. Display
    * only — `startAge` is what the model reads, derived from it when saved.

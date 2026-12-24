@@ -66,7 +66,7 @@
       "review": "Eingaben prüfen",
       "resume": "Weiter mit Schritt {step} von {total}",
       "ctaPrimary": "Jetzt kostenlos planen",
-      "note": "Keine Registrierung nötig. Ohne Anmeldung verlassen deine Plandaten diesen Browser nicht – gezählt werden nur Seitenaufrufe. Meldest du dich an, werden deine Pläne in deinem Konto gespeichert.",
+      "note": "Keine Registrierung nötig. Ohne Anmeldung verlassen deine Plandaten diesen Browser nicht – gezählt werden nur Seitenaufrufe. Meldest du dich an, werden deine Pläne in deinem Konto gespeichert. Nur Rentenunterlagen, die du selbst zum Auslesen hochlädst, gehen an einen KI-Dienst.",
       "lede": "Wie lange reicht dein Erspartes?"
     },
     "preview": {
@@ -574,7 +574,11 @@
         "worth": "In heutigen €",
         "fixedTag": "fester Betrag",
         "loses": "Mit {age} nur noch {amount} wert (heutige €).",
-        "useToday": "In heutigen € rechnen"
+        "useToday": "In heutigen € rechnen",
+        "startOptions": "Beginn laut Mitteilung",
+        "startOption": "Mit {age}",
+        "startOptionEstimated": "Mit {age}, geschätzt",
+        "selectable": "Beginn wählbar mit {from}–{to}"
       }
     },
     "corrections": {
@@ -1604,7 +1608,7 @@
         "base": "Aktiv",
         "change": "Differenz",
         "until": "Bis Alter {age}",
-        "success": "Erfolgs\u00adquote",
+        "success": "Erfolgs­quote",
         "metric": "Kennzahl",
         "successTo": "Erfolg bis {age}",
         "heldEvery": "Budget jedes Jahr",
@@ -2622,5 +2626,115 @@
       "either": "Bei {count} von 100 Paaren aus Frau und Mann erlebt ihn mindestens einer.",
       "source": "Sterbetafel {period}, künftige Fortschritte nicht eingerechnet."
     }
+  },
+  "pensionImport": {
+    "beta": "Beta",
+    "open": "Renten auslesen",
+    "title": "Rentenunterlagen auslesen",
+    "cancel": "Abbrechen",
+    "signIn": {
+      "text": "Melde dich an, um Renteninformationen, Standmitteilungen und Verträge auslesen zu lassen. Aus den Werten werden Einträge für deinen Plan.",
+      "action": "Mit Google anmelden"
+    },
+    "key": {
+      "text": "Zum Auslesen brauchst du einen eigenen API-Schlüssel von Anthropic. Du zahlst das Auslesen direkt dort, ein Claude-Abo reicht dafür nicht.",
+      "create": "Lege in der <link>Claude Console</link> einen API-Schlüssel an.",
+      "credit": "Lade dort Guthaben auf und setze dir ein Ausgabenlimit.",
+      "paste": "Füge den Schlüssel hier ein. Du brauchst ihn nur einmal einzugeben.",
+      "label": "API-Schlüssel",
+      "storage": "Er wird verschlüsselt in deinem Konto gespeichert und nur zum Auslesen verwendet. Du kannst ihn jederzeit entfernen.",
+      "save": "Prüfen und speichern",
+      "checking": "Wird geprüft …",
+      "loading": "Dein API-Schlüssel wird gesucht …",
+      "saved": "API-Schlüssel …{last4}",
+      "change": "Ändern",
+      "remove": "Entfernen"
+    },
+    "pick": {
+      "text": "Renteninformation, Standmitteilung oder Vertrag: Daraus entstehen Einträge mit Betrag, Beginn und jährlicher Erhöhung. Du prüfst alles, bevor es in den Plan kommt.",
+      "choose": "Dateien auswählen",
+      "formats": "PDF oder Fotos, je Dokument bis 4 MB",
+      "photos": "{count, plural, =1 {# Foto} other {# Fotos als Seiten eines Schreibens}}",
+      "remove": "„{name}“ entfernen",
+      "rejected": "{count, plural, =1 {# Datei wurde nicht übernommen.} other {# Dateien wurden nicht übernommen.}} Möglich sind bis zu 10 Dokumente als PDF, JPEG, PNG oder WebP.",
+      "read": "An KI senden und auslesen"
+    },
+    "privacy": "Zum Auslesen gehen die Dateien über deinen API-Schlüssel an den KI-Dienst Claude von Anthropic, auch außerhalb der EU. Anthropic speichert sie in der Regel bis zu 30 Tage und trainiert damit nach eigenen Angaben standardmäßig keine Modelle. Der Simulator selbst speichert keine Dokumente, nur die Einträge, die du übernimmst. Name, Adresse und Versicherungsnummer werden nicht gebraucht, du kannst sie vorher schwärzen.",
+    "reading": {
+      "title": "Dokumente werden ausgelesen",
+      "progress": "{done} von {total} ausgelesen",
+      "hint": "Das kann je Dokument ein bis zwei Minuten dauern. Lass das Fenster so lange offen."
+    },
+    "review": {
+      "title": "{count, plural, =1 {# Rente gefunden} other {# Renten gefunden}}",
+      "text": "Vergleiche die Werte mit deinen Unterlagen. Übernommen wird in den Entwurf, gespeichert ist damit noch nichts.",
+      "payout": "Auszahlung",
+      "payouts": {
+        "pension": "Monatliche Rente",
+        "lump": "Einmalige Kapitalzahlung"
+      },
+      "basis": "Grundlage",
+      "bases": {
+        "guaranteed": "Garantiert",
+        "projected": "Prognose"
+      },
+      "start": "Beginn",
+      "startOption": "Mit {age} · {amount}",
+      "outdated": "Stand {month}, es gibt eine neuere Mitteilung. Nur auswählen, wenn es eine eigene Rente ist.",
+      "startEstimated": "Mit {age} · {amount} (geschätzt)",
+      "monthly": "Brutto im Monat (€)",
+      "lumpSum": "Kapital brutto (€)",
+      "growth": "Erhöhung ab Beginn pro Jahr (%)",
+      "growthReal": "Erhöhung über der Inflation (%)",
+      "target": "Im Plan",
+      "new": "Neu anlegen",
+      "replace": "Ersetzt „{name}“ ({amount})",
+      "conflict": "Zwei Renten sollen denselben Eintrag ersetzen. Wähle bei einer „Neu anlegen“.",
+      "stop": "Beiträge enden mit dem Ruhestand ({age})",
+      "stopHint": "Der Betrag wird zwischen heutigem Anspruch und voller Rente geschätzt.",
+      "firstYear": "Im Plan ab {year}.",
+      "today": "In heutigen Euro. Der Plan rechnet damit, dass die Rente mit der Inflation steigt.",
+      "nominal": "Fester Eurobetrag zum Beginn, ohne Inflationsausgleich.",
+      "estimatedStatutory": "Frühere Beginne sind mit 0,3 % Abschlag je Monat geschätzt und setzen 35 Versicherungsjahre voraus.",
+      "estimated": "Geschätzte Beginne folgen dem Abschlag, der in der Mitteilung steht.",
+      "lumpTax": "Prüfe die Besteuerung der Kapitalzahlung im Eintrag. Sie hängt vom Vertrag ab.",
+      "source": "Textstellen",
+      "sourceDated": "Textstellen · Stand {month}",
+      "page": "(Seite {page})",
+      "apply": "{count, plural, =1 {# Eintrag übernehmen} other {# Einträge übernehmen}}"
+    },
+    "categories": {
+      "statutory": "Gesetzliche Rente",
+      "professional": "Versorgungswerk",
+      "occupational": "Betriebliche Altersversorgung",
+      "directCommitment": "Direktzusage oder Unterstützungskasse",
+      "civilService": "Beamtenversorgung",
+      "basis": "Basisrente (Rürup)",
+      "riester": "Riester-Rente",
+      "private": "Private Rente",
+      "other": "Sonstige Rente"
+    },
+    "note": {
+      "dated": "Aus Mitteilung {month}",
+      "undated": "Aus Rentenunterlagen",
+      "contributions": "Beiträge bis {age}"
+    },
+    "errors": {
+      "unauthorized": "Deine Anmeldung ist abgelaufen. Melde dich neu an.",
+      "unavailable": "Das Auslesen ist gerade nicht verfügbar.",
+      "too-large": "Die Datei ist zu groß. Möglich sind 4 MB je Dokument.",
+      "too-long": "Das Dokument hat zu viele Seiten. Lade nur die Seiten mit den Rentenwerten hoch.",
+      "unsupported": "Dieses Format wird nicht gelesen. Nutze PDF, JPEG, PNG oder WebP.",
+      "unreadable": "Das Dokument ließ sich nicht auslesen. Ein PDF mit Passwort musst du vorher entsperren.",
+      "no-pension": "Hier wurde kein Rentenanspruch gefunden.",
+      "no-amounts": "Mindestens einer Rente fehlt der Betrag oder der Beginn. Lege sie von Hand an.",
+      "limit": "Das Tageslimit ist erreicht. Versuche es morgen wieder.",
+      "busy": "Der Dienst antwortet gerade nicht. Versuche es in ein paar Minuten noch einmal.",
+      "network": "Die Verbindung wurde unterbrochen. Versuche es noch einmal.",
+      "key-missing": "In deinem Konto ist kein API-Schlüssel gespeichert. Trage ihn neu ein.",
+      "key-rejected": "Anthropic nimmt den API-Schlüssel nicht an, oder er darf Claude Opus 5.6 nicht nutzen.",
+      "no-credit": "Dein Guthaben bei Anthropic reicht nicht aus. Lade es in der Claude Console auf."
+    },
+    "added": "{count, plural, =1 {# Rente übernommen.} other {# Renten übernommen.}}"
   }
 }

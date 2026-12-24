@@ -465,6 +465,40 @@ export function CashFlowForm({
             </div>
           )}
         </div>
+        {pension && flow?.startOptions && (
+          <div className="budget-field" role="group" aria-label={t('pension.startOptions')}>
+            <span aria-hidden="true">{t('pension.startOptions')}</span>
+            <div className="budget-starts" data-testid="pension-starts">
+              {flow.startOptions.map((option) => {
+                // The statement quotes months; this entry may count in years.
+                const value = option.amount * (draft.frequency === 'annual' ? 12 : 1)
+                return (
+                  <button
+                    key={option.age}
+                    type="button"
+                    aria-pressed={start === option.age && Math.round(amount) === Math.round(value)}
+                    onClick={() =>
+                      patch({
+                        startAge: String(option.age),
+                        amount: amountField.format(Math.round(value)),
+                      })
+                    }
+                  >
+                    <strong>{money.full(value)}</strong>
+                    <span>
+                      {t(
+                        option.estimated ? 'pension.startOptionEstimated' : 'pension.startOption',
+                        {
+                          age: option.age,
+                        }
+                      )}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         {pension && (
           <PensionBasis
             id={fieldId('basis')}

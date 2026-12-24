@@ -35,6 +35,7 @@ function mergeEntry(base: CashFlow, earlier: CashFlow, latest: CashFlow) {
     ['inflationLinked', 'growthRate'],
     ['taxTreatment', 'taxablePortion', 'pensionTaxMode'],
     ['insuranceRate'],
+    ['startOptions'],
   ]
   const groups: (keyof CashFlow)[][] = [['name', 'nameKey'], ['note']]
   if (sameUnits) groups.push(...terms)

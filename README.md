@@ -547,6 +547,11 @@ corridor looks like, and which levers move the result.
 - **Cloud sync** (optional): with Google sign-in and an Upstash Redis store, plans
   follow the account across devices. A schema guard (`x-plan-schema` header) stops
   an outdated tab or server from overwriting newer plan data and asks for a reload.
+- **Pension papers** (optional): signed-in people upload statements or contracts,
+  Claude reads them, and the checked figures become entries with their yearly
+  increase and possible early starts. Needs sign-in and cloud sync; every
+  account enters its own Claude API key, stored encrypted
+  (`docs/specs/2026-12-24-pension-import.md`).
 - **Flow switches**: any income, expense or pension can be switched off without
   deleting it (`docs/specs/2026-09-28-flow-switches.md`); "Unsichere Posten"
   measures what each uncertain item is worth.
